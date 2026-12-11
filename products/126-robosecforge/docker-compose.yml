@@ -1,0 +1,31 @@
+services:
+  robosecforge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: robosecforge:1.2.0
+    container_name: robosecforge
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "4126:4126"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4126
+      - ROBOSECFORGE_DATA_FILE=/data/robosecforge-state.json
+    volumes:
+      - robosecforge_data:/data
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4126/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  robosecforge_data:

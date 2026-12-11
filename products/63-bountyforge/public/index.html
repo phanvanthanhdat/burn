@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BountyForge — VDP &amp; Bug Bounty Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">BountyForge</div>
+        <div class="brand-sub">Self-Hosted VDP &amp; Bug Bounty</div>
+      </div>
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; VDP Gate</button>
+      <button class="nav-btn" data-view="programs" type="button">2. Programs &amp; security.txt</button>
+      <button class="nav-btn" data-view="triage" type="button">3. Triage &amp; CVSS Studio</button>
+      <button class="nav-btn" data-view="payouts" type="button">4. Payouts &amp; Budgets</button>
+      <button class="nav-btn" data-view="disclosures" type="button">5. Disclosures &amp; Hall of Fame</button>
+      <button class="nav-btn" data-view="vault" type="button">6. Encrypted PoC Vault &amp; Waivers</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Governance, Portals &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="orgTitle" class="card-title">BountyForge Command Studio</h1>
+          <div id="cryptoMeta" class="brand-sub">ISO/IEC 29147 &middot; RFC 9116 &middot; Ed25519 Signed</div>
+        </div>
+        <div class="auth-bar">
+          <input id="apiKeyInput" class="input" type="password" placeholder="API Key (bf_adm_...)">
+          <button id="connectBtn" class="btn" type="button">Connect</button>
+          <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW & VDP GATE -->
+      <section id="view-overview" class="view-panel active">
+        <div class="grid-4" id="overviewKpis"></div>
+        <div class="card">
+          <h2 class="card-title">VDP Compliance Gate &amp; SLA Radar</h2>
+          <div class="actions-row">
+            <button id="certifyGateBtn" class="btn" type="button">Certify Posture (BFPS1)</button>
+            <button id="runRadarBtn" class="btn btn-secondary" type="button">Run SLA Radar Sweep</button>
+            <button id="exportReportsCsvBtn" class="btn btn-secondary" type="button">Reports CSV</button>
+            <button id="exportPayoutsCsvBtn" class="btn btn-secondary" type="button">Payouts CSV</button>
+            <button id="exportPackHtmlBtn" class="btn btn-secondary" type="button">A4 Audit Pack</button>
+          </div>
+          <pre id="gateResultPre" class="pre-block"></pre>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Active Radar Alerts</h2>
+          <table class="table">
+            <thead><tr><th>Severity</th><th>Category</th><th>Resource</th><th>Message</th><th>Created</th></tr></thead>
+            <tbody id="radarAlertsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROGRAMS & RFC 9116 SECURITY.TXT -->
+      <section id="view-programs" class="view-panel">
+        <div class="card">
+          <h2 class="card-title">Configured VDP &amp; Bug Bounty Programs</h2>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Safe Harbor</th><th>Scope Assets</th><th>Critical Max</th></tr></thead>
+            <tbody id="programsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Create Program</h2>
+            <form id="createProgramForm">
+              <div class="form-grid">
+                <label class="field">Program Name<input id="progName" class="input" required placeholder="Cloud API Bug Bounty"></label>
+                <label class="field">Type<select id="progType" class="select"><option value="bug_bounty">Bug Bounty</option><option value="vdp">VDP Only</option></select></label>
+                <label class="field">In-Scope Asset<input id="progScope" class="input" required placeholder="*.product.example"></label>
+                <label class="field">Security Contact<input id="progContact" class="input" required placeholder="mailto:security@product.example"></label>
+              </div>
+              <button class="btn" type="submit">Create Program</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 class="card-title">RFC 9116 /.well-known/security.txt Preview</h2>
+            <pre id="securityTxtPre" class="pre-block"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TRIAGE & CVSS STUDIO -->
+      <section id="view-triage" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">CVSS v3.1 / v4.0 Real-Time Calculator</h2>
+            <form id="cvssCalcForm">
+              <div class="form-grid">
+                <label class="field">CVSS Vector<input id="cvssVectorInput" class="input" value="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:L/A:N"></label>
+              </div>
+              <button class="btn" type="submit">Calculate CVSS</button>
+            </form>
+            <pre id="cvssCalcOutput" class="pre-block"></pre>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Submit Vulnerability Report</h2>
+            <form id="submitReportForm">
+              <div class="form-grid">
+                <label class="field">Program<select id="repProgramId" class="select"></select></label>
+                <label class="field">Researcher<select id="repResearcherId" class="select"></select></label>
+                <label class="field">Title<input id="repTitle" class="input" required placeholder="Auth bypass on tenant endpoint"></label>
+                <label class="field">Target Asset<input id="repTargetAsset" class="input" required placeholder="api.aegiscloud.example"></label>
+                <label class="field">CWE<input id="repCwe" class="input" value="CWE-287"></label>
+              </div>
+              <label class="field">Proof of Concept (AES-256-GCM Encrypted)<textarea id="repPoc" class="textarea" placeholder="curl -i https://api.aegiscloud.example/..."></textarea></label>
+              <button class="btn" type="submit">Submit &amp; Issue BFSH1</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Vulnerability Reports Queue</h2>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Title</th><th>Researcher</th><th>Scope</th><th>Severity / CVSS</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="reportsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PAYOUTS & BUDGETS -->
+      <section id="view-payouts" class="view-panel">
+        <div class="card">
+          <h2 class="card-title">Bounty Budget Pools (Exact Integer Cents)</h2>
+          <table class="table">
+            <thead><tr><th>Pool</th><th>Period</th><th>Allocated</th><th>Encumbered</th><th>Paid</th><th>Remaining</th></tr></thead>
+            <tbody id="budgetsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Propose Bounty Payout</h2>
+          <form id="proposePayoutForm">
+            <div class="form-grid">
+              <label class="field">Report<select id="payReportId" class="select"></select></label>
+              <label class="field">Budget Pool<select id="payPoolId" class="select"></select></label>
+              <label class="field">Amount (Cents)<input id="payAmountCents" class="input" type="number" min="100" value="500000"></label>
+              <label class="field">Rationale<input id="payRationale" class="input" value="Validated high-severity vulnerability"></label>
+            </div>
+            <button class="btn" type="submit">Propose Payout</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Bounty Payout Settlement Ledger (Dual-Control SoD)</h2>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Report</th><th>Researcher</th><th>Amount</th><th>Status</th><th>Proposed By</th><th>Cert</th><th>Action</th></tr></thead>
+            <tbody id="payoutsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DISCLOSURES & HALL OF FAME -->
+      <section id="view-disclosures" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Published Security Advisories (BFVD1)</h2>
+            <table class="table">
+              <thead><tr><th>Advisory</th><th>CVE</th><th>Severity</th><th>Researcher</th><th>Fixed In</th></tr></thead>
+              <tbody id="disclosuresTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Security Researcher Hall of Fame</h2>
+            <table class="table">
+              <thead><tr><th>Rank</th><th>Handle</th><th>Name</th><th>Valid Reports</th><th>Reputation</th></tr></thead>
+              <tbody id="hofTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ENCRYPTED POC VAULT & WAIVERS -->
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <h2 class="card-title">AES-256-GCM AAD Encrypted PoC &amp; Forensic Vault</h2>
+          <div class="actions-row">
+            <button id="rotateKekBtn" class="btn" type="button">Rotate Vault KEK</button>
+          </div>
+          <table class="table">
+            <thead><tr><th>Doc ID</th><th>Title</th><th>Type</th><th>KEK</th><th>Legal Hold</th><th>Status</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Embargo &amp; Policy Waivers (Dual-Control BFWA1)</h2>
+          <table class="table">
+            <thead><tr><th>Waiver ID</th><th>Report</th><th>Type</th><th>Status</th><th>Requested By</th><th>Cert</th></tr></thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, PORTALS & AUDIT -->
+      <section id="view-governance" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Cryptographic Keys &amp; Workspace Freeze</h2>
+            <div class="actions-row">
+              <button id="rotateSigningKeyBtn" class="btn" type="button">Rotate Ed25519 Signing Key</button>
+              <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Global VDP Freeze</button>
+            </div>
+            <pre id="jwksPre" class="pre-block"></pre>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Zero-Leakage Researcher Portals (PIN-Gated BFRP1)</h2>
+            <table class="table">
+              <thead><tr><th>Slug</th><th>Researcher</th><th>Status</th><th>Link</th><th>Action</th></tr></thead>
+              <tbody id="portalsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Webhooks &amp; Tamper-Evident Audit Chain</h2>
+          <div id="auditChainStatus" class="brand-sub"></div>
+          <table class="table">
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

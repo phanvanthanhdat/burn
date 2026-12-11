@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BESSForge — NFPA 855, UL 9540A &amp; IEEE 1547 BESS Safety &amp; OT Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">BF</div>
+        <div>
+          <div class="brand-title">BESSForge</div>
+          <div class="brand-sub">NFPA 855 · UL 9540A · IEEE 1547</div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <label for="apiKeyInput">Operator API Key</label>
+        <input id="apiKeyInput" type="password" value="bess_dir_dev_key_125" autocomplete="off">
+        <button id="connectBtn" type="button" class="btn btn-amber">Connect Studio</button>
+        <div id="actorBadge" class="actor-badge">Not connected</div>
+      </div>
+
+      <nav class="nav" aria-label="Primary views">
+        <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Gate Radar</button>
+        <button type="button" class="nav-btn" data-view="sites">2. BESS Sites &amp; Controls</button>
+        <button type="button" class="nav-btn" data-view="units">3. Battery Blocks &amp; Inverters</button>
+        <button type="button" class="nav-btn" data-view="audits">4. AHJ Audits &amp; Interlocks</button>
+        <button type="button" class="nav-btn" data-view="incidents">5. Incidents, OEMs &amp; Waivers</button>
+        <button type="button" class="nav-btn" data-view="vault">6. AHJ Vault &amp; Portal</button>
+        <button type="button" class="nav-btn" data-view="ops">7. Webhooks, Exports &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/portal" class="portal-link">Open External AHJ / Utility Portal</a>
+        <div id="liveStatus" class="live-status">SSE: Standby</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Overview &amp; BESS Energization Gate Radar</h1>
+          <p class="subtitle">Thermal-Runaway BMS · Off-Gas Deflagration Interlocks · IEEE 1547.3 Inverter OT</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="runRadarBtn" type="button" class="btn btn-amber">Run 24h Radar</button>
+          <button id="freezeToggleBtn" type="button" class="btn btn-danger">Emergency Freeze</button>
+          <button id="refreshBtn" type="button" class="btn btn-ghost">Refresh</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <!-- View 1: Overview -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Fleet Energization Gate Posture</h2>
+            <span id="freezeBanner" class="pill pill-ok">OPERATIONAL</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Site</th>
+                  <th>Interconnection</th>
+                  <th>AHJ Permit</th>
+                  <th>Capacity</th>
+                  <th>Controls</th>
+                  <th>Blockers</th>
+                  <th>Exposure</th>
+                  <th>Gate</th>
+                  <th>Disconnect</th>
+                </tr>
+              </thead>
+              <tbody id="overviewSitesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Active Site Blocker &amp; Statutory Gate Inspector</h2>
+            <span id="blockerInspectorSite" class="pill pill-warn">Select a site to inspect</span>
+          </div>
+          <div id="blockerInspectorList" class="actor-badge">Click Inspect on any BESS site row to view NFPA 855 / UL 9540A / IEEE 1547 blockers and warnings.</div>
+        </div>
+      </section>
+
+      <!-- View 2: Sites & Controls -->
+      <section id="view-sites" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register Utility-Scale BESS Site</h2>
+            <form id="createSiteForm" class="form-grid">
+              <input name="name" placeholder="Site Name (e.g. Mojave 150MW BESS)" required>
+              <input name="interconnectionId" placeholder="Interconnection ID (e.g. CAISO-Q2026-0912)" required>
+              <input name="ahjPermitId" placeholder="AHJ Fire Permit (e.g. AHJ-CA-KERN-202611)" required>
+              <input name="ul9540aReportId" placeholder="UL 9540A Report (e.g. UL9540A-UNIT-2026-1002)" required>
+              <select name="bessRegion">
+                <option value="US_NFPA855_IEEE1547">US NFPA 855 / IEEE 1547</option>
+                <option value="EU_BATREG_IEC62933_NIS2">EU Battery Reg / IEC 62933 / NIS2</option>
+                <option value="UK_PAS63100_DESNZ">UK PAS 63100 / DESNZ</option>
+                <option value="AU_AEMO_AS5139">AU AEMO / AS 5139</option>
+                <option value="GLOBAL_MULTIGRID_BESS">Global Multi-Grid BESS</option>
+              </select>
+              <select name="chemistryTier">
+                <option value="LFP_CONTAINER_4MWH">LFP Container 4MWh</option>
+                <option value="NMC_ENCLOSURE_2MWH">NMC Enclosure 2MWh</option>
+                <option value="SODIUM_ION_CONTAINER">Sodium-Ion Container</option>
+                <option value="FLOW_VANADIUM_ESS">Flow Vanadium ESS</option>
+                <option value="LTO_HIGH_CRATE_BESS">LTO High C-Rate BESS</option>
+              </select>
+              <input name="powerMw" type="number" value="150" placeholder="Power (MW)">
+              <input name="capacityMwh" type="number" value="600" placeholder="Energy (MWh)">
+              <button type="submit" class="btn btn-amber">Register BESS Site</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Dual-Control Site Certification (BSST1)</h2>
+            <form id="certifySiteForm" class="form-grid">
+              <select id="certifySiteSelect" name="siteId"></select>
+              <input name="esigPin" type="password" placeholder="2FA e-Sig PIN (e.g. 8551)" required>
+              <button type="submit" class="btn btn-emerald">Sign BSST1 Certificate</button>
+            </form>
+            <h2>NFPA 855 / UL 9540A / IEEE 1547 Calculator</h2>
+            <form id="nfpaCalcForm" class="form-grid">
+              <select name="chemistryTier">
+                <option value="LFP_CONTAINER_4MWH">LFP Container 4MWh</option>
+                <option value="NMC_ENCLOSURE_2MWH">NMC Enclosure 2MWh</option>
+                <option value="SODIUM_ION_CONTAINER">Sodium-Ion Container</option>
+                <option value="FLOW_VANADIUM_ESS">Flow Vanadium ESS</option>
+                <option value="LTO_HIGH_CRATE_BESS">LTO High C-Rate BESS</option>
+              </select>
+              <input name="unitEnergyKwh" type="number" value="4000" placeholder="Unit Energy (kWh)">
+              <input name="unitCount" type="number" value="25" placeholder="Container Count">
+              <input name="proposedSeparationFt" type="number" value="5" placeholder="Separation (ft)">
+              <select name="nominalFrequencyHz">
+                <option value="60">60 Hz (US/NA IEEE 1547)</option>
+                <option value="50">50 Hz (EU/UK/AU EN 50549)</option>
+              </select>
+              <select name="installationType">
+                <option value="OUTDOOR_REMOTE">Outdoor Remote Pad</option>
+                <option value="OUTDOOR_NEAR_EXPOSURE">Outdoor Near Exposure</option>
+                <option value="INDOOR_DEDICATED">Indoor Dedicated ESS Room</option>
+              </select>
+              <button type="submit" class="btn btn-ghost">Run NFPA 855 Calculation</button>
+            </form>
+            <div id="nfpaCalcOutput" class="actor-badge">Ready for UL 9540A / NFPA 855 spacing &amp; exhaust sizing</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>12 Mandatory NFPA 855 / UL 9540A / IEEE 1547 Controls</h2>
+            <select id="controlsSiteFilter"></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Pillar</th>
+                  <th>Requirement</th>
+                  <th>Statutory</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="controlsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Battery Blocks & Inverters -->
+      <section id="view-units" class="view">
+        <div class="card">
+          <h2>Register BESS Container / BMS / Grid-Forming Inverter Block</h2>
+          <form id="createUnitForm" class="form-grid">
+            <select id="unitSiteSelect" name="siteId"></select>
+            <input name="unitTag" placeholder="Unit Tag (e.g. BESS-TX-BLK02)" required>
+            <input name="name" placeholder="Block Description" required>
+            <input name="ul9540aReportId" placeholder="UL9540A-UNIT-2026-0920" value="UL9540A-UNIT-2026-0920" required>
+            <input name="offGasDetectorLflPct" type="number" value="15" placeholder="Off-Gas LFL Trip % (<=25)">
+            <input name="separationDistanceFt" type="number" value="5" placeholder="Separation (ft)">
+            <select name="ieee1547CyberProtocol">
+              <option value="IEEE_2030_5_MTLS">IEEE 2030.5 mTLS</option>
+              <option value="DNP3_SAV5_TLS">DNP3-SAv5 TLS</option>
+              <option value="IEC61850_TLS">IEC 61850 TLS</option>
+              <option value="MODBUS_TCP_CLEARTEXT">Modbus-TCP Cleartext (Blocked)</option>
+            </select>
+            <select name="tlsVersion">
+              <option value="TLSv1.3">TLSv1.3</option>
+              <option value="TLSv1.2">TLSv1.2</option>
+              <option value="NONE">NONE</option>
+            </select>
+            <button type="submit" class="btn btn-amber">Register BESS Block</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Registered Battery Blocks &amp; IEEE 1547 Inverters</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tag</th>
+                  <th>Site</th>
+                  <th>Off-Gas LFL</th>
+                  <th>Spacing</th>
+                  <th>OT Protocol</th>
+                  <th>Fire E-Stop</th>
+                  <th>Status</th>
+                  <th>Approve</th>
+                </tr>
+              </thead>
+              <tbody id="unitsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: AHJ Audits & Firmware/Interlocks -->
+      <section id="view-audits" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Log Annual AHJ Fire / HMA &amp; OT Audit</h2>
+            <form id="createAuditForm" class="form-grid">
+              <select id="auditSiteSelect" name="siteId"></select>
+              <input name="title" placeholder="Audit Title" required>
+              <input name="assessor" placeholder="AHJ / Fire Marshal / PE Firm" required>
+              <input name="conductedWithinDays" type="number" value="10" placeholder="Days Ago (<=365)">
+              <button type="submit" class="btn btn-amber">Log AHJ Audit</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Log Signed BMS/Inverter OTA or Thermal Interlock Test</h2>
+            <form id="createFirmwareForm" class="form-grid">
+              <select id="fwSiteSelect" name="siteId"></select>
+              <select name="recordType">
+                <option value="THERMAL_SAFETY_INTERLOCK_TEST">Thermal Safety Interlock Test</option>
+                <option value="SIGNED_BMS_INVERTER_OTA">Signed BMS / Inverter OTA</option>
+              </select>
+              <input name="title" placeholder="Release or Interlock Test Title" required>
+              <input name="bmsContactorTripMs" type="number" value="780" placeholder="BMS Trip (ms <=2000)">
+              <button type="submit" class="btn btn-amber">Record OTA / Interlock</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>AHJ Commissioning Audits (BSAU1)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Assessor</th><th>HMA</th><th>E-Stop</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="auditsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Signed BMS/Inverter OTA &amp; Interlock Tests (BSFW1)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Title</th><th>Trip / Canary</th><th>Compliant</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="firmwareBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 5: Incidents, OEMs & Waivers -->
+      <section id="view-incidents" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Report Thermal Runaway / Grid Cyber Incident</h2>
+            <form id="createIncidentForm" class="form-grid">
+              <select id="incSiteSelect" name="siteId"></select>
+              <select name="incidentType">
+                <option value="THERMAL_RUNAWAY_OFFGAS">Thermal Runaway / Off-Gas (15m AHJ)</option>
+                <option value="INVERTER_EMS_CYBER_INTRUSION">Inverter / EMS Cyber Intrusion (1h ISO)</option>
+                <option value="EMERGENCY_DISCONNECT_FAILURE">Emergency Disconnect Failure (1h AHJ)</option>
+                <option value="GRID_RIDE_THROUGH_TRIP">IEEE 1547 Ride-Through Trip</option>
+              </select>
+              <input name="title" placeholder="Incident Summary" required>
+              <button type="submit" class="btn btn-danger">Start Regulatory Clock</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Request Alternative Engineering Control Waiver</h2>
+            <form id="createWaiverForm" class="form-grid">
+              <select id="waiverSiteSelect" name="siteId"></select>
+              <input name="controlCode" placeholder="Control Code (e.g. BESS-GRD-2)" required>
+              <input name="compensatingControl" placeholder="Compensating Safety Control" required>
+              <input name="durationDays" type="number" value="30" placeholder="Days (1-90)">
+              <button type="submit" class="btn btn-amber">Request Waiver</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active &amp; Closed BESS Incidents (BSIN1)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Type</th><th>AHJ Deadline</th><th>DOE/NIS2</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="incidentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>BESS OEM / EPC Vendors (BSVN1)</h2>
+            <form id="createVendorForm" class="form-grid">
+              <select id="vendorSiteSelect" name="siteId"></select>
+              <input name="name" placeholder="OEM / EPC Vendor Name" required>
+              <select name="category">
+                <option value="BESS_INVERTER_BMS_OEM">BESS Inverter / BMS OEM</option>
+                <option value="EPC_COMMISSIONING_INTEGRATOR">EPC Commissioning Integrator</option>
+                <option value="FIRE_SUPPRESSION_VENDOR">Fire Suppression &amp; Gas Vendor</option>
+              </select>
+              <button type="submit" class="btn btn-amber">Register Vendor</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="vendorsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Alternative Engineering Waivers (BSWA1)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Control</th><th>Compensating</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="waiversBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: AHJ Vault & External Portal -->
+      <section id="view-vault" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Store Encrypted UL 9540A / HMA Evidence (10-Yr AES-256-GCM)</h2>
+            <form id="createVaultForm" class="form-grid">
+              <select id="vaultSiteSelect" name="siteId"></select>
+              <input name="title" placeholder="Artifact Title" required>
+              <input name="artifactType" value="UL9540A_NFPA855_HMA_DOSSIER" placeholder="Artifact Type">
+              <textarea name="content" rows="3" placeholder="UL 9540A test telemetry, HMA findings or IEEE 1547 settings" required></textarea>
+              <button type="submit" class="btn btn-amber">Encrypt &amp; Store in Vault</button>
+            </form>
+            <div class="inline-actions">
+              <button id="rotateKekBtn" type="button" class="btn btn-ghost">Rotate Vault KEK</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Create Zero-Leakage AHJ / Utility Portal Invite</h2>
+            <form id="createInviteForm" class="form-grid">
+              <select id="inviteSiteSelect" name="siteId"></select>
+              <input name="partnerName" placeholder="Partner (e.g. Travis County Fire Marshal)" required>
+              <select name="partnerType">
+                <option value="AHJ_FIRE_MARSHAL">AHJ Fire Marshal</option>
+                <option value="UTILITY_INTERCONNECTION_ENGINEER">Utility Interconnection Engineer</option>
+                <option value="BESS_OEM_INSPECTOR">BESS OEM Inspector</option>
+              </select>
+              <input name="pin" type="password" placeholder="Access PIN (e.g. 855954)" required>
+              <button type="submit" class="btn btn-emerald">Issue Portal Invite</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Encrypted AHJ / UL 9540A Evidence Vault</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Type</th><th>Retention</th><th>Hold</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="vaultBody"></tbody>
+            </table>
+          </div>
+          <div id="vaultDecryptOutput" class="actor-badge">Click Decrypt on any active vault document to inspect authenticated plaintext and SHA-256 digest.</div>
+        </div>
+
+        <div class="card">
+          <h2>External AHJ / Utility Portal Invites</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Invite ID</th><th>Partner</th><th>Type</th><th>Site</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="invitesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Exports & Audit Chain -->
+      <section id="view-ops" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register SSRF-Guarded HMAC Webhook</h2>
+            <form id="createWebhookForm" class="form-grid">
+              <input name="name" placeholder="Webhook Name (e.g. SCADA SIEM Alerting)" required>
+              <input name="url" placeholder="https://siem.example.com/bessforge" required>
+              <button type="submit" class="btn btn-amber">Register Webhook</button>
+            </form>
+            <div class="inline-actions">
+              <button id="rotateJwksBtn" type="button" class="btn btn-ghost">Rotate Ed25519 JWKS Key</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Statutory Exports &amp; AHJ Dossier</h2>
+            <div class="export-grid">
+              <button type="button" class="btn btn-ghost export-btn" data-export="/api/exports/sites.csv">Sites CSV (BOM)</button>
+              <button type="button" class="btn btn-ghost export-btn" data-export="/api/exports/bess-units.csv">BESS Blocks CSV</button>
+              <button type="button" class="btn btn-ghost export-btn" data-export="/api/exports/firmware-interlocks.csv">OTA / Interlocks CSV</button>
+              <button type="button" class="btn btn-ghost export-btn" data-export="/api/exports/incidents.csv">Incidents CSV</button>
+              <button type="button" class="btn btn-amber export-btn" data-export="/api/exports/dossier.json">Dossier JSON</button>
+              <button type="button" class="btn btn-emerald export-btn" data-export="/api/exports/dossier.html">Printable A4 HTML</button>
+              <button type="button" class="btn btn-ghost export-btn" data-export="/api/openapi.json">OpenAPI 3.1 Spec</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Registered Webhooks (Redacted Secrets)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>URL</th><th>Hint</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="webhooksBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Recent Webhook Deliveries</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Event</th><th>Status</th><th>HTTP</th><th>Action</th></tr></thead>
+                <tbody id="deliveriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>SHA-256 Tamper-Evident Audit Chain</h2>
+            <span id="auditIntegrityPill" class="pill pill-ok">VERIFIED</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Summary</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

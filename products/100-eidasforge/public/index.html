@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eIDASForge — EU eIDAS 2.0 (EU 2024/1183) EUDI Wallet &amp; QTSP Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>eIDASForge — EU eIDAS 2.0 Command Studio</h1>
+      <small>Regulation (EU) 2024/1183 · EUDI Wallet Art. 5b/5f Registry · SD-JWT VC &amp; ISO 18013-5 mdoc · EU LOTL QTSP &amp; QES Studio</small>
+    </div>
+    <div class="controls">
+      <select id="apiKeySelect" aria-label="Select Role API Key">
+        <option value="eidas_adm_demo_001">ADMIN (ALL)</option>
+        <option value="eidas_dir_demo_001">EIDAS_TRUST_DIRECTOR (ALL)</option>
+        <option value="eidas_dpo_demo_001">PRIVACY_DPO_OFFICER (ALL)</option>
+        <option value="eidas_ops_demo_001">WALLET_VERIFIER_OPS (ALL)</option>
+        <option value="eidas_de_demo_001">DE_BSI_LIAISON (DE-Only)</option>
+        <option value="eidas_aud_demo_001">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+      <a href="/portal" class="secondary">External Portal</a>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Command Studio Views">
+    <button class="tab-btn active" data-tab="overview" type="button">1. Executive Posture</button>
+    <button class="tab-btn" data-tab="rps" type="button">2. Art. 5b Relying Parties</button>
+    <button class="tab-btn" data-tab="verifications" type="button">3. SD-JWT &amp; mdoc Verifier</button>
+    <button class="tab-btn" data-tab="qtsps" type="button">4. EU LOTL QTSPs &amp; QES</button>
+    <button class="tab-btn" data-tab="governance" type="button">5. Incidents, Waivers &amp; Freeze</button>
+    <button class="tab-btn" data-tab="vault" type="button">6. 7-Yr Vault &amp; Portal</button>
+    <button class="tab-btn" data-tab="audit" type="button">7. Webhooks, Exports &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Connected to eIDASForge EU eIDAS 2.0 Studio.</div>
+
+    <!-- VIEW 1: EXECUTIVE POSTURE -->
+    <section id="view-overview" class="view-panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>Relying-Party eIDAS 2.0 Gate Matrix</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>EUDI RP ID</th>
+              <th>Name</th>
+              <th>MS</th>
+              <th>Sector</th>
+              <th>Mandatory</th>
+              <th>Decision</th>
+              <th>Blockers</th>
+            </tr>
+          </thead>
+          <tbody id="overviewGatesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>24h Posture Radar &amp; Live Validator Check</h2>
+        <button id="runRadarBtn" class="primary" type="button">Run Posture Radar (EDPR1)</button>
+        <div id="radarOutput" class="output-box"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ART. 5B RELYING PARTIES -->
+    <section id="view-rps" class="view-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register Relying Party (Art. 5b / 5f)</h2>
+          <form id="rpForm">
+            <label for="rpName">Organization Name</label>
+            <input id="rpName" name="name" placeholder="EuroTel Mobile AG" required>
+            <label for="rpEudiId">EUDI RP ID (EU.RP.&lt;MS&gt;.&lt;CODE&gt;)</label>
+            <input id="rpEudiId" name="eudiRpId" placeholder="EU.RP.DE.EUROTEL09" required>
+            <label for="rpLei">ISO 17442 LEI</label>
+            <input id="rpLei" name="lei" placeholder="20-char LEI" required>
+            <label for="rpMs">Member State</label>
+            <input id="rpMs" name="memberState" value="DE" required>
+            <label for="rpSector">Art. 5f Sector</label>
+            <select id="rpSector" name="sector">
+              <option value="BANKING_FINANCE">BANKING_FINANCE</option>
+              <option value="VLOP_DSA">VLOP_DSA</option>
+              <option value="HEALTHCARE">HEALTHCARE</option>
+              <option value="TELECOM">TELECOM</option>
+              <option value="TRANSPORT">TRANSPORT</option>
+              <option value="ENERGY">ENERGY</option>
+              <option value="PUBLIC_SERVICE">PUBLIC_SERVICE</option>
+              <option value="PRIVATE_VOLUNTARY">PRIVATE_VOLUNTARY</option>
+            </select>
+            <label for="rpPurpose">Art. 5b Purpose</label>
+            <select id="rpPurpose" name="purpose">
+              <option value="PSD2_SCA_LOGIN">PSD2_SCA_LOGIN</option>
+              <option value="AGE_VERIFICATION">AGE_VERIFICATION</option>
+              <option value="VLOP_PSEUDONYM_LOGIN">VLOP_PSEUDONYM_LOGIN</option>
+              <option value="CROSS_BORDER_KYC_AML">CROSS_BORDER_KYC_AML</option>
+              <option value="HEALTHCARE_EHIC">HEALTHCARE_EHIC</option>
+              <option value="DRIVING_RENTAL">DRIVING_RENTAL</option>
+              <option value="CORPORATE_KYB_REPRESENTATION">CORPORATE_KYB_REPRESENTATION</option>
+              <option value="QES_REMOTE_SIGNING">QES_REMOTE_SIGNING</option>
+            </select>
+            <label for="rpAttrs">Requested Attributes (comma-separated)</label>
+            <input id="rpAttrs" name="requestedAttributes" value="family_name,given_name,iban,pseudonym_id" required>
+            <label for="rpUnlink">Unlinkability Mode (Art. 5a(16))</label>
+            <select id="rpUnlink" name="unlinkabilityMode">
+              <option value="EPHEMERAL_PAIRWISE">EPHEMERAL_PAIRWISE</option>
+              <option value="SINGLE_USE_BATCH">SINGLE_USE_BATCH</option>
+              <option value="ZKP_PREDICATE">ZKP_PREDICATE</option>
+            </select>
+            <button type="submit" class="primary">Register Relying Party</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Art. 5b Purpose-Bound Minimization Linter</h2>
+          <form id="lintForm">
+            <label for="lintPurpose">Purpose</label>
+            <input id="lintPurpose" value="AGE_VERIFICATION">
+            <label for="lintAttrs">Requested Attributes (comma-separated)</label>
+            <input id="lintAttrs" value="age_over_18,pseudonym_id">
+            <label for="lintSector">Sector</label>
+            <input id="lintSector" value="VLOP_DSA">
+            <button type="submit" class="secondary">Run Art. 5b Linter</button>
+          </form>
+          <div id="lintOutput" class="output-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Registered Relying Parties</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>EUDI RP ID</th>
+              <th>Name</th>
+              <th>MS</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th>Gate</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rpsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SD-JWT VC & MDOC VERIFIER -->
+    <section id="view-verifications" class="view-panel">
+      <div class="card">
+        <h2>Verify EUDI Wallet Presentation (SD-JWT VC / ISO 18013-5 mdoc)</h2>
+        <form id="verifyForm">
+          <label for="verRpId">Target Relying Party ID</label>
+          <input id="verRpId" value="rp_de_nordbank" required>
+          <label for="verFormat">Presentation Format</label>
+          <select id="verFormat">
+            <option value="SD_JWT_VC">SD_JWT_VC</option>
+            <option value="ISO_18013_5_MDOC">ISO_18013_5_MDOC</option>
+          </select>
+          <label for="verPayload">Compact SD-JWT VC String (or JSON mdoc)</label>
+          <textarea id="verPayload" placeholder="eyJ...~disc1~..."></textarea>
+          <button type="submit" class="primary">Verify Presentation &amp; Issue EDVP1</button>
+        </form>
+        <div id="verifyOutput" class="output-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Verification Receipt Ledger (Zero Raw PII)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>RP</th>
+              <th>Format</th>
+              <th>Valid</th>
+              <th>LoA</th>
+              <th>Disclosed Claims</th>
+              <th>Holder Binding</th>
+              <th>Verified At</th>
+            </tr>
+          </thead>
+          <tbody id="verificationsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: EU LOTL QTSPS & QES STUDIO -->
+    <section id="view-qtsps" class="view-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register EU LOTL QTSP</h2>
+          <form id="qtspForm">
+            <label for="qtspName">QTSP Name</label>
+            <input id="qtspName" placeholder="AlpenTrust QTSP GmbH" required>
+            <label for="qtspLei">ISO 17442 LEI</label>
+            <input id="qtspLei" placeholder="20-char LEI" required>
+            <label for="qtspMs">Member State</label>
+            <input id="qtspMs" value="DE" required>
+            <label for="qtspService">ETSI Service Type</label>
+            <select id="qtspService">
+              <option value="QCertForESig">QCertForESig</option>
+              <option value="QCertForESeal">QCertForESeal</option>
+              <option value="QEAA_ISSUER">QEAA_ISSUER</option>
+              <option value="QTimestamp">QTimestamp</option>
+              <option value="QERDS">QERDS</option>
+              <option value="QWAC">QWAC</option>
+            </select>
+            <button type="submit" class="primary">Register QTSP</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Validate QES / QSeal / QTimestamp (Art. 25 / 32)</h2>
+          <form id="qesForm">
+            <label for="qesRpId">Relying Party ID</label>
+            <input id="qesRpId" value="rp_de_nordbank">
+            <label for="qesQtspId">EU LOTL QTSP ID</label>
+            <input id="qesQtspId" value="qtsp_de_bundestrust" required>
+            <label for="qesDocName">Document Name</label>
+            <input id="qesDocName" value="MSA-2026.pdf" required>
+            <label for="qesSha">Document SHA-256 (64 hex chars)</label>
+            <input id="qesSha" required>
+            <label for="qesFormat">AdES Format</label>
+            <select id="qesFormat">
+              <option value="PAdES">PAdES</option>
+              <option value="XAdES">XAdES</option>
+              <option value="CAdES">CAdES</option>
+              <option value="JAdES">JAdES</option>
+              <option value="QTimestamp">QTimestamp</option>
+            </select>
+            <label for="qesLevel">Qualified Level</label>
+            <select id="qesLevel">
+              <option value="QES">QES</option>
+              <option value="QSEAL">QSEAL</option>
+              <option value="QTIMESTAMP">QTIMESTAMP</option>
+            </select>
+            <button type="submit" class="primary">Validate Qualified Signature (EDQS1)</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>EU LOTL QTSP Registry</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>MS</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>CAB Expiry</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="qtspsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>QES / QSeal Validation Reports (EDQS1)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Document</th>
+              <th>Format</th>
+              <th>Level</th>
+              <th>ETSI Status</th>
+              <th>Legal Equivalence</th>
+            </tr>
+          </thead>
+          <tbody id="qesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 5: INCIDENTS, WAIVERS & FREEZE -->
+    <section id="view-governance" class="view-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Report Art. 19a / 5c 24h Security Incident</h2>
+          <form id="incidentForm">
+            <label for="incRpId">Relying Party ID</label>
+            <input id="incRpId" value="rp_de_nordbank">
+            <label for="incMs">Member State</label>
+            <input id="incMs" value="DE" required>
+            <label for="incTitle">Incident Title</label>
+            <input id="incTitle" placeholder="Wallet revocation list sync delay" required>
+            <label for="incSeverity">Severity</label>
+            <select id="incSeverity">
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+            <button type="submit" class="primary">Log Incident &amp; Start 24h Clock</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Request Time-Boxed Waiver &amp; Supervisory Freeze</h2>
+          <form id="waiverForm">
+            <label for="wavRpId">Relying Party ID</label>
+            <input id="wavRpId" value="rp_de_nordbank" required>
+            <label for="wavType">Waiver Type</label>
+            <select id="wavType">
+              <option value="MDOC_DUAL_FORMAT_MIGRATION_WINDOW">MDOC_DUAL_FORMAT_MIGRATION_WINDOW</option>
+              <option value="LEGACY_EIDAS1_LOA_BRIDGE">LEGACY_EIDAS1_LOA_BRIDGE</option>
+              <option value="CAB_AUDIT_RENEWAL_GRACE_30D">CAB_AUDIT_RENEWAL_GRACE_30D</option>
+              <option value="QWAC_CERT_ROTATION_WINDOW">QWAC_CERT_ROTATION_WINDOW</option>
+            </select>
+            <label for="wavJust">Justification</label>
+            <input id="wavJust" value="Controlled dual-format transition window">
+            <button type="submit" class="secondary">Request Waiver</button>
+          </form>
+          <hr>
+          <button id="toggleFreezeBtn" class="danger" type="button">Toggle Supervisory Freeze</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Art. 19a / 5c Incidents</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>MS</th><th>Title</th><th>Severity</th><th>24h SLA</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="incidentsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Time-Boxed Waivers</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>RP</th><th>Type</th><th>Status</th><th>Expires</th><th>Action</th></tr>
+          </thead>
+          <tbody id="waiversTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 6: 7-YR VAULT & EXTERNAL PORTAL -->
+    <section id="view-vault" class="view-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Store 7-Year AES-256-GCM Evidence Document</h2>
+          <form id="vaultForm">
+            <label for="vltRpId">Relying Party ID</label>
+            <input id="vltRpId" value="rp_de_nordbank" required>
+            <label for="vltTitle">Document Title</label>
+            <input id="vltTitle" placeholder="CAB Conformity Report 2026" required>
+            <label for="vltType">Document Type</label>
+            <input id="vltType" value="CAB_CONFORMITY_REPORT" required>
+            <label for="vltContent">Confidential Payload</label>
+            <textarea id="vltContent" required></textarea>
+            <button type="submit" class="primary">Encrypt &amp; Store (AES-256-GCM)</button>
+            <button id="rotateKekBtn" type="button" class="secondary">Rotate Vault KEK</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Issue Zero-Leakage External Portal Invite</h2>
+          <form id="portalInviteForm">
+            <label for="piRpId">Scoped Relying Party ID</label>
+            <input id="piRpId" value="rp_de_nordbank" required>
+            <label for="piRole">External Portal Role</label>
+            <select id="piRole">
+              <option value="SUPERVISORY_BODY">SUPERVISORY_BODY</option>
+              <option value="QTSP_CONFORMITY_CAB">QTSP_CONFORMITY_CAB</option>
+              <option value="RELYING_PARTY_PARTNER">RELYING_PARTY_PARTNER</option>
+            </select>
+            <label for="piName">Recipient Name</label>
+            <input id="piName" value="National eIDAS Supervisory Inspector" required>
+            <label for="piPin">Access PIN (min 6 chars)</label>
+            <input id="piPin" value="EIDAS2026!" required>
+            <button type="submit" class="primary">Create Salted-Scrypt Invite</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Encrypted Vault Documents</h2>
+        <table>
+          <thead><tr><th>ID</th><th>RP</th><th>MS</th><th>Title</th><th>KEK</th><th>Hold</th><th>Status</th></tr></thead>
+          <tbody id="vaultTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>External Portal Invites</h2>
+        <table>
+          <thead><tr><th>Invite ID</th><th>RP</th><th>Role</th><th>Recipient</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="portalInvitesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 7: WEBHOOKS, EXPORTS & AUDIT -->
+    <section id="view-audit" class="view-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register Signed HMAC Webhook</h2>
+          <form id="webhookForm">
+            <label for="whName">Endpoint Name</label>
+            <input id="whName" value="SIEM eIDAS Alert Sink" required>
+            <label for="whUrl">HTTPS Webhook URL (SSRF-Guarded)</label>
+            <input id="whUrl" placeholder="https://siem.example.eu/eidas-hooks" required>
+            <button type="submit" class="primary">Register Webhook</button>
+          </form>
+          <div id="webhooksList" class="output-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>Regulatory Exports &amp; Ed25519 JWKS Rotation</h2>
+          <div class="controls">
+            <button id="expRpsCsvBtn" class="secondary" type="button">RPs CSV</button>
+            <button id="expVerifsCsvBtn" class="secondary" type="button">Verifications CSV</button>
+            <button id="expQtspsCsvBtn" class="secondary" type="button">QTSPs CSV</button>
+            <button id="expQesCsvBtn" class="secondary" type="button">QES CSV</button>
+            <button id="expAuditCsvBtn" class="secondary" type="button">Audit CSV</button>
+            <button id="expRegistryJsonBtn" class="secondary" type="button">Art. 5b Registry JSON</button>
+            <button id="expLotlJsonBtn" class="secondary" type="button">ETSI LOTL JSON</button>
+            <button id="expDossierHtmlBtn" class="secondary" type="button">A4 Supervisory Dossier</button>
+            <button id="expForensicBtn" class="secondary" type="button">Forensic Bundle</button>
+            <button id="rotateKeysBtn" class="primary" type="button">Rotate Ed25519 Signing Key</button>
+          </div>
+          <div id="exportPreview" class="output-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+        <div id="auditChainSummary" class="status-banner"></div>
+        <table>
+          <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Role</th><th>Hash (prefix)</th></tr></thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

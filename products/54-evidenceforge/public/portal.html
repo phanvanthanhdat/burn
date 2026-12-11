@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvidenceForge — External Auditor PBC Room</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="topbar-title" id="portal-title">External Auditor PBC Room</h1>
+        <div class="topbar-meta" id="portal-sub">Zero-Leakage Scoped Evidence &amp; Cryptographic Verification Portal</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge badge-info" id="portal-slug-badge">PORTAL</span>
+      </div>
+    </header>
+
+    <div id="portal-banner" class="status-banner"></div>
+
+    <section class="panel" id="unlock-panel">
+      <h2 class="panel-title">Unlock Auditor PBC Room</h2>
+      <form id="portal-unlock-form" class="form-grid">
+        <div class="field">
+          <label for="portal-pin-input">Access PIN</label>
+          <input id="portal-pin-input" type="password" required placeholder="Enter PIN (demo: 4920)">
+        </div>
+        <div class="field">
+          <label>Authenticate</label>
+          <button type="submit" class="btn btn-primary">Unlock Room</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="hidden" id="portal-content">
+      <div class="kpi-grid" id="portal-kpis"></div>
+
+      <div class="panel">
+        <h2 class="panel-title">In-Scope Controls &amp; Continuous Test Status</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Control</th><th>Severity</th><th>Status</th><th>Last Tested</th><th>Rule SHA-256</th></tr>
+            </thead>
+            <tbody id="portal-controls-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Auditor PBC Requests &amp; Sign-Off</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>PBC</th><th>Request</th><th>Status</th><th>Bundle SHA-256</th><th>EFPB1 Cert</th><th>Review</th></tr>
+            </thead>
+            <tbody id="portal-pbc-body"></tbody>
+          </table>
+        </div>
+
+        <form id="portal-new-pbc-form" class="form-grid">
+          <div class="field">
+            <label for="portal-pbc-title">New PBC Request Title</label>
+            <input id="portal-pbc-title" required placeholder="Provide sample of Q4 onboarding tickets">
+          </div>
+          <div class="field">
+            <label for="portal-pbc-desc">Instructions</label>
+            <input id="portal-pbc-desc" placeholder="Include manager approval timestamps">
+          </div>
+          <div class="field">
+            <label>Submit Request</label>
+            <button type="submit" class="btn btn-primary">Submit PBC Request</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Signed Control Test Proofs (EFCT1) &amp; Shareable Artifacts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Run ID</th><th>Control</th><th>Status</th><th>Snapshot SHA-256</th><th>EFCT1 Cert</th></tr>
+            </thead>
+            <tbody id="portal-runs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

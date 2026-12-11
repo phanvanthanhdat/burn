@@ -1,0 +1,33 @@
+{
+  "name": "pciforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted PCI-DSS v4.0.1 (March 2025 Mandates) ROC/SAQ Studio, Req. 6.4.3/11.6.1 Payment-Page Script Integrity & E-Skimming Guard, Quarterly ASV Scan & 90-Day Pentest Ledger, Req. 12.3.1 Targeted Risk Analysis & Zero-Leakage QSA / Acquiring-Bank Portal",
+  "main": "src/server.js",
+  "bin": {
+    "pciforge": "./bin/pciforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/pciforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "pci-dss",
+    "pci-dss-4.0.1",
+    "roc",
+    "saq",
+    "aoc",
+    "asv",
+    "req-6-4-3",
+    "req-11-6-1",
+    "e-skimming",
+    "magecart",
+    "tra",
+    "qsa",
+    "payment-security",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "lngsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted LNG Liquefaction, FSRU Regasification & Cryogenic Marine Terminal OT Cybersecurity, PHMSA 49 CFR Part 193, USCG 33 CFR Part 127, NFPA 59A, SIGTTO SSL & Tank-Rollover Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "lngsecforge": "./bin/lngsecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/lngsecforge.test.js",
+    "cli": "node bin/lngsecforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "lng",
+    "liquefaction",
+    "fsru",
+    "cryogenic",
+    "phmsa-193",
+    "uscg-127",
+    "nfpa-59a",
+    "en-1473",
+    "sigtto",
+    "ship-shore-link",
+    "tank-rollover",
+    "eu-nis2",
+    "eu-methane-regulation",
+    "iec-62443",
+    "iec-61511",
+    "safety-plc",
+    "ot-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

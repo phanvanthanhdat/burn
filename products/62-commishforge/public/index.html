@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CommishForge — B2B Sales Commission &amp; ASC 606 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">CF</span>
+      <div>
+        <h1>CommishForge</h1>
+        <p class="brand-sub">Self-Hosted B2B Sales Commissions, Accelerators, Clawbacks &amp; ASC 606 Studio</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="Bearer API Key (cm_adm_...)">
+      <input id="periodInput" type="text" value="2026-12" aria-label="Commission Period">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Quota &amp; Overview</button>
+      <button class="nav-btn" data-view="plans" type="button">2. Comp Plans &amp; Linter</button>
+      <button class="nav-btn" data-view="deals" type="button">3. Deals &amp; What-If</button>
+      <button class="nav-btn" data-view="payroll" type="button">4. Payroll &amp; Clawbacks</button>
+      <button class="nav-btn" data-view="asc606" type="button">5. ASC 606 &amp; Ledger</button>
+      <button class="nav-btn" data-view="governance" type="button">6. Disputes &amp; Vault</button>
+      <button class="nav-btn" data-view="integrations" type="button">7. Portals, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="status-banner">Enter an API key and click Connect to load live commission state.</div>
+
+      <section id="view-overview" class="view-panel active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Rep Quota Attainment Leaderboard</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rep</th>
+                <th>Role</th>
+                <th>Plan</th>
+                <th>Quota</th>
+                <th>Credited ACV</th>
+                <th>Attainment</th>
+                <th>Earned Comm</th>
+                <th>Plan Ack</th>
+              </tr>
+            </thead>
+            <tbody id="attainmentBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-plans" class="view-panel">
+        <div class="card">
+          <h2>Create Compensation Plan (Zero-Eval Linter Guarded)</h2>
+          <form id="createPlanForm">
+            <div class="form-grid">
+              <label>Plan Name<input name="name" required placeholder="Enterprise AE Plan"></label>
+              <label>Plan Code<input name="code" required placeholder="ENT-2026-V2"></label>
+              <label>Model
+                <select name="model">
+                  <option value="marginal_tiered">Marginal Tiered Accelerator</option>
+                  <option value="cliff_retroactive">Cliff Retroactive Accelerator</option>
+                  <option value="flat_rate">Flat Rate</option>
+                </select>
+              </label>
+              <label>Base Rate (bps)<input name="baseRateBps" type="number" value="1000"></label>
+              <label>Accelerator Rate (bps)<input name="accelRateBps" type="number" value="1500"></label>
+              <label>Clawback Days<input name="clawbackWindowDays" type="number" value="90"></label>
+            </div>
+            <button class="btn" type="submit">Lint &amp; Publish Plan</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Active Compensation Plans</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>Model</th><th>Clawback</th><th>ASC 606 Months</th><th>SHA-256</th></tr>
+            </thead>
+            <tbody id="plansBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-deals" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ingest Closed-Won Deal</h2>
+            <form id="ingestDealForm">
+              <div class="form-grid">
+                <label>Customer<input name="customerName" required placeholder="Acme Global Corp"></label>
+                <label>ACV (cents)<input name="acvCents" type="number" required value="5000000"></label>
+                <label>Term (months)<input name="termMonths" type="number" value="24"></label>
+                <label>Primary Rep<select id="dealRepSelect" name="repId"></select></label>
+              </div>
+              <button class="btn" type="submit">Book Deal &amp; Calculate</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>What-If Commission Simulator</h2>
+            <form id="simulateDealForm">
+              <div class="form-grid">
+                <label>Rep<select id="simRepSelect" name="repId"></select></label>
+                <label>Hypothetical ACV (cents)<input name="acvCents" type="number" value="7500000"></label>
+                <label>Term (months)<input name="termMonths" type="number" value="24"></label>
+              </div>
+              <button class="btn-secondary" type="submit">Run What-If Simulation</button>
+            </form>
+            <pre id="simOutput" class="code-output">Run a simulation to inspect bracket-by-bracket payout trace.</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Booked Deals &amp; Split Allocations</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Deal ID</th><th>Period</th><th>Customer</th><th>ACV</th><th>Term</th><th>Total Comm</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dealsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-payroll" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Generate Period Payroll Run</h2>
+            <form id="generatePayrollForm">
+              <div class="form-grid">
+                <label>Period (YYYY-MM)<input name="period" value="2026-12" required></label>
+              </div>
+              <button class="btn" type="submit">Generate Statements &amp; CMST1 Certs</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Record Churn / Refund Clawback</h2>
+            <form id="clawbackForm">
+              <div class="form-grid">
+                <label>Deal ID<input name="dealId" required placeholder="deal_..."></label>
+                <label>Refund Ratio (bps)<input name="refundRatioBps" type="number" value="10000"></label>
+                <label>Reason<input name="reason" value="Customer churned within 90-day clawback window"></label>
+              </div>
+              <button class="btn-secondary" type="submit">Apply Clawback &amp; Reverse ASC 606</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Payroll Runs &amp; Dual-Control CFO Lock</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Run ID</th><th>Period</th><th>Status</th><th>Prepared By</th><th>Approved By</th><th>Net Payout</th><th>Action</th></tr>
+            </thead>
+            <tbody id="payrollBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-asc606" class="view-panel">
+        <div class="card">
+          <h2>ASC 606 Monthly Commission Amortization</h2>
+          <form id="amortizeForm">
+            <div class="form-grid">
+              <label>Amortize Period (YYYY-MM)<input name="period" value="2026-12" required></label>
+            </div>
+            <button class="btn" type="submit">Post Monthly ASC 606 Journal Entry</button>
+          </form>
+          <pre id="trialBalanceOutput" class="code-output">Trial balance summary will appear here.</pre>
+        </div>
+        <div class="card">
+          <h2>Capitalized Commission Schedules</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Schedule ID</th><th>Customer</th><th>Origin</th><th>Months</th><th>Capitalized</th><th>Amortized</th><th>Unamortized</th><th>Status</th></tr>
+            </thead>
+            <tbody id="asc606Body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Payroll Readiness Gate &amp; Compliance Radar</h2>
+            <div class="auth-bar">
+              <button id="evalGateBtn" class="btn" type="button">Evaluate Payroll Gate</button>
+              <button id="sweepRadarBtn" class="btn-secondary" type="button">Run Compliance Radar Sweep</button>
+            </div>
+            <pre id="gateOutput" class="code-output">Click Evaluate Payroll Gate or Run Sweep.</pre>
+          </div>
+          <div class="card">
+            <h2>Encrypted Comp-Plan Vault (AES-256-GCM AAD)</h2>
+            <form id="vaultStoreForm">
+              <div class="form-grid">
+                <label>Title<input name="title" required placeholder="Q4 Plan Addendum"></label>
+                <label>Content<input name="content" required placeholder="Signed addendum terms..."></label>
+              </div>
+              <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>KEK</th><th>Legal Hold</th></tr></thead>
+              <tbody id="vaultBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Commission Disputes</h2>
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Rep</th><th>Period</th><th>Severity</th><th>Status</th><th>Adjustment</th></tr></thead>
+            <tbody id="disputesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-integrations" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Zero-Leakage Rep Portals</h2>
+            <table class="data-table">
+              <thead><tr><th>Slug</th><th>Rep</th><th>Email</th><th>Status</th></tr></thead>
+              <tbody id="portalsBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Exports &amp; Tamper-Evident Audit Chain</h2>
+            <div class="auth-bar">
+              <button id="downloadPayrollCsvBtn" class="btn-secondary" type="button">Payroll CSV (BOM)</button>
+              <button id="downloadAsc606CsvBtn" class="btn-secondary" type="button">ASC 606 CSV (BOM)</button>
+              <button id="downloadAuditPackBtn" class="btn" type="button">Executive A4 Audit Pack</button>
+            </div>
+            <pre id="auditOutput" class="code-output">Audit verification status will load on connect.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaxForge — Zero-Leakage External CPA Filing Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="card">
+      <h1 class="brand-title">TaxForge External CPA Filing Portal</h1>
+      <p class="brand-sub">Zero-Leakage Salted-Scrypt PIN Access (TXCP1) • Nexus Exposure • Dual-Control Returns • A4 CPA Audit Dossier</p>
+    </header>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate with CPA Portal PIN</h2>
+      <p>Demo seeded CPA PIN: <strong>692026</strong></p>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Invite ID (Optional)<input id="portalInviteId" name="inviteId" placeholder="Leave blank for PIN match"></label>
+          <label>6-Digit CPA PIN<input id="portalPin" name="pin" type="password" value="692026" required></label>
+        </div>
+        <button class="btn" type="submit">Unlock CPA Portal</button>
+      </form>
+      <div id="portalError" class="status-banner hidden"></div>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <div class="btn-row">
+          <strong id="portalFirmBanner"></strong>
+          <button id="portalOpenPackBtn" class="btn" type="button">View Printable A4 Audit Pack</button>
+          <button id="portalLogoutBtn" class="btn btn-danger" type="button">Revoke Session (Logout)</button>
+        </div>
+      </div>
+
+      <div id="portalKpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <h3>Economic Nexus &amp; Exposure Summary</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Code</th><th>Jurisdiction</th><th>Status</th><th>Gross Sales</th><th>Progress</th><th>Exposure</th></tr>
+          </thead>
+          <tbody id="portalNexusBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Tax Returns &amp; Ed25519 Filing Certificates (TXFL1)</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Return ID</th><th>Jurisdiction</th><th>Period</th><th>Status</th><th>Tax Collected</th><th>Variance</th><th>Cert ID</th></tr>
+          </thead>
+          <tbody id="portalReturnsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

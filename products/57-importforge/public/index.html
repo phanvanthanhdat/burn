@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ImportForge — Customer CSV/JSON Data Importer Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        ImportForge
+        <span class="brand-sub">Customer Data Onboarding Studio</span>
+      </div>
+      <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Radar</button>
+      <button type="button" class="nav-btn" data-view="blueprints">2. Blueprints &amp; Linter</button>
+      <button type="button" class="nav-btn" data-view="sessions">3. Upload &amp; Fuzzy Mapper</button>
+      <button type="button" class="nav-btn" data-view="quarantine">4. Quarantine Repair</button>
+      <button type="button" class="nav-btn" data-view="commits">5. Commits &amp; Rollbacks</button>
+      <button type="button" class="nav-btn" data-view="governance">6. Waivers &amp; PII Vault</button>
+      <button type="button" class="nav-btn" data-view="security">7. Portals, Keys &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="view-title">Overview &amp; Reliability Radar</h1>
+        </div>
+        <div class="auth-bar">
+          <input id="api-key-input" class="input" type="password" placeholder="Paste API Key (if_adm_...)" />
+          <button id="connect-btn" type="button" class="btn">Connect</button>
+          <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <section id="view-overview" class="view-section">
+        <div id="overview-kpis" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Workspace Controls &amp; Exports</h2>
+          <div class="row-actions">
+            <button id="btn-radar-sweep" type="button" class="btn">Run Radar Sweep &amp; Certify IFPS1</button>
+            <button id="btn-toggle-freeze" type="button" class="btn btn-danger">Toggle Workspace Freeze</button>
+            <button id="btn-export-sessions" type="button" class="btn btn-secondary">Download Sessions CSV</button>
+            <button id="btn-export-commits" type="button" class="btn btn-secondary">Download Commits CSV</button>
+            <button id="btn-open-pack" type="button" class="btn btn-secondary">Open A4 Governance Pack</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Recent Certified Commits</h2>
+          <table class="table">
+            <thead>
+              <tr><th>Commit ID</th><th>Blueprint</th><th>Customer</th><th>Status</th><th>Committed</th><th>Quarantined</th></tr>
+            </thead>
+            <tbody id="overview-commits-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-blueprints" class="view-section hidden">
+        <div class="card">
+          <h2>Import Blueprints</h2>
+          <table class="table">
+            <thead>
+              <tr><th>Key</th><th>Name</th><th>Domain</th><th>Version</th><th>Columns</th><th>Max Err %</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="blueprints-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Register or Lint Blueprint (JSON)</h2>
+          <textarea id="bp-json-input" class="textarea" placeholder='{"blueprintKey":"partners","name":"Partner Roster","domain":"crm","columns":[{"key":"email","label":"Email","type":"email","required":true,"unique":true}]}'></textarea>
+          <div class="row-actions">
+            <button id="btn-lint-bp" type="button" class="btn btn-secondary">Static Lint Blueprint</button>
+            <button id="btn-create-bp" type="button" class="btn">Create Blueprint</button>
+          </div>
+          <pre id="bp-result-box" class="code-block hidden"></pre>
+        </div>
+      </section>
+
+      <section id="view-sessions" class="view-section hidden">
+        <div class="card">
+          <h2>Upload Customer CSV / JSON &amp; Fuzzy Auto-Map</h2>
+          <div class="form-grid">
+            <select id="upload-blueprint-select" class="select"></select>
+            <input id="upload-customer-id" class="input" type="text" placeholder="Customer ID (e.g. cust_acme_corp)" />
+            <input id="upload-customer-name" class="input" type="text" placeholder="Customer Name (e.g. Acme Corp)" />
+            <input id="upload-filename" class="input" type="text" placeholder="Filename (e.g. contacts.csv)" />
+          </div>
+          <textarea id="upload-content" class="textarea" placeholder="Paste CSV or JSON rows here..."></textarea>
+          <div class="row-actions">
+            <button id="btn-preview-map" type="button" class="btn btn-secondary">Preview Fuzzy Auto-Map</button>
+            <button id="btn-create-session" type="button" class="btn">Create &amp; Validate Session</button>
+          </div>
+          <pre id="mapper-preview-box" class="code-block hidden"></pre>
+        </div>
+        <div class="card">
+          <h2>Import Sessions</h2>
+          <table class="table">
+            <thead>
+              <tr><th>Session ID</th><th>Blueprint</th><th>Customer</th><th>Status</th><th>Valid / Total</th><th>Quarantined</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="sessions-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-quarantine" class="view-section hidden">
+        <div class="card">
+          <h2>Quarantine Row Repair Studio</h2>
+          <div class="form-grid">
+            <select id="quarantine-session-select" class="select"></select>
+            <button id="btn-load-quarantine" type="button" class="btn">Load Quarantined Rows</button>
+            <button id="btn-download-quarantine" type="button" class="btn btn-secondary">Export Quarantine CSV</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Row #</th><th>Raw Data</th><th>Validation Errors</th><th>Patch JSON</th><th>Action</th></tr>
+            </thead>
+            <tbody id="quarantine-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-commits" class="view-section hidden">
+        <div class="card">
+          <h2>Certified Commits &amp; 1-Click Atomic Rollback Ledger</h2>
+          <table class="table">
+            <thead>
+              <tr><th>Commit ID</th><th>Blueprint</th><th>Customer</th><th>Status</th><th>Rows</th><th>Certificate</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="commits-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-section hidden">
+        <div class="card">
+          <h2>Dual-Control SoD Governance Waivers (IFWA1)</h2>
+          <div class="form-grid">
+            <input id="waiver-session-id" class="input" type="text" placeholder="Session ID (imp_...)" />
+            <input id="waiver-reason" class="input" type="text" placeholder="Business justification" />
+            <button id="btn-request-waiver" type="button" class="btn">Request Waiver</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Waiver ID</th><th>Session</th><th>Requested By</th><th>Status</th><th>Expires</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="waivers-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>AES-256-GCM Staging PII Vault</h2>
+          <div class="row-actions">
+            <button id="btn-rotate-kek" type="button" class="btn">Rotate Vault KEK (Zero-Downtime)</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Artifact ID</th><th>Blueprint</th><th>Category</th><th>KEK</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vault-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-security" class="view-section hidden">
+        <div class="card">
+          <h2>Customer Import Portals (PIN-Gated Zero-Leakage)</h2>
+          <div class="form-grid">
+            <input id="portal-slug-input" class="input" type="text" placeholder="Slug (e.g. globex-import)" />
+            <input id="portal-customer-input" class="input" type="text" placeholder="Customer Name" />
+            <input id="portal-pin-input" class="input" type="text" placeholder="Access PIN (4+ chars)" />
+            <input id="portal-bps-input" class="input" type="text" placeholder="Blueprints CSV (crm_contacts)" />
+            <button id="btn-create-portal" type="button" class="btn">Create Portal</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Slug</th><th>Customer</th><th>Allowed Blueprints</th><th>Link</th></tr>
+            </thead>
+            <tbody id="portals-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Outbound Webhooks (SSRF-Hardened HMAC)</h2>
+          <div class="form-grid">
+            <input id="webhook-name-input" class="input" type="text" placeholder="Webhook Name" />
+            <input id="webhook-url-input" class="input" type="text" placeholder="https://api.example.com/importforge-hook" />
+            <button id="btn-register-webhook" type="button" class="btn">Register Webhook</button>
+            <button id="btn-rotate-signing" type="button" class="btn btn-secondary">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>URL</th><th>Events</th><th>Secret Hint</th></tr>
+            </thead>
+            <tbody id="webhooks-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="audit-integrity-summary"></div>
+          <table class="table">
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Timestamp</th></tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

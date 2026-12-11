@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignVault — Zero-Leakage Electronic Signing Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <!-- Top Chrome -->
+    <header class="portal-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SignVault Signer Portal</div>
+          <div class="brand-subtitle" id="portalHeaderSubtitle">Zero-Leakage Cryptographic Document Execution</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="portalEnvelopeStatusBadge"></span>
+        <button id="portalDownloadCertBtn" class="btn btn-sm" type="button" style="display:none;">Download Ed25519 Certificate JSON</button>
+        <button id="portalOpenExecutedBtn" class="btn btn-emerald btn-sm" type="button" style="display:none;">Open Executed A4 Contract</button>
+      </div>
+    </header>
+
+    <main class="portal-container">
+      <!-- State 1: Token Input / Missing Token -->
+      <section id="portalTokenEntrySection" class="card portal-lock-card" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Enter Signer Portal Token</h1>
+            <p class="card-desc">Open your magic link URL or paste your HMAC-signed signer token below to access your document.</p>
+          </div>
+        </div>
+        <form id="portalTokenForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-field">
+            <label class="form-label" for="manualPortalTokenInput">Portal Token</label>
+            <textarea id="manualPortalTokenInput" class="textarea code-area" style="min-height:84px;" required placeholder="eyJ2IjoxLCJ0eXAiOiJzdl9zaWduZXJfcG9ydGFsIi..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Load Signing Session</button>
+        </form>
+      </section>
+
+      <!-- State 2: Error / Revoked / Expired Banner -->
+      <section id="portalErrorSection" class="card portal-lock-card" style="display:none;">
+        <div class="banner banner-rose" style="margin-bottom:14px;">
+          <div>
+            <strong style="font-size:15px;" id="portalErrorTitle">Unable to Access Signing Session</strong>
+            <div style="font-size:13px; margin-top:4px;" id="portalErrorMessage">Your link may have expired or been revoked.</div>
+          </div>
+        </div>
+        <button id="portalRetryTokenBtn" class="btn btn-sm" type="button">Enter Another Token</button>
+      </section>
+
+      <!-- State 3: Salted Scrypt PIN 2FA Lock Gate -->
+      <section id="portalPinLockSection" class="card portal-lock-card" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Signer Access Code Required</h1>
+            <p class="card-desc" id="portalPinLockDesc">This agreement is protected by a sender-configured PIN. Enter your access code to decrypt and view the contract.</p>
+          </div>
+        </div>
+        <form id="portalUnlockForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-field">
+            <label class="form-label" for="portalPinInput">Access Code / PIN</label>
+            <input id="portalPinInput" class="input mono" type="password" autocomplete="one-time-code" required placeholder="Enter access code">
+          </div>
+          <div id="portalPinError" class="form-hint" style="color:var(--rose); display:none;"></div>
+          <button class="btn btn-emerald" type="submit">Unlock Document</button>
+        </form>
+      </section>
+
+      <!-- State 4: Main Unlocked Document & Signing Workspace -->
+      <section id="portalWorkspaceSection" style="display:none; flex-direction:column; gap:18px;">
+        <!-- Contextual Notice Banner (Completed / Signed / Turn Locked / Declined / CC) -->
+        <div id="portalStatusBanner" style="display:none;"></div>
+
+        <div class="portal-layout">
+          <!-- Left Column: High-Contrast Paper Contract Sheet -->
+          <article class="contract-paper" aria-label="Legal Contract Document">
+            <div class="contract-paper-header">
+              <div>
+                <h1 class="contract-paper-title" id="docPaperTitle">Contract Document</h1>
+                <div class="contract-paper-meta" id="docPaperMeta">Envelope ID · Document SHA-256</div>
+              </div>
+              <span class="pill pill-verified" style="color:#047857; background:#d1fae5; border-color:#6ee7b7;">SHA-256 Sealed Copy</span>
+            </div>
+            <div id="docPaperMessage" style="padding:14px 28px; background:#eff6ff; border-bottom:1px solid #dbeafe; color:#1e3a8a; font-size:13px; display:none;"></div>
+            <div class="contract-sheet-body" id="docPaperBody"></div>
+          </article>
+
+          <!-- Right Column: Signing Action Console & Participant Progress -->
+          <aside style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Signer Identity & Participant Tracker -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom:12px;">
+                <div>
+                  <h2 class="card-title">Signing Progress</h2>
+                  <p class="card-desc" id="portalSignerIdentity">—</p>
+                </div>
+                <span id="portalRoutingBadge"></span>
+              </div>
+              <div class="participant-list" id="portalParticipantsList"></div>
+            </div>
+
+            <!-- Interactive Signing Form (shown when signer.canSignNow) -->
+            <div class="card" id="portalSignCard" style="display:none;">
+              <div class="card-header" style="margin-bottom:12px;">
+                <div>
+                  <h2 class="card-title">Complete &amp; Sign Document</h2>
+                  <p class="card-desc">Fill all assigned fields, adopt your signature, and confirm legal consent.</p>
+                </div>
+              </div>
+
+              <form id="portalSignForm" style="display:flex; flex-direction:column; gap:14px;">
+                <!-- Dynamic Assigned Fields -->
+                <div id="portalDynamicFields" style="display:flex; flex-direction:column; gap:11px;"></div>
+
+                <!-- Signature Mode Tabs -->
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span class="form-label" style="color:var(--text-primary); font-weight:600;">Electronic Signature</span>
+                    <div class="tab-bar" role="tablist">
+                      <button class="tab-btn active" data-sig-tab="draw" type="button">Draw</button>
+                      <button class="tab-btn" data-sig-tab="type" type="button">Type</button>
+                    </div>
+                  </div>
+
+                  <!-- Draw Mode -->
+                  <div id="sigDrawPanel" style="display:flex; flex-direction:column; gap:8px;">
+                    <div class="sig-pad-wrap">
+                      <canvas id="sigCanvas" class="sig-canvas" width="420" height="150"></canvas>
+                      <div class="sig-baseline"></div>
+                      <span class="sig-baseline-label">Sign above the line</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span class="form-hint" id="sigStrokeCountHint">0 strokes captured</span>
+                      <div style="display:flex; gap:6px;">
+                        <button id="sigUndoBtn" class="btn btn-xs" type="button">Undo Stroke</button>
+                        <button id="sigClearBtn" class="btn btn-xs" type="button">Clear Pad</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Type Mode -->
+                  <div id="sigTypePanel" style="display:none; flex-direction:column; gap:10px;">
+                    <div class="form-field">
+                      <label class="form-label" for="typedSigInput">Full Legal Name</label>
+                      <input id="typedSigInput" class="input" type="text" maxlength="120" placeholder="Type your signature">
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button class="btn btn-xs btn-primary" data-font-style="cursive" type="button">Cursive Script</button>
+                      <button class="btn btn-xs" data-font-style="serif" type="button">Formal Serif</button>
+                      <button class="btn btn-xs" data-font-style="mono" type="button">Monospace</button>
+                    </div>
+                    <div id="typedSigPreview" class="typed-sig-preview font-cursive"></div>
+                  </div>
+                </div>
+
+                <!-- ESIGN / UETA / eIDAS Legal Consent -->
+                <div class="consent-box">
+                  <label class="checkbox-row">
+                    <input id="portalConsentCheckbox" type="checkbox" required>
+                    <span><strong>I agree to sign electronically</strong></span>
+                  </label>
+                  <p class="consent-legal-text" id="portalLegalDisclosure"></p>
+                </div>
+
+                <button id="portalSubmitSignBtn" class="btn btn-emerald" type="submit" style="padding:11px 16px; font-size:14px;">
+                  Adopt Signature &amp; Sign Document
+                </button>
+              </form>
+
+              <div class="divider" style="margin:16px 0 12px;"></div>
+
+              <!-- Decline Section -->
+              <div>
+                <button id="toggleDeclineBtn" class="btn btn-ghost btn-xs" type="button" style="color:var(--rose);">Decline to Sign...</button>
+                <form id="portalDeclineForm" style="display:none; flex-direction:column; gap:10px; margin-top:10px;">
+                  <div class="form-field">
+                    <label class="form-label" for="portalDeclineReason">Reason for Declining (Required)</label>
+                    <textarea id="portalDeclineReason" class="textarea" style="min-height:74px;" required placeholder="Please specify which terms require revision..."></textarea>
+                  </div>
+                  <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button id="cancelDeclineBtn" class="btn btn-xs" type="button">Cancel</button>
+                    <button class="btn btn-danger btn-xs" type="submit">Confirm Decline</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

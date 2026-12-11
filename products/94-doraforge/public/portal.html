@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DORAForge — External ICT Provider / TLPT / NCA Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="portal-wrap">
+    <div class="card">
+      <h1>DORAForge Zero-Leakage Partner Portal</h1>
+      <p>Scoped EU 2022/2554 access for Critical ICT Providers, Independent TLPT Testers, and NCA Supervisors.</p>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <input name="inviteId" id="inviteIdInput" placeholder="Invite ID (inv_...)" required />
+          <input name="pin" id="pinInput" type="password" placeholder="Partner PIN" required />
+        </div>
+        <button class="btn" type="submit">Authenticate (DRXP1)</button>
+      </form>
+      <div class="status-banner" id="portalStatus">Enter your Invite ID and PIN to access your scoped workspace.</div>
+    </div>
+
+    <div class="card" id="portalWorkspaceCard">
+      <h3>Scoped Workspace</h3>
+      <pre class="mono-box" id="portalWorkspaceOutput">Not authenticated.</pre>
+    </div>
+
+    <div class="card" id="portalSubmitCard">
+      <h3>Submit Art. 30 Addendum / 4th-Party Disclosure / TLPT Evidence</h3>
+      <form id="portalSubmitForm">
+        <div class="form-grid">
+          <input name="contractId" placeholder="Contract ID (for ICT Providers)" />
+          <input name="submissionType" value="ART30_ADDENDUM_ATTESTATION" placeholder="Submission Type" />
+        </div>
+        <textarea name="note" rows="3" placeholder="Declaration summary..." required></textarea>
+        <button class="btn" type="submit">Submit to Financial Entity</button>
+      </form>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

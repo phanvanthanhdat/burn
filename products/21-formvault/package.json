@@ -1,0 +1,43 @@
+{
+  "name": "formvault",
+  "version": "1.0.0",
+  "description": "Self-Hosted Headless Form Backend, Anti-Spam Shield, AES-256-GCM Lead Vault & Conditional Workflow Router",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "formvault": "./bin/formvault.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./spam": "./src/spam-shield.js",
+    "./schema": "./src/schema-engine.js",
+    "./workflow": "./src/workflow-engine.js",
+    "./forms": "./src/form-engine.js",
+    "./webhooks": "./src/webhook-engine.js",
+    "./exporters": "./src/exporters.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "headless-forms",
+    "form-backend",
+    "formspree-alternative",
+    "basin-alternative",
+    "anti-spam",
+    "aes-256-gcm",
+    "lead-vault",
+    "workflow-router",
+    "webhook",
+    "agency-portal",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

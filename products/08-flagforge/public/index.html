@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlagForge — Feature Flag, Canary Kill-Switch &amp; A/B Experimentation Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">F</div>
+      <span>FlagForge</span>
+      <span class="brand-badge">SELF-HOSTED PRO v1.0</span>
+    </div>
+    <div class="topbar-controls">
+      <div class="sse-pill" title="Real-Time SSE Sync Stream">
+        <span id="sseDot" class="sse-dot"></span>
+        <span id="sseStatusText">SSE Connecting…</span>
+      </div>
+      <select id="envSelect" aria-label="Active Environment"></select>
+      <input id="apiKeyInput" type="password" value="ff_admin_dev_key_2026" style="width: 200px;" placeholder="Admin API Key" />
+      <button id="connectBtn" class="btn btn-primary btn-sm">Connect</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">Release Control</div>
+      <button class="nav-btn active" data-view="overview">Command Center</button>
+      <button class="nav-btn" data-view="flags">Feature Flags <span id="navFlagsCount" class="badge badge-muted">0</span></button>
+      <button class="nav-btn" data-view="playground">Live Evaluator</button>
+      <button class="nav-btn" data-view="segments">User Segments</button>
+      <div class="sidebar-section">Experimentation</div>
+      <button class="nav-btn" data-view="experiments">A/B Experiments</button>
+      <div class="sidebar-section">Integration &amp; Trust</div>
+      <button class="nav-btn" data-view="integrations">SDK Keys &amp; Webhooks</button>
+      <button class="nav-btn" data-view="governance">Governance &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section id="view-overview" class="view active">
+        <div class="page-header">
+          <div>
+            <h1>Command Center</h1>
+            <p class="subtitle">Real-time feature release telemetry, emergency canary kill-switches &amp; live SSE SDK fleet status.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="refreshAllBtn" class="btn btn-sm">Refresh Data</button>
+            <button id="openCreateFlagTopBtn" class="btn btn-primary btn-sm">+ New Flag</button>
+          </div>
+        </div>
+
+        <div id="globalKillBanner" class="kill-banner safe">
+          <div>
+            <strong id="globalKillTitle">Environment Status: NOMINAL</strong>
+            <div id="globalKillDesc" class="subtitle">All targeting rules and canary rollouts are actively evaluating.</div>
+          </div>
+          <button id="toggleGlobalKillBtn" class="btn btn-danger btn-sm">Engage Global Kill-Switch</button>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Live SSE Push Stream Monitor</h2>
+              <span id="sseClientsBadge" class="badge badge-indigo">0 clients</span>
+            </div>
+            <div id="liveEventFeed" class="event-feed">
+              <div class="subtitle">Waiting for live flag/kill-switch events…</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Canary Controls</h2>
+              <span class="subtitle">1-Click Emergency Rollback</span>
+            </div>
+            <div id="quickCanaryList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FEATURE FLAGS -->
+      <section id="view-flags" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Feature Flags</h1>
+            <p class="subtitle">Deterministic MurmurHash3 percentage rollouts, prerequisites, targeting AST &amp; instant canary kill-switches.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="flagSearchInput" type="search" placeholder="Search flags or tags…" />
+            <button id="openCreateFlagBtn" class="btn btn-primary btn-sm">+ Create Flag</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Flag Key &amp; Name</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Rollout / Rules</th>
+                <th>Evals</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="flagsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIVE EVALUATOR PLAYGROUND -->
+      <section id="view-playground" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Live Evaluator Playground</h1>
+            <p class="subtitle">Simulate any user/tenant JSON context and inspect deterministic MurmurHash3 buckets &amp; rule match traces.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Evaluation Input</h2></div>
+            <div class="form-grid">
+              <div>
+                <label for="evalFlagSelect">Target Flag (or ALL flags)</label>
+                <select id="evalFlagSelect"></select>
+              </div>
+              <div>
+                <label for="evalUserKey">Context Key (userId)</label>
+                <input id="evalUserKey" value="user-enterprise-42" />
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="evalAttrsJson">Context Attributes JSON (supports nested dot paths)</label>
+              <textarea id="evalAttrsJson" class="mono" rows="8" style="width:100%;">{
+  "email": "cto@acme-partner.io",
+  "org": {
+    "id": "org-acme-01",
+    "plan": "enterprise",
+    "seats": 650
+  },
+  "device": {
+    "appVersion": "2.6.1"
+  }
+}</textarea>
+            </div>
+            <button id="runEvalBtn" class="btn btn-primary">Evaluate Now</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Explainable Evaluation Trace</h2>
+              <span id="evalLatencyBadge" class="badge badge-ok">Ready</span>
+            </div>
+            <div id="evalSummaryBox"></div>
+            <pre id="evalTracePre" class="code-box">// Click "Evaluate Now" to inspect variation, bucket (0..9999), and rule reason.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: USER SEGMENTS -->
+      <section id="view-segments" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Reusable User Segments</h1>
+            <p class="subtitle">Define audience cohorts once and reference them across any number of feature flags.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Create New Segment</h2></div>
+            <form id="createSegmentForm">
+              <div class="form-grid">
+                <div>
+                  <label>Segment Key</label>
+                  <input id="segKey" required placeholder="e.g. eu-early-adopters" />
+                </div>
+                <div>
+                  <label>Display Name</label>
+                  <input id="segName" required placeholder="EU Early Adopters" />
+                </div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label>Included User Keys (comma-separated)</label>
+                <input id="segIncluded" style="width:100%;" placeholder="user-1, user-2" />
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label>Rule Attribute (optional)</label>
+                  <input id="segRuleAttr" placeholder="e.g. geo.region" />
+                </div>
+                <div>
+                  <label>Operator</label>
+                  <select id="segRuleOp">
+                    <option value="eq">equals (eq)</option>
+                    <option value="in">in list (in)</option>
+                    <option value="contains">contains</option>
+                    <option value="ends_with">ends_with</option>
+                    <option value="semver_gte">semver_gte</option>
+                    <option value="gte">gte (numeric)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Values (comma-separated)</label>
+                  <input id="segRuleVals" placeholder="EU, UK" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Create Segment</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Configured Segments</h2></div>
+            <div id="segmentsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: A/B EXPERIMENTS -->
+      <section id="view-experiments" class="view">
+        <div class="page-header">
+          <div>
+            <h1>A/B Experimentation Engine</h1>
+            <p class="subtitle">Two-proportion Z-test, Pearson Chi-Squared, 95% CI, Sample Ratio Mismatch (SRM) guard &amp; 1-Click Winner Promotion.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Launch New Experiment</h2></div>
+          <form id="createExpForm" class="form-grid">
+            <div>
+              <label>Experiment Name</label>
+              <input id="expName" required placeholder="Pricing Page Headline Test" />
+            </div>
+            <div>
+              <label>Target Flag</label>
+              <select id="expFlagSelect"></select>
+            </div>
+            <div>
+              <label>Primary Metric Key</label>
+              <input id="expMetricKey" required value="checkout_completed" />
+            </div>
+            <div>
+              <label>Min Sample / Variant</label>
+              <input id="expMinSample" type="number" value="30" min="5" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Start Experiment</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="experimentsContainer"></div>
+      </section>
+
+      <!-- VIEW 6: SDK KEYS & WEBHOOKS -->
+      <section id="view-integrations" class="view">
+        <div class="page-header">
+          <div>
+            <h1>SDK Keys, Live Streaming &amp; Webhooks</h1>
+            <p class="subtitle">Least-privilege scoped server (<code>ff_sdk_</code>) &amp; browser-safe (<code>ff_pub_</code>) keys plus SSRF-guarded HMAC webhooks.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Mint Scoped SDK Key</h2></div>
+            <form id="createSdkKeyForm" class="form-grid">
+              <div>
+                <label>Key Name</label>
+                <input id="sdkKeyName" required placeholder="Production API Cluster" />
+              </div>
+              <div>
+                <label>Key Type</label>
+                <select id="sdkKeyType">
+                  <option value="server">Server SDK (ff_sdk_ — Full Ruleset)</option>
+                  <option value="client">Client Public (ff_pub_ — Client-Safe Flags Only)</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Generate Key</button>
+              </div>
+            </form>
+            <div id="newKeyReveal" style="display:none; margin-bottom:12px;"></div>
+            <table>
+              <thead><tr><th>Name</th><th>Type</th><th>Env</th><th>Prefix</th><th>Status</th><th></th></tr></thead>
+              <tbody id="sdkKeysBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Sub-ms Node.js SDK Quickstart</h2></div>
+            <pre class="code-box">import { FlagForgeClient, createFlagMiddleware } from 'flagforge/sdk';
+
+const flags = new FlagForgeClient({
+  baseUrl: window.location.origin,
+  sdkKey: 'ff_sdk_your_environment_key',
+  environment: 'production',
+  streaming: true // Live SSE push updates in &lt;10ms
+});
+
+await flags.init();
+
+// Local deterministic MurmurHash3 evaluation (&lt;0.1ms, 0 network hops)
+const enabled = flags.variation('ai-copilot-sidebar', {
+  key: 'user-42',
+  attributes: { org: { id: 'org-acme', plan: 'enterprise' } }
+}, false);</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">HMAC-SHA256 Alert Webhooks (SSRF Protected)</h2></div>
+          <form id="createWebhookForm" class="form-grid">
+            <div>
+              <label>Name</label>
+              <input id="whName" required placeholder="Slack Ops Channel" />
+            </div>
+            <div>
+              <label>Webhook URL</label>
+              <input id="whUrl" required placeholder="https://hooks.example.com/flagforge" />
+            </div>
+            <div>
+              <label>Events (comma-separated or *)</label>
+              <input id="whEvents" value="*" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Add Webhook</button>
+            </div>
+          </form>
+          <table>
+            <thead><tr><th>Name</th><th>URL</th><th>Events</th><th>Secret</th><th>Actions</th></tr></thead>
+            <tbody id="webhooksBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE & AUDIT -->
+      <section id="view-governance" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Governance, Stale Flags &amp; SHA-256 Audit Ledger</h1>
+            <p class="subtitle">Cryptographically verified change history, technical-debt flag hygiene &amp; compliance exports.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="verifyAuditBtn" class="btn btn-success btn-sm">Verify SHA-256 Chain</button>
+            <button id="exportCsvBtn" class="btn btn-sm">Export Excel CSV (BOM)</button>
+            <button id="exportHtmlBtn" class="btn btn-sm">Printable A4 Report</button>
+            <button id="exportForensicBtn" class="btn btn-sm">Forensic JSON Bundle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Stale Flag Hygiene Detector</h2>
+            <span id="staleCountBadge" class="badge badge-warn">0 candidates</span>
+          </div>
+          <div id="staleFlagsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Tamper-Evident SHA-256 Audit Trail</h2>
+            <span id="auditIntegrityBadge" class="badge badge-ok">Checking…</span>
+          </div>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>SHA-256 Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CREATE / EDIT FLAG MODAL -->
+  <div id="flagModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h2 id="flagModalTitle" class="card-title">Create Feature Flag</h2>
+        <button id="closeFlagModalBtn" class="btn btn-sm">Close</button>
+      </div>
+      <form id="createFlagForm">
+        <div class="form-grid">
+          <div>
+            <label>Flag Key (slug)</label>
+            <input id="newFlagKey" required placeholder="e.g. smart-onboarding-v2" />
+          </div>
+          <div>
+            <label>Display Name</label>
+            <input id="newFlagName" required placeholder="Smart Onboarding v2" />
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="newFlagType">
+              <option value="boolean">boolean (true / false)</option>
+              <option value="string">string (multi-variant)</option>
+              <option value="number">number (tuning threshold)</option>
+              <option value="json">json (remote config object)</option>
+            </select>
+          </div>
+          <div>
+            <label>Client-Side Available (ff_pub_)</label>
+            <select id="newFlagClientSide">
+              <option value="true">Yes — Safe for Browsers/Mobile</option>
+              <option value="false">No — Server-Only Secret Config</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Description</label>
+          <input id="newFlagDesc" style="width:100%;" placeholder="What does this release control?" />
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Tags (comma-separated)</label>
+            <input id="newFlagTags" placeholder="growth, canary" />
+          </div>
+          <div>
+            <label>Initial Rollout % (Active Env)</label>
+            <input id="newFlagRolloutPct" type="number" min="0" max="100" value="25" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" id="cancelFlagModalBtn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Flag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ROLLOUT & REVISION MODAL -->
+  <div id="editEnvModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h2 id="editEnvModalTitle" class="card-title">Configure Flag Rollout &amp; Revisions</h2>
+        <button id="closeEditEnvModalBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div id="editEnvModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

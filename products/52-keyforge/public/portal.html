@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeyForge — Zero-Leakage Partner Credential Rotation Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="panel">
+      <div class="brand">
+        <div class="brand-mark">KF</div>
+        <div>
+          <div class="brand-title">KeyForge Partner Credential Rotation Portal</div>
+          <div class="brand-sub">Zero-Knowledge Secret Fingerprinting &amp; Dual-Stage Grace Cutover</div>
+        </div>
+      </div>
+    </header>
+
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="portalLoginCard" class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Authenticate Partner Session</span>
+      </div>
+      <form id="portalAuthForm" class="form-grid">
+        <div class="field">
+          <label for="portalSlugInput">Partner Portal Slug</label>
+          <input id="portalSlugInput" required placeholder="finbridge-clearing">
+        </div>
+        <div class="field">
+          <label for="portalPinInput">Access PIN</label>
+          <input id="portalPinInput" type="password" required placeholder="6+ digit PIN" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="portalLoginBtn">Unlock</label>
+          <button id="portalLoginBtn" class="btn btn-primary" type="submit">Unlock Partner Portal</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <div id="portalOrgTitle" class="panel-title">Partner Workspace</div>
+          <div id="portalOrgSub" class="brand-sub">Scoped Non-Human Identities</div>
+        </div>
+        <div class="inline-actions">
+          <button id="portalReportBtn" class="btn btn-sm" type="button">Printable Statement</button>
+          <button id="portalLogoutBtn" class="btn btn-danger btn-sm" type="button">Lock Session</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Identity</th><th>Env</th><th>Status</th><th>Hint</th><th>Rotation Due</th><th>Submit Replacement Secret</th></tr></thead>
+          <tbody id="portalIdentitiesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-header">
+        <span class="panel-title">Active &amp; Completed Rotations</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rotation ID</th><th>Identity</th><th>Stage</th><th>New Hint</th><th>Grace Ends</th><th>Certificate</th></tr></thead>
+          <tbody id="portalRotationsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

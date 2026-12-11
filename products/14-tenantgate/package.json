@@ -1,0 +1,42 @@
+{
+  "name": "tenantgate",
+  "version": "1.0.0",
+  "description": "Self-Hosted Enterprise SSO Broker (SAML 2.0 + OIDC), SCIM 2.0 Directory Sync, RBAC/ReBAC Policy Engine & Audited Support Impersonation Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "tenantgate": "./bin/tenantgate.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./sso": "./src/sso-engine.js",
+    "./scim": "./src/scim-engine.js",
+    "./policy": "./src/policy-engine.js",
+    "./impersonation": "./src/impersonation-engine.js",
+    "./security": "./src/security.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "enterprise-sso",
+    "saml2",
+    "oidc",
+    "scim2",
+    "directory-sync",
+    "rbac",
+    "rebac",
+    "zanzibar",
+    "impersonation",
+    "multi-tenant",
+    "self-hosted",
+    "b2b-saas",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

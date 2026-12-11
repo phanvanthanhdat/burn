@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrantForge — Zero-Leakage External CPA &amp; IRS Auditor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">GF</span>
+      <div>
+        <div class="brand-title">External CPA &amp; Audit Defense Portal</div>
+        <div class="brand-sub">Zero-Leakage Scoped View • Salted Scrypt PIN • GFAP1 HMAC Session • Ed25519 Verified</div>
+      </div>
+    </div>
+    <span id="portalStatusPill" class="pill pill-warn">Locked</span>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalBanner" class="banner hidden" role="status"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2 class="card-title">Authenticate to R&amp;D Tax Credit Audit Room</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Portal Slug <input id="portalSlugInput" required value="cpa-fy2025-audit"></label>
+          <label>Access PIN <input id="portalPinInput" type="password" required placeholder="Enter CPA PIN"></label>
+        </div>
+        <button class="btn" type="submit">Unlock Audit Room</button>
+      </form>
+    </section>
+
+    <section id="portalDataSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Taxpayer &amp; Year</div>
+          <div id="pOrg" class="kpi-value">—</div>
+          <div id="pMeta" class="kpi-meta">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Qualified QRE</div>
+          <div id="pQre" class="kpi-value">$0.00</div>
+          <div id="pQreMeta" class="kpi-meta">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Net R&amp;D Tax Credit</div>
+          <div id="pCredit" class="kpi-value">$0.00</div>
+          <div id="pCreditMeta" class="kpi-meta">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Section G Coverage</div>
+          <div id="pSecG" class="kpi-value">—</div>
+          <div id="pSecGMeta" class="kpi-meta">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Business Components &amp; 4-Part Test Summary</h2></div>
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Component</th><th>4-Part Status</th><th>Evidence</th><th>Qualified QRE</th></tr>
+          </thead>
+          <tbody id="pProjectsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Contemporaneous Evidence SHA-256 Index</h2></div>
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Title</th><th>Recorded At</th><th>SHA-256 Digest</th></tr>
+          </thead>
+          <tbody id="pEvidenceBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Submit External CPA Review Note / Concurrence</h2></div>
+        <form id="portalNoteForm">
+          <div class="form-grid">
+            <label>Reviewer Name <input name="reviewerName" required placeholder="Jane Smith, CPA"></label>
+            <label>Verdict
+              <select name="verdict">
+                <option value="CONCUR">CONCUR (Audit-Ready)</option>
+                <option value="IDR_QUESTION">IDR_QUESTION</option>
+                <option value="ADJUSTMENT_REQUIRED">ADJUSTMENT_REQUIRED</option>
+              </select>
+            </label>
+          </div>
+          <label>Audit Note <textarea name="note" required placeholder="Verified contemporaneous evidence and 65% contractor caps..."></textarea></label>
+          <div class="btn-row"><button class="btn" type="submit">Record Signed Review Note</button></div>
+        </form>
+        <table>
+          <thead>
+            <tr><th>Verdict</th><th>Reviewer</th><th>Note</th><th>Timestamp</th></tr>
+          </thead>
+          <tbody id="pNotesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

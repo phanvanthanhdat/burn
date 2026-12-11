@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IncidentDock — On-Call, Escalation & Postmortem SLA Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot" id="sseDot"></span>
+        <div>
+          <div class="brand-title">IncidentDock</div>
+          <div class="brand-sub">Self-Hosted SRE Command</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="command">Command Center <span id="badgeOpen" class="pill pill-muted">0</span></button>
+        <button class="nav-btn" data-view="incidents">Incidents &amp; Timeline</button>
+        <button class="nav-btn" data-view="schedules">On-Call Schedules</button>
+        <button class="nav-btn" data-view="escalation">Escalation &amp; Routing</button>
+        <button class="nav-btn" data-view="postmortems">Postmortems &amp; SLA</button>
+        <button class="nav-btn" data-view="integrations">Integrations &amp; RBAC</button>
+        <button class="nav-btn" data-view="audit">Audit &amp; Exports</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">API Key</label>
+        <input id="apiKeyInput" type="password" value="id_adm_demo_master_key_2026" />
+        <button class="btn btn-primary" id="btnReconnect">Connect / Refresh</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Command Center</h1>
+          <div class="muted" id="viewSub">Zero-per-seat-tax on-call rotations, multi-tier escalations, alert dedup &amp; blameless postmortems</div>
+        </div>
+        <div class="topbar-right">
+          <span id="sseStatus" class="pill pill-muted">SSE: Connecting</span>
+          <button class="btn btn-ghost" id="btnRunTick">Run Escalation Tick</button>
+          <button class="btn btn-danger" id="btnQuickAlertmanager">Simulate Alertmanager Burst</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section class="view-panel active" id="view-command">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Who's On-Call Right Now</h2>
+              <span class="pill pill-ok">Live Rotation</span>
+            </div>
+            <div id="onCallNowList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Trigger Incident / Test Alert</h2>
+            </div>
+            <form id="triggerIncidentForm">
+              <div class="form-grid">
+                <select id="trigService"></select>
+                <select id="trigSeverity">
+                  <option value="P1">P1 — Critical (5m SLA)</option>
+                  <option value="P2" selected>P2 — High (15m SLA)</option>
+                  <option value="P3">P3 — Medium (60m SLA)</option>
+                  <option value="P4">P4 — Low (240m SLA)</option>
+                </select>
+              </div>
+              <div class="form-grid">
+                <input id="trigTitle" placeholder="Incident title (e.g. Checkout API 5xx spike)" required />
+                <input id="trigDedup" placeholder="Optional dedupKey (leave blank to auto-fingerprint)" />
+              </div>
+              <button type="submit" class="btn btn-danger">Trigger / Deduplicate Incident</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Active Incidents Queue</h2>
+          </div>
+          <div class="table-wrap" id="activeIncidentsTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INCIDENTS & TIMELINE -->
+      <section class="view-panel" id="view-incidents">
+        <div class="card">
+          <div class="card-header">
+            <h2>All Incidents</h2>
+            <div class="action-bar">
+              <select id="filterStatus" style="width:auto;">
+                <option value="all">All Statuses</option>
+                <option value="triggered">Triggered</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="resolved">Resolved</option>
+              </select>
+              <select id="filterSeverity" style="width:auto;">
+                <option value="all">All Severities</option>
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+                <option value="P4">P4</option>
+              </select>
+              <input id="filterSearch" placeholder="Search key or title..." style="width:200px;" />
+            </div>
+          </div>
+          <div class="table-wrap" id="allIncidentsTable"></div>
+        </div>
+
+        <div class="card" id="incidentDetailCard">
+          <div class="empty-state">Select any incident above to inspect its full timeline, post notes, generate a Responder Portal link, or launch a Blameless Postmortem.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ON-CALL SCHEDULES -->
+      <section class="view-panel" id="view-schedules">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Create On-Call Schedule</h2></div>
+            <form id="createScheduleForm">
+              <div class="form-grid">
+                <input id="schName" placeholder="Schedule name (e.g. EU Platform Primary)" required />
+                <input id="schTz" value="UTC" placeholder="IANA Timezone (e.g. Asia/Ho_Chi_Minh)" required />
+              </div>
+              <div class="form-grid">
+                <select id="schRotType">
+                  <option value="weekly">Weekly Rotation</option>
+                  <option value="daily">Daily Rotation</option>
+                  <option value="custom_hours">Custom 12h Shift</option>
+                </select>
+                <input id="schResponders" placeholder="Responder IDs comma-separated" />
+              </div>
+              <button type="submit" class="btn btn-primary">Create Schedule</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Add Shift Override</h2></div>
+            <form id="createOverrideForm">
+              <div class="form-grid">
+                <select id="ovrSchedule"></select>
+                <select id="ovrResponder"></select>
+              </div>
+              <div class="form-grid">
+                <input id="ovrHours" type="number" min="1" max="168" value="12" placeholder="Duration (hours)" />
+                <input id="ovrReason" placeholder="Reason (e.g. PTO coverage swap)" />
+              </div>
+              <button type="submit" class="btn btn-warn">Apply Immediate Override</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Schedules &amp; 7-Day Rotation Preview</h2>
+          </div>
+          <div id="schedulesList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ESCALATION & ROUTING -->
+      <section class="view-panel" id="view-escalation">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Escalation Policies</h2></div>
+            <div id="policiesList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Maintenance Windows</h2></div>
+            <form id="createMaintenanceForm" style="margin-bottom:12px;">
+              <div class="form-grid">
+                <input id="mwTitle" placeholder="Maintenance title" required />
+                <select id="mwService"></select>
+                <input id="mwDurationMin" type="number" min="5" max="1440" value="60" placeholder="Minutes from now" />
+              </div>
+              <button type="submit" class="btn btn-warn">Start Maintenance Suppression</button>
+            </form>
+            <div id="maintenanceList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Alert Routing Rules (Zero-Eval AST)</h2></div>
+          <form id="createRuleForm" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <input id="ruleName" placeholder="Rule name" required />
+              <input id="ruleField" value="labels.env" placeholder="Field (labels.env, title, severity)" required />
+              <select id="ruleOp">
+                <option value="eq">equals</option>
+                <option value="contains">contains</option>
+                <option value="prefix">prefix</option>
+                <option value="in">in (comma list)</option>
+              </select>
+              <input id="ruleVal" placeholder="Match value (e.g. staging)" required />
+              <select id="ruleAction">
+                <option value="suppress">Suppress Alert</option>
+                <option value="P1">Upgrade to P1</option>
+                <option value="P4">Downgrade to P4</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Routing Rule</button>
+          </form>
+          <div class="table-wrap" id="rulesTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: POSTMORTEMS & SLA -->
+      <section class="view-panel" id="view-postmortems">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Blameless Postmortems</h2></div>
+            <div id="postmortemsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>On-Call Fairness &amp; Burnout Analytics</h2></div>
+            <div class="table-wrap" id="burnoutTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: INTEGRATIONS & RBAC -->
+      <section class="view-panel" id="view-integrations">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Outbound Webhooks (Slack / Discord / Signed JSON)</h2></div>
+            <form id="createWebhookForm" style="margin-bottom:12px;">
+              <div class="form-grid">
+                <input id="whName" placeholder="Target name (e.g. #sre-alerts)" required />
+                <input id="whUrl" placeholder="https://hooks.example.com/incidentdock" required />
+                <select id="whFormat">
+                  <option value="json">Signed JSON</option>
+                  <option value="slack">Slack Block Kit</option>
+                  <option value="discord">Discord Embed</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Register Webhook</button>
+            </form>
+            <div id="webhooksList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Scoped RBAC API Tokens</h2></div>
+            <form id="createTokenForm" style="margin-bottom:12px;">
+              <div class="form-grid">
+                <input id="tokName" placeholder="Token label (e.g. Prometheus EU)" required />
+                <select id="tokRole">
+                  <option value="ingest">Ingest-Only (id_ing_)</option>
+                  <option value="responder">Responder (id_rsp_)</option>
+                  <option value="readonly">Read-Only (id_obs_)</option>
+                  <option value="admin">Admin (id_adm_)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Mint Scoped Token</button>
+            </form>
+            <div id="mintedTokenBanner"></div>
+            <div id="tokensList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Inbound Alertmanager Quick Setup</h2></div>
+          <pre class="code-block mono">receivers:
+  - name: 'incidentdock'
+    webhook_configs:
+      - url: 'http://YOUR_HOST:4015/api/ingest/alertmanager'
+        http_config:
+          authorization:
+            type: Bearer
+            credentials: 'id_ing_YOUR_INGEST_TOKEN'</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT & EXPORTS -->
+      <section class="view-panel" id="view-audit">
+        <div class="card">
+          <div class="card-header">
+            <h2>Tamper-Evident SHA-256 Audit Ledger &amp; Commercial Exports</h2>
+            <span id="auditBadge" class="pill pill-ok">Checking...</span>
+          </div>
+          <div class="action-bar" style="margin-bottom:14px;">
+            <button class="btn btn-primary" id="btnVerifyAudit">Verify SHA-256 Chain</button>
+            <button class="btn btn-ghost" id="btnExportCsv">Download Incidents CSV (BOM)</button>
+            <button class="btn btn-ghost" id="btnExportSla">Open Printable A4 SLA Report</button>
+            <button class="btn btn-ghost" id="btnExportForensic">Download Forensic Bundle JSON</button>
+            <a class="btn btn-ghost" href="/metrics" target="_blank" rel="noopener">Open Prometheus /metrics</a>
+          </div>
+          <div class="table-wrap" id="auditTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

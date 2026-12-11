@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AuditLedger — Enterprise Audit Log-as-a-Service &amp; Merkle Proof Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AuditLedger</div>
+          <div class="brand-sub">Compliance Studio</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <div class="nav-section-label">Observability</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-item-left">Overview</span>
+        </button>
+        <button class="nav-item" data-view="events" type="button">
+          <span class="nav-item-left">Audit Explorer &amp; Diffs</span>
+        </button>
+        <button class="nav-item" data-view="tenants" type="button">
+          <span class="nav-item-left">Tenants &amp; Customer Portal</span>
+        </button>
+
+        <div class="nav-section-label">Governance &amp; Security</div>
+        <button class="nav-item" data-view="pii" type="button">
+          <span class="nav-item-left">PII Redaction Engine</span>
+        </button>
+        <button class="nav-item" data-view="retention" type="button">
+          <span class="nav-item-left">Retention &amp; Legal Holds</span>
+        </button>
+        <button class="nav-item" data-view="siem" type="button">
+          <span class="nav-item-left">SIEM Streams &amp; Tokens</span>
+        </button>
+        <button class="nav-item" data-view="compliance" type="button">
+          <span class="nav-item-left">Merkle Proofs &amp; SOC2</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="sidebar-footer-link" href="/metrics" target="_blank" rel="noopener noreferrer">
+          <span>Prometheus /metrics</span><span>↗</span>
+        </a>
+        <a class="sidebar-footer-link" id="link-sidebar-soc2" href="/api/export/soc2-report.html" target="_blank" rel="noopener noreferrer">
+          <span>SOC2 A4 Evidence</span><span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="btn-mobile-menu" type="button">☰</button>
+          <div>
+            <h1 id="topbar-title">Enterprise Audit Overview</h1>
+            <div class="page-title-sub" id="topbar-subtitle">Multi-tenant SHA-256 hash chains, Merkle checkpoints &amp; live SIEM telemetry</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="api-connector">
+            <span class="api-connector-label">API Key</span>
+            <input id="api-key-input" type="password" value="al_admin_dev_key_2026" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-xs btn-ghost" id="btn-toggle-key" type="button">👁</button>
+            <button class="btn btn-xs btn-primary" id="btn-connect-key" type="button">Connect</button>
+          </div>
+          <div class="sse-pill" id="sse-status-pill">
+            <span class="sse-dot"></span>
+            <span id="sse-status-text">CONNECTING</span>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btn-open-ingest" type="button">+ Ingest Event</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view-section active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="card kpi-card" style="--kpi-accent: var(--cyan);">
+              <div class="kpi-label">Total Audit Events</div>
+              <div class="kpi-value tabular" id="kpi-total-events">—</div>
+              <div class="kpi-meta" id="kpi-events-sub">Across all tenants</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--emerald);">
+              <div class="kpi-label">Chain Integrity</div>
+              <div class="kpi-value" id="kpi-chain-status">—</div>
+              <div class="kpi-meta" id="kpi-chain-sub">SHA-256 + Merkle roots</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--amber);">
+              <div class="kpi-label">PII Fields Scrubbed</div>
+              <div class="kpi-value tabular" id="kpi-redactions">—</div>
+              <div class="kpi-meta" id="kpi-high-sev">High/Critical events: 0</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--violet);">
+              <div class="kpi-label">Legal Holds &amp; SIEM</div>
+              <div class="kpi-value tabular" id="kpi-holds-siem">—</div>
+              <div class="kpi-meta" id="kpi-sse-clients">SSE Clients: 0</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Tenant Ledger Integrity &amp; Merkle Roots</h2>
+                  <div class="card-subtitle">Live verification of every isolated B2B tenant hash chain</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" data-jump-view="tenants" type="button">Manage Tenants →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tenant</th>
+                      <th>Events</th>
+                      <th>Integrity</th>
+                      <th>Latest Merkle Root</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-tenants-tbody">
+                    <tr><td colspan="4" class="empty-state">Loading tenants…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Merkle Checkpoints</h2>
+                  <div class="card-subtitle">Anchored RFC 6962 cryptographic roots</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" data-jump-view="compliance" type="button">All Proofs →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tenant</th>
+                      <th>Seq Range</th>
+                      <th>Merkle Root</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-checkpoints-tbody">
+                    <tr><td colspan="3" class="empty-state">Loading checkpoints…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Audit Stream</h2>
+                <div class="card-subtitle">Most recent tamper-evident events across all tenants</div>
+              </div>
+              <button class="btn btn-xs btn-ghost" data-jump-view="events" type="button">Open Explorer →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Tenant</th>
+                    <th>Action</th>
+                    <th>Severity</th>
+                    <th>Actor</th>
+                    <th>Target</th>
+                    <th>Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-events-tbody">
+                  <tr><td colspan="7" class="empty-state">Loading recent events…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: AUDIT EXPLORER & DIFFS -->
+        <section class="view-section" id="view-events">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select" id="ev-filter-tenant"><option value="">All Tenants</option></select>
+              <select class="select" id="ev-filter-severity">
+                <option value="">All Severities</option>
+                <option value="critical">CRITICAL</option>
+                <option value="high">HIGH</option>
+                <option value="medium">MEDIUM</option>
+                <option value="low">LOW</option>
+                <option value="info">INFO</option>
+              </select>
+              <select class="select" id="ev-filter-outcome">
+                <option value="">All Outcomes</option>
+                <option value="success">Success</option>
+                <option value="denied">Denied</option>
+                <option value="failure">Failure</option>
+              </select>
+              <input class="input" id="ev-filter-q" type="search" placeholder="Search action, actor, target, diff, IP…" style="min-width:240px;" />
+              <button class="btn btn-sm btn-primary" id="btn-ev-search" type="button">Search</button>
+            </div>
+            <span class="tag-chip tabular" id="ev-count-pill">0 events</span>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Seq / Time</th>
+                    <th>Tenant &amp; Action</th>
+                    <th>Severity / Outcome</th>
+                    <th>Actor &amp; IP</th>
+                    <th>Target</th>
+                    <th>Inspect &amp; Proof</th>
+                  </tr>
+                </thead>
+                <tbody id="events-tbody">
+                  <tr><td colspan="6" class="empty-state">Loading audit events…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: TENANTS & EMBEDDABLE CUSTOMER PORTAL -->
+        <section class="view-section" id="view-tenants">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">B2B Tenants &amp; Embeddable Portals</h2>
+                  <div class="card-subtitle">Launch zero-leakage signed Customer Audit Portals or anchor Merkle roots</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" id="btn-tenants-refresh" type="button">Refresh</button>
+              </div>
+              <div id="tenants-cards-grid" class="grid-cards">
+                <div class="empty-state">Loading tenants…</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Provision New Tenant</h2>
+                  <div class="card-subtitle">Isolated hash chain, custom retention policy &amp; white-label branding</div>
+                </div>
+              </div>
+              <form id="form-tenant" class="form-grid">
+                <div class="field full">
+                  <label for="tn-name">Organization Name *</label>
+                  <input class="input" id="tn-name" required placeholder="e.g. Zenith Payments Ltd" />
+                </div>
+                <div class="field">
+                  <label for="tn-id">Tenant Slug (optional)</label>
+                  <input class="input mono" id="tn-id" placeholder="zenith-payments" />
+                </div>
+                <div class="field">
+                  <label for="tn-retention">Retention (days)</label>
+                  <input class="input mono" id="tn-retention" type="number" min="1" max="3650" value="365" />
+                </div>
+                <div class="field">
+                  <label for="tn-plan">Compliance Plan</label>
+                  <input class="input" id="tn-plan" value="enterprise" />
+                </div>
+                <div class="field">
+                  <label for="tn-accent">Portal Brand Color</label>
+                  <input class="input mono" id="tn-accent" value="#06b6d4" />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Create Isolated Tenant</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PII REDACTION ENGINE -->
+        <section class="view-section" id="view-pii">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Custom PII &amp; Secret Redaction Rules</h2>
+                  <div class="card-subtitle">Applied automatically BEFORE hashing/persistence (plus built-in JWT, AWS, Stripe, SSN &amp; Luhn card scrubbers)</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rule / Field</th>
+                      <th>Mode</th>
+                      <th>Tenant</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pii-rules-tbody">
+                    <tr><td colspan="5" class="empty-state">Loading PII rules…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <form id="form-pii-rule" class="form-grid">
+                <div class="field">
+                  <label for="pii-name">Rule Name *</label>
+                  <input class="input" id="pii-name" required placeholder="e.g. Mask Tax ID" />
+                </div>
+                <div class="field">
+                  <label for="pii-field">Field Name / Dot-Path *</label>
+                  <input class="input mono" id="pii-field" required placeholder="e.g. taxId or profile.phone" />
+                </div>
+                <div class="field">
+                  <label for="pii-mode">Action Mode</label>
+                  <select class="select" id="pii-mode">
+                    <option value="mask">mask ([REDACTED:****1234])</option>
+                    <option value="hash">hash ([HASHED:sha256:...])</option>
+                    <option value="drop">drop (remove key completely)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pii-tenant">Tenant Scope</label>
+                  <input class="input mono" id="pii-tenant" value="*" placeholder="* or tenant-id" />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Add PII Redaction Rule</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live PII Redaction Sandbox</h2>
+                  <div class="card-subtitle">Test built-in + custom scrubbing rules without persisting data</div>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="pii-sandbox-input">Sample Raw JSON Payload</label>
+                <textarea class="textarea mono" id="pii-sandbox-input" style="min-height:130px;">{"email": "alice@acme.io", "phoneNumber": "+1-555-881-2026", "stripeKey": "sk_demo_9876543210abcdef1234", "note": "SSN 123-45-6789"}</textarea>
+              </div>
+              <button class="btn btn-emerald btn-sm" id="btn-pii-test" type="button" style="margin-bottom:12px;">▶ Run Live Redaction Preview</button>
+              <pre class="code-pre" id="pii-sandbox-output">Click "Run Live Redaction Preview" to inspect scrubbed output and redactedFields audit trail.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: RETENTION & LEGAL HOLDS -->
+        <section class="view-section" id="view-retention">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Immutable Legal Holds</h2>
+                  <div class="card-subtitle">Active holds strictly block retention purges for litigation &amp; compliance audits</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" id="btn-holds-refresh" type="button">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Matter / Hold</th>
+                      <th>Tenant &amp; Scope</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="holds-tbody">
+                    <tr><td colspan="4" class="empty-state">Loading legal holds…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Place New Legal Hold</h2>
+                  <div class="card-subtitle">Freeze purging at tenant, target, or actor granularity</div>
+                </div>
+              </div>
+              <form id="form-legal-hold" class="form-grid" style="margin-bottom:18px;">
+                <div class="field">
+                  <label for="lh-tenant">Tenant *</label>
+                  <select class="select" id="lh-tenant" required></select>
+                </div>
+                <div class="field">
+                  <label for="lh-scope">Scope</label>
+                  <select class="select" id="lh-scope">
+                    <option value="tenant">Entire Tenant</option>
+                    <option value="target">Specific Target ID</option>
+                    <option value="actor">Specific Actor ID/Email</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="lh-name">Hold / Matter Title *</label>
+                  <input class="input" id="lh-name" required placeholder="e.g. Q4 Regulatory Preservation Notice" />
+                </div>
+                <div class="field">
+                  <label for="lh-matter">Matter Number</label>
+                  <input class="input mono" id="lh-matter" placeholder="LEG-2026-104" />
+                </div>
+                <div class="field">
+                  <label for="lh-target-actor">Target / Actor ID (if scoped)</label>
+                  <input class="input mono" id="lh-target-actor" placeholder="Optional" />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Activate Legal Hold</button>
+                </div>
+              </form>
+
+              <div style="border-top:1px solid var(--border); padding-top:14px;">
+                <h3 class="card-title" style="margin-bottom:6px;">Retention Policy Sweep</h3>
+                <div class="card-subtitle" style="margin-bottom:10px;">Preview eligible expired events vs. events protected by active legal holds</div>
+                <div class="toolbar-group" style="margin-bottom:10px;">
+                  <button class="btn btn-sm btn-amber" id="btn-retention-dryrun" type="button">Dry-Run Sweep</button>
+                  <button class="btn btn-sm btn-danger" id="btn-retention-live" type="button">Execute Live Purge</button>
+                </div>
+                <pre class="code-pre" id="retention-sweep-output">No retention sweep executed yet.</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SIEM STREAMS & SCOPED TOKENS -->
+        <section class="view-section" id="view-siem">
+          <div class="secret-banner hidden" id="one-time-secret-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong id="one-time-secret-title">One-Time Credential</strong>
+              <button class="btn btn-xs btn-ghost" id="btn-dismiss-secret" type="button">Dismiss</button>
+            </div>
+            <div class="field-hint" id="one-time-secret-desc">Copy now — plaintext will not be displayed again.</div>
+            <div class="secret-code-row">
+              <div class="secret-code" id="one-time-secret-value"></div>
+              <button class="btn btn-sm btn-emerald" id="btn-copy-secret" type="button">Copy</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">SIEM &amp; Webhook Streams</h2>
+                  <div class="card-subtitle">Real-time HMAC-SHA256 signed forwarding in JSON, CEF (Splunk/Sentinel), Datadog &amp; Slack formats</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" id="btn-siem-refresh" type="button">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Stream</th>
+                      <th>Format &amp; Filter</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="siem-streams-tbody">
+                    <tr><td colspan="4" class="empty-state">Loading SIEM streams…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add SIEM Stream</h2>
+                  <div class="card-subtitle">Protected by SSRF Guard + dual-secret rotation</div>
+                </div>
+              </div>
+              <form id="form-siem" class="form-grid">
+                <div class="field full">
+                  <label for="siem-name">Stream Name *</label>
+                  <input class="input" id="siem-name" required placeholder="e.g. Datadog Security SIEM" />
+                </div>
+                <div class="field full">
+                  <label for="siem-url">Endpoint URL *</label>
+                  <input class="input mono" id="siem-url" type="url" required placeholder="https://http-intake.logs.datadoghq.com/..." />
+                </div>
+                <div class="field">
+                  <label for="siem-format">Payload Format</label>
+                  <select class="select" id="siem-format">
+                    <option value="json">Signed JSON</option>
+                    <option value="cef">CEF (Splunk / Sentinel / ArcSight)</option>
+                    <option value="datadog">Datadog Logs JSON</option>
+                    <option value="slack">Slack Security Alert</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="siem-min-sev">Min Severity</label>
+                  <select class="select" id="siem-min-sev">
+                    <option value="info">info (all)</option>
+                    <option value="low">low+</option>
+                    <option value="medium">medium+</option>
+                    <option value="high">high+</option>
+                    <option value="critical">critical only</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="siem-tenant">Tenant Scope</label>
+                  <input class="input mono" id="siem-tenant" value="*" />
+                </div>
+                <div class="field">
+                  <label for="siem-prefixes">Action Prefixes</label>
+                  <input class="input mono" id="siem-prefixes" value="*" placeholder="*, sso., api_key." />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Create SIEM Stream</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent SIEM Deliveries</h2>
+                <div class="card-subtitle">Outbound HTTP responses, latencies &amp; SSRF blocks</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Stream</th>
+                    <th>Format</th>
+                    <th>Status</th>
+                    <th>HTTP / Latency</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="siem-deliveries-tbody">
+                  <tr><td colspan="6" class="empty-state">No SIEM deliveries yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Scoped API Tokens</h2>
+                  <div class="card-subtitle">Least-privilege SHA-256 tokens with optional single-tenant pinning</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name &amp; Prefix</th>
+                      <th>Scopes &amp; Tenant</th>
+                      <th>Usage</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tokens-tbody">
+                    <tr><td colspan="4" class="empty-state">Loading tokens…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Issue Scoped API Token</h2>
+                  <div class="card-subtitle">Plaintext secret shown once upon creation</div>
+                </div>
+              </div>
+              <form id="form-token" class="form-grid">
+                <div class="field full">
+                  <label for="tok-name">Token Name *</label>
+                  <input class="input" id="tok-name" required placeholder="e.g. Acme Backend Ingestor" />
+                </div>
+                <div class="field full">
+                  <label>Scopes</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="ingest" checked /><span>ingest</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="read" checked /><span>read</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="export" /><span>export</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="manage" /><span>manage</span></label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label for="tok-tenant">Pin to Tenant (* for all)</label>
+                  <input class="input mono" id="tok-tenant" value="*" />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Issue Token</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: MERKLE PROOFS & SOC2 COMPLIANCE -->
+        <section class="view-section" id="view-compliance">
+          <div class="banner" id="compliance-verify-banner">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="pill pill-verified" id="compliance-verify-pill">VERIFYING</span>
+                <strong id="compliance-verify-title">Cryptographic Multi-Tenant Chain Verification</strong>
+              </div>
+              <div class="field-hint mono" id="compliance-verify-sub" style="margin-top:6px;">—</div>
+            </div>
+            <button class="btn btn-sm btn-emerald" id="btn-verify-all" type="button">🛡 Verify All Tenant Chains</button>
+          </div>
+
+          <div class="exports-grid">
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Events CSV (BOM Safe)</div>
+                <div class="export-card-desc">Excel-safe UTF-8 BOM CSV with formula neutralization</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" id="link-export-csv" href="/api/export/events.csv" target="_blank" rel="noopener noreferrer">Download CSV ↓</a>
+            </div>
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">SIEM NDJSON / CEF</div>
+                <div class="export-card-desc">Line-delimited JSON or ArcSight/Splunk CEF export</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <a class="btn btn-sm btn-ghost" id="link-export-ndjson" href="/api/export/events.ndjson" target="_blank" rel="noopener noreferrer">NDJSON ↓</a>
+                <a class="btn btn-sm btn-ghost" id="link-export-cef" href="/api/export/events.ndjson?format=cef" target="_blank" rel="noopener noreferrer">CEF ↓</a>
+              </div>
+            </div>
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">SOC2 A4 Evidence Report</div>
+                <div class="export-card-desc">Printable cryptographic compliance certificate</div>
+              </div>
+              <a class="btn btn-sm btn-primary" id="link-export-soc2" href="/api/export/soc2-report.html" target="_blank" rel="noopener noreferrer">Open Report ↗</a>
+            </div>
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Forensic Proof Bundle</div>
+                <div class="export-card-desc">Full JSON ledger + Merkle roots + legal holds (Admin)</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" id="link-export-forensic" href="/api/export/forensic-bundle" target="_blank" rel="noopener noreferrer">Download JSON ↓</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Anchored Merkle Root Checkpoints</h2>
+                <div class="card-subtitle">RFC 6962 domain-separated Merkle trees enabling independent single-event inclusion proofs</div>
+              </div>
+              <button class="btn btn-xs btn-ghost" id="btn-cp-refresh" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Checkpoint ID</th>
+                    <th>Tenant</th>
+                    <th>Seq Range / Leaves</th>
+                    <th>Anchored At</th>
+                    <th>Merkle Root</th>
+                  </tr>
+                </thead>
+                <tbody id="checkpoints-tbody">
+                  <tr><td colspan="5" class="empty-state">Loading checkpoints…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: INGEST EVENT -->
+  <div class="modal-backdrop" id="modal-ingest" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Ingest Tamper-Evident Audit Event</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-ingest" type="button">✕</button>
+      </div>
+      <form id="form-ingest">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="ing-tenant">Tenant *</label>
+              <select class="select" id="ing-tenant" required></select>
+            </div>
+            <div class="field">
+              <label for="ing-action">Action *</label>
+              <input class="input mono" id="ing-action" required value="member.role_updated" />
+            </div>
+            <div class="field">
+              <label for="ing-severity">Severity</label>
+              <select class="select" id="ing-severity">
+                <option value="info">info</option>
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+                <option value="critical">critical</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ing-outcome">Outcome</label>
+              <select class="select" id="ing-outcome">
+                <option value="success">success</option>
+                <option value="denied">denied</option>
+                <option value="failure">failure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ing-actor-email">Actor Email</label>
+              <input class="input" id="ing-actor-email" value="admin@acmefintech.io" />
+            </div>
+            <div class="field">
+              <label for="ing-target-id">Target Resource ID</label>
+              <input class="input mono" id="ing-target-id" value="usr_882" />
+            </div>
+            <div class="field">
+              <label for="ing-before">Before State (JSON)</label>
+              <textarea class="textarea mono" id="ing-before">{"role": "viewer", "mfaEnabled": false}</textarea>
+            </div>
+            <div class="field">
+              <label for="ing-after">After State (JSON)</label>
+              <textarea class="textarea mono" id="ing-after">{"role": "admin", "mfaEnabled": true}</textarea>
+            </div>
+            <div class="field full">
+              <label for="ing-metadata">Metadata (JSON — try including a secret or SSN to test live PII redaction)</label>
+              <textarea class="textarea mono" id="ing-metadata">{"ticket": "SEC-910", "apiKey": "sk_demo_test_secret_auto_scrubbed"}</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="modal-ingest" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Append to Ledger</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MERKLE PROOF INSPECTOR -->
+  <div class="modal-backdrop" id="modal-proof" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-proof-title">Merkle Inclusion Proof</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-proof" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-proof-status" style="margin-bottom:10px;"></div>
+        <pre class="code-pre" id="modal-proof-json"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-emerald btn-sm" id="btn-copy-proof" type="button">Copy Proof JSON</button>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-proof" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER PORTAL LAUNCHER -->
+  <div class="modal-backdrop" id="modal-portal-launch" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-portal-title">Embeddable Customer Audit Portal</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-portal-launch" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint" id="modal-portal-desc">HMAC-SHA256 signed single-tenant session URL (zero cross-tenant leakage).</p>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Direct Portal URL</label>
+          <pre class="code-pre" id="modal-portal-url"></pre>
+        </div>
+        <div class="field">
+          <label>White-Label &lt;iframe&gt; Embed Snippet</label>
+          <pre class="code-pre" id="modal-portal-iframe"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-primary btn-sm" id="btn-open-portal-tab" href="#" target="_blank" rel="noopener noreferrer">Open Customer Portal ↗</a>
+        <button class="btn btn-emerald btn-sm" id="btn-copy-portal-iframe" type="button">Copy Iframe Snippet</button>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-portal-launch" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

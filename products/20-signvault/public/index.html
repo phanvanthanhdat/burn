@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignVault — Legal Operations &amp; Ed25519 E-Signature Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ===================================================================
+         SIDEBAR NAVIGATION & GLOBAL AUTH BAR
+         =================================================================== -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SignVault</div>
+          <div class="brand-subtitle">Ed25519 Legal Operations</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Operations Studio</div>
+      <nav class="nav-list" aria-label="Studio Navigation">
+        <button class="nav-btn active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Overview &amp; Analytics</span>
+        </button>
+        <button class="nav-btn" data-view="envelopes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Envelopes &amp; Workflow</span>
+          <span class="nav-badge" id="navEnvelopeCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="templates" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Template Studio</span>
+          <span class="nav-badge" id="navTemplateCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="certificates" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/><path d="m9 8 2 2 4-4"/></svg>
+          <span>Cert Verifier &amp; Keys</span>
+        </button>
+        <button class="nav-btn" data-view="security" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Webhooks &amp; Security</span>
+        </button>
+        <button class="nav-btn" data-view="audit" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Legal Audit &amp; Exports</span>
+        </button>
+        <button class="nav-btn" data-view="settings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Integration &amp; Settings</span>
+        </button>
+      </nav>
+
+      <!-- Global Auth Bar -->
+      <div class="sidebar-auth-box">
+        <div class="auth-box-header">
+          <span class="auth-box-title">Studio API Auth</span>
+          <span class="sse-pill disconnected" id="sseStatusPill" title="Server-Sent Events real-time stream">
+            <span class="sse-dot"></span>
+            <span id="sseStatusText">Offline</span>
+          </span>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="apiKeyInput">Bearer API Key</label>
+          <input id="apiKeyInput" class="input mono" type="password" autocomplete="off" placeholder="sv_admin_demo_key_2026">
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="reconnectBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;">Reconnect</button>
+          <button id="toggleApiKeyVisBtn" class="btn btn-sm" type="button" title="Show/Hide API Key">Show</button>
+        </div>
+        <div class="auth-role-line">
+          <span>Session Role</span>
+          <span class="pill pill-cyan" id="sidebarAuthRole">—</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE
+         =================================================================== -->
+    <main class="main-workspace">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="viewTitle">Overview &amp; Analytics</h1>
+          <p class="page-subtitle" id="viewSubtitle">Real-time signature pipeline, cryptographic seal integrity, and signer conversion funnel.</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-sm" href="/portal.html" target="_blank" rel="noopener">Open Signer Portal</a>
+          <button class="btn btn-sm" id="refreshCurrentViewBtn" type="button">Refresh</button>
+          <button class="btn btn-primary btn-sm" id="quickNewEnvelopeBtn" type="button">+ New Envelope</button>
+        </div>
+      </header>
+
+      <!-- Live SSE Activity Strip -->
+      <div class="sse-strip" role="status" aria-live="polite">
+        <span class="sse-strip-label">LIVE STREAM</span>
+        <span class="sse-strip-text" id="sseStripText">Connecting to SignVault real-time event stream...</span>
+      </div>
+
+      <!-- =================================================================
+           VIEW 1: OVERVIEW & ANALYTICS
+           ================================================================= -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Envelopes</span>
+            <span class="kpi-value indigo" id="kpiTotalEnvelopes">0</span>
+            <span class="kpi-sub" id="kpiEnvelopeBreakdown">Draft: 0 · Active: 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Completed &amp; Sealed</span>
+            <span class="kpi-value emerald" id="kpiCompleted">0</span>
+            <span class="kpi-sub">Ed25519 SV1 Sealed</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Completion Rate</span>
+            <span class="kpi-value cyan" id="kpiCompletionRate">0%</span>
+            <span class="kpi-sub">Of non-draft envelopes</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Avg Time-to-Sign</span>
+            <span class="kpi-value amber" id="kpiAvgTime">0h</span>
+            <span class="kpi-sub">Sent to final seal</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Ed25519 Keys</span>
+            <span class="kpi-value emerald" id="kpiActiveKeys">0</span>
+            <span class="kpi-sub" id="kpiTotalKeysSub">Total in keyring: 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Audit Chain Status</span>
+            <span class="kpi-value emerald" id="kpiAuditStatus">—</span>
+            <span class="kpi-sub" id="kpiAuditCountSub">0 entries verified</span>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Signer Conversion Funnel</h2>
+                <p class="card-desc">Non-CC required signers progressing from dispatch to cryptographic completion.</p>
+              </div>
+            </div>
+            <div class="funnel-stack" id="funnelContainer">
+              <div class="empty-state">Loading funnel metrics...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Lifecycle Maintenance Sweep</h2>
+                <p class="card-desc">Expire overdue envelopes (revoking active JTIs) and dispatch interval reminders.</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="form-field">
+                <label class="form-label" for="sweepSimulatedNow">Optional Simulated Timestamp (ISO-8601)</label>
+                <input id="sweepSimulatedNow" class="input mono" type="text" placeholder="Leave blank for current time">
+                <span class="form-hint">Useful for testing expiry sweeps without waiting days.</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="runSweepBtn" class="btn btn-emerald" type="button">Run Expiry &amp; Auto-Reminder Sweep</button>
+              </div>
+              <div id="sweepResultBox" class="code-block" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Envelopes</h2>
+                <p class="card-desc">Latest contract workflows across the organization.</p>
+              </div>
+              <button class="btn btn-sm" id="overviewViewAllEnvBtn" type="button">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Envelope</th>
+                    <th>Status</th>
+                    <th>Routing</th>
+                    <th>Signers</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recentEnvelopesBody">
+                  <tr><td colspan="5" class="empty-state">Loading envelopes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live SSE Event Log</h2>
+                <p class="card-desc">Real-time notifications pushed over <code class="mono">/api/stream</code>.</p>
+              </div>
+              <button class="btn btn-xs" id="clearSseLogBtn" type="button">Clear</button>
+            </div>
+            <div class="event-feed" id="sseEventLog">
+              <div class="empty-state">Waiting for live events...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: ENVELOPES & WORKFLOW
+           ================================================================= -->
+      <section id="view-envelopes" class="view-section">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-env-tab="list" type="button">Envelopes &amp; Inspector</button>
+            <button class="tab-btn" data-env-tab="new" type="button">+ New Envelope</button>
+            <button class="tab-btn" data-env-tab="bulk" type="button">Bulk Send Batch</button>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Envelopes List + Inspector -->
+        <div id="envSubList" class="grid-sidebar-split">
+          <div class="card">
+            <div class="card-header">
+              <div class="toolbar" style="width:100%;">
+                <input id="envSearchInput" class="input" type="search" placeholder="Search title, ID, or signer email...">
+                <select id="envStatusFilter" class="select">
+                  <option value="">All Statuses</option>
+                  <option value="draft">Draft</option>
+                  <option value="sent">Sent</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="declined">Declined</option>
+                  <option value="voided">Voided</option>
+                  <option value="expired">Expired</option>
+                </select>
+                <button id="envFilterBtn" class="btn btn-sm" type="button">Filter</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Title / ID</th>
+                    <th>Status</th>
+                    <th>Routing</th>
+                    <th>Progress</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="envelopesTableBody">
+                  <tr><td colspan="5" class="empty-state">Loading envelopes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="envelopeInspector">
+            <div class="empty-state">Select an envelope from the table to inspect signers, issue zero-leakage portal links, verify Ed25519 seals, or open the executed A4 contract.</div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: New Envelope Form -->
+        <div id="envSubNew" class="card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Create New Signing Envelope</h2>
+              <p class="card-desc">Choose a governed template (auto-loads variables &amp; signer roles) or draft a custom contract body.</p>
+            </div>
+          </div>
+          <form id="newEnvelopeForm" style="display:flex; flex-direction:column; gap:16px;">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="newEnvTemplateId">Contract Template</label>
+                <select id="newEnvTemplateId" class="select">
+                  <option value="">— Custom Contract Body —</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="newEnvTitle">Envelope Title</label>
+                <input id="newEnvTitle" class="input" type="text" required placeholder="e.g., Mutual NDA — Acme Corp">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="newEnvRoutingMode">Routing Mode</label>
+                <select id="newEnvRoutingMode" class="select">
+                  <option value="sequential">Sequential (Enforced Order)</option>
+                  <option value="parallel">Parallel (All Sign Simultaneously)</option>
+                  <option value="hybrid">Hybrid (Grouped Orders)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="newEnvExpiryDays">Expiry (Days)</label>
+                <input id="newEnvExpiryDays" class="input" type="number" min="1" max="365" value="14">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="newEnvSubject">Email Subject</label>
+                <input id="newEnvSubject" class="input" type="text" placeholder="Optional custom subject">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="newEnvInternalNotes">Internal Notes (Zero-Leakage: Hidden from Signers)</label>
+                <input id="newEnvInternalNotes" class="input" type="text" placeholder="Internal deal notes — never exposed in portal">
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="newEnvMessage">Message to Signers</label>
+                <input id="newEnvMessage" class="input" type="text" placeholder="Please review and sign this agreement electronically via SignVault.">
+              </div>
+              <div class="form-field full" id="newEnvBodyWrap">
+                <label class="form-label" for="newEnvBody">Custom Contract Body (Markdown-lite, supports <code class="mono">{{var}}</code> &amp; <code class="mono">{{#if var}}...{{/if}}</code>)</label>
+                <textarea id="newEnvBody" class="textarea code-area" placeholder="# MASTER AGREEMENT&#10;&#10;Entered into between **{{party_a}}** and **{{party_b}}**..."></textarea>
+              </div>
+              <div class="form-field full">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <label class="form-label" for="newEnvVariablesJson">Template Variables (JSON)</label>
+                  <div class="chip-wrap" id="newEnvDetectedVars"></div>
+                </div>
+                <textarea id="newEnvVariablesJson" class="textarea code-area">{}</textarea>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <h3 class="card-title">Recipients &amp; Signing Order</h3>
+                <p class="card-desc">Add signers, approvers, or CC recipients. Optional PIN enables salted scrypt 2FA lock in portal.</p>
+              </div>
+              <button id="addSignerRowBtn" class="btn btn-sm" type="button">+ Add Recipient</button>
+            </div>
+            <div class="signer-builder-list" id="newEnvSignersList"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:6px;">
+              <label class="checkbox-row">
+                <input id="newEnvAutoSend" type="checkbox" checked>
+                <span>Auto-send immediately &amp; issue initial portal links</span>
+              </label>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" id="cancelNewEnvBtn" type="button">Cancel</button>
+                <button class="btn btn-emerald" type="submit">Create Envelope</button>
+              </div>
+            </div>
+          </form>
+          <div id="newEnvResultBox" style="margin-top:16px; display:none;"></div>
+        </div>
+
+        <!-- Sub-panel: Bulk Send -->
+        <div id="envSubBulk" class="card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Bulk Send from Template</h2>
+              <p class="card-desc">Dispatch up to 100 personalized envelopes in a single batch via <code class="mono">POST /api/envelopes/bulk</code>.</p>
+            </div>
+            <button id="bulkLoadSampleBtn" class="btn btn-sm" type="button">Load Sample Batch JSON</button>
+          </div>
+          <form id="bulkSendForm" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="bulkTemplateId">Template</label>
+                <select id="bulkTemplateId" class="select" required></select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="bulkExpiryDays">Expiry Days Override (Optional)</label>
+                <input id="bulkExpiryDays" class="input" type="number" min="1" max="365" placeholder="Use template default">
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="bulkRecipientsJson">Recipients Batch Array (<code class="mono">recipientsList</code> JSON)</label>
+                <textarea id="bulkRecipientsJson" class="textarea code-area" style="min-height:200px;" required>[]</textarea>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <label class="checkbox-row">
+                <input id="bulkAutoSend" type="checkbox" checked>
+                <span>Auto-send all created envelopes</span>
+              </label>
+              <button class="btn btn-emerald" type="submit">Dispatch Bulk Batch</button>
+            </div>
+          </form>
+          <div id="bulkResultBox" style="margin-top:16px; display:none;"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: TEMPLATE STUDIO
+           ================================================================= -->
+      <section id="view-templates" class="view-section">
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Governed Contract Templates</h2>
+                <p class="card-desc">Versioned templates with zero-eval variable &amp; conditional rendering.</p>
+              </div>
+              <button id="newTemplateBtn" class="btn btn-primary btn-sm" type="button">+ New Template</button>
+            </div>
+            <div id="templatesListContainer" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="empty-state">Loading templates...</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="tplFormHeading">Create New Template</h2>
+                  <p class="card-desc" id="tplFormSubheading">Supports <code class="mono">{{variable}}</code>, <code class="mono">{{amount | currency:USD}}</code>, and <code class="mono">{{#if flag}}...{{/if}}</code>.</p>
+                </div>
+                <button id="resetTemplateFormBtn" class="btn btn-xs" type="button">Reset Form</button>
+              </div>
+              <form id="templateForm" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="tplEditId" value="">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="tplName">Template Name</label>
+                    <input id="tplName" class="input" type="text" required placeholder="e.g., Enterprise DPA">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="tplCategory">Category</label>
+                    <input id="tplCategory" class="input" type="text" value="legal" placeholder="legal, sales, hr">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="tplRoutingMode">Default Routing Mode</label>
+                    <select id="tplRoutingMode" class="select">
+                      <option value="sequential">Sequential</option>
+                      <option value="parallel">Parallel</option>
+                      <option value="hybrid">Hybrid</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="tplDefaultExpiryDays">Default Expiry Days</label>
+                    <input id="tplDefaultExpiryDays" class="input" type="number" min="1" max="365" value="14">
+                  </div>
+                  <div class="form-field full">
+                    <label class="form-label" for="tplDescription">Description</label>
+                    <input id="tplDescription" class="input" type="text" placeholder="Short summary of when to use this template">
+                  </div>
+                  <div class="form-field full">
+                    <label class="form-label" for="tplBody">Contract Body</label>
+                    <textarea id="tplBody" class="textarea code-area" required placeholder="# AGREEMENT TITLE&#10;&#10;Effective Date: **{{effective_date | date}}**"></textarea>
+                  </div>
+                  <div class="form-field full">
+                    <label class="form-label" for="tplSignerRolesJson">Signer Roles (JSON Array)</label>
+                    <textarea id="tplSignerRolesJson" class="textarea code-area" style="min-height:92px;">[{"role":"signer_1","label":"Primary Signer","routingOrder":1,"recipientType":"signer"}]</textarea>
+                  </div>
+                  <div class="form-field full">
+                    <label class="form-label" for="tplFieldsJson">Assigned Fields (JSON Array)</label>
+                    <textarea id="tplFieldsJson" class="textarea code-area" style="min-height:92px;">[{"key":"signer_title","label":"Title","type":"title","role":"signer_1","required":true},{"key":"signer_sig","label":"Signature","type":"signature","role":"signer_1","required":true}]</textarea>
+                  </div>
+                  <div class="form-field full">
+                    <label class="form-label" for="tplChangeNote">Version Change Note</label>
+                    <input id="tplChangeNote" class="input" type="text" placeholder="e.g., Updated governing law clause">
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                  <button class="btn btn-emerald" type="submit" id="tplSubmitBtn">Save Template</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live Server Preview</h2>
+                  <p class="card-desc">Test variable rendering &amp; missing-placeholder detection via <code class="mono">POST /api/templates/:id/preview</code>.</p>
+                </div>
+                <button id="tplPreviewBtn" class="btn btn-primary btn-sm" type="button">Render Preview</button>
+              </div>
+              <div class="form-field" style="margin-bottom:12px;">
+                <label class="form-label" for="tplPreviewVarsJson">Preview Variables JSON</label>
+                <textarea id="tplPreviewVarsJson" class="textarea code-area" style="min-height:80px;">{}</textarea>
+              </div>
+              <div id="tplPreviewWarnings" style="display:none; margin-bottom:10px;"></div>
+              <div id="tplPreviewPaper" class="preview-paper" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 4: CERTIFICATE VERIFIER & ED25519 KEYS
+           ================================================================= -->
+      <section id="view-certificates" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ed25519 Signing Keyring</h2>
+              <p class="card-desc">Native Node.js Ed25519 signing keys encrypted at rest with AES-256-GCM. Retired keys remain published in JWKS so historical certificates verify forever.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="viewJwksBtn" class="btn btn-sm" type="button">View JWKS JSON</button>
+              <button id="rotateKeyBtn" class="btn btn-amber btn-sm" type="button">Rotate Ed25519 Key (Zero-Downtime)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Key ID</th>
+                  <th>Status</th>
+                  <th>Algorithm</th>
+                  <th>SHA-256 Fingerprint</th>
+                  <th>Created</th>
+                  <th>Retired</th>
+                </tr>
+              </thead>
+              <tbody id="keysTableBody">
+                <tr><td colspan="6" class="empty-state">Loading Ed25519 keyring...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">SV1 Completion Certificate Verifier</h2>
+              <p class="card-desc">Cryptographically verify canonical payload SHA-256 and Ed25519 signature against the active &amp; retired keyring.</p>
+            </div>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px;">
+            <select id="certCompletedEnvelopeSelect" class="select" style="max-width:340px;">
+              <option value="">Select a completed envelope...</option>
+            </select>
+            <button id="loadCertFromEnvBtn" class="btn btn-sm" type="button">Load from Completed Envelope</button>
+            <button id="verifyCertBtn" class="btn btn-emerald btn-sm" type="button">Verify Ed25519 Certificate</button>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="certJsonInput">SV1 Completion Certificate JSON</label>
+            <textarea id="certJsonInput" class="textarea code-area" style="min-height:190px;" placeholder='Paste {"payload": {...}, "seal": {...}} here...'></textarea>
+          </div>
+          <div id="certVerifyResult" style="margin-top:14px; display:none;"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 5: WEBHOOKS & ACCESS SECURITY
+           ================================================================= -->
+      <section id="view-security" class="view-section">
+        <div class="grid-2">
+          <!-- Webhooks Manager -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Webhook Endpoints (SSRF Guarded)</h2>
+                <p class="card-desc">Signed with dual-secret HMAC-SHA256 (<code class="mono">X-SignVault-Signature</code>). Loopback, RFC1918 &amp; cloud metadata IPs are blocked by default.</p>
+              </div>
+            </div>
+            <form id="createWebhookForm" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="whName">Endpoint Name</label>
+                  <input id="whName" class="input" type="text" placeholder="e.g., CRM Sync Webhook">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="whEvents">Events (comma-separated or *)</label>
+                  <input id="whEvents" class="input mono" type="text" value="envelope.completed,signer.signed,envelope.declined">
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="whUrl">Target HTTPS URL</label>
+                  <input id="whUrl" class="input mono" type="url" required placeholder="https://hooks.example.com/signvault">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-primary btn-sm" type="submit">Add Webhook Endpoint</button>
+              </div>
+            </form>
+            <div id="whSecretReveal" style="display:none; margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Events</th>
+                    <th>Secret</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="webhooksTableBody">
+                  <tr><td colspan="4" class="empty-state">No webhooks configured.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Scoped RBAC API Tokens -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Scoped RBAC API Tokens</h2>
+                <p class="card-desc">Issue least-privilege tokens with role boundaries and optional template ID pinning.</p>
+              </div>
+            </div>
+            <form id="createTokenForm" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="tokName">Token Name</label>
+                  <input id="tokName" class="input" type="text" required placeholder="e.g., Sales CRM Sender">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="tokRole">Role</label>
+                  <select id="tokRole" class="select">
+                    <option value="sender">sender (Create/Send/Remind)</option>
+                    <option value="legal">legal (Templates/Forensics/Void)</option>
+                    <option value="observer">observer (Read-Only)</option>
+                    <option value="admin">admin (Full Control)</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="tokTemplates">Optional Template ID Pinning (comma-separated)</label>
+                  <input id="tokTemplates" class="input mono" type="text" placeholder="Leave empty for all templates, or e.g. tpl_mutual_nda,tpl_saas_msa">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-primary btn-sm" type="submit">Issue Scoped Token</button>
+              </div>
+            </form>
+            <div id="tokSecretReveal" style="display:none; margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name / Prefix</th>
+                    <th>Role</th>
+                    <th>Scope</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tokensTableBody">
+                  <tr><td colspan="5" class="empty-state">No scoped tokens issued yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <!-- Delivery History -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Webhook Delivery History</h2>
+                <p class="card-desc">Recent outbound webhook attempts, status codes, SSRF blocks, and latencies.</p>
+              </div>
+              <button id="refreshDeliveriesBtn" class="btn btn-xs" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>HTTP / Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="webhookDeliveriesBody">
+                  <tr><td colspan="5" class="empty-state">No webhook deliveries recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Emergency Portal JTI Revocation -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Emergency Portal JTI Revocation</h2>
+                <p class="card-desc">Immediately invalidate any active signer magic link token by its <code class="mono">jti</code> claim via <code class="mono">POST /api/portal/revoke</code>.</p>
+              </div>
+            </div>
+            <form id="revokeJtiForm" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="form-field">
+                <label class="form-label" for="revokeJtiInput">Portal Token JTI</label>
+                <input id="revokeJtiInput" class="input mono" type="text" required placeholder="jti_xxxxxxxxxxxxxxxx">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="revokeJtiReason">Revocation Reason</label>
+                <input id="revokeJtiReason" class="input" type="text" value="manual_security_revoke" placeholder="e.g., compromised_email">
+              </div>
+              <button class="btn btn-danger" type="submit">Revoke Portal JTI Immediately</button>
+            </form>
+            <div id="revokeJtiResult" style="margin-top:12px; display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 6: LEGAL AUDIT & EXPORTS
+           ================================================================= -->
+      <section id="view-audit" class="view-section">
+        <div id="auditBanner" class="banner banner-emerald">
+          <div>
+            <div style="font-weight:700; font-size:15px;" id="auditBannerTitle">SHA-256 Legal Audit Chain: Checking...</div>
+            <div style="font-size:12px; margin-top:4px;" id="auditBannerDesc">Every event links to prevHash via canonical JSON SHA-256.</div>
+            <div style="margin-top:8px;">
+              <span class="hash-box" id="auditHeadHash">Head Hash: —</span>
+            </div>
+          </div>
+          <button id="reverifyAuditBtn" class="btn btn-sm" type="button">Re-Verify Chain</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Authenticated Compliance Exports &amp; Observability</h2>
+              <p class="card-desc">All downloads authenticate via <code class="mono">Authorization: Bearer</code> headers and open/save cleanly through in-memory Blobs.</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="exportEnvelopesCsvBtn" class="btn btn-sm" type="button">Download Envelopes CSV</button>
+            <button id="exportAuditCsvBtn" class="btn btn-sm" type="button">Download Audit Log CSV</button>
+            <button id="exportComplianceHtmlBtn" class="btn btn-emerald btn-sm" type="button">Open A4 Compliance Report HTML</button>
+            <button id="exportForensicJsonBtn" class="btn btn-primary btn-sm" type="button">Download Forensic Evidence Bundle JSON</button>
+            <button id="viewMetricsBtn" class="btn btn-sm" type="button">Preview Prometheus /metrics</button>
+          </div>
+          <div id="metricsPreviewBox" class="code-block" style="display:none; margin-top:14px; max-height:280px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Immutable Legal Audit Ledger</h2>
+              <p class="card-desc">Chronological tamper-evident log of template edits, portal views, signatures, seals, and key rotations.</p>
+            </div>
+            <div class="toolbar">
+              <input id="auditEnvelopeFilter" class="input mono" type="text" placeholder="Filter by Envelope ID (env_...)">
+              <select id="auditLimitSelect" class="select" style="width:110px;">
+                <option value="50">Last 50</option>
+                <option value="100" selected>Last 100</option>
+                <option value="250">Last 250</option>
+                <option value="500">Last 500</option>
+              </select>
+              <button id="auditFilterBtn" class="btn btn-sm" type="button">Apply</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Envelope / Target</th>
+                  <th>Details</th>
+                  <th>Entry Hash</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody">
+                <tr><td colspan="7" class="empty-state">Loading audit trail...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 7: INTEGRATION & SETTINGS
+           ================================================================= -->
+      <section id="view-settings" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Instance Identity &amp; Authenticated Session</h2>
+              <p class="card-desc">Zero-dependency self-hosted deployment metadata and public Ed25519 JWKS endpoint.</p>
+            </div>
+            <button id="pingHealthBtn" class="btn btn-sm" type="button">Ping /health</button>
+          </div>
+          <div class="kv-grid" id="settingsSessionInfo">
+            <div class="kv-item"><div class="kv-label">Authenticated Role</div><div class="kv-val">—</div></div>
+          </div>
+          <div id="healthPingResult" class="code-block" style="display:none; margin-top:12px;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Node.js SDK Quickstart</h2>
+                <p class="card-desc">Zero-dependency official client exported from <code class="mono">signvault/sdk</code>.</p>
+              </div>
+              <button class="btn btn-xs" data-copy-target="snippetSdk" type="button">Copy</button>
+            </div>
+            <pre class="code-block" id="snippetSdk"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">CLI Quickstart</h2>
+                <p class="card-desc">Operate templates, envelopes, key rotation, and offline verification from your terminal.</p>
+              </div>
+              <button class="btn btn-xs" data-copy-target="snippetCli" type="button">Copy</button>
+            </div>
+            <pre class="code-block" id="snippetCli"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Webhook HMAC-SHA256 Dual-Secret Verification</h2>
+              <p class="card-desc">Verify <code class="mono">X-SignVault-Signature</code> (<code class="mono">t=...,v1=...,v1_prev=...</code>) with replay protection.</p>
+            </div>
+            <button class="btn btn-xs" data-copy-target="snippetWebhook" type="button">Copy</button>
+          </div>
+          <pre class="code-block" id="snippetWebhook"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       REUSABLE MODAL
+       ===================================================================== -->
+  <div class="modal-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="card-title">Details</h3>
+        <button id="modalCloseBtn" class="btn btn-xs" type="button">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

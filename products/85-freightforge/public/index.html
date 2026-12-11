@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreightForge — Freight Audit, D&amp;D Recovery &amp; Carmack SLA Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>FreightForge</h1>
+        <p>Freight Audit &amp; Recovery Studio</p>
+      </div>
+      <button type="button" class="nav-btn active" data-view="overview">1. Command Overview</button>
+      <button type="button" class="nav-btn" data-view="ratecards">2. Rate Cards &amp; Shipments</button>
+      <button type="button" class="nav-btn" data-view="invoices">3. Invoice Audit &amp; Variance</button>
+      <button type="button" class="nav-btn" data-view="claims">4. Claims &amp; Carmack SLA</button>
+      <button type="button" class="nav-btn" data-view="settlements">5. AP Settlements &amp; Waivers</button>
+      <button type="button" class="nav-btn" data-view="vault">6. 7-Yr BOL/POD Vault</button>
+      <button type="button" class="nav-btn" data-view="governance">7. Governance &amp; Audit</button>
+
+      <div class="auth-box">
+        <label for="apiKeySelect">Active RBAC Role Key</label>
+        <select id="apiKeySelect">
+          <option value="ff_admin_key">ADMIN (All Regions)</option>
+          <option value="ff_cfo_key">SUPPLY_CHAIN_CFO</option>
+          <option value="ff_audit_mgr_key">FREIGHT_AUDIT_MGR</option>
+          <option value="ff_ops_key">LOGISTICS_OPS</option>
+          <option value="ff_us_west_key">REGIONAL_TRAFFIC_MGR (US_WEST)</option>
+          <option value="ff_auditor_key">AUDITOR (Read-Only)</option>
+        </select>
+        <button type="button" id="refreshAllBtn" class="btn">Refresh Studio</button>
+        <a href="/portal" class="nav-btn">Open Carrier Dispute Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Command Overview</h2>
+          <span id="actorBadge" class="badge">Loading...</span>
+        </div>
+        <div class="btn-row">
+          <span id="freezeBadge" class="badge badge-ok">Audit Freeze: OFF</span>
+          <span id="chainBadge" class="badge badge-ok">Audit Chain: Verified</span>
+        </div>
+      </header>
+
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <!-- View 1: Command Overview -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h3>Statutory &amp; Regulatory Freight Recovery Frameworks</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Citation</th>
+                <th>Scope</th>
+                <th>Filing Window</th>
+                <th>Carrier SLA</th>
+                <th>Rule Summary</th>
+              </tr>
+            </thead>
+            <tbody id="frameworksBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Interactive DIM-Weight &amp; NMFC Density Calculator</h3>
+          <form id="dimCalcForm">
+            <div class="form-grid">
+              <input id="calcLen" type="number" value="24" placeholder="Length (in)" required>
+              <input id="calcWid" type="number" value="18" placeholder="Width (in)" required>
+              <input id="calcHgt" type="number" value="16" placeholder="Height (in)" required>
+              <input id="calcWt" type="number" value="14" placeholder="Actual Weight (lbs)" required>
+              <input id="calcContractDiv" type="number" value="166" placeholder="Contract DIM Divisor" required>
+              <input id="calcBilledDiv" type="number" value="139" placeholder="Carrier Billed Divisor" required>
+            </div>
+            <button type="submit" class="btn">Calculate DIM &amp; NMFC Class</button>
+          </form>
+          <div id="dimCalcOutput" class="code-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- View 2: Rate Cards & Shipments -->
+      <section id="view-ratecards" class="view">
+        <div class="panel">
+          <h3>Register Carrier Contract Rate Card</h3>
+          <form id="createRateCardForm">
+            <div class="form-grid">
+              <input id="rcScac" placeholder="SCAC (e.g. FDEG)" required>
+              <input id="rcName" placeholder="Carrier Name" required>
+              <select id="rcMode">
+                <option value="PARCEL">PARCEL</option>
+                <option value="LTL">LTL</option>
+                <option value="FTL">FTL</option>
+                <option value="OCEAN_DRAYAGE">OCEAN_DRAYAGE</option>
+              </select>
+              <select id="rcRegion">
+                <option value="US_WEST">US_WEST</option>
+                <option value="US_EAST">US_EAST</option>
+                <option value="EU_DE">EU_DE</option>
+                <option value="APAC_VN">APAC_VN</option>
+              </select>
+              <input id="rcDimDiv" type="number" value="166" placeholder="DIM Divisor">
+              <input id="rcRateLb" type="number" value="165" placeholder="Rate/lb (cents)">
+              <input id="rcFscBps" type="number" value="1800" placeholder="Contract FSC (bps)">
+            </div>
+            <button type="submit" class="btn">Create Rate Card</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Register Canonical Shipment / BOL</h3>
+          <form id="createShipmentForm">
+            <div class="form-grid">
+              <select id="shpRateCardId"></select>
+              <input id="shpBol" placeholder="BOL Number" required>
+              <input id="shpPro" placeholder="PRO / Tracking Number">
+              <input id="shpWeight" type="number" value="500" placeholder="Actual Weight (lbs)" required>
+              <input id="shpLinehaul" type="number" value="52000" placeholder="Contract Linehaul (cents)" required>
+              <input id="shpCostCenter" value="CC-SUPPLY-01" placeholder="Cost Center">
+            </div>
+            <button type="submit" class="btn">Register Shipment</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Active Carrier Rate Cards</h3>
+          <table>
+            <thead>
+              <tr><th>SCAC</th><th>Carrier</th><th>Mode</th><th>Region</th><th>DIM Div</th><th>FSC bps</th><th>Tolerance</th></tr>
+            </thead>
+            <tbody id="rateCardsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Canonical Shipments</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>SCAC</th><th>Mode</th><th>Region</th><th>BOL / PRO</th><th>Weight</th><th>True NMFC</th><th>Linehaul</th></tr>
+            </thead>
+            <tbody id="shipmentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Invoice Audit & Variance -->
+      <section id="view-invoices" class="view">
+        <div class="panel">
+          <h3>Ingest &amp; Auto-Audit Carrier Freight Invoice</h3>
+          <form id="auditInvoiceForm">
+            <div class="form-grid">
+              <select id="invShipmentId"></select>
+              <input id="invNumber" placeholder="Invoice Number (e.g. INV-2026-9901)" required>
+              <input id="invIssuedDate" type="date" value="2026-12-02" required>
+              <input id="invBilledLinehaul" type="number" placeholder="Billed Linehaul (cents)" required>
+              <input id="invBilledFsc" type="number" value="0" placeholder="Billed FSC (cents)">
+              <input id="invBilledDd" type="number" value="0" placeholder="Billed D&amp;D (cents)">
+              <input id="invBilledDimDiv" type="number" placeholder="Billed DIM Div (optional)">
+              <input id="invBilledNmfc" type="number" placeholder="Billed NMFC Class (optional)">
+            </div>
+            <button type="submit" class="btn">Run Automated Freight Audit</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Audited Freight Invoices &amp; Variance Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>Invoice</th><th>SCAC</th><th>Mode</th><th>Region</th><th>Billed</th><th>Audited Payable</th><th>Overcharge</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="invoicesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Claims & Carmack SLA -->
+      <section id="view-claims" class="view">
+        <div class="panel">
+          <h3>File Carmack / GSR / 180-Day Overcharge / OSRA Claim</h3>
+          <form id="createClaimForm">
+            <div class="form-grid">
+              <select id="clmType">
+                <option value="OVERCHARGE_SHORT_PAY">OVERCHARGE_SHORT_PAY (180d)</option>
+                <option value="CARMACK_LOSS_DAMAGE">CARMACK_LOSS_DAMAGE (9m)</option>
+                <option value="PARCEL_GSR_LATE">PARCEL_GSR_LATE (15d)</option>
+                <option value="OSRA_DD_DISPUTE">OSRA_DD_DISPUTE (30d)</option>
+              </select>
+              <select id="clmInvoiceId"></select>
+              <input id="clmAmountCents" type="number" placeholder="Claimed Amount (cents)" required>
+              <input id="clmReason" placeholder="Claim Basis / Evidence Notes" required>
+            </div>
+            <button type="submit" class="btn">Create Freight Claim</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Active Carrier Claims &amp; Statutory Deadlines</h3>
+          <table>
+            <thead>
+              <tr><th>Claim #</th><th>Type</th><th>SCAC</th><th>Deadline</th><th>Claimed</th><th>Recovered</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="claimsBody"></tbody>
+          </table>
+        </div>
+        <div id="dossierOutput" class="code-box hidden"></div>
+      </section>
+
+      <!-- View 5: AP Settlements & Governance Waivers -->
+      <section id="view-settlements" class="view">
+        <div class="panel">
+          <h3>Prepare AP Freight Settlement Batch</h3>
+          <form id="prepareSettlementForm">
+            <div class="form-grid">
+              <input id="stlBatchCode" value="AP-FRT-2026-W49" placeholder="Batch Code" required>
+              <input id="stlInvoiceIds" placeholder="Comma-separated Invoice IDs (e.g. finv_xpo_clean)" required>
+            </div>
+            <button type="submit" class="btn">Prepare AP Batch</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>AP Freight Settlement Batches</h3>
+          <table>
+            <thead>
+              <tr><th>Batch Code</th><th>Region</th><th>Invoices</th><th>Billed</th><th>Audited Payable</th><th>Short-Pay Saved</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="settlementsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Request Governance Exception Waiver</h3>
+          <form id="createWaiverForm">
+            <div class="form-grid">
+              <select id="wvrInvoiceId"></select>
+              <select id="wvrType">
+                <option value="MISSING_POD_PAYMENT_RELEASE">MISSING_POD_PAYMENT_RELEASE</option>
+                <option value="HIGH_VALUE_FAST_TRACK">HIGH_VALUE_FAST_TRACK</option>
+                <option value="OVERCHARGE_TOLERANCE_OVERRIDE">OVERCHARGE_TOLERANCE_OVERRIDE</option>
+                <option value="LATE_GSR_WRITE_OFF">LATE_GSR_WRITE_OFF</option>
+              </select>
+              <input id="wvrJustification" placeholder="Executive justification" required>
+            </div>
+            <button type="submit" class="btn">Request Waiver</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Invoice</th><th>Type</th><th>Status</th><th>Requested By</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="waiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: 7-Year AES-256-GCM BOL/POD Vault -->
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h3>Store Encrypted BOL / POD / W&amp;I Certificate (AES-256-GCM AAD)</h3>
+          <form id="storeVaultForm">
+            <div class="form-grid">
+              <select id="vaultCarrierId"></select>
+              <select id="vaultDocType">
+                <option value="BOL_POD">BOL_POD</option>
+                <option value="WI_CERTIFICATE">WI_CERTIFICATE</option>
+                <option value="CARRIER_CONTRACT">CARRIER_CONTRACT</option>
+                <option value="CARMACK_INSPECTION">CARMACK_INSPECTION</option>
+              </select>
+              <input id="vaultTitle" placeholder="Document Title" required>
+              <input id="vaultContent" placeholder="Document / Evidence Payload" required>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn">Encrypt &amp; Store in Vault</button>
+              <button type="button" id="rotateKekBtn" class="btn btn-secondary">Rotate Vault KEK</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>7-Year Evidence Vault Inventory</h3>
+          <table>
+            <thead>
+              <tr><th>Doc ID</th><th>Carrier</th><th>Region</th><th>Type</th><th>Title</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div id="vaultDecryptOutput" class="code-box hidden"></div>
+      </section>
+
+      <!-- View 7: Governance, Portal, Webhooks & Exports -->
+      <section id="view-governance" class="view">
+        <div class="panel">
+          <h3>Freight Governance Controls &amp; Exports</h3>
+          <div class="btn-row">
+            <button type="button" id="runRadarBtn" class="btn">Run Recovery Radar (FFPS1)</button>
+            <button type="button" id="toggleFreezeBtn" class="btn btn-danger">Toggle Global Audit Freeze</button>
+            <button type="button" id="rotateJwksBtn" class="btn btn-secondary">Rotate Ed25519 JWKS</button>
+            <button type="button" id="exportInvoicesBtn" class="btn btn-secondary">Export Invoices CSV</button>
+            <button type="button" id="exportClaimsBtn" class="btn btn-secondary">Export Claims CSV</button>
+            <button type="button" id="exportJeBtn" class="btn btn-secondary">Export GL JEs CSV</button>
+            <button type="button" id="exportScorecardBtn" class="btn btn-secondary">Export Carrier Scorecard CSV</button>
+            <button type="button" id="exportPackBtn" class="btn btn-secondary">Open A4 Audit Pack HTML</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Carrier Dispute Portal Invites</h3>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <select id="invCarrierId"></select>
+              <input id="invContactEmail" placeholder="Carrier Billing Email" required>
+            </div>
+            <button type="submit" class="btn">Issue Scoped Carrier Invite</button>
+          </form>
+          <table>
+            <thead><tr><th>Invite ID</th><th>SCAC</th><th>Carrier</th><th>Email</th><th>Status</th></tr></thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Signed Webhooks (HMAC-SHA256)</h3>
+          <form id="createWebhookForm">
+            <div class="form-grid">
+              <input id="whName" placeholder="Webhook Name" required>
+              <input id="whUrl" placeholder="https://erp.example.com/freight-hooks" required>
+            </div>
+            <button type="submit" class="btn">Register Webhook</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="webhooksBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>SHA-256 Tamper-Evident Audit Chain</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Region</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

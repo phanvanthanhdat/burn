@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarSecForge — Zero-Leakage Classification Society &amp; Marine OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MS</div>
+      <div>
+        <h1>MarSecForge External Class &amp; OEM Portal</h1>
+        <small>Zero-Leakage Scoped Access for DNV / LR / ABS / ClassNK Surveyors, Flag-State &amp; Marine OEMs</small>
+      </div>
+    </div>
+    <a href="/" style="color:#7dd3fc;font-size:13px;text-decoration:none;font-weight:600;">&larr; Fleet Studio</a>
+  </header>
+
+  <main class="main" style="margin:0 auto;">
+    <div id="portalLoginCard" class="card" style="max-width:520px;margin:24px auto;">
+      <h3>Authenticate with Scoped Invite Code &amp; Salted-Scrypt PIN</h3>
+      <form id="portalLoginForm" class="form-grid" style="grid-template-columns:1fr;">
+        <input id="inviteCode" value="DNV-SURVEY-2026" placeholder="Invite Code" required />
+        <input id="invitePin" type="password" value="774426" placeholder="6-Digit PIN" required />
+        <button type="submit">Unlock Scoped Vessel Dossier (MSXP1)</button>
+      </form>
+      <div id="portalLoginErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
+    </div>
+
+    <div id="portalDossier" style="display:none;">
+      <div id="dossierHeader" class="card"></div>
+      <div class="card">
+        <h3>IACS UR E27 CBS Equipment on Assigned Vessel</h3>
+        <table>
+          <thead><tr><th>System</th><th>OEM</th><th>UR E27 Caps</th><th>Status</th><th>Firmware SHA-256</th></tr></thead>
+          <tbody id="portalCbsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Submit Marine OEM UR E27 Compliance Declaration</h3>
+        <form id="oemSubmitForm" class="form-grid">
+          <input name="vendorName" placeholder="Marine OEM Legal Name" required />
+          <input name="e27TypeApprovalRef" placeholder="Class Type Approval Certificate Ref" required />
+          <button type="submit">Submit Declaration for CSO Review</button>
+        </form>
+        <div id="oemSubmitStatus" style="margin-top:8px;color:#34d399;font-size:13px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

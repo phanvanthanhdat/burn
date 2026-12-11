@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GxPForge — FDA/EMA Inspector &amp; Sponsor QA Verification Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>GxPForge External Inspector Portal</h1>
+      <small>Zero-Leakage Scoped 21 CFR Part 11 / EU GMP Annex 11 Verification Room</small>
+    </div>
+    <a href="/" style="color:var(--accent); font-size:13px;">&larr; Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalLoginCard" class="card">
+      <h2 style="margin-top:0;">Authenticate Scoped Inspector Invite</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <div class="form-row"><label>Invite ID</label><input id="inviteIdInput" value="ginv_fda_001" required></div>
+          <div class="form-row"><label>Access PIN</label><input id="invitePinInput" type="password" value="FDA-2026" required></div>
+        </div>
+        <button type="submit">Enter Scoped Inspection Room</button>
+      </form>
+      <div id="portalAuthStatus" style="margin-top:10px; font-size:13px; color:var(--muted);"></div>
+    </section>
+
+    <section id="portalRoom" style="display:none;">
+      <div class="card" id="portalSystemSummary"></div>
+      <div class="card">
+        <h3 style="margin-top:0;">Verified IQ/OQ/PQ Validation Protocols</h3>
+        <table>
+          <thead><tr><th>Protocol #</th><th>Phase</th><th>Pass Rate</th><th>QA Approved</th><th>Certificate</th></tr></thead>
+          <tbody id="portalProtocolsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Submit Inspector Observation / RFI</h3>
+        <form id="portalObsForm">
+          <div class="form-grid">
+            <div class="form-row"><label>Regulatory Citation</label><input id="obsCitation" value="21 CFR §11.10(e)"></div>
+            <div class="form-row"><label>Subject</label><input id="obsSubject" required placeholder="Audit trail review frequency"></div>
+            <div class="form-row"><label>Detail (Non-PHI)</label><input id="obsDetail" required placeholder="Please confirm periodic audit trail review SOP"></div>
+          </div>
+          <button type="submit">Submit Scoped Observation</button>
+        </form>
+        <div id="portalObsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

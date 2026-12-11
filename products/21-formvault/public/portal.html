@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormVault — Zero-Leakage Client Lead Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="topbar">
+      <div>
+        <h1 id="portalHeading">Client Lead Portal</h1>
+        <div class="brand-sub" id="portalSub">Loading verified portal session...</div>
+      </div>
+      <div class="btn-group">
+        <select id="portalStatusFilter" style="width:auto">
+          <option value="">All Clean Leads</option>
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="qualified">Qualified</option>
+          <option value="won">Won</option>
+          <option value="lost">Lost</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btnPortalExport">Download Excel CSV</button>
+      </div>
+    </div>
+
+    <div class="card" id="pinCard" style="display:none;max-width:420px">
+      <h2>Portal Access PIN Required</h2>
+      <p style="color:var(--muted)">Enter the client access PIN shared by your agency to decrypt this form's leads.</p>
+      <div class="field-row">
+        <div><label>Access PIN</label><input id="pinInput" type="password" placeholder="Enter PIN" /></div>
+      </div>
+      <button class="btn" id="btnUnlockPortal">Unlock Lead Vault</button>
+      <div id="pinError" style="color:#fca5a5;margin-top:8px;font-size:12.5px"></div>
+    </div>
+
+    <div class="card" id="leadsCard" style="display:none">
+      <table>
+        <thead><tr><th>Submitted</th><th>Lead Data</th><th>UTM / Tags</th><th>Status</th></tr></thead>
+        <tbody id="portalLeadsBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="toast-area" id="toastArea"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

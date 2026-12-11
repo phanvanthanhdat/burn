@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EscheatForge — Owner Account Reactivation &amp; Claim Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="card">
+      <h2>Owner Unclaimed Property Reactivation Portal</h2>
+      <p class="kpi-sub">Verify your due-diligence notice ID and 6-digit PIN to reactivate your account or request direct reissue before state escheatment.</p>
+      <div id="portalMsg" class="status-banner hidden"></div>
+
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <input name="inviteId" value="inv_demo_owner_ca" placeholder="Notice Invite ID" required>
+          <input name="pin" type="password" value="739204" placeholder="6-Digit Security PIN" required>
+        </div>
+        <button class="btn" type="submit">Verify Identity</button>
+      </form>
+    </div>
+
+    <section id="portalWorkspace" class="card hidden">
+      <h3 id="ownerHeading"></h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Reference</th><th>Description</th><th>State</th><th class="num">Amount</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="portalItemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

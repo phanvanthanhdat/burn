@@ -1,0 +1,30 @@
+{
+  "name": "watersecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted US EPA AWIA Section 2013 / SDWA & EU NIS2 / CER Water & Wastewater Utility SCADA/OT Cybersecurity Compliance Studio, 5-Year RRA/ERP Recertification Clock, Chemical-Dosing PLC Safety-Interlock & Sanitary Survey Gate, 24h CISA/EPA/WaterISAC Incident Studio & Zero-Leakage State Primacy Agency / SCADA Integrator Portal",
+  "main": "src/server.js",
+  "bin": {
+    "watersecforge": "./bin/watersecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/watersecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "epa-awia-2013",
+    "sdwa-sanitary-survey",
+    "water-utility-scada",
+    "wastewater-potw-ot",
+    "chemical-dosing-plc",
+    "pwsid-validator",
+    "npdes-permit",
+    "waterisac-cisa-24h",
+    "eu-nis2-cer-water",
+    "ot-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

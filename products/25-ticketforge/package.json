@@ -1,0 +1,28 @@
+{
+  "name": "ticketforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Shared Inbox, SLA-Backed B2B Support Desk, Collision Detection, Macro Studio & Zero-Leakage Customer Help Portal",
+  "main": "src/server.js",
+  "bin": {
+    "ticketforge": "bin/ticketforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/ticketforge.test.js"
+  },
+  "keywords": [
+    "helpdesk",
+    "shared-inbox",
+    "support-desk",
+    "sla",
+    "tickets",
+    "macros",
+    "csat",
+    "self-hosted",
+    "saas"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

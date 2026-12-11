@@ -1,0 +1,36 @@
+{
+  "name": "cronpulse",
+  "version": "1.0.0",
+  "description": "Self-Hosted Cron Job Monitor, Dead-Man's-Switch, Runtime Anomaly Detector & Signed Incident Alerting",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "cronpulse": "./bin/cronpulse.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./cron-parser": "./src/cron-parser.js",
+    "./anomaly-engine": "./src/anomaly-engine.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cron-monitoring",
+    "dead-mans-switch",
+    "heartbeat",
+    "scheduled-jobs",
+    "anomaly-detection",
+    "devops",
+    "self-hosted",
+    "cronitor-alternative",
+    "healthchecks-alternative",
+    "prometheus"
+  ],
+  "license": "MIT"
+}

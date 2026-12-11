@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Billing Portal — BillingForge</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h2 id="portal-company">Customer Billing Portal</h2>
+        <div id="portal-subtitle" style="color:var(--muted);font-size:13px">Signed Zero-Leakage Self-Service Session</div>
+      </div>
+      <span class="pill" id="portal-status">Loading...</span>
+    </header>
+
+    <div class="kpi-grid" id="portal-kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Payment Method on File</h3>
+        <div id="portal-pm-current" style="margin-bottom:12px"></div>
+        <div class="form-row">
+          <select id="pm-brand">
+            <option value="visa">Visa</option>
+            <option value="mastercard">Mastercard</option>
+            <option value="amex">Amex</option>
+          </select>
+          <input id="pm-last4" maxlength="4" placeholder="Last 4 digits (e.g. 8888)" />
+        </div>
+        <div class="form-row">
+          <input id="pm-month" type="number" min="1" max="12" value="11" placeholder="Exp Month" />
+          <input id="pm-year" type="number" min="2026" max="2035" value="2029" placeholder="Exp Year" />
+        </div>
+        <button class="btn" id="btn-update-pm">Update Payment Method</button>
+      </div>
+
+      <div class="card">
+        <h3>Estimate Plan / Seat Upgrade (Exact Proration)</h3>
+        <div class="form-row">
+          <select id="portal-sub-select"></select>
+          <select id="portal-plan-select"></select>
+          <input id="portal-qty" type="number" min="1" value="5" />
+        </div>
+        <button class="btn secondary" id="btn-portal-preview">Preview Prorated Charge</button>
+        <pre id="portal-preview-out" class="mono" style="margin-top:10px;white-space:pre-wrap;color:var(--accent)"></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>Your Subscriptions</h3>
+      <div id="portal-subs"></div>
+    </div>
+
+    <div class="card">
+      <h3>Invoices &amp; Cryptographic Receipts</h3>
+      <div id="portal-invoices"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

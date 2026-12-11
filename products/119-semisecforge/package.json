@@ -1,0 +1,31 @@
+{
+  "name": "semisecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SEMI E187 / SEMI E188 & IEC 62443-3-3 Semiconductor Fab Equipment & Wafer-Tool OT Cybersecurity Compliance Studio, Malware-Free Equipment Integration (MFEI) Dual-Scan Move-In Gate, SECS/GEM HSMS Isolation Gate, 24h Fab-CSIRT / CHIPS-Act Incident Studio & Zero-Leakage Foundry Customer / Tool-OEM Acceptance Portal",
+  "main": "src/server.js",
+  "bin": {
+    "semisecforge": "./bin/semisecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/semisecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "semi-e187",
+    "semi-e188",
+    "mfei",
+    "secs-gem",
+    "hsms",
+    "iec-62443",
+    "semiconductor-fab-security",
+    "wafer-tool-ot",
+    "chips-act",
+    "nis2-semiconductor",
+    "cleanroom-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

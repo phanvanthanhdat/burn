@@ -1,0 +1,28 @@
+{
+  "name": "exportforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Scheduled Data Export, White-Label Customer Reporting Studio, Role-Based PII Masking Engine & Zero-Leakage Expiring Download Portal",
+  "main": "src/server.js",
+  "bin": {
+    "exportforge": "bin/exportforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/exportforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "data-export",
+    "scheduled-reports",
+    "white-label-reporting",
+    "pii-masking",
+    "expiring-downloads",
+    "ed25519",
+    "soc2",
+    "gdpr",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

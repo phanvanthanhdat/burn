@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOXForge — SOX 404 ICFR &amp; PCAOB AS 2201 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>SOXForge</h1>
+        <p>SOX 404 ICFR • PCAOB AS 2201 • COSO 2013</p>
+      </div>
+      <nav class="nav-list" aria-label="Primary">
+        <button type="button" class="nav-btn active" data-view="overview">1. Executive Overview</button>
+        <button type="button" class="nav-btn" data-view="scoping">2. Scoping &amp; RCM</button>
+        <button type="button" class="nav-btn" data-view="testing">3. Walkthroughs &amp; Testing</button>
+        <button type="button" class="nav-btn" data-view="deficiencies">4. Deficiencies &amp; Materiality</button>
+        <button type="button" class="nav-btn" data-view="governance">5. §302/§404 &amp; Governance</button>
+        <button type="button" class="nav-btn" data-view="vault">6. Workpaper Vault &amp; Exports</button>
+        <button type="button" class="nav-btn" data-view="security">7. Big-4 Portal &amp; Security</button>
+      </nav>
+      <div class="sidebar-footer">
+        <label for="roleSelect">Active RBAC Persona</label>
+        <select id="roleSelect">
+          <option value="sox_adm_demo_master_key_0001">Admin — VP Compliance</option>
+          <option value="sox_cfo_demo_exec_key_0002">CFO Approver (§302/§404)</option>
+          <option value="sox_ia_demo_manager_key_0003">Internal Audit Manager</option>
+          <option value="sox_ctl_demo_owner_key_0004">Control Owner / Controller</option>
+          <option value="sox_aud_demo_ext_key_0005">External Big-4 Auditor</option>
+          <option value="sox_obs_vn_only_key_0006">VN Entity Observer (Scoped)</option>
+        </select>
+        <label for="periodSelect">Fiscal Period</label>
+        <select id="periodSelect">
+          <option value="2026-FY">2026-FY</option>
+          <option value="2026-Q3">2026-Q3</option>
+        </select>
+        <a href="/portal" class="btn btn-secondary btn-sm">Open Big-4 Auditor Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Executive ICFR Overview</h2>
+        </div>
+        <div class="topbar-meta">
+          <span id="actorBadge" class="badge badge-info">Authenticating...</span>
+          <span id="freezeBadge" class="badge badge-ok">Normal Ops</span>
+          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">Refresh Studio</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>SOX 404 Filing / 10-K Close Gate</h3>
+            <div id="gateSummaryBox" class="code-box">Evaluating...</div>
+            <div class="btn-row">
+              <button type="button" id="evalGateBtn" class="btn btn-sm">Re-Evaluate Filing Gate</button>
+              <button type="button" id="runRadarQuickBtn" class="btn btn-secondary btn-sm">Run Posture Radar (SXPS1)</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Live ICFR Event Stream (SSE)</h3>
+            <div id="sseFeed" class="code-box">Connecting to /api/events...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SCOPING & RCM -->
+      <section id="view-scoping" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Quantitative Materiality (PCAOB AS 2105)</h3>
+            <div id="materialityInfo" class="code-box"></div>
+            <form id="materialityForm" class="form-grid">
+              <div class="field">
+                <label for="matBenchmark">Benchmark</label>
+                <select id="matBenchmark">
+                  <option value="REVENUE">REVENUE</option>
+                  <option value="PRETAX_INCOME">PRETAX_INCOME</option>
+                  <option value="TOTAL_ASSETS">TOTAL_ASSETS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="matBaseCents">Base Amount (USD Cents)</label>
+                <input id="matBaseCents" type="number" value="12000000000">
+              </div>
+              <div class="field">
+                <label for="matOverallBps">Overall % (bps, 100 = 1%)</label>
+                <input id="matOverallBps" type="number" value="100">
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Recalculate Materiality</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>FSLA Accounts in Scope</h3>
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Account</th><th>Balance</th><th>Scope</th></tr>
+              </thead>
+              <tbody id="accountsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Create &amp; Static-Lint New RCM Control</h3>
+          <form id="controlForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ctlCode">Code</label>
+                <input id="ctlCode" placeholder="R2R-CASH-01" required>
+              </div>
+              <div class="field">
+                <label for="ctlTitle">Control Title</label>
+                <input id="ctlTitle" placeholder="Monthly Multi-Bank Cash Reconciliation" required>
+              </div>
+              <div class="field">
+                <label for="ctlEntity">Entity</label>
+                <select id="ctlEntity"></select>
+              </div>
+              <div class="field">
+                <label for="ctlAccount">FSLA Account</label>
+                <select id="ctlAccount"></select>
+              </div>
+              <div class="field">
+                <label for="ctlType">Control Type</label>
+                <select id="ctlType">
+                  <option value="MANUAL">MANUAL</option>
+                  <option value="IT_DEPENDENT_MANUAL">IT_DEPENDENT_MANUAL</option>
+                  <option value="AUTOMATED">AUTOMATED</option>
+                  <option value="ITGC">ITGC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ctlFreq">Frequency</label>
+                <select id="ctlFreq">
+                  <option value="MONTHLY">MONTHLY</option>
+                  <option value="QUARTERLY">QUARTERLY</option>
+                  <option value="WEEKLY">WEEKLY</option>
+                  <option value="DAILY">DAILY</option>
+                  <option value="MULTIPLE_DAILY">MULTIPLE_DAILY</option>
+                  <option value="AUTOMATED">AUTOMATED</option>
+                  <option value="ANNUAL">ANNUAL</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ctlRisk">Risk Rating</label>
+                <select id="ctlRisk">
+                  <option value="HIGH">HIGH</option>
+                  <option value="MODERATE">MODERATE</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ctlOwner">Owner Email</label>
+                <input id="ctlOwner" value="daniel.cho@novacloud.io" required>
+              </div>
+              <div class="field">
+                <label for="ctlReviewer">Reviewer Email (SoD)</label>
+                <input id="ctlReviewer" value="marcus.sterling@novacloud.io" required>
+              </div>
+              <div class="field">
+                <label for="ctlIpe">IPE Source Report (if IT-dep/Auto)</label>
+                <input id="ctlIpe" placeholder="NetSuite Saved Search #...">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="lintControlBtn" class="btn btn-secondary btn-sm">Run Static Linter</button>
+              <button type="submit" class="btn btn-sm">Register Control in RCM</button>
+            </div>
+          </form>
+          <div id="lintOutput" class="code-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3>Risk &amp; Control Matrix (RCM)</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Type / Freq</th><th>Risk</th><th>Owner / Reviewer</th><th>ITGC Deps</th></tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: WALKTHROUGHS & TESTING -->
+      <section id="view-testing" class="view-panel">
+        <div class="card">
+          <h3>PCAOB AS 2201 Deterministic Sample-Size Calculator</h3>
+          <form id="samplingForm" class="form-grid">
+            <div class="field">
+              <label for="sampFreq">Frequency</label>
+              <select id="sampFreq">
+                <option value="AUTOMATED">AUTOMATED (Test of One)</option>
+                <option value="MULTIPLE_DAILY">MULTIPLE_DAILY</option>
+                <option value="DAILY">DAILY</option>
+                <option value="WEEKLY">WEEKLY</option>
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="QUARTERLY">QUARTERLY</option>
+                <option value="ANNUAL">ANNUAL</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sampRisk">Risk Rating</label>
+              <select id="sampRisk">
+                <option value="HIGH">HIGH</option>
+                <option value="MODERATE">MODERATE</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sampType">Control Type</label>
+              <select id="sampType">
+                <option value="AUTOMATED">AUTOMATED</option>
+                <option value="MANUAL">MANUAL</option>
+                <option value="IT_DEPENDENT_MANUAL">IT_DEPENDENT_MANUAL</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sampItgc">ITGCs Effective?</label>
+              <select id="sampItgc">
+                <option value="true">Yes (ITGC Reliance Valid)</option>
+                <option value="false">No (ITGC Failed — Escalate)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sampRf">Roll-Forward Months (0-6)</label>
+              <input id="sampRf" type="number" min="0" max="6" value="3">
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-sm">Compute Sample Size</button>
+            </div>
+          </form>
+          <div id="samplingOutput" class="code-box">Run calculator to see PCAOB base + roll-forward sample requirements.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Record Walkthrough (TOD)</h3>
+            <form id="walkthroughForm" class="form-grid">
+              <div class="field">
+                <label for="wtControl">Control</label>
+                <select id="wtControl"></select>
+              </div>
+              <div class="field">
+                <label for="wtTxn">Transaction Ref</label>
+                <input id="wtTxn" value="TXN-WT-2026-Q4" required>
+              </div>
+              <div class="field">
+                <label for="wtIpe">IPE Verified</label>
+                <select id="wtIpe">
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wtConclusion">Design Conclusion</label>
+                <select id="wtConclusion">
+                  <option value="EFFECTIVE">EFFECTIVE</option>
+                  <option value="DESIGN_DEFICIENCY">DESIGN_DEFICIENCY</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Submit Walkthrough</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Control</th><th>Design</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="walkthroughsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Record Operating Effectiveness Test (TOE)</h3>
+            <form id="toeForm" class="form-grid">
+              <div class="field">
+                <label for="toeControl">Control</label>
+                <select id="toeControl"></select>
+              </div>
+              <div class="field">
+                <label for="toePhase">Phase</label>
+                <select id="toePhase">
+                  <option value="YEAR_END">YEAR_END</option>
+                  <option value="RETEST">RETEST</option>
+                  <option value="INTERIM">INTERIM</option>
+                  <option value="ROLL_FORWARD">ROLL_FORWARD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="toeSample">Tested Samples</label>
+                <input id="toeSample" type="number" value="5" required>
+              </div>
+              <div class="field">
+                <label for="toeExceptions">Exceptions</label>
+                <input id="toeExceptions" type="number" value="0" required>
+              </div>
+              <div class="field">
+                <label for="toeConclusion">Conclusion</label>
+                <select id="toeConclusion">
+                  <option value="EFFECTIVE">EFFECTIVE</option>
+                  <option value="INEFFECTIVE">INEFFECTIVE</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Record TOE Run</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Control</th><th>Sample/Exc</th><th>Conclusion</th><th>Action</th></tr></thead>
+              <tbody id="testsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DEFICIENCIES & MATERIALITY -->
+      <section id="view-deficiencies" class="view-panel">
+        <div class="card">
+          <h3>Account-Level &amp; ITGC Deficiency Materiality Aggregation (PCAOB AS 2201.65)</h3>
+          <table>
+            <thead>
+              <tr><th>FSLA Account / Bucket</th><th>Open Count</th><th>Combined Residual Exposure</th><th>Aggregated Severity</th><th>Rationale</th></tr>
+            </thead>
+            <tbody id="aggregationTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Log Control Deficiency</h3>
+          <form id="deficiencyForm" class="form-grid">
+            <div class="field">
+              <label for="defControl">Control</label>
+              <select id="defControl"></select>
+            </div>
+            <div class="field">
+              <label for="defTitle">Title</label>
+              <input id="defTitle" placeholder="Missing secondary review sign-off" required>
+            </div>
+            <div class="field">
+              <label for="defExposure">Max Exposure (USD Cents)</label>
+              <input id="defExposure" type="number" value="50000000" required>
+            </div>
+            <div class="field">
+              <label for="defLikelihood">Likelihood</label>
+              <select id="defLikelihood">
+                <option value="REASONABLY_POSSIBLE">REASONABLY_POSSIBLE</option>
+                <option value="PROBABLE">PROBABLE</option>
+                <option value="REMOTE">REMOTE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-sm">Classify &amp; Log Deficiency</button>
+            </div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Control</th><th>Title</th><th>Severity</th><th>Residual Exposure</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="deficienciesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: §302/§404 & GOVERNANCE -->
+      <section id="view-governance" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>SOX §302 / §404 Sub-Certifications &amp; Period Lock</h3>
+            <form id="subCertForm" class="form-grid">
+              <div class="field">
+                <label for="subSection">Section</label>
+                <select id="subSection">
+                  <option value="SOX_404_AND_302">SOX_404_AND_302</option>
+                  <option value="SOX_302_QUARTERLY">SOX_302_QUARTERLY</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="subAssertion">Assertion</label>
+                <select id="subAssertion">
+                  <option value="UNQUALIFIED_EFFECTIVE">UNQUALIFIED_EFFECTIVE</option>
+                  <option value="ADVERSE_DISCLOSED">ADVERSE_DISCLOSED</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Initiate Sub-Certification</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Period</th><th>Assertion</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="subCertsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Global SEC/PCAOB Audit Freeze &amp; Posture Radar</h3>
+            <div class="btn-row">
+              <button type="button" id="toggleFreezeBtn" class="btn btn-danger btn-sm">Toggle Global Audit Freeze</button>
+              <button type="button" id="runRadarBtn" class="btn btn-sm">Run 24h Posture Radar</button>
+              <button type="button" id="forceRadarBtn" class="btn btn-warn btn-sm">Force Radar (Admin)</button>
+            </div>
+            <div id="radarOutput" class="code-box">No radar sweep yet.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Temporary Compensating-Control Waivers (Dual-Control SXWA1)</h3>
+          <form id="waiverForm" class="form-grid">
+            <div class="field">
+              <label for="wvrControl">Control</label>
+              <select id="wvrControl"></select>
+            </div>
+            <div class="field">
+              <label for="wvrReason">Justification</label>
+              <input id="wvrReason" value="Interim roll-forward extension under daily CFO review" required>
+            </div>
+            <div class="field">
+              <label for="wvrTtl">TTL Days</label>
+              <input id="wvrTtl" type="number" value="30" required>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-sm">Request Waiver</button>
+            </div>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Control</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WORKPAPER VAULT & EXPORTS -->
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <h3>AES-256-GCM 7-Year PCAOB AS 1215 Workpaper Vault</h3>
+          <div class="btn-row">
+            <span id="activeKekBadge" class="badge badge-info">KEK: kek_v1</span>
+            <button type="button" id="rotateKekBtn" class="btn btn-warn btn-sm">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm" class="form-grid">
+            <div class="field">
+              <label for="vaultEntity">Entity</label>
+              <select id="vaultEntity"></select>
+            </div>
+            <div class="field">
+              <label for="vaultControl">Control ID</label>
+              <input id="vaultControl" value="CTL-REV-01" required>
+            </div>
+            <div class="field">
+              <label for="vaultFilename">Filename</label>
+              <input id="vaultFilename" value="Q4-IPE-Signoff.txt" required>
+            </div>
+            <div class="field">
+              <label for="vaultHold">7-Yr Legal Hold</label>
+              <select id="vaultHold">
+                <option value="true">Active (SOX §802)</option>
+                <option value="false">Off</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vaultContent">Workpaper Content</label>
+              <input id="vaultContent" value="Verified NetSuite population tie-out with zero variance." required>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-sm">Encrypt &amp; Store</button>
+            </div>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Control</th><th>Filename</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+          <div id="vaultDecryptOutput" class="code-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3>Audit-Ready Exports (UTF-8 BOM CSVs + A4 HTML Assertion Pack)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/rcm.csv">Download RCM CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/testing.csv">Download Testing Ledger CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/deficiencies.csv">Download Deficiencies CSV</button>
+            <button type="button" class="btn btn-sm" data-export="/api/exports/sox404-pack.html">Open SOX 404 HTML Pack</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: BIG-4 PORTAL, WEBHOOKS & SECURITY -->
+      <section id="view-security" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>External Big-4 Auditor Portal Invites (SXAP1)</h3>
+            <form id="inviteForm" class="form-grid">
+              <div class="field">
+                <label for="invFirm">Audit Firm</label>
+                <input id="invFirm" value="PwC PCAOB ICFR Team" required>
+              </div>
+              <div class="field">
+                <label for="invEmail">Auditor Email</label>
+                <input id="invEmail" value="auditor@pwc.example" required>
+              </div>
+              <div class="field">
+                <label for="invPin">6+ Digit PIN</label>
+                <input id="invPin" value="404888" required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Issue Portal Invite</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Firm</th><th>Active</th><th>Action</th></tr></thead>
+              <tbody id="invitesTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Big-4 PBC Request Queue</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Subject</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="pbcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Outbound Webhooks (Dual-Secret HMAC + SSRF Guard)</h3>
+            <form id="webhookForm" class="form-grid">
+              <div class="field">
+                <label for="whUrl">Webhook URL</label>
+                <input id="whUrl" placeholder="https://hooks.example.com/sox" required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Register Webhook</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>URL</th><th>Rotated</th><th>Action</th></tr></thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Ed25519 JWKS &amp; Tamper-Evident Audit Chain</h3>
+            <div class="btn-row">
+              <button type="button" id="rotateJwksBtn" class="btn btn-warn btn-sm">Rotate Ed25519 JWKS</button>
+              <button type="button" id="verifyChainBtn" class="btn btn-secondary btn-sm">Verify Hash Chain</button>
+            </div>
+            <div id="auditChainBox" class="code-box">Loading audit chain verification...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

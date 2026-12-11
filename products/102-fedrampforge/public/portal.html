@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FedRAMPForge — Zero-Leakage 3PAO &amp; Agency AO Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">3PAO / AGENCY AO PORTAL</span>
+      <div>
+        <h1>FedRAMPForge Scoped Assessor Portal</h1>
+        <small>Zero-Leakage Salted-Scrypt PIN Authentication (FRXP1) — Scoped Package ConMon Evidence</small>
+      </div>
+    </div>
+    <a href="/" class="btn secondary">Back to Studio</a>
+  </header>
+
+  <main class="portal-wrap">
+    <div id="portalBanner" class="banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate 3PAO / Agency AO Session</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Invite ID<input id="portalInviteId" value="pinv_3pao_001" required></label>
+          <label>Access PIN<input id="portalPin" type="password" value="3PAO-2026" required></label>
+        </div>
+        <button type="submit">Open Scoped ConMon Room</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div id="portalSummaryCard" class="card"></div>
+
+      <div class="card">
+        <h3>Scoped POA&amp;M Register</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Control</th><th>Title</th><th>Severity</th><th>Due Date</th><th>Status</th></tr></thead>
+          <tbody id="portalPoamsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>FIPS 140-3 Cryptographic Modules</h3>
+        <table>
+          <thead><tr><th>Module</th><th>CMVP</th><th>Standard</th><th>Compliant</th><th>Status</th></tr></thead>
+          <tbody id="portalCryptoBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Scoped 3PAO / Agency AO RFI</h3>
+        <form id="portalRfiForm">
+          <div class="form-grid">
+            <label>Control ID<input id="rfiControlId" placeholder="RA-5"></label>
+            <label>Subject<input id="rfiSubject" placeholder="Confirm container image scan scope" required></label>
+            <label>Question<input id="rfiQuestion" placeholder="Provide latest Trivy FIPS digest for worker nodes" required></label>
+          </div>
+          <button type="submit">Submit Scoped RFI</button>
+        </form>
+        <table>
+          <thead><tr><th>RFI ID</th><th>Control</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody id="portalRfisBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

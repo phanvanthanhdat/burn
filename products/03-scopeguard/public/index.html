@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScopeGuard — Agency Scope Creep Protection &amp; Change-Order Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-badge" id="sidebarInitials">SG</div>
+        <div>
+          <div class="brand-name" id="sidebarAgencyName">ScopeGuard</div>
+          <div class="brand-sub">Margin Protection OS</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">Executive Dashboard</button>
+        <button class="nav-item" data-view="projects">Projects &amp; SOW Baselines</button>
+        <button class="nav-item" data-view="intake">Scope Creep Triage</button>
+        <button class="nav-item" data-view="change-orders">Change Orders &amp; Portals</button>
+        <button class="nav-item" data-view="audit">Audit Chain &amp; Webhooks</button>
+        <button class="nav-item" data-view="settings">Branding &amp; Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="integrity-pill" id="sidebarIntegrity">Checking SHA-256 chain...</div>
+        <a class="export-link" href="/api/reports/export.csv" target="_blank">Export Revenue CSV</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Executive Dashboard</h1>
+          <p class="subtitle" id="viewSubtitle">Real-time visibility into recovered revenue, unbilled scope creep, and client sign-offs.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btnRefresh">Refresh</button>
+          <button class="btn btn-primary" id="btnQuickCO">+ New Change Order</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid" id="dashboardKpis"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Project Margin &amp; Scope Creep Risk Monitor</h2>
+            <span class="muted">Compares Protected Margin (billed COs) vs. Eroded Margin (if absorbed free)</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Project / Client</th>
+                  <th>Baseline SOW</th>
+                  <th>Approved COs</th>
+                  <th>Pending / Unbilled Risk</th>
+                  <th>Margin Protection</th>
+                  <th>Delivery Date</th>
+                  <th>Risk Score</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardProjectsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent Change Orders</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Project</th>
+                  <th>Title</th>
+                  <th>Value</th>
+                  <th>Impact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardCoBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROJECTS -->
+      <section id="view-projects" class="view">
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Register New Project SOW Baseline</h2>
+            </div>
+            <form id="projectForm" class="form-grid">
+              <label>Project Name
+                <input type="text" name="name" required placeholder="e.g. Acme SaaS Design System" />
+              </label>
+              <label>Client Company
+                <input type="text" name="clientName" required placeholder="e.g. Acme Corp" />
+              </label>
+              <label>Client Contact Name
+                <input type="text" name="clientContactName" placeholder="e.g. Jordan Lee" />
+              </label>
+              <label>Client Contact Email
+                <input type="email" name="clientContactEmail" placeholder="jordan@acme.io" />
+              </label>
+              <label>Currency
+                <select name="currency">
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AUD">AUD (A$)</option>
+                  <option value="CAD">CAD (C$)</option>
+                  <option value="SGD">SGD (S$)</option>
+                  <option value="VND">VND (₫)</option>
+                </select>
+              </label>
+              <label>Baseline Contract Value
+                <input type="number" name="contractValue" required min="0" step="100" value="40000" />
+              </label>
+              <label>Billable Hourly Rate
+                <input type="number" name="hourlyRate" required min="1" value="165" />
+              </label>
+              <label>Internal Blended Cost / hr (Hidden from Client)
+                <input type="number" name="blendedCostRate" required min="0" value="72" />
+              </label>
+              <label>Estimated Baseline Hours
+                <input type="number" name="estimatedHours" required min="1" value="240" />
+              </label>
+              <label>Baseline Target Delivery Date
+                <input type="date" name="baselineEndDate" required />
+              </label>
+              <label class="span-2">Included SOW Deliverables (one per line)
+                <textarea name="includedDeliverables" rows="3" placeholder="Design system in Figma&#10;Marketing site implementation"></textarea>
+              </label>
+              <label class="span-2">Explicit SOW Exclusions (used by Scope Creep Triage Engine, one per line)
+                <textarea name="exclusions" rows="3" placeholder="Enterprise SSO / SAML integration&#10;Multi-language localization (i18n)"></textarea>
+              </label>
+              <div class="span-2">
+                <button type="submit" class="btn btn-primary">Save SOW Baseline</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Active SOW Baselines</h2>
+            </div>
+            <div id="projectsCards" class="cards-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SCOPE CREEP TRIAGE -->
+      <section id="view-intake" class="view">
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Log &amp; Triage Client Scope Request</h2>
+              <span class="muted">Paste Slack/Email request — engine checks against SOW deliverables &amp; exclusions</span>
+            </div>
+            <form id="requestForm" class="form-grid">
+              <label class="span-2">Project
+                <select name="projectId" id="reqProjectSelect" required></select>
+              </label>
+              <label class="span-2">Client Request Title
+                <input type="text" name="title" required placeholder="e.g. Add Salesforce CRM bi-directional sync" />
+              </label>
+              <label class="span-2">Raw Request Details (Slack / Email / Call Notes)
+                <textarea name="description" rows="4" placeholder="Client asked during standup to sync form leads into Salesforce and add multi-language German pages..."></textarea>
+              </label>
+              <label>Requested By
+                <input type="text" name="requestedBy" placeholder="Client stakeholder name" />
+              </label>
+              <label>Source Channel
+                <input type="text" name="sourceChannel" value="Slack" />
+              </label>
+              <label>Estimated Effort (Hours)
+                <input type="number" name="estimatedHours" min="0" step="0.5" value="12" />
+              </label>
+              <div class="span-2">
+                <button type="submit" class="btn btn-primary">Run Scope Creep Triage</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Triaged Scope Queue</h2>
+            </div>
+            <div id="requestsList" class="cards-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CHANGE ORDERS -->
+      <section id="view-change-orders" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Create Change Order</h2>
+            <span class="muted">Automatically calculates rush multipliers, discounts, taxes, and business-day schedule shifts</span>
+          </div>
+          <form id="coForm" class="form-grid">
+            <label>Project
+              <select name="projectId" id="coProjectSelect" required></select>
+            </label>
+            <label>Change Order Title
+              <input type="text" name="title" required placeholder="e.g. Custom Analytics Export Module" />
+            </label>
+            <label class="span-2">Scope Summary &amp; Business Rationale
+              <textarea name="summary" rows="2" placeholder="Clear client-facing description of why this is outside the original SOW..."></textarea>
+            </label>
+            <label>Rush Multiplier Tier
+              <select name="rushLevel">
+                <option value="standard">Standard (1.0x)</option>
+                <option value="priority">Priority Rush (1.25x)</option>
+                <option value="emergency">Emergency / Weekend (1.5x)</option>
+              </select>
+            </label>
+            <label>Schedule Impact (Business Days)
+              <input type="number" name="scheduleImpactDays" min="0" value="3" />
+            </label>
+            <label>Discount (%)
+              <input type="number" name="discountPct" min="0" max="100" step="0.5" value="0" />
+            </label>
+            <label>Tax (%)
+              <input type="number" name="taxPct" min="0" max="100" step="0.5" value="0" />
+            </label>
+
+            <div class="span-2 line-items-box">
+              <div class="line-items-head">
+                <strong>Scope Line Items</strong>
+                <button type="button" class="btn btn-sm btn-secondary" id="btnAddLineItem">+ Add Line Item</button>
+              </div>
+              <div id="coLineItems"></div>
+            </div>
+
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary">Create Draft Change Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>All Change Orders &amp; 1-Click Magic Links</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code / Ver</th>
+                  <th>Project &amp; Client</th>
+                  <th>Title</th>
+                  <th>Total Fee</th>
+                  <th>Schedule Shift</th>
+                  <th>Status</th>
+                  <th>Client Portal &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody id="coTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: AUDIT TRAIL -->
+      <section id="view-audit" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Cryptographic SHA-256 Audit Ledger</h2>
+            <button class="btn btn-secondary" id="btnVerifyAudit">Run Integrity Verification</button>
+          </div>
+          <div id="auditVerificationBanner" class="verify-banner">Loading integrity status...</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC)</th>
+                  <th>Event</th>
+                  <th>Actor</th>
+                  <th>Summary</th>
+                  <th>Entry SHA-256</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent HMAC-Signed Webhook Deliveries</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Endpoint</th>
+                  <th>Status</th>
+                  <th>HTTP / Error</th>
+                </tr>
+              </thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Agency White-Label Branding &amp; Webhook Integrations</h2>
+          </div>
+          <form id="settingsForm" class="form-grid">
+            <label>Agency Name
+              <input type="text" name="agencyName" required />
+            </label>
+            <label>Logo Initials (2 chars)
+              <input type="text" name="agencyInitials" maxlength="3" />
+            </label>
+            <label>Agency Ops Email
+              <input type="email" name="agencyEmail" />
+            </label>
+            <label>Agency Website
+              <input type="url" name="agencyWebsite" />
+            </label>
+            <label>Default Hourly Rate
+              <input type="number" name="defaultHourlyRate" min="1" />
+            </label>
+            <label>Default Portal Link Expiry (Days)
+              <input type="number" name="defaultExpiryDays" min="1" max="90" />
+            </label>
+            <label>Webhook Endpoint URL (Slack / Zapier / Stripe Automation)
+              <input type="url" name="webhookUrl" placeholder="https://hooks.example.com/scopeguard" />
+            </label>
+            <label>Webhook Signing Secret (HMAC-SHA256)
+              <input type="text" name="webhookSecret" />
+            </label>
+            <label class="span-2">Default Change Order Legal Terms
+              <textarea name="defaultTerms" rows="3"></textarea>
+            </label>
+            <div class="span-2">
+              <button type="submit" class="btn btn-primary">Save Agency Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

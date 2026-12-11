@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TelcoSecForge — Zero-Leakage Regulator &amp; RAN/Core Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>TelcoSecForge External Regulator &amp; RAN/Core Vendor Portal</h1>
+      <p>Zero-Leakage Salted-Scrypt PIN-Gated Inspection Room (UK Ofcom / EU NRA / US FCC / RAN Vendors)</p>
+    </div>
+    <div class="auth-bar">
+      <a href="/" class="mono" style="color:#38bdf8;text-decoration:none;">← Command Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="portalStatus" class="status-banner">Enter your Regulator or RAN/Core Vendor invite code and PIN to access the scoped compliance dossier.</div>
+
+    <div class="card">
+      <h2>Portal Authentication (TSXP1)</h2>
+      <div class="form-grid">
+        <input id="inviteCode" value="OFCOM-UK-2026" placeholder="Invite Code" />
+        <input id="invitePin" type="password" value="335019" placeholder="Access PIN" />
+      </div>
+      <button id="btnPortalLogin" type="button">Unlock Scoped Dossier</button>
+    </div>
+
+    <div id="portalContent" style="display:none;">
+      <div class="card">
+        <h2 id="portalNetHeading">Network Dossier</h2>
+        <div id="portalNetMeta" class="mono"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit RAN / Core Equipment HRV &amp; Signed SBOM Attestation</h3>
+        <div class="form-grid">
+          <input id="subVendorName" placeholder="Equipment Vendor Name" />
+          <input id="subProductLine" placeholder="Product Line (e.g. 5G Open RAN DU/CU)" />
+        </div>
+        <button id="btnSubmitVendor" type="button">Submit Vendor Attestation</button>
+      </div>
+
+      <div class="card">
+        <h3>Scoped Controls &amp; Network Nodes</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Pillar</th>
+              <th>Requirement</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="portalControlsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

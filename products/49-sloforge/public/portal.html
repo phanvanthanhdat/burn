@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLOForge — Enterprise Customer SLA Transparency Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1 id="portalCustomerTitle" class="page-title">Enterprise Customer SLA Portal</h1>
+          <p id="portalWorkspaceSub" class="page-sub">Zero-Leakage Cryptographically Verifiable SLA Transparency View</p>
+        </div>
+        <span id="portalStatusPill" class="status-pill status-muted">Locked</span>
+      </div>
+
+      <form id="pinUnlockForm" class="form-inline hidden">
+        <input id="portalPinInput" type="password" class="input" placeholder="Enter Customer Portal PIN" required>
+        <button type="submit" class="btn btn-primary">Unlock SLA Portal</button>
+      </form>
+      <div id="portalError" class="toast error hidden"></div>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Guaranteed SLA</div><div class="kpi-val" id="pGuaranteed">-</div></div>
+        <div class="kpi-card"><div class="kpi-label">Measured Attainment</div><div class="kpi-val text-cyan" id="pAttainment">-</div></div>
+        <div class="kpi-card"><div class="kpi-label">Headroom Minutes</div><div class="kpi-val text-ok" id="pHeadroom">-</div></div>
+        <div class="kpi-card"><div class="kpi-label">Credit Tier Triggered</div><div class="kpi-val text-warn" id="pCreditPct">-</div></div>
+      </div>
+
+      <div class="card mt-md">
+        <div class="card-header"><h2>Covered Services &amp; SLOs</h2></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Service</th><th>SLO</th><th>Target</th><th>Measured SLI</th><th>Budget Left</th><th>Status</th></tr></thead>
+            <tbody id="portalSloTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-md">
+        <div class="card-header"><h2>Signed Ed25519 SLOC1 Attainment Certificates</h2></div>
+        <div id="portalCertsList" class="form-grid"></div>
+      </div>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

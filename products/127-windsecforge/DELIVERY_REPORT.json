@@ -1,0 +1,12 @@
+{
+  "id": "127-windsecforge",
+  "name": "WindSecForge",
+  "version": "1.0.0",
+  "status": "COMPLETED",
+  "verified": true,
+  "tests_passed": 41,
+  "score": 9.7,
+  "summary": "Self-Hosted IEC 61400-25, EU NIS2 / CER, ENTSO-E NCCS (EU 2024/1366) & NERC CIP Offshore & Onshore Wind Farm SCADA, Turbine PLC & HVDC Substation OT Cybersecurity Compliance Studio (v1.0.0). Delivered full zero-dependency Node.js 18+ backend, domain validators (official ENTSO-E EIC Mod-37 check-character validator, IEC 61400-25 WPP/WTG/OSS ID & Logical Node validator, US EIA-860 Plant Code & NERC CIP / EU NIS2 Essential Entity classifiers), Pitch/Yaw Safety-PLC & HVDC Substation Air-Gap Gate (5 hard blocks), Signed Rotor-Controller Firmware OTA Gate (Ed25519/RSA-PSS/ECDSA, CycloneDX SBOM, HIL bench, <=10% canary blast radius, <=12 m/s feathered wind interlock, Emergency OTA Freeze Kill-Switch), 1h TSO / 24h EU NIS2 / 72h CSIRT Incident Studio, exact BigInt financial/statutory exposure engine (EU NIS2 max(€10M, 2%), FERC $1,544,521/day, curtailment & overspeed PLC reserve), 18-control catalog with audit regression gate & non-waivable safety invariants, 10-year (>=3,652-day) AES-256-GCM live-metadata AAD Evidence Vault with KEK rotation & 2FA e-Sig shred override, 8 offline JWKS-verifiable Ed25519 certificates (WSFC1/WSND1/WSAU1/WSOT1/WSIN1/WSVN1/WSWV1/WSPA1), Zero-Leakage TSO/OEM Portal, SSRF-hardened signed webhooks with secret redaction, printable A4 HTML dossier (SHA-256 CSP style hash, zero unsafe-inline), OWASP formula-neutralized CSV, OpenAPI 3.1 with Host sanitization, Operator UI, Shadow-DOM Trust Widget, TypeScript SDK, CLI, and Docker packaging. Verified 41/41 automated node:test subtests PASS (exit 0) and zero-error node --check across all server/UI/SDK/CLI modules.",
+  "commercial_model": "$49-$169/mo Flat Wind-Farm/Fleet SaaS + $289 Self-Hosted Pro License (Zero Per-Turbine/Nacelle-PLC/Substation Tax; ~$0-$5/mo OpEx replacing $50k-$250k+/yr renewable fleet OT GRC suites)",
+  "verified_at": "2026-12-07T03:35:00Z"
+}

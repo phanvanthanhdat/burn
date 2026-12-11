@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DPPForge — EU ESPR (2024/1781) Digital Product Passport Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DPPForge</h1>
+      <span>EU ESPR (EU 2024/1781) Digital Product Passport, Repairability Index &amp; Unsold-Goods Ban Studio</span>
+    </div>
+    <div class="controls">
+      <label>
+        Role
+        <select id="roleSelect">
+          <option value="ADMIN">ADMIN</option>
+          <option value="ESPR_DIRECTOR">ESPR_DIRECTOR</option>
+          <option value="ECODESIGN_ENGINEER">ECODESIGN_ENGINEER</option>
+          <option value="CIRCULARITY_ANALYST">CIRCULARITY_ANALYST</option>
+          <option value="FR_BRAND_MGR">FR_BRAND_MGR (FR Only)</option>
+          <option value="AUDITOR">AUDITOR (Read-Only)</option>
+        </select>
+      </label>
+      <label>
+        Actor ID
+        <input id="actorIdInput" type="text" value="usr_studio_admin" />
+      </label>
+      <label>
+        Year
+        <input id="yearInput" type="number" value="2026" min="2024" max="2035" />
+      </label>
+      <button id="refreshBtn" type="button">Refresh</button>
+      <a class="btn secondary" href="/portal">External Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Views">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; Market Gate</button>
+      <button class="nav-btn" data-view="view-catalog" type="button">2. Operators &amp; SKU Catalog</button>
+      <button class="nav-btn" data-view="view-passports" type="button">3. Digital Product Passports</button>
+      <button class="nav-btn" data-view="view-repairability" type="button">4. Repairability &amp; SoC</button>
+      <button class="nav-btn" data-view="view-unsold" type="button">5. Unsold-Goods Ban (Art. 24/25)</button>
+      <button class="nav-btn" data-view="view-governance" type="button">6. Governance, Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="view-ops" type="button">7. Webhooks, Exports &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="status-banner">Ready — EU ESPR (Regulation EU 2024/1781) Studio connected.</div>
+
+      <!-- VIEW 1: OVERVIEW & MARKET GATE -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>EU Market Placement &amp; Customs Gate (Art. 15 / Art. 35)</h2>
+            <form id="marketGateForm">
+              <div class="form-grid">
+                <label>Passport ID <input name="passportId" placeholder="dpp_seed_fr_parka" /></label>
+                <label>GTIN-14 <input name="gtin14" placeholder="14-digit GTIN" /></label>
+                <label>Operator EORI <input name="eori" placeholder="FR88420193400018" /></label>
+              </div>
+              <button type="submit">Evaluate Market Gate</button>
+            </form>
+            <pre id="marketGateOutput" class="pre-output">Run gate evaluation to verify EU placement readiness.</pre>
+          </div>
+          <div class="card">
+            <h2>ESPR Working Plan 2025–2030 Priority Product Groups</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Granularity</th>
+                  <th>Min Repairability</th>
+                  <th>Annex VII Ban</th>
+                </tr>
+              </thead>
+              <tbody id="esprGroupsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: OPERATORS & SKU CATALOG -->
+      <section id="view-catalog" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register EU Economic Operator</h2>
+            <form id="operatorForm">
+              <div class="form-grid">
+                <label>Legal Name <input name="legalName" required placeholder="Maison Circular SAS" /></label>
+                <label>EU EORI <input name="eori" required placeholder="FR9910023480012" /></label>
+                <label>
+                  Company Size
+                  <select name="companySize">
+                    <option value="LARGE">LARGE (Annex VII Ban Jul 2026)</option>
+                    <option value="MEDIUM">MEDIUM (Annex VII Ban Jul 2030)</option>
+                    <option value="SMALL_MICRO">SMALL_MICRO (Exempt)</option>
+                  </select>
+                </label>
+                <label>Contact Email <input name="contactEmail" type="email" value="espr@brand.eu" /></label>
+              </div>
+              <button type="submit">Register Operator</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Register Regulated Product SKU (GS1 GTIN-14)</h2>
+            <form id="productForm">
+              <div class="form-grid">
+                <label>Operator ID <input name="operatorId" required placeholder="op_atelier_fr" /></label>
+                <label>SKU <input name="sku" required placeholder="AL-COAT-2026" /></label>
+                <label>Product Name <input name="name" required placeholder="Recycled Wool Trench" /></label>
+                <label>GTIN-14 <input name="gtin14" required placeholder="14-digit GS1 GTIN" /></label>
+                <label>
+                  Product Group
+                  <select name="productGroup">
+                    <option value="TEXTILES_APPAREL">TEXTILES_APPAREL</option>
+                    <option value="FOOTWEAR">FOOTWEAR</option>
+                    <option value="FURNITURE">FURNITURE</option>
+                    <option value="TIRES">TIRES</option>
+                    <option value="CONSUMER_ELECTRONICS">CONSUMER_ELECTRONICS</option>
+                    <option value="IRON_STEEL_ALUMINUM">IRON_STEEL_ALUMINUM</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit">Register Product SKU</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Economic Operators</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Legal Name</th><th>EORI</th><th>MS</th><th>Size</th></tr>
+            </thead>
+            <tbody id="operatorsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Regulated Product SKU Catalog</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>SKU</th><th>Name</th><th>GTIN-14</th><th>Group</th><th>Granularity</th></tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DIGITAL PRODUCT PASSPORTS & GS1 QR -->
+      <section id="view-passports" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Mint Digital Product Passport (GS1 Digital Link + EU Registry URI)</h2>
+            <form id="passportForm">
+              <div class="form-grid">
+                <label>Product ID <input name="productId" required placeholder="prod_fr_parka" /></label>
+                <label>Verified Assessment ID <input name="assessmentId" required placeholder="asm_seed_fr_parka" /></label>
+                <label>
+                  Granularity
+                  <select name="granularity">
+                    <option value="BATCH">BATCH (AI 10)</option>
+                    <option value="ITEM">ITEM (AI 21)</option>
+                    <option value="MODEL">MODEL (AI 01)</option>
+                  </select>
+                </label>
+                <label>Batch Number <input name="batchNumber" placeholder="LOT-2026-02" /></label>
+                <label>Serial Number <input name="serialNumber" placeholder="SN-2026-0001" /></label>
+              </div>
+              <button type="submit">Draft Digital Product Passport</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Selected Passport GS1 QR &amp; 3-Tier JSON-LD Preview</h2>
+            <div id="passportPreviewMeta" class="status-banner">Select a passport below to inspect its GS1 QR and JSON-LD projection.</div>
+            <div id="qrPreviewContainer" class="qr-preview"></div>
+            <pre id="jsonLdPreview" class="pre-output"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Digital Product Passports</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>EU Registry URI</th><th>GTIN-14</th><th>Granularity</th><th>Status</th><th>Repairs</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="passportsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: REPAIRABILITY, DURABILITY & SOC -->
+      <section id="view-repairability" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Repairability &amp; Circularity Assessment Builder</h2>
+            <form id="assessmentForm">
+              <div class="form-grid">
+                <label>Product ID <input name="productId" required placeholder="prod_it_boot" /></label>
+                <label>Documentation (0-1000) <input name="documentationHundredths" type="number" value="840" /></label>
+                <label>Disassembly (0-1000) <input name="disassemblyHundredths" type="number" value="800" /></label>
+                <label>Spare Parts Avail. (0-1000) <input name="sparePartsAvailabilityHundredths" type="number" value="780" /></label>
+                <label>Price Ratio (0-1000) <input name="sparePartsPriceRatioHundredths" type="number" value="820" /></label>
+                <label>Durability (0-1000) <input name="durabilityReliabilityHundredths" type="number" value="860" /></label>
+                <label>Mass (g) <input name="massGrams" type="number" value="950" /></label>
+                <label>Recycled Mass (g) <input name="recycledGrams" type="number" value="320" /></label>
+                <label>Carbon (gCO2e) <input name="cradleToGateGramsCo2e" type="number" value="18400" /></label>
+              </div>
+              <button type="submit">Submit Assessment</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Stateless Repairability Index Simulator</h2>
+            <form id="simRepairForm">
+              <div class="form-grid">
+                <label>
+                  Group
+                  <select name="productGroup">
+                    <option value="CONSUMER_ELECTRONICS">CONSUMER_ELECTRONICS</option>
+                    <option value="TEXTILES_APPAREL">TEXTILES_APPAREL</option>
+                    <option value="FOOTWEAR">FOOTWEAR</option>
+                    <option value="FURNITURE">FURNITURE</option>
+                  </select>
+                </label>
+                <label>Product Price (EUR cents) <input name="productPriceEurCents" type="number" value="59900" /></label>
+                <label>Spare Basket (EUR cents) <input name="sparePartsBasketEurCents" type="number" value="9500" /></label>
+                <label>Spare Years <input name="sparePartsCommitmentYears" type="number" value="7" /></label>
+              </div>
+              <button type="submit">Calculate Repairability Index</button>
+            </form>
+            <pre id="simRepairOutput" class="pre-output">Submit to compute exact BigInt French/EU Repairability Index.</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Ecodesign Assessments (Dual-Control DPPR1 Sealing)</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Product</th><th>Repairability</th><th>Grade</th><th>Recycled %</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="assessmentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: UNSOLD-GOODS DESTRUCTION BAN (ART. 24/25) -->
+      <section id="view-unsold" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Record Unsold-Goods Circularity / Disposal Event</h2>
+            <form id="unsoldForm">
+              <div class="form-grid">
+                <label>Operator ID <input name="operatorId" required value="op_atelier_fr" /></label>
+                <label>
+                  Product Group
+                  <select name="productGroup">
+                    <option value="TEXTILES_APPAREL">TEXTILES_APPAREL (Annex VII)</option>
+                    <option value="FOOTWEAR">FOOTWEAR (Annex VII)</option>
+                    <option value="FURNITURE">FURNITURE</option>
+                    <option value="CONSUMER_ELECTRONICS">CONSUMER_ELECTRONICS</option>
+                  </select>
+                </label>
+                <label>Event Date <input name="eventDate" type="date" value="2026-09-15" /></label>
+                <label>Units <input name="units" type="number" value="50" /></label>
+                <label>Unit Mass (g) <input name="unitMassGrams" type="number" value="650" /></label>
+                <label>Unit Value (EUR cents) <input name="unitFairValueEurCents" type="number" value="4800" /></label>
+                <label>
+                  Treatment Outcome
+                  <select name="treatmentOutcome">
+                    <option value="PREPARED_FOR_REUSE">PREPARED_FOR_REUSE</option>
+                    <option value="DONATED_CHARITY">DONATED_CHARITY</option>
+                    <option value="RECYCLED">RECYCLED</option>
+                    <option value="OTHER_RECOVERY">OTHER_RECOVERY</option>
+                    <option value="DESTROYED">DESTROYED (Annex VII Guarded)</option>
+                  </select>
+                </label>
+                <label>Derogation Reason (Art. 25(5)) <input name="derogationReason" placeholder="Optional: HEALTH_HYGIENE_SAFETY" /></label>
+                <label>Vault Doc ID <input name="evidenceVaultDocId" placeholder="Required for derogations" /></label>
+              </div>
+              <button type="submit">Record Unsold-Goods Event</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Draft Art. 24 Annual Public Disclosure (DPUD1)</h2>
+            <form id="disclosureForm">
+              <div class="form-grid">
+                <label>Operator ID <input name="operatorId" required value="op_atelier_fr" /></label>
+                <label>Reporting Year <input name="reportingYear" type="number" value="2026" /></label>
+              </div>
+              <button type="submit">Draft Annual Disclosure</button>
+            </form>
+            <table class="data-table">
+              <thead>
+                <tr><th>ID</th><th>Operator</th><th>Year</th><th>Diversion</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="disclosuresBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Chapter VI Unsold-Goods Ledger</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Operator</th><th>Date</th><th>Group</th><th>Units</th><th>Outcome</th><th>Compliance</th><th>Action</th></tr>
+            </thead>
+            <tbody id="unsoldBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: GOVERNANCE, VAULT & EXTERNAL PORTAL -->
+      <section id="view-governance" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Regulatory Freeze &amp; Posture Radar (DPPS1)</h2>
+            <div class="controls">
+              <button id="toggleFreezeBtn" class="danger" type="button">Toggle Global Freeze</button>
+              <button id="runRadarBtn" type="button">Run Posture Radar Sweep</button>
+              <button id="rotateKeysBtn" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre id="governanceOutput" class="pre-output"></pre>
+          </div>
+          <div class="card">
+            <h2>7-Year AES-256-GCM Technical File Vault</h2>
+            <form id="vaultForm">
+              <div class="form-grid">
+                <label>Operator ID <input name="operatorId" required value="op_atelier_fr" /></label>
+                <label>Doc Type <input name="docType" value="LAB_TEST_REPORT" /></label>
+                <label>Title <input name="title" required placeholder="Chemical & Durability Test Report" /></label>
+                <label>Content <textarea name="content" required rows="2" placeholder="Encrypted compliance payload"></textarea></label>
+              </div>
+              <button type="submit">Encrypt &amp; Store in Vault</button>
+              <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>Operator</th><th>Hold</th></tr></thead>
+              <tbody id="vaultBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>External Partner Portal Invites (Supplier / Independent Repairer / Market Surveillance)</h2>
+          <form id="portalInviteForm">
+            <div class="form-grid">
+              <label>Operator ID <input name="operatorId" required value="op_nordwerk_de" /></label>
+              <label>
+                Stakeholder Type
+                <select name="stakeholderType">
+                  <option value="REPAIRER">REPAIRER</option>
+                  <option value="SUPPLIER">SUPPLIER</option>
+                  <option value="MARKET_SURVEILLANCE">MARKET_SURVEILLANCE</option>
+                </select>
+              </label>
+              <label>Partner Name <input name="partnerName" required placeholder="Munich Circular Repair Co." /></label>
+              <label>Email <input name="email" type="email" required placeholder="tech@munich-repair.de" /></label>
+              <label>PIN (min 6 chars) <input name="pin" required value="ESPR2026" /></label>
+            </div>
+            <button type="submit">Create Salted-Scrypt Portal Invite</button>
+          </form>
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Partner</th><th>Type</th><th>Operator</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS, EXPORTS & TAMPER-EVIDENT AUDIT CHAIN -->
+      <section id="view-ops" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>SSRF-Guarded Dual-Secret Webhooks</h2>
+            <form id="webhookForm">
+              <div class="form-grid">
+                <label>Name <input name="name" required value="ERP Compliance Hook" /></label>
+                <label>URL <input name="url" required placeholder="https://erp.example.eu/dpp-hook" /></label>
+              </div>
+              <button type="submit">Create Webhook Endpoint</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Active</th></tr></thead>
+              <tbody id="webhooksBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Compliance Exports &amp; Live SSE Telemetry</h2>
+            <div class="controls">
+              <a class="btn secondary" href="/api/exports/passports.csv">Download Passports CSV (BOM)</a>
+              <a class="btn secondary" href="/api/exports/unsold.csv?year=2026">Download Unsold-Goods CSV</a>
+              <a class="btn secondary" href="/api/exports/audit-pack.html?year=2026" target="_blank" rel="noopener">Open A4 ESPR Dossier HTML</a>
+            </div>
+            <h3>Live SSE Stream</h3>
+            <pre id="sseLog" class="pre-output">Connecting to /api/events...</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditStatus" class="status-banner">Verifying audit chain...</div>
+          <table class="data-table">
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash (prefix)</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

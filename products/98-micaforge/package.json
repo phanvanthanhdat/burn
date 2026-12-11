@@ -1,0 +1,33 @@
+{
+  "name": "micaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Markets in Crypto-Assets Regulation (MiCA — EU 2023/1114) CASP Authorization, EMT/ART Stablecoin 1:1 Reserve Segregation & Liquidity Engine, Crypto Whitepaper Validator, TFR Travel Rule (EU 2023/1113) IVMS-101 Ledger & Zero-Leakage NCA / Reserve-Auditor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "micaforge": "./bin/micaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/micaforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-mica",
+    "eu-2023-1114",
+    "eu-tfr",
+    "eu-2023-1113",
+    "casp",
+    "stablecoin-reserves",
+    "emt",
+    "art",
+    "ivms-101",
+    "travel-rule",
+    "iso-24165-dti",
+    "iso-17442-lei",
+    "esma",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

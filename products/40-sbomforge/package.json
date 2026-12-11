@@ -1,0 +1,32 @@
+{
+  "name": "sbomforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted CycloneDX/SPDX Software Bill of Materials (SBOM) Vault, Open-Source License Policy Engine, VEX Exploitability Triage & EU CRA / EO 14028 Supply-Chain Attestation Studio",
+  "main": "src/server.js",
+  "bin": {
+    "sbomforge": "bin/sbomforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/sbomforge.test.js"
+  },
+  "keywords": [
+    "sbom",
+    "cyclonedx",
+    "spdx",
+    "vex",
+    "openvex",
+    "eu-cra",
+    "eo-14028",
+    "ntia",
+    "openchain",
+    "license-compliance",
+    "supply-chain-security",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

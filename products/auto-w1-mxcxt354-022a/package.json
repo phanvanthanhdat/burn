@@ -1,0 +1,37 @@
+{
+  "name": "rigsecforge",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Self-Hosted BSEE 30 CFR 250 SEMS, USCG MODU, Norway Havtil/NORSOK Z-015/NOROG 104, UK HSE OSCR 2015, API STD 53 BOP & IEC 62443 Offshore Drilling, FPSO & Subsea OT Cybersecurity Compliance Studio",
+  "main": "src/server.js",
+  "bin": {
+    "rigsecforge": "./bin/rigsecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "types": "./sdk/index.d.ts",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/rigsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "bsee-30-cfr-250",
+    "sems-compliance",
+    "api-std-53-bop",
+    "havtil-norog-104",
+    "norsok-z-015",
+    "uk-hse-oscr",
+    "offshore-drilling-ot",
+    "fpso-cybersecurity",
+    "subsea-wellhead-ot",
+    "iec-62443",
+    "iec-61511",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

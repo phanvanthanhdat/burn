@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PQCForge — Zero-Leakage Auditor &amp; CISO Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">PQC</div>
+        <div>
+          <h1>PQCForge Zero-Leakage Quantum-Readiness Portal</h1>
+          <p class="subtitle">Read-Only Ed25519-Verified Cryptographic Compliance &amp; CBOM Attestation</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <input id="portalTokenInput" type="text" placeholder="PQPT1 portal token">
+        <input id="portalPinInput" type="password" placeholder="Optional PIN">
+        <button id="loadPortalBtn" class="btn btn-primary" type="button">Verify &amp; Load</button>
+      </div>
+    </header>
+
+    <section id="portalError" class="card"></section>
+    <section id="portalView" class="card">
+      <h2 id="orgName">Awaiting verified PQPT1 portal token...</h2>
+      <p id="orgMeta" class="subtitle"></p>
+      <div class="kpi-strip">
+        <div class="card"><span class="kpi-label">CBOM Readiness</span><strong id="pReadiness" class="kpi-value">--%</strong></div>
+        <div class="card"><span class="kpi-label">Compliance Score</span><strong id="pCompliance" class="kpi-value">--%</strong></div>
+        <div class="card"><span class="kpi-label">Audit Ready</span><strong id="pAuditReady" class="kpi-value">--</strong></div>
+        <div class="card"><span class="kpi-label">Latest Release Gate</span><strong id="pGate" class="kpi-value">--</strong></div>
+      </div>
+      <h3>18-Control Status Summary</h3>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Domain</th><th>Control</th><th>Framework</th><th>Status</th></tr></thead>
+        <tbody id="pControlsBody"></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

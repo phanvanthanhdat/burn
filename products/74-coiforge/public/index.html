@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COIForge — ACORD 25 Vendor Insurance &amp; AP Payment Gate Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2 class="brand-title">COIForge</h2>
+        <p class="brand-sub">ACORD 25 Vendor COI Compliance &amp; AP Payment Gate</p>
+      </div>
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-view="view-radar">1. Executive Radar &amp; KPIs</button>
+        <button type="button" class="nav-btn" data-view="view-vendors">2. Vendors &amp; Gap Analyzer</button>
+        <button type="button" class="nav-btn" data-view="view-cois">3. ACORD 25 Intake &amp; Sealing</button>
+        <button type="button" class="nav-btn" data-view="view-templates">4. Templates &amp; Carriers</button>
+        <button type="button" class="nav-btn" data-view="view-gate">5. AP Gate &amp; SoD Waivers</button>
+        <button type="button" class="nav-btn" data-view="view-vault">6. ACORD Vault &amp; Broker Portal</button>
+        <button type="button" class="nav-btn" data-view="view-ops">7. Exports, Webhooks &amp; Audit</button>
+      </nav>
+      <div class="sidebar-controls">
+        <div class="field">
+          <label for="ctrl-api-key">API Key (RBAC)</label>
+          <input id="ctrl-api-key" value="ci_adm_demo_master_key_0001">
+        </div>
+        <div class="field">
+          <label for="ctrl-entity">Entity Scope</label>
+          <select id="ctrl-entity">
+            <option value="">All Authorized Entities</option>
+          </select>
+        </div>
+        <button type="button" class="btn" id="btn-refresh-all">Refresh Workspace</button>
+        <a href="/portal" class="btn btn-secondary">Open Broker Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h1>COIForge Command Studio</h1>
+          <p class="brand-sub" id="actor-banner">Connecting to COIForge...</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary" id="btn-run-radar">Run 24h Radar Sweep (CIPS1)</button>
+          <button type="button" class="btn btn-danger" id="btn-toggle-freeze">Toggle Global AP Freeze</button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: EXECUTIVE RADAR & KPIS -->
+      <section id="view-radar" class="view-section active">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Vendor Portfolio Risk Matrix</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendor</th>
+                  <th>Status</th>
+                  <th>Score</th>
+                  <th>Expiry</th>
+                  <th>Uninsured Gap</th>
+                  <th>Seal</th>
+                </tr>
+              </thead>
+              <tbody id="radar-vendors-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Live SSE Event Stream &amp; Radar History</h2>
+            <div id="sse-feed" class="sse-feed">Waiting for live events...</div>
+            <h3>Certified Radar Sweeps (CIPS1)</h3>
+            <table>
+              <thead><tr><th>Timestamp</th><th>Entity</th><th>Compliance</th><th>Exposure</th></tr></thead>
+              <tbody id="radar-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VENDORS & GAP ANALYZER -->
+      <section id="view-vendors" class="view-section">
+        <div class="panel">
+          <h2>Register New Vendor</h2>
+          <form id="form-register-vendor">
+            <div class="form-grid">
+              <div class="field"><label for="v-entity">Entity</label><select id="v-entity"></select></div>
+              <div class="field"><label for="v-name">Vendor Legal Name</label><input id="v-name" required placeholder="Acme Cyber Security Inc."></div>
+              <div class="field"><label for="v-template">Requirement Template</label><select id="v-template"></select></div>
+              <div class="field"><label for="v-start">Contract Start (YYYY-MM-DD)</label><input id="v-start" value="2026-01-01" required></div>
+              <div class="field"><label for="v-spend">Annual Spend (USD Cents)</label><input id="v-spend" type="number" value="15000000"></div>
+              <div class="field"><label for="v-broker">Broker Email</label><input id="v-broker" placeholder="certs@broker.example"></div>
+            </div>
+            <button type="submit" class="btn">Register Vendor</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Vendor Policy Gap &amp; Umbrella Tower Inspector</h2>
+          <div class="form-grid">
+            <div class="field"><label for="inspect-vendor">Select Vendor</label><select id="inspect-vendor"></select></div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn" id="btn-inspect-vendor">Analyze Coverage Tower</button>
+            <button type="button" class="btn btn-danger" id="btn-hold-vendor">Toggle AP Hold</button>
+          </div>
+          <div id="vendor-gap-summary" class="kpi-sub"></div>
+          <table>
+            <thead><tr><th>Line</th><th>Carrier / Rating</th><th>Direct Occ / Agg</th><th>Umbrella Stack</th><th>Effective</th><th>Shortfall</th></tr></thead>
+            <tbody id="vendor-lines-body"></tbody>
+          </table>
+          <h3>Deficiency Findings &amp; Broker Cure Plan</h3>
+          <table>
+            <thead><tr><th>Code</th><th>Severity</th><th>Waived</th><th>Deficiency Detail</th></tr></thead>
+            <tbody id="vendor-findings-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ACORD 25 INTAKE & DUAL-CONTROL SEALING -->
+      <section id="view-cois" class="view-section">
+        <div class="panel">
+          <h2>Submit ACORD 25 Certificate of Insurance</h2>
+          <form id="form-submit-coi">
+            <div class="form-grid">
+              <div class="field"><label for="c-vendor">Vendor</label><select id="c-vendor"></select></div>
+              <div class="field"><label for="c-certnum">Certificate Number</label><input id="c-certnum" value="ACORD-2026-NEW-01" required></div>
+              <div class="field"><label for="c-holder">Certificate Holder Name</label><input id="c-holder" value="Apex Cloud Systems Inc." required></div>
+              <div class="field"><label for="c-line">Primary Line</label><select id="c-line"><option value="CGL">CGL</option><option value="CYBER">CYBER</option><option value="TECH_EO">TECH_EO</option><option value="AUTO">AUTO</option><option value="WC">WC</option></select></div>
+              <div class="field"><label for="c-polnum">Policy Number</label><input id="c-polnum" value="CHB-POL-202601" required></div>
+              <div class="field"><label for="c-naic">Carrier NAIC</label><input id="c-naic" value="20281" required></div>
+              <div class="field"><label for="c-eff">Effective Date</label><input id="c-eff" value="2026-01-01" required></div>
+              <div class="field"><label for="c-exp">Expiration Date</label><input id="c-exp" value="2027-06-01" required></div>
+              <div class="field"><label for="c-occ">Per Occurrence (Cents)</label><input id="c-occ" type="number" value="200000000" required></div>
+              <div class="field"><label for="c-agg">Aggregate (Cents)</label><input id="c-agg" type="number" value="400000000" required></div>
+            </div>
+            <button type="submit" class="btn">Ingest &amp; Evaluate ACORD 25</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Submitted ACORD 25 Certificates &amp; Dual-Control CIVR1 Sealing</h2>
+          <table>
+            <thead><tr><th>COI ID</th><th>Vendor</th><th>Rev</th><th>Source</th><th>Submitted By</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="cois-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TEMPLATES & CARRIER DIRECTORY -->
+      <section id="view-templates" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Insurance Requirement Templates</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>AM Best Floor</th><th>Umbrella</th><th>Lines</th></tr></thead>
+              <tbody id="templates-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>AM Best Carrier Directory (NAIC)</h2>
+            <form id="form-add-carrier">
+              <div class="form-grid">
+                <div class="field"><label for="car-naic">NAIC (5 digits)</label><input id="car-naic" placeholder="45123" required></div>
+                <div class="field"><label for="car-name">Carrier Name</label><input id="car-name" placeholder="Sentinel Indemnity Co." required></div>
+                <div class="field"><label for="car-rating">AM Best Rating</label><input id="car-rating" value="A+" required></div>
+              </div>
+              <button type="submit" class="btn">Upsert Carrier</button>
+            </form>
+            <table>
+              <thead><tr><th>NAIC</th><th>Insurer</th><th>AM Best</th><th>Admitted</th></tr></thead>
+              <tbody id="carriers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: AP PAYMENT GATE & DUAL-CONTROL WAIVERS -->
+      <section id="view-gate" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>AP Payment Release Gate Simulator (CIGT1 / HTTP 451)</h2>
+            <form id="form-payment-gate">
+              <div class="form-grid">
+                <div class="field"><label for="g-vendor">Vendor</label><select id="g-vendor"></select></div>
+                <div class="field"><label for="g-invoice">Invoice ID</label><input id="g-invoice" value="INV-2026-8801"></div>
+                <div class="field"><label for="g-amount">Payment Amount (Cents)</label><input id="g-amount" type="number" value="2500000"></div>
+              </div>
+              <button type="submit" class="btn">Evaluate AP Payment Release</button>
+            </form>
+            <div id="gate-result" class="sse-feed">Run a gate check to inspect CIGT1 clearance or HTTP 451 blockers.</div>
+          </div>
+          <div class="panel">
+            <h2>Request Time-Boxed Exception Waiver (Dual-Control SoD)</h2>
+            <form id="form-request-waiver">
+              <div class="form-grid">
+                <div class="field"><label for="w-vendor">Vendor</label><select id="w-vendor"></select></div>
+                <div class="field"><label for="w-code">Finding Code</label><input id="w-code" value="MISSING_ENDORSEMENT:CG_20_37" required></div>
+                <div class="field"><label for="w-days">Duration (1-90 days)</label><input id="w-days" type="number" value="30" required></div>
+                <div class="field"><label for="w-just">Business Justification</label><input id="w-just" value="Broker endorsement binder issued; ISO form pending 14d" required></div>
+              </div>
+              <button type="submit" class="btn">Submit Waiver Request</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Vendor</th><th>Finding</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waivers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ENCRYPTED ACORD VAULT & BROKER PORTAL -->
+      <section id="view-vault" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>AES-256-GCM AAD-Bound ACORD 25 Vault</h2>
+            <form id="form-vault-store">
+              <div class="form-grid">
+                <div class="field"><label for="vt-entity">Entity</label><select id="vt-entity"></select></div>
+                <div class="field"><label for="vt-vendor">Vendor</label><select id="vt-vendor"></select></div>
+                <div class="field"><label for="vt-file">Filename</label><input id="vt-file" value="ACORD25-Renewal.txt" required></div>
+                <div class="field"><label for="vt-content">Document Text</label><input id="vt-content" value="ACORD 25 Certificate Binder Evidence" required></div>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn">Encrypt &amp; Store Artifact</button>
+                <button type="button" class="btn btn-secondary" id="btn-rotate-kek">Rotate Vault KEK</button>
+              </div>
+            </form>
+            <p class="kpi-sub" id="vault-kek-label">Active KEK: kek_v1</p>
+            <table>
+              <thead><tr><th>ID</th><th>Vendor</th><th>Filename</th><th>Legal Hold</th><th>Actions</th></tr></thead>
+              <tbody id="vault-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Zero-Leakage Broker Renewal Portal Invites (CIBP1)</h2>
+            <form id="form-broker-invite">
+              <div class="form-grid">
+                <div class="field"><label for="bi-vendor">Vendor</label><select id="bi-vendor"></select></div>
+                <div class="field"><label for="bi-email">Broker Email</label><input id="bi-email" value="renewals@broker.example" required></div>
+                <div class="field"><label for="bi-pin">Access PIN (6+ chars)</label><input id="bi-pin" value="884422" required></div>
+              </div>
+              <button type="submit" class="btn">Generate Scoped Broker Invite</button>
+            </form>
+            <table>
+              <thead><tr><th>Invite ID</th><th>Vendor</th><th>Broker</th><th>Active</th><th>Action</th></tr></thead>
+              <tbody id="invites-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: EXPORTS, WEBHOOKS, KEYS & AUDIT -->
+      <section id="view-ops" class="view-section">
+        <div class="panel">
+          <h2>Compliance Exports, A4 Dossier &amp; Cryptographic Keys</h2>
+          <div class="action-row">
+            <button type="button" class="btn" id="btn-dl-compliance">Download Compliance CSV (BOM)</button>
+            <button type="button" class="btn btn-secondary" id="btn-dl-expiries">Download Expiry Radar CSV</button>
+            <button type="button" class="btn btn-secondary" id="btn-dl-audit">Download Audit Chain CSV</button>
+            <button type="button" class="btn btn-secondary" id="btn-open-a4">Open A4 Compliance Pack HTML</button>
+            <button type="button" class="btn btn-danger" id="btn-rotate-ed25519">Rotate Ed25519 Signing Key</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>SSRF-Guarded Dual-Secret HMAC Webhooks</h2>
+            <form id="form-add-webhook">
+              <div class="form-grid">
+                <div class="field"><label for="wh-url">Target HTTPS URL</label><input id="wh-url" placeholder="https://hooks.example.com/coi" required></div>
+              </div>
+              <button type="submit" class="btn">Register Webhook</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>URL</th><th>Rotated</th><th>Action</th></tr></thead>
+              <tbody id="webhooks-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+            <p class="kpi-sub" id="audit-verify-label">Checking chain...</p>
+            <table>
+              <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Target</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

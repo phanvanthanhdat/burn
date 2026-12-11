@@ -1,0 +1,29 @@
+{
+  "name": "chargebackforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Payment Dispute & Chargeback Representment Studio, Visa CE 3.0 / Mastercard Evidence Pack Compiler, VAMP Ratio Radar & Zero-Leakage Acquirer Portal",
+  "main": "src/server.js",
+  "bin": {
+    "chargebackforge": "./bin/chargebackforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/chargebackforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "chargeback",
+    "dispute-management",
+    "visa-ce3",
+    "vamp-ratio",
+    "representment",
+    "mastercard-ecm",
+    "rdr-ethoca",
+    "payments",
+    "fintech",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "autosecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted ISO/SAE 21434 & UNECE R155/R156 Automotive Cybersecurity (CSMS) & OTA Software Update (SUMS) Compliance Studio, TARA Attack-Feasibility & CAL Scorer, RXSWIN Release Gate & Zero-Leakage Type-Approval Technical Service / OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "autosecforge": "./bin/autosecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/autosecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "iso-21434",
+    "unece-r155",
+    "unece-r156",
+    "csms",
+    "sums",
+    "rxswin",
+    "tara",
+    "automotive-cybersecurity",
+    "ota-updates",
+    "psirt",
+    "vsoc",
+    "sdv",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

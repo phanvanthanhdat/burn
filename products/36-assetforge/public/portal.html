@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssetForge — Employee Equipment Handover &amp; Return Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="brand">
+      <div class="brand-mark">AF</div>
+      <div>
+        <div class="brand-name" id="portalWorkspace">AssetForge Employee Portal</div>
+        <div class="brand-sub">Zero-Leakage Hardware Custody &amp; Return Portal</div>
+      </div>
+    </div>
+
+    <div id="portalToast" class="toast hidden" role="status"></div>
+
+    <section id="pinGateSection" class="panel hidden">
+      <h2>Portal PIN Verification Required</h2>
+      <p class="muted small" id="pinWelcomeText">Enter the security PIN provided by IT Operations to access your assigned hardware.</p>
+      <form id="pinUnlockForm" class="form-grid">
+        <input id="pinInput" class="input mono" type="password" placeholder="Enter PIN" required>
+        <button class="btn btn-primary" type="submit">Unlock Portal</button>
+      </form>
+    </section>
+
+    <section id="portalMainSection" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="employeeHeading">My Corporate Hardware</h2>
+          <span class="pill" id="employeeStatusPill">ACTIVE</span>
+        </div>
+        <div id="offboardingBanner" class="toast hidden"></div>
+      </div>
+
+      <div id="portalDevicesList" class="form-stack"></div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>My Signed Ed25519 Handover Certificates (AFHC1)</h2></div>
+        <div id="portalCertsList" class="form-stack"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

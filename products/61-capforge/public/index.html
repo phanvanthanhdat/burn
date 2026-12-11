@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CapForge — Startup Cap Table, Dilution &amp; Equity Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand-title">CapForge — Self-Hosted Equity &amp; Cap Table Studio</div>
+      <div class="brand-sub">Exact Integer-Share Ledger · YC Post-Money SAFE &amp; Waterfall Modeler · 409A Vesting · Board Consents</div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="Paste cf_adm_... API Key" autocomplete="off" />
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Cap Table Overview</button>
+      <button class="nav-btn" data-view="view-equity" type="button">2. Classes, Holders &amp; 409A</button>
+      <button class="nav-btn" data-view="view-options" type="button">3. Option Pool &amp; Vesting</button>
+      <button class="nav-btn" data-view="view-modeling" type="button">4. SAFEs, Dilution &amp; Waterfall</button>
+      <button class="nav-btn" data-view="view-governance" type="button">5. Board Consents &amp; Gate</button>
+      <button class="nav-btn" data-view="view-vault" type="button">6. Legal Vault &amp; Portals</button>
+      <button class="nav-btn" data-view="view-radar" type="button">7. Radar, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Enter an API key (e.g. Demo Admin Key printed on server start) and click Connect.</div>
+
+      <!-- VIEW 1: Executive Cap Table Overview -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="card">
+          <h2 class="section-title">Fully-Diluted Ownership Summary</h2>
+          <div class="btn-row">
+            <button id="exportCapCsvBtn" class="btn btn-secondary" type="button">Export Cap Table CSV</button>
+            <button id="exportVestingCsvBtn" class="btn btn-secondary" type="button">Export Vesting CSV</button>
+            <button id="exportConvCsvBtn" class="btn btn-secondary" type="button">Export Convertibles CSV</button>
+            <button id="exportPackHtmlBtn" class="btn" type="button">Open A4 Due Diligence Pack</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Stakeholder</th>
+                <th>Type</th>
+                <th>Common</th>
+                <th>Preferred</th>
+                <th>Options</th>
+                <th>Fully Diluted</th>
+                <th>Ownership</th>
+              </tr>
+            </thead>
+            <tbody id="capTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Share Classes Capitalization</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Type</th>
+                <th>Authorized</th>
+                <th>Issued</th>
+                <th>Issue Price</th>
+                <th>Terms</th>
+              </tr>
+            </thead>
+            <tbody id="classTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Classes, Stakeholders & 409A Valuations -->
+      <section id="view-equity" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Create Share Class</h2>
+          <form id="shareClassForm">
+            <div class="form-grid">
+              <div class="field"><label for="clsName">Class Name</label><input id="clsName" required placeholder="Series A Preferred" /></div>
+              <div class="field"><label for="clsSymbol">Symbol</label><input id="clsSymbol" required placeholder="SERA" /></div>
+              <div class="field"><label for="clsType">Type</label><select id="clsType"><option value="common">Common</option><option value="preferred">Preferred</option></select></div>
+              <div class="field"><label for="clsAuthorized">Authorized Shares</label><input id="clsAuthorized" type="number" required value="5000000" /></div>
+              <div class="field"><label for="clsPriceCents">Issue Price (Cents)</label><input id="clsPriceCents" type="number" required value="250" /></div>
+              <div class="field"><label for="clsSeniority">Seniority Rank</label><input id="clsSeniority" type="number" value="2" /></div>
+            </div>
+            <button class="btn" type="submit">Create Share Class</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Add Stakeholder</h2>
+          <form id="stakeholderForm">
+            <div class="form-grid">
+              <div class="field"><label for="shName">Full Name / Entity</label><input id="shName" required placeholder="Alex Rivera" /></div>
+              <div class="field"><label for="shEmail">Email</label><input id="shEmail" type="email" required placeholder="alex@company.io" /></div>
+              <div class="field"><label for="shType">Type</label><select id="shType"><option value="employee">Employee</option><option value="founder">Founder</option><option value="advisor">Advisor</option><option value="investor">Investor</option></select></div>
+              <div class="field"><label for="shTitle">Title</label><input id="shTitle" placeholder="VP Engineering" /></div>
+            </div>
+            <button class="btn" type="submit">Register Stakeholder</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Issue Stock Certificate (CFGR1)</h2>
+          <form id="issueStockForm">
+            <div class="form-grid">
+              <div class="field"><label for="issStakeholderId">Stakeholder ID</label><input id="issStakeholderId" required placeholder="sh_..." /></div>
+              <div class="field"><label for="issClassId">Share Class ID</label><input id="issClassId" required placeholder="cls_common" /></div>
+              <div class="field"><label for="issShares">Shares (Integer)</label><input id="issShares" type="number" required value="100000" /></div>
+              <div class="field"><label for="issPriceCents">Price/Share (Cents)</label><input id="issPriceCents" type="number" required value="42" /></div>
+            </div>
+            <button class="btn" type="submit">Issue Signed Stock Certificate</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Record IRC §409A Valuation</h2>
+          <form id="val409aForm">
+            <div class="form-grid">
+              <div class="field"><label for="v409Provider">Independent Provider</label><input id="v409Provider" required value="Independent Valuation LLP" /></div>
+              <div class="field"><label for="v409FmvCents">409A FMV / Share (Cents)</label><input id="v409FmvCents" type="number" required value="55" /></div>
+              <div class="field"><label for="v409EvCents">Enterprise Value (Cents)</label><input id="v409EvCents" type="number" value="2000000000" /></div>
+              <div class="field"><label for="v409Method">Methodology</label><select id="v409Method"><option value="opm_backsolve">OPM Backsolve</option><option value="pwerm">PWERM</option><option value="dcf">DCF</option><option value="market_multiple">Market Multiple</option></select></div>
+            </div>
+            <button class="btn" type="submit">Record Safe-Harbor 409A</button>
+          </form>
+          <pre id="val409aOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Option Pool & Vesting Ledger -->
+      <section id="view-options" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Grant Options (ISO / NSO — 409A Guard Enforced)</h2>
+          <form id="grantOptionForm">
+            <div class="form-grid">
+              <div class="field"><label for="optStakeholderId">Stakeholder ID</label><input id="optStakeholderId" required placeholder="sh_emp_eng" /></div>
+              <div class="field"><label for="optType">Grant Type</label><select id="optType"><option value="iso">ISO</option><option value="nso">NSO</option><option value="rsu">RSU</option></select></div>
+              <div class="field"><label for="optShares">Total Shares</label><input id="optShares" type="number" required value="120000" /></div>
+              <div class="field"><label for="optStrikeCents">Strike Price (Cents)</label><input id="optStrikeCents" type="number" required value="42" /></div>
+              <div class="field"><label for="optCliff">Cliff Months</label><input id="optCliff" type="number" value="12" /></div>
+              <div class="field"><label for="optTotalMonths">Total Months</label><input id="optTotalMonths" type="number" value="48" /></div>
+            </div>
+            <button class="btn" type="submit">Issue Option Grant (CFGR1)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Active Option Grants &amp; Vesting Status</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Grant #</th>
+                <th>Stakeholder</th>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Strike</th>
+                <th>Vested</th>
+                <th>Exercisable</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="optionGrantsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SAFEs, Convertible Notes & Dilution / Waterfall Modeler -->
+      <section id="view-modeling" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Register SAFE / Convertible Note</h2>
+          <form id="convertibleForm">
+            <div class="form-grid">
+              <div class="field"><label for="convName">Instrument Name</label><input id="convName" required placeholder="2026 YC Post-Money SAFE" /></div>
+              <div class="field"><label for="convStakeholderId">Investor Stakeholder ID</label><input id="convStakeholderId" required placeholder="sh_inv_safe" /></div>
+              <div class="field"><label for="convType">Type</label><select id="convType"><option value="post_money_safe">YC Post-Money SAFE</option><option value="pre_money_safe">Pre-Money SAFE</option><option value="convertible_note">Convertible Note</option></select></div>
+              <div class="field"><label for="convPrincipalCents">Principal (Cents)</label><input id="convPrincipalCents" type="number" required value="50000000" /></div>
+              <div class="field"><label for="convCapCents">Valuation Cap (Cents)</label><input id="convCapCents" type="number" value="1800000000" /></div>
+              <div class="field"><label for="convDiscountBps">Discount (bps)</label><input id="convDiscountBps" type="number" value="2000" /></div>
+            </div>
+            <button class="btn" type="submit">Register Convertible Instrument</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Priced Round Dilution Modeler (CFWR1)</h2>
+          <form id="dilutionForm">
+            <div class="form-grid">
+              <div class="field"><label for="dilRoundName">Round Name</label><input id="dilRoundName" required value="Series A" /></div>
+              <div class="field"><label for="dilPreMoney">Pre-Money Valuation (Cents)</label><input id="dilPreMoney" type="number" required value="2500000000" /></div>
+              <div class="field"><label for="dilNewMoney">New Money Raised (Cents)</label><input id="dilNewMoney" type="number" required value="600000000" /></div>
+              <div class="field"><label for="dilPoolBps">Target Post-Money Pool (bps)</label><input id="dilPoolBps" type="number" required value="1000" /></div>
+            </div>
+            <button class="btn" type="submit">Run Dilution Simulation</button>
+          </form>
+          <pre id="dilutionOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Multi-Tier Exit Liquidation Waterfall Modeler (CFWR1)</h2>
+          <form id="waterfallForm">
+            <div class="form-grid">
+              <div class="field"><label for="wflProceeds">Exit Proceeds (Cents)</label><input id="wflProceeds" type="number" required value="5000000000" /></div>
+              <div class="field"><label for="wflCarveOut">Transaction Carve-Out (Cents)</label><input id="wflCarveOut" type="number" value="50000000" /></div>
+            </div>
+            <button class="btn" type="submit">Simulate Exit Waterfall</button>
+          </form>
+          <pre id="waterfallOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Board Consents, Waivers & Closing Gate -->
+      <section id="view-governance" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Propose Board Consent Resolution (CFBC1)</h2>
+          <form id="consentForm">
+            <div class="form-grid">
+              <div class="field"><label for="bcTitle">Resolution Title</label><input id="bcTitle" required placeholder="Approve Q3 Option Grant Batch" /></div>
+              <div class="field"><label for="bcCategory">Category</label><select id="bcCategory"><option value="option_grant_batch">Option Grant Batch</option><option value="valuation_409a_approval">409A Approval</option><option value="option_pool_expansion">Option Pool Expansion</option><option value="financing_authorization">Financing Authorization</option></select></div>
+              <div class="field"><label for="bcDirectors">Directors (comma-separated)</label><input id="bcDirectors" required value="elena@aetherstack.io,marcus@aetherstack.io,partner@northstarseed.vc" /></div>
+              <div class="field"><label for="bcQuorum">Quorum Rule</label><select id="bcQuorum"><option value="unanimous">Unanimous (§141f)</option><option value="majority">Majority</option></select></div>
+            </div>
+            <button class="btn" type="submit">Propose Board Consent</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Number</th><th>Title</th><th>Quorum</th><th>Votes</th><th>Status</th><th>Cert</th></tr>
+            </thead>
+            <tbody id="consentsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Closing &amp; Audit Readiness Gate + Freeze Controls</h2>
+          <div class="btn-row">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Closing Gate</button>
+            <button id="freezeWsBtn" class="btn btn-danger" type="button">Toggle Workspace Freeze</button>
+          </div>
+          <pre id="gateOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Encrypted Legal Vault & Stakeholder Portals -->
+      <section id="view-vault" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Encrypted Legal Document Vault (AES-256-GCM AAD)</h2>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <div class="field"><label for="vltTitle">Document Title</label><input id="vltTitle" required placeholder="Signed SAFE Agreement" /></div>
+              <div class="field"><label for="vltDocType">Doc Type</label><select id="vltDocType"><option value="safe_agreement">SAFE Agreement</option><option value="valuation_409a">409A Report</option><option value="election_83b">IRS 83(b) Receipt</option><option value="board_consent">Board Consent</option></select></div>
+              <div class="field"><label for="vltStakeholderId">Stakeholder ID (Optional)</label><input id="vltStakeholderId" placeholder="sh_..." /></div>
+            </div>
+            <div class="field"><label for="vltContent">Document Payload (Encrypted at Rest)</label><textarea id="vltContent" required placeholder="Confidential equity document contents..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn" type="submit">Encrypt &amp; Store Artifact</button>
+              <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <pre id="vaultOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Provision Zero-Leakage Stakeholder Equity Portal (CFSP1)</h2>
+          <form id="portalForm">
+            <div class="form-grid">
+              <div class="field"><label for="prtStakeholderId">Stakeholder ID</label><input id="prtStakeholderId" required placeholder="sh_emp_eng" /></div>
+              <div class="field"><label for="prtSlug">Portal Slug</label><input id="prtSlug" required placeholder="alex-equity" /></div>
+              <div class="field"><label for="prtPin">Access PIN (>= 4 chars)</label><input id="prtPin" required placeholder="884422" /></div>
+            </div>
+            <button class="btn" type="submit">Create Stakeholder Portal</button>
+          </form>
+          <pre id="portalOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Radar, Webhooks, Signing Keys & Audit -->
+      <section id="view-radar" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Compliance Radar, Dual-Key JWKS &amp; Audit Hash Chain</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Compliance Radar Sweep (CFPS1)</button>
+            <button id="rotateJwkBtn" class="btn btn-secondary" type="button">Rotate Ed25519 Signing Key</button>
+            <button id="verifyAuditBtn" class="btn btn-secondary" type="button">Verify Audit Hash Chain</button>
+            <button id="exportAuditCsvBtn" class="btn btn-secondary" type="button">Export Audit CSV</button>
+          </div>
+          <pre id="radarOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Register Outbound Webhook (SSRF-Hardened HMAC-SHA256)</h2>
+          <form id="webhookForm">
+            <div class="form-grid">
+              <div class="field"><label for="whName">Endpoint Name</label><input id="whName" required placeholder="CFO Slack Alerts" /></div>
+              <div class="field"><label for="whUrl">HTTPS URL</label><input id="whUrl" required placeholder="https://hooks.example.com/capforge" /></div>
+              <div class="field"><label for="whFormat">Format</label><select id="whFormat"><option value="json">JSON</option><option value="slack">Slack</option><option value="discord">Discord</option></select></div>
+            </div>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <pre id="webhookOutput" class="mono"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

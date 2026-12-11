@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrevailForge — Zero-Leakage Subcontractor WH-347 Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>PrevailForge Subcontractor Payroll Portal</h1>
+      <span>Zero-Leakage Weekly WH-347 Certified Payroll &amp; Statement of Compliance Submission</span>
+    </div>
+    <a href="/" class="btn-secondary">Back to Command Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate with Subcontractor Invite &amp; PIN</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <label><span>Invite ID</span><input name="inviteId" value="inv_demo_sub_solar" required></label>
+        <label><span>6-Digit PIN</span><input name="pin" type="password" value="742819" required></label>
+        <button class="btn" type="submit">Unlock Scoped Portal</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalHeader">Subcontractor Workspace</h2>
+        <div id="portalMeta"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Weekly WH-347 Payroll</h2>
+        <form id="portalSubmitForm" class="form-grid">
+          <label><span>Week Ending</span><input name="weekEndingDate" value="2026-10-17" required></label>
+          <label><span>Statement Type</span>
+            <select name="noWorkPerformed">
+              <option value="false">Active Labor Week</option>
+              <option value="true">No Work Performed (Non-Performance)</option>
+            </select>
+          </label>
+          <label><span>Worker Name</span><input name="workerName" value="Alex Kim"></label>
+          <label><span>Craft</span><input name="craftCode" value="ELECTRICIAN_JW"></label>
+          <label><span>Straight Hours (x100)</span><input name="straightHoursH" type="number" value="4000"></label>
+          <label><span>Paid Base (cents/hr)</span><input name="paidBaseRateCents" type="number" value="6000"></label>
+          <label><span>Paid Fringe (cents/hr)</span><input name="paidBonaFideFringeCents" type="number" value="2500"></label>
+          <button class="btn" type="submit">Submit Signed WH-347</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your Submitted Weekly Payrolls</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Week Ending</th><th>Status</th><th>Total Hours</th><th>Shortfall (cents)</th></tr></thead>
+          <tbody id="portalPayrollsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

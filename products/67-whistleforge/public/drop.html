@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhistleForge — Zero-Knowledge Anonymous Speak-Up Drop</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WF</div>
+      <div>
+        <h1 id="channelTitle">Zero-Knowledge Speak-Up Hotline</h1>
+        <small>No IP Address Logged &bull; No Cookies &bull; AES-256-GCM Encrypted &bull; EU Directive 2019/1937 &amp; SOX &sect;301</small>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="pill pill-ok">Zero-IP Active</span>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div id="dropError" class="alert-banner hidden" role="alert"></div>
+    <div id="dropReceipt" class="notice hidden" role="status"></div>
+
+    <div class="card">
+      <h2>1. Submit a Confidential or Anonymous Report</h2>
+      <p class="status-bar">
+        Your IP address, browser User-Agent, and identity are never recorded. Naming implicated individuals automatically locks them behind a cryptographic Ethical Wall.
+      </p>
+      <form id="anonymousIntakeForm">
+        <div class="form-grid">
+          <div>
+            <label for="intakeJurisdiction">Statutory Regime</label>
+            <select id="intakeJurisdiction"></select>
+          </div>
+          <div>
+            <label for="intakeCategory">Violation Category</label>
+            <select id="intakeCategory"></select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="intakeTitle">Report Subject / Summary</label>
+            <input id="intakeTitle" required placeholder="Brief summary without revealing your identity...">
+          </div>
+          <div>
+            <label for="intakeImplicated">Implicated Persons / Roles (Ethical Wall Auto-Recusal, comma-separated)</label>
+            <input id="intakeImplicated" placeholder="e.g. VP of Finance, Regional Manager">
+          </div>
+        </div>
+        <div>
+          <label for="intakeNarrative">Detailed Description</label>
+          <textarea id="intakeNarrative" required placeholder="Describe what happened, when, and where. Hidden EXIF/author headers are stripped automatically."></textarea>
+        </div>
+        <div>
+          <label for="intakeEvidence">Supporting Evidence References (Optional)</label>
+          <input id="intakeEvidence" placeholder="Invoice numbers, dates, document titles...">
+        </div>
+        <div class="row-actions">
+          <button class="btn" type="submit">Submit Anonymous Report</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Open Existing Anonymous Two-Way Case Mailbox</h2>
+      <form id="openMailboxForm" class="form-grid">
+        <div>
+          <label for="mbCaseCode">Case Code</label>
+          <input id="mbCaseCode" placeholder="WF-2026-0001" required>
+        </div>
+        <div>
+          <label for="mbAccessKey">One-Time Access Key</label>
+          <input id="mbAccessKey" placeholder="WF-XXXX-XXXX-XXXX-XXXX" required>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn btn-secondary" type="submit">Unlock Mailbox</button>
+        </div>
+      </form>
+
+      <div id="mailboxSection" class="hidden">
+        <div id="mailboxMeta" class="status-bar"></div>
+        <div id="mailboxMessages" class="msg-list"></div>
+        <form id="reporterFollowupForm">
+          <label for="reporterFollowupBody">Send Encrypted Follow-Up to Independent Investigator</label>
+          <textarea id="reporterFollowupBody" required placeholder="Add evidence or answer investigator questions anonymously..."></textarea>
+          <div class="row-actions">
+            <button class="btn btn-sm" type="submit">Send Encrypted Follow-Up</button>
+          </div>
+        </form>
+        <hr>
+        <h3>Emergency Anti-Retaliation Alert (EU Art. 19 / SOX &sect;806)</h3>
+        <form id="reporterRetaliationForm" class="form-grid">
+          <div>
+            <label for="repRetType">Suspected Adverse Action</label>
+            <select id="repRetType">
+              <option value="sudden_negative_pip">Sudden Negative PIP</option>
+              <option value="demotion_reassignment">Demotion / Reassignment</option>
+              <option value="termination_threat">Termination Threat</option>
+              <option value="hostile_exclusion">Hostile Exclusion</option>
+            </select>
+          </div>
+          <div>
+            <label for="repRetDesc">Description</label>
+            <input id="repRetDesc" required placeholder="Describe retaliatory action...">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btn-danger btn-sm" type="submit">Alert Board Audit Committee</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="/drop.js"></script>
+</body>
+</html>

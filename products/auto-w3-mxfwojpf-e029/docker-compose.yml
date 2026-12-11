@@ -1,0 +1,18 @@
+services:
+  pqcforge:
+    build: .
+    container_name: pqcforge
+    restart: unless-stopped
+    ports:
+      - "4135:4135"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4135
+      - PQCFORGE_API_KEY=${PQCFORGE_API_KEY:-change_me_admin_key}
+      - PQCFORGE_OPERATOR_KEY=${PQCFORGE_OPERATOR_KEY:-change_me_operator_key}
+      - PQCFORGE_TOTP_SECRET=${PQCFORGE_TOTP_SECRET:-JBSWY3DPEHPK3PXP}
+    volumes:
+      - pqcforge_data:/app/data
+
+volumes:
+  pqcforge_data:

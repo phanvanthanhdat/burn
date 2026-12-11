@@ -1,0 +1,42 @@
+{
+  "name": "ccussecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Carbon Capture, Utilization & Geological Storage (CCUS) EPA UIC Class VI, IRS 45Q / EU ETS MRV, Supercritical CO2 Pipeline & Induced-Seismicity OT Cybersecurity Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "ccussecforge": "./bin/ccussecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/ccussecforge.test.js",
+    "cli": "node bin/ccussecforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "ccus",
+    "carbon-capture",
+    "co2-sequestration",
+    "epa-class-vi",
+    "irs-45q",
+    "subpart-rr",
+    "eu-ccs-directive",
+    "eu-nzia",
+    "eu-ets",
+    "phmsa-195",
+    "iso-27914",
+    "iec-62443",
+    "induced-seismicity",
+    "safety-plc",
+    "ot-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBOMForge — Enterprise Buyer Supply-Chain Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">SBOMForge Buyer Procurement Portal</h1>
+        <div class="muted">Zero-Leakage Cryptographically Attested SBOM, VEX &amp; OSS Notice Room</div>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/">Back to Studio</a>
+    </header>
+
+    <section class="card" id="portal-auth-card">
+      <h2>Authenticate with Buyer Token &amp; PIN</h2>
+      <div class="form-grid">
+        <label>Scoped SBBP1 Token
+          <input id="portal-token-input" placeholder="Paste SBBP1 token...">
+        </label>
+        <label>Access PIN
+          <input type="password" id="portal-pin-input" placeholder="6-digit PIN">
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-portal-unlock">Unlock Procurement Room</button>
+        <button class="btn btn-secondary" id="btn-portal-demo">Fill Demo Buyer Credentials</button>
+      </div>
+      <div class="muted mt-12" id="portal-error"></div>
+    </section>
+
+    <section class="hidden" id="portal-content">
+      <div class="card" id="portal-header-card"></div>
+      <div id="portal-products-list"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

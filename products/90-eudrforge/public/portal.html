@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EUDRForge — Upstream Farm &amp; Exporter GeoJSON Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>EUDRForge Upstream Exporter Portal</h1>
+      <p>Zero-Leakage Salted-Scrypt PIN-Gated GeoJSON Plot &amp; Land-Tenure Submission Room (EU 2023/1115)</p>
+    </div>
+    <div class="auth-bar">
+      <a class="link-btn" href="/">Back to Command Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="portalStatus" class="status-banner">Sign in with your Exporter Invite ID &amp; 6-digit PIN (Demo: inv_vn_daklak / 202690)</div>
+
+    <section id="loginCard" class="card">
+      <h2>Exporter Sign-In</h2>
+      <div class="form-grid">
+        <input id="portalInviteId" type="text" value="inv_vn_daklak" placeholder="Invite ID">
+        <input id="portalPin" type="password" value="202690" placeholder="6-digit PIN">
+      </div>
+      <button id="btnPortalLogin" class="btn" type="button">Unlock Exporter Workspace</button>
+    </section>
+
+    <section id="workspaceSection" class="hidden">
+      <div class="card">
+        <h2 id="exporterHeading">Exporter Workspace</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plot Code</th>
+              <th>Name</th>
+              <th>Commodity</th>
+              <th>Area (ha)</th>
+              <th>GeoJSON</th>
+              <th>Post-2020 Cut-Off</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="portalPlotsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Submit New Production Plot GeoJSON (WGS84 6-Decimal)</h2>
+        <div class="form-grid">
+          <input id="pPlotCode" type="text" placeholder="Plot Code (e.g., VN-DLK-205)">
+          <input id="pPlotName" type="text" placeholder="Farm / Parcel Name">
+          <input id="pLandTitle" type="text" placeholder="Land-Tenure Deed Reference">
+        </div>
+        <textarea id="pGeoJson">{"type":"Polygon","coordinates":[[[108.061234,12.681234],[108.063234,12.681234],[108.063234,12.683234],[108.061234,12.683234],[108.061234,12.681234]]]}</textarea>
+        <div class="toolbar">
+          <button id="btnSubmitPortalPlot" class="btn" type="button">Submit Plot GeoJSON</button>
+        </div>
+        <pre id="portalOutput" class="output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

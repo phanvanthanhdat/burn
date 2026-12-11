@@ -1,0 +1,10 @@
+{
+  "id": "auto-w2-mxcv5jl4-6086",
+  "name": "DroneSecForge",
+  "version": "1.1.0",
+  "status": "COMPLETED",
+  "verified": true,
+  "tests_passed": 76,
+  "summary": "Delivered DroneSecForge v1.1.0 — zero-dependency Node.js 18+ self-hosted Commercial UAS, BVLOS Delivery, DIAB & eVTOL Vertiport OT Cybersecurity & Regulatory Compliance Studio (FAA Part 89/107/108/135, NDAA §848/ASDA, EASA SORA 2.5/U-Space EU 2021/664, RTCA DO-326A). v1.1.0 adds exact BigInt BVLOS Mission Corridor & NFZ Geofence Authorization with UAFP1 Ed25519 certificates (HTTP 423/451 gates), real cryptographic Ed25519 detached firmware digest verification, Dual-Control 2FA Live Certificate Revocation List (CRL) integrated into remote & offline verifiers, non-monotonic timestamp regression replay & anti-meridian telemetry hardening, expanded IPv6 loopback/hex-mapped SSRF & bounded rate-limiter fixes, OWASP CSV exports for missions/telemetry/certificates, updated OpenAPI 3.1/SDK/TypeScript/CLI/Dark-Mode UI, and 76/76 passing automated subtests.",
+  "commercial_model": "$49-$169/mo Flat UAS Fleet SaaS + $279 Self-Hosted Pro Commercial License (Zero Per-Airframe/DIAB-Dock/Flight Tax; Near-Zero $0-$5/mo OpEx)"
+}

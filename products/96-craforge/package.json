@@ -1,0 +1,30 @@
+{
+  "name": "craforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Cyber Resilience Act (CRA — EU 2024/2847) Product Security, Annex III/IV Risk Classifier, Art. 14 ENISA 24h/72h/14d Actively-Exploited Vulnerability Studio, 5-Yr Support-Period Ledger & Zero-Leakage Notified-Body / CSIRT Portal",
+  "main": "src/server.js",
+  "bin": {
+    "craforge": "./bin/craforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/craforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-cra",
+    "cyber-resilience-act",
+    "eu-2024-2847",
+    "enisa-srp",
+    "sbom",
+    "cyclonedx",
+    "ce-marking",
+    "eu-doc",
+    "iot-security",
+    "psirt",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

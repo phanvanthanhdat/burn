@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortSecForge — External USCG COTP / Port Authority / Crane-OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PortSecForge Zero-Leakage External Portal</h1>
+      <p>Single-Terminal Scoped USCG COTP Inspector, Port Authority &amp; Crane/TOS OEM SBOM Verification Room</p>
+    </div>
+    <div class="auth-bar">
+      <a href="/" class="mono portal-link">← Command Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="portalStatus" class="status-banner">Authenticate with your issued Invite Code and PIN (e.g. COTP-USLAX-2026 / 331909).</div>
+
+    <div class="card">
+      <h2>External Portal Authentication (Salted-Scrypt PIN + PSXP1 Session)</h2>
+      <div class="form-grid">
+        <input id="inviteCodeInput" value="COTP-USLAX-2026" placeholder="Invite Code" />
+        <input id="invitePinInput" type="password" value="331909" placeholder="Portal PIN" />
+      </div>
+      <button id="btnPortalLogin" type="button">Sign In to Terminal Room</button>
+    </div>
+
+    <div id="dossierCard" class="card" style="display:none;">
+      <h2 id="dossierHeading">Terminal Dossier</h2>
+      <div id="dossierMeta" class="mono"></div>
+      <h3>Gate Status &amp; Controls</h3>
+      <div id="dossierGateSummary"></div>
+      <h3>Crane / TOS Vendors in Scope</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Vendor</th>
+            <th>Scope</th>
+            <th>MARSEC 105-4 Mitigated</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="portalVendorsTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="oemSubmitCard" class="card" style="display:none;">
+      <h2>Crane / TOS OEM Equipment SBOM Submission</h2>
+      <div class="form-grid">
+        <input id="oemVendorName" placeholder="Vendor Name" />
+        <input id="oemScope" placeholder="Equipment Scope" />
+        <input id="oemSbomHash" placeholder="CycloneDX/SPDX SBOM SHA-256 (64 hex)" />
+      </div>
+      <button id="btnOemSubmit" type="button">Submit SBOM for CySO Review</button>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

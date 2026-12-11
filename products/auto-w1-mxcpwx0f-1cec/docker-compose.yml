@@ -1,0 +1,16 @@
+services:
+  dcsecforge:
+    build: .
+    container_name: dcsecforge
+    ports:
+      - "4158:4158"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4158"
+      DCSECFORGE_STATE_FILE: "/app/data/dcsecforge-state.json"
+    volumes:
+      - dcsecforge_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  dcsecforge_data:

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortSecForge — USCG MTSA 33 CFR 101, MARSEC 105-4 &amp; EU NIS2 Maritime Port Cyber Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PortSecForge Command Studio</h1>
+      <p>USCG MTSA 33 CFR Part 101 Subpart F • MARSEC Directive 105-4 STS Crane Isolation • ISPS Code &amp; EU NIS2 Port OT</p>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="psf_cyso_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="331901" placeholder="e-Sig PIN" />
+      <button id="btnRefreshAll" type="button">Sync Studio</button>
+      <button id="btnRunRadar" type="button" class="secondary">Run Posture Radar</button>
+      <a href="/portal" class="mono portal-link">COTP / OEM Portal ↗</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-view="overview" class="active">1. Port Fleet Overview</button>
+    <button type="button" data-view="assets">2. STS Cranes &amp; TOS OT</button>
+    <button type="button" data-view="audits">3. MTSA Audits &amp; Drills</button>
+    <button type="button" data-view="changes">4. Changes &amp; 14d KEV</button>
+    <button type="button" data-view="incidents">5. NRC / 24h CISA-NIS2</button>
+    <button type="button" data-view="vendors">6. Crane OEMs &amp; Portal</button>
+    <button type="button" data-view="vault">7. 10-Yr SSI Vault &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Ready — authenticate with a Port CySO or Regional Liaison API key to inspect USCG MTSA / MARSEC 105-4 / EU NIS2 posture.</div>
+
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>Maritime Port Terminals &amp; MTSA / MARSEC 105-4 Gate Status</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Terminal / UN-LOCODE / Facility ID</th>
+              <th>Tier &amp; Region</th>
+              <th>TEU / Cranes</th>
+              <th>Controls</th>
+              <th>Gate Decision</th>
+              <th>Berth + Penalty Exposure</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="terminalsTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Register Maritime Port Terminal (UN/LOCODE + USCG-FSP / IMO GISIS / EU-PORT ID)</h3>
+        <div class="form-grid">
+          <input id="termName" placeholder="Terminal Name (e.g. Savannah Garden City Terminal)" />
+          <input id="termOperator" placeholder="Terminal Operator" />
+          <input id="termLocode" placeholder="UN/LOCODE (e.g. USSAV, NLRTM, SGSIN)" />
+          <input id="termFacilityId" placeholder="USCG-FSP-NNNNNN / GISIS-CCLLL-NNNN" />
+          <input id="termTeu" type="number" placeholder="Annual TEU (e.g. 950000)" />
+          <input id="termCranes" type="number" placeholder="STS Crane Count (e.g. 8)" />
+          <select id="termRegion">
+            <option value="USCG_MTSA_PACIFIC">USCG_MTSA_PACIFIC</option>
+            <option value="USCG_MTSA_GULF_ATLANTIC">USCG_MTSA_GULF_ATLANTIC</option>
+            <option value="EU_NIS2_TENT_PORT">EU_NIS2_TENT_PORT</option>
+            <option value="UK_DFT_ISPS_PORT">UK_DFT_ISPS_PORT</option>
+            <option value="APAC_MPA_ISPS_PORT">APAC_MPA_ISPS_PORT</option>
+            <option value="GLOBAL_ISPS_TERMINAL">GLOBAL_ISPS_TERMINAL</option>
+          </select>
+        </div>
+        <button id="btnCreateTerminal" type="button">Register Port Terminal</button>
+      </div>
+    </section>
+
+    <section id="view-assets" class="view">
+      <div class="card">
+        <h2>STS Cranes, RTGs &amp; Terminal Operating System (TOS) OT Assets</h2>
+        <div class="actions-row">
+          <button id="btnExportAssetsCsv" type="button" class="secondary">Download OT Assets CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Asset Name</th>
+              <th>Class</th>
+              <th>Vendor &amp; Restricted OEM</th>
+              <th>MARSEC 105-4 Modem</th>
+              <th>IT/OT DMZ &amp; MFA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="assetsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-audits" class="view">
+      <div class="card">
+        <h2>33 CFR §101.650 Cybersecurity Assessments &amp; Semi-Annual Cyber Drills</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Stage &amp; Title</th>
+              <th>CySO &amp; Diagram</th>
+              <th>14d KEV / Backup</th>
+              <th>Last Drill (Days)</th>
+              <th>Open COTP Findings</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="auditsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-changes" class="view">
+      <div class="card">
+        <h2>TOS / Crane PLC Maintenance Windows &amp; 14-Day CISA KEV Patch SLAs</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Type &amp; Title</th>
+              <th>CVE / Severity</th>
+              <th>Age / Rollback</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="changesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-incidents" class="view">
+      <div class="card">
+        <h2>Immediate NRC / 24h CISA CIRCIA &amp; EU NIS2 Port Cyber Incident Studio</h2>
+        <div class="actions-row">
+          <button id="btnExportIncidentsCsv" type="button" class="secondary">Download Incidents CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Category &amp; Title</th>
+              <th>Severity / MARSEC</th>
+              <th>NRC Immediate</th>
+              <th>24h CISA / NIS2</th>
+              <th>Berth Safe</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="incidentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vendors" class="view">
+      <div class="card">
+        <h2>Crane &amp; TOS OEM Supply-Chain SBOM Clearances</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Equipment Scope</th>
+              <th>MARSEC 105-4 Mitigated</th>
+              <th>Approval Status</th>
+            </tr>
+          </thead>
+          <tbody id="vendorsTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>External USCG COTP / Crane-OEM Portal Invites</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Invite Code</th>
+              <th>Role</th>
+              <th>Organization</th>
+              <th>Terminal</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="invitesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view">
+      <div class="card">
+        <h2>10-Year AES-256-GCM SSI Regulatory Evidence Vault</h2>
+        <div class="actions-row">
+          <button id="btnRotateKek" type="button" class="secondary">Rotate Vault KEK</button>
+          <button id="btnRotateJwks" type="button" class="secondary">Rotate Ed25519 JWKS Key</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Title &amp; Type</th>
+              <th>Terminal</th>
+              <th>SHA-256</th>
+              <th>Retention / Legal Hold</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+        <div id="auditChainSummary" class="mono"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

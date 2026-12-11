@@ -1,0 +1,31 @@
+{
+  "name": "portsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted USCG MTSA Maritime Cybersecurity Final Rule (33 CFR Part 101 Subpart F / MARSEC Directive 105-4), ISPS Code & EU NIS2 Seaport, Container Terminal & STS Crane OT Cybersecurity Compliance Studio, Crane Cellular-Modem Isolation & TOS Air-Gap Gate, Immediate USCG NRC / 24h NIS2 Port Incident Studio & Zero-Leakage COTP Inspector / Crane OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "portsecforge": "./bin/portsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/portsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "uscg-mtsa",
+    "33-cfr-101-subpart-f",
+    "marsec-directive-105-4",
+    "isps-code",
+    "eu-nis2-maritime",
+    "seaport-cybersecurity",
+    "sts-crane-ot-security",
+    "tos-airgap",
+    "un-locode",
+    "imo-gisis",
+    "port-facility-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

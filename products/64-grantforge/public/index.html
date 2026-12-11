@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrantForge — R&amp;D Tax Credit &amp; SBIR Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">GF</span>
+      <div>
+        <div class="brand-title">GrantForge Command Studio</div>
+        <div class="brand-sub">IRS §41 / SR&amp;ED / UK RDEC • 65% Contractor QRE • §174 Amortization • SBIR Double-Dip Guard</div>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <select id="taxYearSelect" aria-label="Active Tax Year"></select>
+      <input id="apiKeyInput" type="password" placeholder="Paste gf_ API Key (Bearer)" autocomplete="off">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <span id="connStatus" class="pill pill-warn">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Filing Gate</button>
+      <button class="nav-btn" data-view="projects" type="button">2. Projects &amp; 4-Part Test</button>
+      <button class="nav-btn" data-view="qre" type="button">3. QRE Ledger (80% / 65%)</button>
+      <button class="nav-btn" data-view="evidence" type="button">4. Evidence &amp; SBIR Grants</button>
+      <button class="nav-btn" data-view="governance" type="button">5. CPA Certs &amp; Waivers</button>
+      <button class="nav-btn" data-view="vault" type="button">6. Encrypted Payroll Vault</button>
+      <button class="nav-btn" data-view="portals" type="button">7. CPA Portals &amp; Exports</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="banner hidden" role="status"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Qualified QRE</div>
+            <div id="kpiQre" class="kpi-value">$0.00</div>
+            <div id="kpiQreMeta" class="kpi-meta">Wages + 65%/75% Contractors + Cloud</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net R&amp;D Tax Credit</div>
+            <div id="kpiCredit" class="kpi-value">$0.00</div>
+            <div id="kpiCreditMeta" class="kpi-meta">Regular vs ASC Auto-Optimal</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">§41(h) Payroll Offset</div>
+            <div id="kpiPayroll" class="kpi-value">$0.00</div>
+            <div id="kpiPayrollMeta" class="kpi-meta">Up to $500k OASDI + Medicare</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Filing Readiness Gate</div>
+            <div id="kpiGate" class="kpi-value">—</div>
+            <div id="kpiGateMeta" class="kpi-meta">Form 6765 Section G &amp; Audit Chain</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Tax Credit Method Comparison &amp; IRC §174 Amortization</h2>
+            <div class="btn-row">
+              <button id="sweepRadarBtn" class="btn btn-secondary" type="button">Run Compliance Radar</button>
+              <button id="reconcilePayrollBtn" class="btn btn-secondary" type="button">Reconcile Form 941/W-2</button>
+              <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Global Freeze</button>
+            </div>
+          </div>
+          <div id="methodComparisonBox" class="mono">Connect with an API key to load live tax credit calculations.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Compliance Radar Alerts &amp; Live Stream</h2>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Category</th><th>Alert</th><th>Detail</th></tr>
+            </thead>
+            <tbody id="radarTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROJECTS & 4-PART TEST -->
+      <section id="view-projects" class="view-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Register Business Component &amp; IRS Four-Part Test</h2>
+          </div>
+          <form id="projectForm">
+            <div class="form-grid">
+              <label>Project Code <input name="code" required placeholder="e.g. RT-ENGINE"></label>
+              <label>Business Component Name <input name="name" required placeholder="Distributed Consensus Engine"></label>
+              <label>Type
+                <select name="businessComponentType">
+                  <option value="SOFTWARE">SOFTWARE</option>
+                  <option value="PRODUCT">PRODUCT</option>
+                  <option value="PROCESS">PROCESS</option>
+                  <option value="TECHNIQUE">TECHNIQUE</option>
+                </select>
+              </label>
+              <label>Lead Engineer <input name="leadEngineer" placeholder="Dr. Elena Vance"></label>
+            </div>
+            <div class="form-grid">
+              <label>1. Permitted Purpose Narrative <textarea name="permittedPurposeNarrative" placeholder="New/improved functionality, performance, reliability..."></textarea></label>
+              <label>2. Elimination of Uncertainty Narrative <textarea name="uncertaintyNarrative" placeholder="Technical capability, methodology, or design uncertainty..."></textarea></label>
+              <label>3. Process of Experimentation Narrative <textarea name="experimentationNarrative" placeholder="Systematic evaluation of alternatives, benchmarks..."></textarea></label>
+              <label>4. Technological in Nature Narrative <textarea name="technologicalNarrative" placeholder="Hard sciences: CS, engineering, physics..."></textarea></label>
+            </div>
+            <div class="checkbox-row">
+              <label class="checkbox-label"><input type="checkbox" name="permittedPurpose" checked> Permitted Purpose</label>
+              <label class="checkbox-label"><input type="checkbox" name="eliminationOfUncertainty" checked> Uncertainty</label>
+              <label class="checkbox-label"><input type="checkbox" name="processOfExperimentation" checked> Experimentation</label>
+              <label class="checkbox-label"><input type="checkbox" name="technologicalInNature" checked> Technological</label>
+            </div>
+            <button class="btn" type="submit">Create Business Component</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Business Components (Form 6765 Section G)</h2></div>
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>4-Part Status</th><th>Evidence</th><th>Qualified QRE</th><th>Excluded</th></tr>
+            </thead>
+            <tbody id="projectsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: QRE LEDGER -->
+      <section id="view-qre" class="view-panel">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Add W-2 Wage Allocation (Auto 80% Substantially-All Rule)</h2></div>
+          <form id="wageForm">
+            <div class="form-grid">
+              <label>Project <select id="wageProjectSelect" name="projectId"></select></label>
+              <label>Employee Name <input name="employeeName" required placeholder="Alex Rivera"></label>
+              <label>Role Title <input name="roleTitle" value="Senior Staff Engineer"></label>
+              <label>W-2 Box 1 Wages (Cents) <input name="w2WagesCents" type="number" required value="18000000"></label>
+              <label>Qualified Allocation (bps, 8000=80%) <input name="allocationBps" type="number" required value="8200"></label>
+            </div>
+            <div class="checkbox-row">
+              <label class="checkbox-label"><input type="checkbox" name="isForeignPerformed"> Foreign Performed (Excluded IRC §41)</label>
+            </div>
+            <button class="btn" type="submit">Add W-2 Allocation</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Add Non-Wage QRE Expense (65% Contractor / 75% Consortium / Cloud / Supply)</h2></div>
+          <form id="expenseForm">
+            <div class="form-grid">
+              <label>Project <select id="expenseProjectSelect" name="projectId"></select></label>
+              <label>Category
+                <select name="category">
+                  <option value="CONTRACTOR">CONTRACTOR (65% / 75%)</option>
+                  <option value="CLOUD_COMPUTING">CLOUD_COMPUTING (100%)</option>
+                  <option value="SUPPLY">SUPPLY (100%)</option>
+                </select>
+              </label>
+              <label>Vendor Name <input name="vendorName" required placeholder="US Systems Consulting LLC"></label>
+              <label>Amount (Cents) <input name="amountCents" type="number" required value="5000000"></label>
+            </div>
+            <div class="checkbox-row">
+              <label class="checkbox-label"><input type="checkbox" name="bearsEconomicRisk" checked> Bears Economic Risk</label>
+              <label class="checkbox-label"><input type="checkbox" name="retainsSubstantialRights" checked> Retains Substantial Rights</label>
+              <label class="checkbox-label"><input type="checkbox" name="isQualifiedConsortium"> Qualified Research Consortium (75%)</label>
+              <label class="checkbox-label"><input type="checkbox" name="isForeignPerformed"> Foreign Performed ($0 QRE)</label>
+            </div>
+            <button class="btn" type="submit">Add Expense</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Computed QRE Breakdown</h2></div>
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Employee / Vendor</th><th>Gross</th><th>Effective Rate</th><th>Qualified QRE</th><th>Statutory Rule</th></tr>
+            </thead>
+            <tbody id="qreTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: EVIDENCE & SBIR GRANTS -->
+      <section id="view-evidence" class="view-panel">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Log Contemporaneous Technical Evidence (SHA-256 Sealed)</h2></div>
+          <form id="evidenceForm">
+            <div class="form-grid">
+              <label>Project <select id="evidenceProjectSelect" name="projectId"></select></label>
+              <label>Evidence Type
+                <select name="evidenceType">
+                  <option value="git_commit_log">git_commit_log</option>
+                  <option value="architecture_adr">architecture_adr</option>
+                  <option value="benchmark_failure_log">benchmark_failure_log</option>
+                  <option value="jira_epic_export">jira_epic_export</option>
+                  <option value="lab_notebook">lab_notebook</option>
+                </select>
+              </label>
+              <label>Title <input name="title" required placeholder="ADR-099: Lock-Free Ring Buffer Trials"></label>
+              <label>Source Ref <input name="sourceRef" placeholder="git://repo@sha"></label>
+            </div>
+            <label>Technical Summary <textarea name="summary" required placeholder="Hypothesis, failures, measurements..."></textarea></label>
+            <div class="btn-row"><button class="btn" type="submit">Record Evidence</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">SBIR / STTR Federal Grants (Double-Dip Guard &amp; Subaward Cap)</h2></div>
+          <table>
+            <thead>
+              <tr><th>Grant #</th><th>Agency / Phase</th><th>Award</th><th>Expended</th><th>Subaward % / Cap</th><th>Status</th></tr>
+            </thead>
+            <tbody id="grantsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Contemporaneous Evidence Ledger</h2></div>
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Title</th><th>Recorded</th><th>Contemporaneous</th><th>SHA-256</th></tr>
+            </thead>
+            <tbody id="evidenceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: GOVERNANCE, CPA CERTS & WAIVERS -->
+      <section id="view-governance" class="view-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Dual-Control CPA Certification &amp; Cryptographic Key Rotation</h2>
+            <div class="btn-row">
+              <button id="certifyYearBtn" class="btn" type="button">CPA Certify &amp; Lock Tax Year</button>
+              <button id="issuePostureBtn" class="btn btn-secondary" type="button">Issue GFPS1 Posture Cert</button>
+              <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS Key</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>CPA License Number <input id="cpaLicenseInput" value="CPA-CA-88412"></label>
+            <label>CPA Opinion Note <input id="cpaOpinionInput" value="IRC §41 QRE, 4-Part Test, and Section G independently verified."></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Request Dual-Control Filing Exception Waiver</h2></div>
+          <form id="waiverForm">
+            <div class="form-grid">
+              <label>Waiver Justification <input name="reason" required placeholder="Temporary audit documentation bridge pending signed MSA"></label>
+              <label>TTL Hours <input name="ttlHours" type="number" value="72"></label>
+            </div>
+            <button class="btn btn-secondary" type="submit">Request Waiver</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Issued Ed25519 Certificates (GFQR1 / GFCR1 / GFWA1 / GFPS1)</h2></div>
+          <table>
+            <thead>
+              <tr><th>Prefix</th><th>Cert ID</th><th>Key ID</th><th>Issued At</th><th>Payload SHA-256</th></tr>
+            </thead>
+            <tbody id="certsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ENCRYPTED PAYROLL VAULT -->
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">AES-256-GCM AAD-Bound Payroll &amp; SOW Vault</h2>
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <label>Document Title <input name="title" required placeholder="Q4 Form 941 Filing Receipt"></label>
+              <label>Document Type
+                <select name="docType">
+                  <option value="w2_payroll_register">w2_payroll_register</option>
+                  <option value="form_941">form_941</option>
+                  <option value="contractor_sow">contractor_sow</option>
+                  <option value="sbir_award_notice">sbir_award_notice</option>
+                  <option value="cpa_signoff_memo">cpa_signoff_memo</option>
+                </select>
+              </label>
+            </div>
+            <label>Sensitive Document Content <textarea name="content" required placeholder="Paste confidential W-2 / SOW / IRS IDR payload..."></textarea></label>
+            <div class="checkbox-row">
+              <label class="checkbox-label"><input type="checkbox" name="legalHold" checked> Apply IRC §6001 7-Year Legal Hold</label>
+            </div>
+            <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Vault Inventory</h2></div>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Type</th><th>KEK</th><th>Legal Hold</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: CPA PORTALS, WEBHOOKS & EXPORTS -->
+      <section id="view-portals" class="view-panel">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Zero-Leakage External CPA / IRS Auditor Portals (GFAP1)</h2></div>
+          <form id="portalForm">
+            <div class="form-grid">
+              <label>Portal Slug <input name="slug" placeholder="cpa-fy2025-review"></label>
+              <label>CPA Firm Name <input name="cpaFirmName" required placeholder="Apex R&D Tax Partners LLP"></label>
+              <label>CPA Email <input name="cpaEmail" required placeholder="partner@apexcpa.example"></label>
+              <label>Salted Scrypt PIN <input name="pin" required placeholder="884422"></label>
+            </div>
+            <button class="btn" type="submit">Create CPA Portal</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Slug</th><th>CPA Firm</th><th>Fiscal Year</th><th>Notes</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="portalsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">IRS Form 6765, BOM CSVs &amp; Printable A4 Audit Defense Exports</h2></div>
+          <div class="btn-row">
+            <button id="expForm6765Btn" class="btn" type="button">Download Form 6765 JSON</button>
+            <button id="expQreCsvBtn" class="btn btn-secondary" type="button">Download QRE CSV (BOM)</button>
+            <button id="expSecGCsvBtn" class="btn btn-secondary" type="button">Download Section G CSV</button>
+            <button id="expGrantsCsvBtn" class="btn btn-secondary" type="button">Download SBIR Grants CSV</button>
+            <button id="expDossierBtn" class="btn btn-secondary" type="button">Open A4 Audit Defense HTML</button>
+            <button id="expAuditCsvBtn" class="btn btn-secondary" type="button">Download Audit Log CSV</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

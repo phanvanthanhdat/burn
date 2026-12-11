@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptGuard — Customer AI Governance &amp; Safety Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div class="brand" style="padding:0;">
+        <div class="brand-mark">PG</div>
+        <div>
+          <h1 id="portalTenantName">AI Governance Portal</h1>
+          <span id="portalSubtitle">Verified Zero-Leakage Tenant Security Telemetry</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill ok" id="portalAuditSeal">SHA-256 Chain: Verifying...</span>
+        <button class="btn sm primary" id="portalExportCsv">Export CSV Report</button>
+      </div>
+    </header>
+
+    <div id="portalError" class="card" style="display:none;border-color:var(--danger);color:#fca5a5;"></div>
+
+    <div id="portalContent" style="display:none;">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Active AI Protection Policy</h3>
+        <div id="portalPolicyInfo" class="mono" style="color:var(--text-muted);font-size:12.5px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Protected AI Transactions (Zero Raw PII Exposed)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Type</th><th>Decision</th><th>Risk</th><th>PII Protected</th><th>Model</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="portalInspectionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

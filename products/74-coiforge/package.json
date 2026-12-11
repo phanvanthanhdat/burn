@@ -1,0 +1,28 @@
+{
+  "name": "coiforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Certificate of Insurance (COI) & ACORD 25 Vendor Coverage Compliance Studio, Cyber/E&O/GL Policy Gap Analyzer, AM Best Rating & Endorsement Guard & Zero-Leakage Broker Renewal Portal",
+  "main": "src/server.js",
+  "bin": {
+    "coiforge": "./bin/coiforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/coiforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "coi",
+    "acord-25",
+    "certificate-of-insurance",
+    "vendor-compliance",
+    "am-best",
+    "cyber-insurance",
+    "procurement",
+    "ap-payment-gate",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

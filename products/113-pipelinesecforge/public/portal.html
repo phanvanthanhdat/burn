@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipeSecForge — Zero-Leakage TSA Inspector &amp; SCADA Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">TSA</div>
+      <div>
+        <h1>PipeSecForge External Verification Portal</h1>
+        <small>Scoped Zero-Leakage Room for TSA Surface Inspectors, Independent CAP Assessors &amp; SCADA Vendors</small>
+      </div>
+    </div>
+    <a href="/" class="nav-btn">Back to Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalToast" class="toast hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Scoped Invite (Salted-Scrypt PIN -> PSXP1)</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="inviteCodeInput" value="TSA-GULF-2026" placeholder="Invite Code" required />
+        <input id="portalPinInput" type="password" value="702104" placeholder="6-Digit PIN" required />
+        <button type="submit">Enter Scoped Inspection Room</button>
+      </form>
+    </section>
+
+    <section id="portalDossierSection" class="hidden">
+      <div class="card">
+        <h2 id="portalCorridorTitle">Corridor Dossier</h2>
+        <p id="portalCorridorMeta"></p>
+      </div>
+
+      <div class="card">
+        <h3>Assigned Corridor Critical Cyber Systems (CCS)</h3>
+        <table>
+          <thead>
+            <tr><th>CCS Asset</th><th>Type</th><th>API 1164 Zone</th><th>Purdue</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalCcsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit SCADA / OT Vendor Security Attestation</h3>
+        <form id="portalVendorForm" class="form-grid">
+          <input id="vendorNameInput" placeholder="SCADA / RTU Vendor Name" required />
+          <input id="productLineInput" placeholder="SCADA / PLC Product Line" required />
+          <button type="submit">Submit for Pipeline CISO Gate Review</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

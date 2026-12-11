@@ -1,0 +1,27 @@
+{
+  "name": "onboardforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Client Onboarding Portal, Mutual Action Plan (MAP), Milestone Approval Checklists, Task Collector & Zero-Leakage Implementation Hub",
+  "main": "src/server.js",
+  "bin": {
+    "onboardforge": "bin/onboardforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/onboardforge.test.js"
+  },
+  "keywords": [
+    "client-onboarding",
+    "mutual-action-plan",
+    "customer-success",
+    "implementation-hub",
+    "milestone-signoff",
+    "ed25519",
+    "b2b-saas",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

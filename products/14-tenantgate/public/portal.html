@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TenantGate — Enterprise IT Admin Self-Serve SSO &amp; SCIM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 id="portalTenantName">Enterprise SSO &amp; SCIM Setup Portal</h1>
+        <div class="topbar-sub">Zero-Leakage Tenant-Scoped Admin Console &bull; Configure SAML 2.0, OIDC, SCIM 2.0 &amp; Approve Break-Glass Support Access</div>
+      </div>
+      <span class="pill ok" id="portalScopeBadge">Tenant-Pinned Session</span>
+    </header>
+
+    <div id="portalError" class="card" style="display:none;border-color:rgba(244,63,94,.5)"></div>
+
+    <div id="portalContent" style="display:none">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>SCIM 2.0 Directory Sync Credentials</h2>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:0">Paste the SCIM Base URL and Bearer Token into Okta, Microsoft Entra ID, or Google Workspace.</p>
+          <div class="form-field" style="margin-bottom:10px">
+            <label>SCIM 2.0 Endpoint Base URL</label>
+            <input id="portalScimUrl" readonly />
+          </div>
+          <button class="btn emerald" id="mintScimBtn">Generate Tenant-Pinned SCIM 2.0 Token</button>
+          <pre id="portalScimTokenBox" class="result-box" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Add SAML 2.0 / OIDC Connection</h2>
+          <form id="portalConnForm">
+            <div class="form-grid">
+              <div class="form-field"><label>Name</label><input id="pcName" placeholder="Okta Prod SAML" required /></div>
+              <div class="form-field"><label>Protocol</label>
+                <select id="pcProto">
+                  <option value="saml">SAML 2.0</option>
+                  <option value="oidc">OIDC</option>
+                </select>
+              </div>
+              <div class="form-field"><label>IdP Entity ID / OIDC Issuer</label><input id="pcIssuer" placeholder="https://idp.company.com" required /></div>
+              <div class="form-field"><label>SSO URL / Client ID</label><input id="pcEndpoint" placeholder="https://idp.company.com/sso" required /></div>
+            </div>
+            <button class="btn" type="submit">Save SSO Connection</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Configured SSO Connections &amp; SP Metadata</h2>
+        <table>
+          <thead><tr><th>Connection</th><th>Protocol</th><th>ACS / Callback URL</th><th>SP Metadata</th></tr></thead>
+          <tbody id="portalConnsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Support Impersonation Consent Requests (Dual-Control)</h2>
+        <table>
+          <thead><tr><th>Ticket</th><th>Support Actor &rarr; Target User</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+          <tbody id="portalImpBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

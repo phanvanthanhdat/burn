@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HydroSecForge — Hydroelectric Dam & Spillway OT Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">HydroSecForge v1.0</div>
+      <div class="brand-sub">FERC Part 12D · NERC CIP · ICOLD 154/194 · EU NIS2/CER · Spillway Safety-PLC Air-Gap Studio</div>
+    </div>
+    <div class="toolbar">
+      <input id="apiKeyInput" type="password" value="hsf-dev-key-2026" aria-label="API Key" />
+      <select id="damSelect" aria-label="Select Dam Facility"></select>
+      <button id="refreshBtn" type="button">Sync Studio</button>
+      <button id="freezeToggleBtn" type="button" class="danger">Toggle OT Freeze (451)</button>
+      <a id="dossierLink" class="btn-link secondary" href="#" target="_blank" rel="noopener">A4 Dossier</a>
+      <a class="btn-link secondary" href="/portal" target="_blank" rel="noopener">Regulator Portal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="freezeBanner" class="banner-freeze hidden"></div>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Compliance Posture</div>
+        <div id="kpiPosture" class="kpi-val">--%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Registered Hydro Dams</div>
+        <div id="kpiDams" class="kpi-val">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Audit Hash Chain</div>
+        <div id="kpiAudit" class="kpi-val">Checking...</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Incidents</div>
+        <div id="kpiIncidents" class="kpi-val">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">15-Yr Sealed Vault Items</div>
+        <div id="kpiVault" class="kpi-val">0</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 class="section-title">5-Hard-Block Spillway &amp; Governor Safety-PLC Gate (HYSG1)</h2>
+        <div class="form-grid">
+          <label class="checkbox-row"><input id="chkGateKey" type="checkbox" checked /> Local/Remote Hardware Key-Switch</label>
+          <label class="checkbox-row"><input id="chkDeadman" type="checkbox" checked /> Hard-Wired Dual Dead-Man Permissive</label>
+          <label class="checkbox-row"><input id="chkLimit" type="checkbox" checked /> Mechanical Over-Travel Limit Switch</label>
+          <label class="checkbox-row"><input id="chkWanOpen" type="checkbox" /> Direct WAN Gate Open (Unsafe)</label>
+          <label class="checkbox-row"><input id="chkDataDiode" type="checkbox" checked /> Unidirectional Data Diode / OT DMZ</label>
+          <label class="checkbox-row"><input id="chkRogueModem" type="checkbox" /> Rogue Cellular/Vendor Modem</label>
+          <label class="checkbox-row"><input id="chkOverspeed" type="checkbox" checked /> Mechanical/SIL-2 Overspeed Trip (&le;140%)</label>
+          <label class="checkbox-row"><input id="chkMiv" type="checkbox" checked /> Penstock MIV Excess-Velocity Trip</label>
+          <label class="checkbox-row"><input id="chkSiren" type="checkbox" checked /> Downstream Pre-Release Siren</label>
+          <select id="selPlcKey">
+            <option value="RUN" selected>Safety-PLC Key: RUN (Locked)</option>
+            <option value="PROGRAM">Safety-PLC Key: PROGRAM (Unsafe)</option>
+          </select>
+        </div>
+        <button id="runSafetyGateBtn" type="button">Evaluate Safety-PLC Air-Gap Gate</button>
+        <pre id="safetyOutput" class="output-box">Ready to evaluate HB-HY-01..HB-HY-05...</pre>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Hydraulic Physics &amp; Piezometer Telemetry Integrity (HYTI1)</h2>
+        <div class="form-grid">
+          <input id="telFlow" type="number" step="0.1" value="420" placeholder="Turbine Flow (m3/s)" />
+          <input id="telHead" type="number" step="0.1" value="94" placeholder="Gross Head (m)" />
+          <input id="telPower" type="number" step="1" value="352000" placeholder="Reported Power (kW)" />
+          <input id="telUplift" type="number" step="1" value="310" placeholder="Piezometer Uplift (kPa)" />
+          <input id="telSeepage" type="number" step="0.1" value="11.2" placeholder="Weir Seepage (L/s)" />
+          <label class="checkbox-row"><input id="telTurbid" type="checkbox" /> Turbid Seepage (Piping Risk)</label>
+        </div>
+        <button id="runTelemetryBtn" type="button">Verify Hydraulic &amp; DSI Telemetry</button>
+        <pre id="telemetryOutput" class="output-box">Ready to run BigInt hydraulic physics &amp; uplift checks...</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">18-Control Dam Safety &amp; Hydro OT Matrix (HY-01..HY-18)</h2>
+      <div class="toolbar">
+        <a id="exportControlsCsvLink" class="btn-link secondary" href="#">Export Controls CSV</a>
+        <a id="exportDamsCsvLink" class="btn-link secondary" href="/api/exports/dams.csv">Export Dams CSV</a>
+        <a class="btn-link secondary" href="/api/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+        <a class="btn-link secondary" href="/.well-known/jwks.json" target="_blank" rel="noopener">Ed25519 JWKS</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Domain</th>
+            <th>Requirement</th>
+            <th>Framework</th>
+            <th>Effective Status</th>
+          </tr>
+        </thead>
+        <tbody id="controlsTableBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Live Control-Room Event Stream (SSE)</h2>
+      <pre id="sseFeed" class="output-box">Connecting to /api/events/stream...</pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ApprovalForge — Spend Approval &amp; 3-Way Match Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">ApprovalForge</div>
+      <div class="brand-sub">Self-Hosted DoA Spend Approval, Budget Encumbrance &amp; 3-Way Match Studio</div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="Enter af_adm_... API key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <button id="refreshBtn" class="btn secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="navMenu">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Radar</button>
+      <button class="nav-btn" data-view="requisitions" type="button">2. Requisitions &amp; Approvals</button>
+      <button class="nav-btn" data-view="matching" type="button">3. POs &amp; 3-Way Match</button>
+      <button class="nav-btn" data-view="budgets" type="button">4. Budgets &amp; DoA Policies</button>
+      <button class="nav-btn" data-view="waivers" type="button">5. Waivers &amp; Freeze Gate</button>
+      <button class="nav-btn" data-view="vault" type="button">6. Vendor Vault &amp; Portals</button>
+      <button class="nav-btn" data-view="audit" type="button">7. Webhooks, Audit &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Enter an ApprovalForge API key to load live workspace data.</div>
+
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="card">
+          <div class="row">
+            <h2>Spend Governance Radar</h2>
+            <button id="sweepRadarBtn" class="btn" type="button">Run Radar Sweep &amp; Issue AFPS1</button>
+            <button id="rotateSigningKeyBtn" class="btn secondary" type="button">Rotate Ed25519 Key</button>
+          </div>
+          <div id="alertsContainer"></div>
+        </div>
+      </section>
+
+      <section id="view-requisitions" class="view-section">
+        <div class="card">
+          <h2>Submit Purchase Requisition</h2>
+          <div class="row">
+            <input id="reqTitle" placeholder="Requisition Title">
+            <input id="reqDept" placeholder="Department (engineering)" value="engineering">
+            <input id="reqCostCenter" placeholder="Cost Center (CC-ENG-100)" value="CC-ENG-100">
+            <input id="reqVendorId" placeholder="Vendor ID (vnd_acme_cloud)" value="vnd_acme_cloud">
+            <input id="reqVendorName" placeholder="Vendor Name" value="Acme Cloud Hosting Inc.">
+          </div>
+          <div class="row">
+            <input id="reqSku" placeholder="SKU" value="CLOUD-NODE">
+            <input id="reqDesc" placeholder="Line Item Description" value="Production Cluster Nodes">
+            <input id="reqQty" type="number" placeholder="Qty" value="2">
+            <input id="reqUnitPrice" type="number" placeholder="Unit Price (cents)" value="150000">
+            <button id="createReqBtn" class="btn" type="button">Submit Requisition</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Active Requisitions &amp; Multi-Tier Approvals</h2>
+          <div id="requisitionsTable"></div>
+        </div>
+      </section>
+
+      <section id="view-matching" class="view-section">
+        <div class="card">
+          <h2>Record Goods Receipt (GRN) &amp; Submit Invoice</h2>
+          <div class="row">
+            <input id="grnPoNumber" placeholder="PO Number (PO-2026-1001)">
+            <input id="grnDeliveryRef" placeholder="Delivery Ref" value="DLV-001">
+            <button id="recordGrnBtn" class="btn" type="button">Record Full Receipt</button>
+          </div>
+          <div class="row">
+            <input id="invPoNumber" placeholder="PO Number">
+            <input id="invNumber" placeholder="Invoice Number (INV-100)">
+            <input id="invUnitPrice" type="number" placeholder="Unit Price (cents)">
+            <button id="submitInvBtn" class="btn" type="button">Submit Invoice &amp; Auto-Match</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Issued Purchase Orders (AFPO1)</h2>
+          <div id="posTable"></div>
+        </div>
+        <div class="card">
+          <h2>3-Way PO-Receipt-Invoice Matches (AFMT1)</h2>
+          <div id="matchesTable"></div>
+        </div>
+      </section>
+
+      <section id="view-budgets" class="view-section">
+        <div class="card">
+          <h2>Department Budget Encumbrance</h2>
+          <div class="row">
+            <input id="bdgDept" placeholder="Department">
+            <input id="bdgCc" placeholder="Cost Center">
+            <input id="bdgPeriod" placeholder="Period" value="FY2026-Q4">
+            <input id="bdgCents" type="number" placeholder="Allocated Cents" value="5000000">
+            <button id="createBudgetBtn" class="btn" type="button">Create Budget</button>
+          </div>
+          <div id="budgetsTable"></div>
+        </div>
+        <div class="card">
+          <h2>Delegation of Authority (DoA) Policies &amp; Static Linter</h2>
+          <textarea id="policyLintJson" placeholder="Paste DoA policy JSON to lint..."></textarea>
+          <div class="row">
+            <button id="lintPolicyBtn" class="btn secondary" type="button">Lint DoA Policy</button>
+          </div>
+          <div id="policiesTable"></div>
+        </div>
+      </section>
+
+      <section id="view-waivers" class="view-section">
+        <div class="card">
+          <h2>Global Spend Freeze &amp; ERP Payment Release Gate</h2>
+          <div class="row">
+            <input id="freezeReason" placeholder="Freeze Reason">
+            <button id="freezeWorkspaceBtn" class="btn danger" type="button">Freeze Workspace</button>
+            <button id="unfreezeWorkspaceBtn" class="btn secondary" type="button">Unfreeze Workspace</button>
+          </div>
+          <div class="row">
+            <input id="gatePoNumber" placeholder="PO Number to Evaluate">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Payment Gate</button>
+          </div>
+          <div id="gateResultBox" class="mono"></div>
+        </div>
+        <div class="card">
+          <h2>CFO Budget Override Waivers (Dual-Control SoD / AFWA1)</h2>
+          <div class="row">
+            <input id="wavCostCenter" placeholder="Cost Center" value="CC-ENG-100">
+            <input id="wavExtraCents" type="number" placeholder="Extra Cents" value="500000">
+            <input id="wavJustification" placeholder="Business Justification">
+            <button id="reqWaiverBtn" class="btn" type="button">Request Waiver</button>
+          </div>
+          <div id="waiversTable"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-section">
+        <div class="card">
+          <h2>AES-256-GCM Vendor Tax &amp; Quote Vault</h2>
+          <div class="row">
+            <input id="vltVendorId" placeholder="Vendor ID" value="vnd_acme_cloud">
+            <input id="vltTitle" placeholder="Document Title" value="Signed Q4 Order Form">
+            <input id="vltPayload" placeholder="Secret/Tax JSON or Text">
+            <button id="storeVaultBtn" class="btn" type="button">Encrypt &amp; Store</button>
+            <button id="rotateKekBtn" class="btn secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <div id="vaultTable"></div>
+        </div>
+        <div class="card">
+          <h2>Zero-Leakage Vendor PO Portals (AFVP1)</h2>
+          <div class="row">
+            <input id="prtSlug" placeholder="Portal Slug">
+            <input id="prtVendorId" placeholder="Vendor ID">
+            <input id="prtVendorName" placeholder="Vendor Name">
+            <input id="prtPin" placeholder="Access PIN (4+ chars)">
+            <button id="createPortalBtn" class="btn" type="button">Create Vendor Portal</button>
+          </div>
+          <div id="portalsTable"></div>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view-section">
+        <div class="card">
+          <h2>SOX Compliance Exports &amp; Printable Audit Pack</h2>
+          <div class="row">
+            <button id="expPosCsvBtn" class="btn secondary" type="button">Download Purchase Orders CSV</button>
+            <button id="expMatchesCsvBtn" class="btn secondary" type="button">Download 3-Way Matches CSV</button>
+            <button id="expBudgetsCsvBtn" class="btn secondary" type="button">Download Budgets CSV</button>
+            <button id="expAuditHtmlBtn" class="btn" type="button">Open A4 SOX Audit Pack HTML</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>SSRF-Guarded HMAC Webhooks</h2>
+          <div class="row">
+            <input id="whLabel" placeholder="Webhook Label" value="ERP Sync Webhook">
+            <input id="whUrl" placeholder="https://erp.example.com/webhooks/approvalforge">
+            <button id="regWhBtn" class="btn" type="button">Register Webhook</button>
+          </div>
+          <div id="webhooksTable"></div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

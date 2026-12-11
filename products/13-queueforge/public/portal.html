@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueForge — Customer Pipeline Status Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body style="padding:28px;max-width:1100px;margin:0 auto;">
+  <div class="topbar">
+    <div>
+      <h1 id="portalTitle">Customer Pipeline Portal</h1>
+      <div class="muted" id="portalMeta">Verifying signed portal token...</div>
+    </div>
+    <span class="live-pill"><span class="live-dot"></span><span>Zero-Leakage Scoped View</span></span>
+  </div>
+
+  <div id="portalError" class="card hidden" style="border-color:#ef4444;color:#fca5a5;"></div>
+
+  <div id="portalContent" class="hidden">
+    <div class="kpis" id="portalKpis"></div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h3 class="card-title">DAG Workflows</h3>
+      <table>
+        <thead><tr><th>Workflow</th><th>Status</th><th>Steps Completed</th><th>Created</th></tr></thead>
+        <tbody id="portalWorkflows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Recent Jobs</h3>
+      <table>
+        <thead><tr><th>Job ID</th><th>Queue</th><th>Name</th><th>Status</th><th>Progress</th><th>Duration</th></tr></thead>
+        <tbody id="portalJobs"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="/portal.js"></script>
+</body>
+</html>

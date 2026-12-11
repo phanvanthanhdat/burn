@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceSecForge — SPD-5 / CCSDS SDLS / EU Space Act Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">SSF</div>
+        <div>
+          <h1>SpaceSecForge</h1>
+          <p class="muted">SPD-5 · CCSDS 355.0-B-2 · EU Space Act</p>
+        </div>
+      </div>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">Operator API Key</label>
+        <input id="apiKeyInput" type="password" value="ssf_director_demo_key_2026" autocomplete="off">
+        <button id="connectBtn" type="button" class="btn primary">Connect MOC</button>
+        <div id="actorBadge" class="actor-badge">Not connected</div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button type="button" class="nav-item active" data-view="overview">1. Constellation Overview</button>
+        <button type="button" class="nav-item" data-view="missions">2. Missions &amp; Controls</button>
+        <button type="button" class="nav-item" data-view="assets">3. SDLS Assets &amp; Audits</button>
+        <button type="button" class="nav-item" data-view="uplinks">4. FSW &amp; RF Uplinks</button>
+        <button type="button" class="nav-item" data-view="incidents">5. 24h Space-ISAC Incidents</button>
+        <button type="button" class="nav-item" data-view="vendors">6. Bus-OEM, Waivers &amp; Portal</button>
+        <button type="button" class="nav-item" data-view="vault">7. 15-Yr Vault &amp; Audit Chain</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/portal" class="link-btn">Open External Regulator Portal</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Constellation Command Overview</h2>
+          <p id="statusLine" class="muted">Zero-dependency orbital cybersecurity gate</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="runRadarBtn" type="button" class="btn">Run Signed Radar (SPPR1)</button>
+          <button id="toggleFreezeBtn" type="button" class="btn danger">Toggle RF Uplink Freeze</button>
+          <button id="refreshBtn" type="button" class="btn primary">Refresh Telemetry</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h3>Orbital Mission RF Clearance Gates</h3>
+          <div id="overviewMissions"></div>
+        </div>
+        <div class="panel">
+          <h3>Live Orbital Compliance SSE Feed</h3>
+          <ul id="sseFeed" class="feed-list"></ul>
+        </div>
+      </section>
+
+      <section id="view-missions" class="view">
+        <div class="panel">
+          <h3>Register Space Mission / Constellation</h3>
+          <form id="createMissionForm" class="form-grid">
+            <input name="name" placeholder="Mission Name" required>
+            <input name="operatorName" placeholder="Operator Name" required>
+            <input name="noradCatId" placeholder="NORAD SATCAT (e.g. 59120)" required>
+            <input name="cosparId" placeholder="COSPAR ID (e.g. 2025-088A)" required>
+            <input name="spaceFilingId" placeholder="FCC/ITU Filing (e.g. S3240)" required>
+            <select name="jurisdiction">
+              <option value="US_FCC_USSPACECOM">US_FCC_USSPACECOM</option>
+              <option value="EU_SPACE_ACT_ESA">EU_SPACE_ACT_ESA</option>
+              <option value="UK_UKSA_OFCOM">UK_UKSA_OFCOM</option>
+              <option value="JP_JAXA_MIC">JP_JAXA_MIC</option>
+              <option value="INTL_ITU_UN">INTL_ITU_UN</option>
+            </select>
+            <select name="orbitalRegime">
+              <option value="LEO_CONSTELLATION">LEO_CONSTELLATION</option>
+              <option value="MEO_PNT_COMMS">MEO_PNT_COMMS</option>
+              <option value="GEO_FSS_BSS">GEO_FSS_BSS</option>
+              <option value="CISLUNAR_DEEP_SPACE">CISLUNAR_DEEP_SPACE</option>
+              <option value="GSAAS_GROUND_NETWORK">GSAAS_GROUND_NETWORK</option>
+            </select>
+            <input name="spacecraftCount" type="number" min="1" value="12" placeholder="Spacecraft Count">
+            <button type="submit" class="btn primary">Register Mission</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Missions &amp; Regulatory Dossiers</h3>
+          <div id="missionsList"></div>
+        </div>
+      </section>
+
+      <section id="view-assets" class="view">
+        <div class="panel">
+          <h3>Spacecraft TT&amp;C &amp; MOC SDLS Assets</h3>
+          <div id="assetsList"></div>
+        </div>
+        <div class="panel">
+          <h3>CCSDS 355.0-B-2 &amp; NIST IR 8401 Audits</h3>
+          <div id="auditsList"></div>
+        </div>
+      </section>
+
+      <section id="view-uplinks" class="view">
+        <div class="panel">
+          <h3>Signed Flight Software (FSW) &amp; RF Uplink Packages</h3>
+          <div id="uplinksList"></div>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="panel">
+          <h3>Open 4h/24h Space-ISAC / NIS2 Orbital Incident</h3>
+          <form id="createIncidentForm" class="form-grid">
+            <input name="missionId" placeholder="Mission ID (e.g. msn_us_aether_leo_01)" required>
+            <input name="title" placeholder="Incident Title" required>
+            <select name="severity">
+              <option value="UNAUTH_TC_HIJACK">UNAUTH_TC_HIJACK (4h)</option>
+              <option value="RF_JAMMING_SPOOFING">RF_JAMMING_SPOOFING (24h)</option>
+              <option value="GROUND_MOC_INTRUSION">GROUND_MOC_INTRUSION (24h)</option>
+              <option value="TELEMETRY_ANOMALY_SUSPECT">TELEMETRY_ANOMALY_SUSPECT (72h)</option>
+            </select>
+            <input name="summary" placeholder="RF / Telemetry summary">
+            <button type="submit" class="btn danger">Log Orbital Incident</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Active &amp; Closed Orbital Incidents</h3>
+          <div id="incidentsList"></div>
+        </div>
+      </section>
+
+      <section id="view-vendors" class="view">
+        <div class="panel">
+          <h3>Space Bus / Payload OEM &amp; GSaaS Vendors</h3>
+          <div id="vendorsList"></div>
+        </div>
+        <div class="panel">
+          <h3>Compensating Waivers</h3>
+          <div id="waiversList"></div>
+        </div>
+        <div class="panel">
+          <h3>Zero-Leakage Regulator / Bus-OEM Portal Invites</h3>
+          <div id="invitesList"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h3>15-Year AES-256-GCM Orbital Evidence Vault</h3>
+          <div id="vaultList"></div>
+        </div>
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <div id="auditSummary" class="muted"></div>
+          <div id="auditLogList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

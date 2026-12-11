@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AuditLedger — Customer Security Audit Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-container">
+    <header class="portal-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="brand-mark" id="portal-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="portal-brand-title">Customer Security Audit Portal</div>
+          <div class="brand-sub" id="portal-tenant-sub">Zero-Leakage Tenant-Scoped Tamper-Evident Ledger</div>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <a class="btn btn-sm btn-ghost hidden" id="portal-btn-csv" href="#" target="_blank" rel="noopener noreferrer">Export CSV ↓</a>
+        <a class="btn btn-sm btn-ghost hidden" id="portal-btn-ndjson" href="#" target="_blank" rel="noopener noreferrer">Export NDJSON ↓</a>
+        <a class="btn btn-sm btn-ghost hidden" id="portal-btn-cef" href="#" target="_blank" rel="noopener noreferrer">Export CEF ↓</a>
+        <button class="btn btn-sm btn-emerald" id="portal-btn-verify" type="button">🛡 Verify Chain</button>
+      </div>
+    </header>
+
+    <div class="banner" id="portal-verify-banner">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="pill pill-verified" id="portal-verify-pill">VERIFYING</span>
+          <strong id="portal-verify-title">Checking cryptographic SHA-256 chain &amp; Merkle root…</strong>
+        </div>
+        <div class="field-hint mono" id="portal-verify-meta" style="margin-top:6px;">—</div>
+      </div>
+      <span class="tag-chip mono" id="portal-session-exp">Session: —</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input class="input" id="portal-filter-q" type="search" placeholder="Search action, actor email, target, IP…" style="min-width:260px;" />
+        <select class="select" id="portal-filter-severity">
+          <option value="">All Severities</option>
+          <option value="critical">CRITICAL</option>
+          <option value="high">HIGH</option>
+          <option value="medium">MEDIUM</option>
+          <option value="low">LOW</option>
+          <option value="info">INFO</option>
+        </select>
+        <select class="select" id="portal-filter-outcome">
+          <option value="">All Outcomes</option>
+          <option value="success">Success</option>
+          <option value="denied">Denied</option>
+          <option value="failure">Failure</option>
+        </select>
+        <button class="btn btn-sm btn-primary" id="portal-btn-search" type="button">Filter</button>
+      </div>
+      <span class="tag-chip tabular" id="portal-count-pill">0 events</span>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Seq / Time</th>
+              <th>Action &amp; Category</th>
+              <th>Severity / Outcome</th>
+              <th>Actor</th>
+              <th>Target</th>
+              <th>Proof &amp; Diff</th>
+            </tr>
+          </thead>
+          <tbody id="portal-events-tbody">
+            <tr><td colspan="6" class="empty-state">Loading tenant audit log…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merkle Proof Modal -->
+  <div class="modal-backdrop" id="modal-portal-proof" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="portal-proof-title">Cryptographic Merkle Inclusion Proof</h3>
+        <button class="btn btn-xs btn-ghost" id="btn-close-portal-proof" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="portal-proof-status" style="margin-bottom:10px;"></div>
+        <pre class="code-pre" id="portal-proof-json"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

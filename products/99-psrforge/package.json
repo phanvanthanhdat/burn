@@ -1,0 +1,33 @@
+{
+  "name": "psrforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Instant Payments Regulation (IPR — EU 2024/886) & PSD3/PSR Verification of Payee (VoP) IBAN-Name Match Engine, 10-Second SEPA Instant Fee-Parity & Daily Sanctions-Sweep Studio, APP Fraud Liability Ledger & Zero-Leakage PSP / EBA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "psrforge": "./bin/psrforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/psrforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-ipr",
+    "eu-2024-886",
+    "psd3",
+    "psr",
+    "verification-of-payee",
+    "vop",
+    "sepa-instant",
+    "sct-inst",
+    "iban-mod97",
+    "app-fraud",
+    "sanctions-sweep",
+    "eba",
+    "epc",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

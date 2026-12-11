@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDRForge — Zero-Leakage Notified Body &amp; FDA Reviewer Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h2>MDRForge — Zero-Leakage Notified Body / FDA Reviewer Portal</h2>
+      <p class="muted">Scoped technical documentation room for EU MDR Notified Bodies, FDA CDRH Reviewers, and EU Authorized Representatives.</p>
+      <div id="portalToast" class="toast hidden" role="status"></div>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="inviteIdInput" name="inviteId" placeholder="Invite ID (Demo: minv_nb_001)" value="minv_nb_001" required />
+        <input id="portalPinInput" name="pin" type="password" placeholder="Access PIN (Demo: MDR-2026)" value="MDR-2026" required />
+        <button class="btn primary" type="submit">Authenticate Scoped Reviewer Session</button>
+      </form>
+    </div>
+
+    <div id="portalWorkspace" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="portalReviewerHeader">Reviewer Session</h3>
+          <span id="portalGateBadge" class="badge pass">PASS</span>
+        </div>
+        <div id="portalDeviceSummary" class="muted"></div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h3>GSPR / QMSR Controls &amp; Vault Metadata</h3>
+          <div id="portalControlsList"></div>
+        </div>
+        <div class="card">
+          <h3>Submit Notified Body / FDA Reviewer Observation</h3>
+          <form id="portalObsForm" class="form-grid">
+            <select name="severity">
+              <option value="MINOR_NONCONFORMITY">MINOR_NONCONFORMITY</option>
+              <option value="MAJOR_NONCONFORMITY">MAJOR_NONCONFORMITY</option>
+              <option value="OPPORTUNITY_FOR_IMPROVEMENT">OPPORTUNITY_FOR_IMPROVEMENT</option>
+            </select>
+            <input name="clauseRef" value="EU MDR Annex II §4" placeholder="Regulatory Clause Reference" required />
+            <textarea name="finding" rows="3" placeholder="Observation details (Zero Patient PHI)" required></textarea>
+            <button class="btn primary" type="submit">Record Observation</button>
+          </form>
+          <div id="portalObsList" class="mt-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

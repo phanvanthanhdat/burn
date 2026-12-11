@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RateShield — Rate Limiter, Usage Metering &amp; Credit Wallet Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-logo">RS</div>
+      <div>
+        <div class="brand-title">RateShield</div>
+        <div class="brand-sub">Rate Limits &middot; Metering &middot; Ledger</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="active" data-view="overview">1. Command Overview</button>
+      <button data-view="policies">2. Policies &amp; Simulator</button>
+      <button data-view="tenants">3. Tenants &amp; Plans</button>
+      <button data-view="wallets">4. Wallets &amp; Ledger</button>
+      <button data-view="metering">5. Metering &amp; Pricing</button>
+      <button data-view="webhooks">6. Webhooks &amp; Alerts</button>
+      <button data-view="security">7. Tokens, Audit &amp; Exports</button>
+    </nav>
+
+    <div class="auth-box">
+      <label for="apiKeyInput">Admin / Scoped API Key</label>
+      <input id="apiKeyInput" type="password" value="rs_admin_demo_key_2026" />
+      <button class="btn sm" id="btnConnect">Reconnect &amp; Refresh</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="viewTitle">Command Overview</h1>
+      <div class="status-row">
+        <span class="pill ok" id="ledgerBadge">Ledger: Checking...</span>
+        <span class="pill" id="sseBadge">SSE: Connecting...</span>
+        <button class="btn secondary sm" id="btnRefreshAll">Refresh</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="overviewKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Recent Rate-Limit Decisions</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Tenant</th><th>Resource</th><th>Policy</th><th>Decision</th></tr></thead>
+              <tbody id="recentDecisionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Live SSE Event Stream</h3>
+          <pre class="output" id="sseFeed">Waiting for live decisions, wallet events, and alerts...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: POLICIES & SIMULATOR -->
+    <section id="view-policies" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Live Rate-Limit Check Simulator</h3>
+          <div class="form-grid">
+            <div class="field"><label>Tenant ID</label><select id="simTenant"></select></div>
+            <div class="field"><label>Resource Path</label><input id="simResource" value="/v1/chat/completions" /></div>
+            <div class="field"><label>Cost Weight</label><input id="simCost" type="number" value="1" min="1" /></div>
+            <div class="field"><label>Require Credits</label><input id="simCredits" type="number" value="0" min="0" step="0.5" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="btnSimCheck">Fire Single Check</button>
+            <button class="btn secondary" id="btnSimBurst">Fire 5x Burst</button>
+            <button class="btn secondary" id="btnResetLimiter">Reset Counters</button>
+          </div>
+          <pre class="output" id="simOutput">Click "Fire Single Check" to inspect IETF RateLimit-* headers and decision payload.</pre>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Create Rate-Limit Policy</h3>
+          <div class="form-grid">
+            <div class="field"><label>Policy Name</label><input id="polName" placeholder="API Burst Shield" /></div>
+            <div class="field"><label>Algorithm</label>
+              <select id="polAlgo">
+                <option value="sliding_window">Sliding Window</option>
+                <option value="token_bucket">Token Bucket</option>
+                <option value="fixed_window">Fixed Window</option>
+                <option value="concurrency">Concurrency Semaphore</option>
+              </select>
+            </div>
+            <div class="field"><label>Scope</label>
+              <select id="polScope">
+                <option value="global">Global</option>
+                <option value="plan">Plan</option>
+                <option value="tenant">Tenant</option>
+              </select>
+            </div>
+            <div class="field"><label>Target Plan / Tenant ID</label><input id="polTarget" placeholder="starter or acme-ai" /></div>
+            <div class="field"><label>Resource Pattern</label><input id="polPattern" value="/v1/*" /></div>
+            <div class="field"><label>Limit</label><input id="polLimit" type="number" value="60" min="1" /></div>
+            <div class="field"><label>Window (sec)</label><input id="polWindow" type="number" value="60" min="1" /></div>
+            <div class="field"><label>Burst (Token Bucket)</label><input id="polBurst" type="number" value="90" min="1" /></div>
+          </div>
+          <button class="btn" id="btnCreatePolicy">Save Policy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Active Rate-Limit Policies</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Algorithm</th><th>Scope</th><th>Resource</th><th class="num">Limit / Window</th><th>Actions</th></tr></thead>
+            <tbody id="policiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TENANTS & PLANS -->
+    <section id="view-tenants" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Create Tenant</h3>
+          <div class="form-grid">
+            <div class="field"><label>Tenant ID</label><input id="newTenantId" placeholder="vector-corp" /></div>
+            <div class="field"><label>Display Name</label><input id="newTenantName" placeholder="Vector Corp AI" /></div>
+            <div class="field"><label>Plan</label><select id="newTenantPlan"></select></div>
+            <div class="field"><label>Initial Credits</label><input id="newTenantCredits" type="number" value="1000" min="0" /></div>
+          </div>
+          <button class="btn" id="btnCreateTenant">Create Tenant</button>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Create Commercial Plan</h3>
+          <div class="form-grid">
+            <div class="field"><label>Plan ID</label><input id="newPlanId" placeholder="pro-ai" /></div>
+            <div class="field"><label>Name</label><input id="newPlanName" placeholder="Pro AI Tier" /></div>
+            <div class="field"><label>Price ($/mo)</label><input id="newPlanPrice" type="number" value="99" min="0" /></div>
+            <div class="field"><label>Monthly Credits</label><input id="newPlanCredits" type="number" value="3000" min="0" /></div>
+            <div class="field"><label>Overage Policy</label>
+              <select id="newPlanOverage">
+                <option value="hard_block">Hard Block (402)</option>
+                <option value="soft_overage">Soft Overage</option>
+              </select>
+            </div>
+            <div class="field"><label>Overage Cap (cr)</label><input id="newPlanCap" type="number" value="500" min="0" /></div>
+          </div>
+          <button class="btn" id="btnCreatePlan">Save Plan</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3 class="section-title">Tenants &amp; Customer Usage Portals</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tenant</th><th>Plan</th><th>Overage</th><th class="num">Available (cr)</th><th class="num">Reserved (cr)</th><th>Actions</th></tr></thead>
+            <tbody id="tenantsBody"></tbody>
+          </table>
+        </div>
+        <pre class="output" id="portalLinkOutput" style="display:none"></pre>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Plans</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plan ID</th><th>Name</th><th class="num">$/mo</th><th class="num">Included Credits</th><th>Overage Policy</th><th class="num">Default RPM</th></tr></thead>
+            <tbody id="plansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: WALLETS & DOUBLE-ENTRY LEDGER -->
+    <section id="view-wallets" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Grant / Debit Prepaid Credits</h3>
+          <div class="form-grid">
+            <div class="field"><label>Tenant</label><select id="walTenant"></select></div>
+            <div class="field"><label>Credits</label><input id="walCredits" type="number" value="250" step="0.5" min="0.01" /></div>
+            <div class="field"><label>Source (for Grant)</label>
+              <select id="walSource">
+                <option value="paid">Paid Top-Up</option>
+                <option value="promo">Promotional Grant</option>
+                <option value="monthly_grant">Monthly Included</option>
+              </select>
+            </div>
+            <div class="field"><label>Expires In Days (optional)</label><input id="walExpiresDays" type="number" placeholder="Never" min="1" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="btnGrantCredits">Grant Credits</button>
+            <button class="btn secondary" id="btnDebitCredits">Debit Credits</button>
+            <button class="btn secondary" id="btnSweepLots">Sweep Expired Lots</button>
+            <button class="btn secondary" id="btnVerifyLedger">Verify Double-Entry SHA-256</button>
+          </div>
+          <pre class="output" id="walletActionOutput">Select a tenant to grant, debit, reserve, or audit double-entry postings.</pre>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Two-Phase AI Credit Reservation</h3>
+          <div class="form-grid">
+            <div class="field"><label>Tenant</label><select id="resTenant"></select></div>
+            <div class="field"><label>Estimated Hold (cr)</label><input id="resEstimate" type="number" value="40" min="0.1" step="0.5" /></div>
+            <div class="field"><label>Reservation ID</label><input id="resIdInput" placeholder="Auto-filled on Reserve" /></div>
+            <div class="field"><label>Actual Settle (cr)</label><input id="resActual" type="number" value="18.5" min="0" step="0.1" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="btnReserve">1. Reserve Hold</button>
+            <button class="btn secondary" id="btnSettle">2A. Settle Actual</button>
+            <button class="btn danger" id="btnRelease">2B. Release Hold</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Double-Entry Credit Ledger</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Seq</th><th>Time</th><th>Tenant</th><th>Type</th><th class="num">Credits</th><th>Description</th><th>SHA-256</th></tr></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: METERING & PRICING -->
+    <section id="view-metering" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Ingest Metered Usage Event</h3>
+          <div class="form-grid">
+            <div class="field"><label>Tenant</label><select id="metTenant"></select></div>
+            <div class="field"><label>Metric</label><select id="metMetric"></select></div>
+            <div class="field"><label>Quantity</label><input id="metQty" type="number" value="15000" min="1" /></div>
+            <div class="field"><label>Idempotency Key (optional)</label><input id="metIdemp" placeholder="req_abc_123" /></div>
+          </div>
+          <button class="btn" id="btnMeterEvent">Record &amp; Rate Usage</button>
+          <pre class="output" id="meterOutput">Meter LLM tokens, API requests, or image generations with unit/graduated pricing.</pre>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Upsert Pricing Rule</h3>
+          <div class="form-grid">
+            <div class="field"><label>Metric Key</label><input id="prMetric" placeholder="embedding_tokens" /></div>
+            <div class="field"><label>Display Name</label><input id="prName" placeholder="Embedding Tokens" /></div>
+            <div class="field"><label>Unit</label><input id="prUnit" value="token" /></div>
+            <div class="field"><label>Credits / Unit</label><input id="prRate" type="number" value="0.0002" step="0.0001" min="0" /></div>
+          </div>
+          <button class="btn" id="btnSavePricing">Save Pricing Rule</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Usage Rollup by Metric</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th class="num">Events</th><th class="num">Quantity</th><th class="num">Rated Credits</th></tr></thead>
+              <tbody id="usageMetricBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Active Pricing Catalog</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Model</th><th>Unit</th><th class="num">Base Rate (cr)</th></tr></thead>
+              <tbody id="pricingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: WEBHOOKS & ALERTS -->
+    <section id="view-webhooks" class="view">
+      <div class="card" style="margin-bottom:16px">
+        <h3 class="section-title">Register SSRF-Guarded HMAC Webhook</h3>
+        <div class="form-grid">
+          <div class="field"><label>Name</label><input id="whName" placeholder="Billing Alert Hook" /></div>
+          <div class="field"><label>Destination URL</label><input id="whUrl" placeholder="https://hooks.example.com/rateshield" /></div>
+          <div class="field"><label>Tenant Scope (* = all)</label><input id="whTenant" value="*" /></div>
+          <div class="field"><label>Events (comma-separated or *)</label><input id="whEvents" value="rate_limit.exceeded,wallet.low_balance,quota.threshold_crossed" /></div>
+        </div>
+        <button class="btn" id="btnCreateWebhook">Add Webhook Endpoint</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Configured Webhooks</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Events</th><th>Actions</th></tr></thead>
+              <tbody id="webhooksBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Recent Delivery Attempts</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Event</th><th>Status</th><th class="num">HTTP</th></tr></thead>
+              <tbody id="deliveriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: TOKENS, AUDIT & EXPORTS -->
+    <section id="view-security" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Mint Scoped API Token</h3>
+          <div class="form-grid">
+            <div class="field"><label>Token Name</label><input id="tokName" placeholder="gateway-prod" /></div>
+            <div class="field"><label>Tenant Pin (* = all)</label><input id="tokTenant" value="*" /></div>
+            <div class="field"><label>Scopes (comma-separated)</label><input id="tokScopes" value="check,meter,read" /></div>
+          </div>
+          <button class="btn" id="btnCreateToken">Generate Token</button>
+          <pre class="output" id="tokenOutput" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Compliance, Billing &amp; Observability Exports</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn secondary" id="btnExportLedgerCsv">Download Ledger CSV (BOM)</button>
+            <button class="btn secondary" id="btnExportUsageCsv">Download Usage CSV (BOM)</button>
+            <button class="btn secondary" id="btnExportForensic">Download Forensic Bundle JSON</button>
+            <button class="btn secondary" id="btnOpenMetrics">Open Prometheus /metrics</button>
+          </div>
+          <p style="color:var(--muted);font-size:12px;margin:0">
+            All CSV exports include UTF-8 BOM + spreadsheet formula injection neutralization. Statements include SHA-256 double-entry proofs.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Scoped API Tokens</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Prefix</th><th>Tenant</th><th>Scopes</th><th>Actions</th></tr></thead>
+              <tbody id="tokensBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Tamper-Evident Admin Audit Log</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>

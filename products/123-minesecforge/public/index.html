@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineSecForge — GISTM Tailings, MSHA 30 CFR & Autonomous Haulage OT Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>MineSecForge</h1>
+        <p class="subtitle">GISTM Tailings Storage Facility, MSHA 30 CFR & IEC 62443 Autonomous Haulage OT Studio</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <label for="apiKeySelect">Active Role</label>
+      <select id="apiKeySelect">
+        <option value="msf_exec_key_002">Accountable Executive (ALL)</option>
+        <option value="msf_rtfe_key_003">Responsible Tailings Engineer (NA)</option>
+        <option value="msf_ot_key_004">Autonomous Fleet OT Lead (ALL)</option>
+        <option value="msf_eng_key_005">Mine Site Engineer (NA)</option>
+        <option value="msf_auditor_key_006">ITRB / MSHA Auditor (Read-Only)</option>
+      </select>
+      <input id="esigPinInput" type="password" placeholder="2FA e-Sig PIN" value="246810">
+      <button id="refreshAllBtn" type="button" class="btn-primary">Refresh Studio</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button type="button" class="tab active" data-view="overview">1. Overview & Radar</button>
+    <button type="button" class="tab" data-view="sites">2. Mine Sites & Controls</button>
+    <button type="button" class="tab" data-view="fleets">3. AHS Override Air-Gap</button>
+    <button type="button" class="tab" data-view="telemetry">4. Piezometer Telemetry</button>
+    <button type="button" class="tab" data-view="incidents">5. MSHA Incidents & Audits</button>
+    <button type="button" class="tab" data-view="vendors">6. EoR Contractors & Waivers</button>
+    <button type="button" class="tab" data-view="vault">7. 15-Yr Vault, Portal & Exports</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <section id="view-overview" class="view">
+      <div class="section-header">
+        <h2>Executive Tailings & Autonomous Fleet Posture</h2>
+        <button id="runRadarBtn" type="button" class="btn-accent">Run Compliance Radar</button>
+      </div>
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="card">
+        <h3>Active GISTM / MSHA / IEC 62443 Blockers & Exposure</h3>
+        <div id="alertsList"></div>
+      </div>
+    </section>
+
+    <section id="view-sites" class="view hidden">
+      <div class="section-header">
+        <h2>Mine Sites, ICOLD TSFs & 12 Mandatory Controls</h2>
+      </div>
+      <form id="createSiteForm" class="card form-grid">
+        <input name="name" placeholder="Mine Site & TSF Name" required>
+        <input name="mshaMineId" placeholder="MSHA Mine ID (e.g. 26-01942)" required>
+        <input name="tsfId" placeholder="ICOLD TSF ID (e.g. TSF-US-0399)" required>
+        <select name="gistmClass">
+          <option value="EXTREME">GISTM EXTREME</option>
+          <option value="VERY_HIGH">GISTM VERY HIGH</option>
+          <option value="HIGH">GISTM HIGH</option>
+          <option value="SIGNIFICANT">GISTM SIGNIFICANT</option>
+          <option value="LOW">GISTM LOW</option>
+        </select>
+        <select name="commodity">
+          <option value="COPPER">COPPER</option>
+          <option value="LITHIUM">LITHIUM</option>
+          <option value="GOLD">GOLD</option>
+          <option value="IRON_ORE">IRON ORE</option>
+          <option value="NICKEL">NICKEL</option>
+        </select>
+        <select name="region">
+          <option value="NA">NA</option>
+          <option value="LATAM">LATAM</option>
+          <option value="APAC">APAC</option>
+          <option value="EMEA">EMEA</option>
+        </select>
+        <input name="eorFirm" placeholder="Engineer of Record (EoR) Firm" required>
+        <button type="submit" class="btn-primary">Register Mine Site</button>
+      </form>
+      <div id="sitesList" class="cards-stack"></div>
+    </section>
+
+    <section id="view-fleets" class="view hidden">
+      <div class="section-header">
+        <h2>Autonomous Haulage (AHS) Override Air-Gap & IEC 62443 Gate</h2>
+      </div>
+      <div id="fleetsList" class="cards-stack"></div>
+    </section>
+
+    <section id="view-telemetry" class="view hidden">
+      <div class="section-header">
+        <h2>Piezometer & Geotechnical Telemetry Integrity Ledger</h2>
+      </div>
+      <div id="telemetryList" class="cards-stack"></div>
+    </section>
+
+    <section id="view-incidents" class="view hidden">
+      <div class="section-header">
+        <h2>MSHA 30 CFR §50.10 (15-Min) Incidents & EoR Dam Safety Audits</h2>
+      </div>
+      <div class="split-grid">
+        <div class="card">
+          <h3>Active & Closed Mine Safety / OT Incidents</h3>
+          <div id="incidentsList"></div>
+        </div>
+        <div class="card">
+          <h3>EoR / ITRB Dam Safety & IEC 62443 Audits</h3>
+          <div id="auditsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-vendors" class="view hidden">
+      <div class="section-header">
+        <h2>EoR Consultancies, AHS OEMs & Statutory Waiver Guard</h2>
+      </div>
+      <div class="split-grid">
+        <div class="card">
+          <h3>Contractors & OEM Clearances</h3>
+          <div id="vendorsList"></div>
+        </div>
+        <div class="card">
+          <h3>Time-Bounded Waivers (Non-Statutory Only)</h3>
+          <div id="waiversList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view hidden">
+      <div class="section-header">
+        <h2>15-Year AES-256-GCM EoR Vault, External Portal & Exports</h2>
+        <div class="btn-row">
+          <button id="verifyAuditBtn" type="button" class="btn-secondary">Verify Audit Chain</button>
+          <button id="rotateKeysBtn" type="button" class="btn-secondary">Rotate Ed25519 JWKS</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Exports & Zero-Leakage External EoR / MSHA Portal</h3>
+        <div class="btn-row">
+          <a class="btn-link" href="/portal" target="_blank" rel="noopener">Open External EoR Portal</a>
+          <button id="exportSitesCsvBtn" type="button" class="btn-secondary">Download Sites CSV (BOM)</button>
+          <button id="exportFleetsCsvBtn" type="button" class="btn-secondary">Download Fleets CSV (BOM)</button>
+          <button id="exportTelemetryCsvBtn" type="button" class="btn-secondary">Download Telemetry CSV (BOM)</button>
+        </div>
+      </div>
+      <div class="split-grid">
+        <div class="card">
+          <h3>15-Year Encrypted Geotechnical & OT Vault</h3>
+          <div id="vaultList"></div>
+        </div>
+        <div class="card">
+          <h3>External Portal Links & Audit Chain Verification</h3>
+          <div id="portalLinksList"></div>
+          <pre id="auditVerifyOutput" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

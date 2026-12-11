@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CalForge — Client Booking & Self-Service Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="topbar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark">CF</div>
+          <span id="portalBrandName">CalForge Scheduling</span>
+        </div>
+        <div class="muted" id="portalSubtitle">Zero-Leakage Timezone Booking & Self-Service Portal</div>
+      </div>
+      <div class="row">
+        <select id="tzSelect" style="width:auto">
+          <option value="UTC">UTC</option>
+          <option value="America/New_York">America/New_York</option>
+          <option value="America/Los_Angeles">America/Los_Angeles</option>
+          <option value="Europe/London">Europe/London</option>
+          <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh</option>
+          <option value="Asia/Tokyo">Asia/Tokyo</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="portalRoot"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "biosecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted CDC/USDA FSAP Select Agent (42 CFR Part 73), HHS DNA-Synthesis Customer/Sequence Screening & ISO 35001 Biorisk / BSL-3/4 Lab OT Cybersecurity Compliance Studio, Dual-Custody Agent Inventory & Bioreactor Air-Gap Gate, Immediate FSAP Form 3 Theft/Loss/Release Incident Studio & Zero-Leakage CDC/USDA Inspector Portal",
+  "main": "src/server.js",
+  "bin": {
+    "biosecforge": "./bin/biosecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/biosecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cdc-fsap",
+    "usda-aphis",
+    "42-cfr-part-73",
+    "select-agents",
+    "hhs-dna-synthesis-screening",
+    "iso-35001",
+    "bsl-3-bsl-4",
+    "biosecurity",
+    "biorisk-management",
+    "bioreactor-ot-security",
+    "fsap-form-3",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

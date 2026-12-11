@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BatteryForge — EU 2023/1542 Digital Battery Passport Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>BatteryForge</h1>
+        <p class="subtitle">EU 2023/1542 Battery Passport</p>
+      </div>
+      <div class="role-box">
+        <label for="apiKeySelect">Active Operator Role</label>
+        <select id="apiKeySelect">
+          <option value="bp_admin_key">System Admin (GLOBAL)</option>
+          <option value="bp_director_key">Compliance Director (GLOBAL)</option>
+          <option value="bp_engineer_key">Battery Engineer (GLOBAL)</option>
+          <option value="bp_lca_key">LCA Analyst (GLOBAL)</option>
+          <option value="bp_dach_key">DACH Plant Mgr (DACH Only)</option>
+          <option value="bp_auditor_key">Notified Body Auditor (RO)</option>
+        </select>
+      </div>
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-btn active" data-view="overview">1. Command Overview</button>
+        <button type="button" class="nav-btn" data-view="batteries">2. Battery Registry &amp; BMS</button>
+        <button type="button" class="nav-btn" data-view="carbon">3. Art. 7 Carbon Footprint</button>
+        <button type="button" class="nav-btn" data-view="recycled">4. Art. 8 Recycled &amp; Art. 71</button>
+        <button type="button" class="nav-btn" data-view="passports">5. Art. 77 Passports &amp; QR</button>
+        <button type="button" class="nav-btn" data-view="vault">6. 10-Yr Technical Vault</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Governance &amp; Audit</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/portal" class="portal-link">Open Zero-Leakage Partner Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Command Overview</h2>
+          <p id="statusLine" class="muted">Connecting to BatteryForge API...</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btnRefresh" class="btn">Refresh</button>
+          <button type="button" id="btnRadarSweep" class="btn btn-primary">Run Posture Radar (BPPS1)</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h3>EU Market Release Gate Status (2026 Portfolio)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UBI</th>
+                <th>Model</th>
+                <th>Category / Chem</th>
+                <th>Carbon Class</th>
+                <th>Passport</th>
+                <th>Gate</th>
+                <th>Blockers</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGateBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-batteries" class="view-panel">
+        <div class="card">
+          <h3>Register New Battery Pack (GS1 GTIN-14 + Art. 6 Limits)</h3>
+          <form id="batteryForm" class="form-grid">
+            <input name="ubi" placeholder="UBI (e.g. BPP-2026-DE-EV-99)" required>
+            <input name="modelName" placeholder="Model Name" required>
+            <select name="category">
+              <option value="EV">EV</option>
+              <option value="INDUSTRIAL_GT_2KWH">INDUSTRIAL_GT_2KWH</option>
+              <option value="LMT">LMT</option>
+              <option value="SLI">SLI</option>
+              <option value="PORTABLE">PORTABLE</option>
+            </select>
+            <select name="chemistry">
+              <option value="NMC811">NMC811</option>
+              <option value="LFP">LFP</option>
+              <option value="NMC622">NMC622</option>
+              <option value="NCA">NCA</option>
+              <option value="SOLID_STATE">SOLID_STATE</option>
+            </select>
+            <input name="ratedCapacityWh" type="number" placeholder="Rated Capacity (Wh)" value="75000" required>
+            <input name="gtin14" placeholder="14-digit GS1 GTIN-14" value="04260991230015" required>
+            <input name="serialNumber" placeholder="Serial (AI 21)" value="DE-EV-2026-0099" required>
+            <input name="regionCode" placeholder="Region (DACH/NORDIC/BENELUX/WEU)" value="DACH" required>
+            <button type="submit" class="btn btn-primary">Register Battery</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Registered Batteries &amp; BMS Health</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UBI</th>
+                <th>Model</th>
+                <th>Category</th>
+                <th>Capacity</th>
+                <th>SoH %</th>
+                <th>Status</th>
+                <th>GS1 Digital Link</th>
+              </tr>
+            </thead>
+            <tbody id="batteriesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-carbon" class="view-panel">
+        <div class="card">
+          <h3>Art. 7 Annex II Lifecycle Carbon Footprint Declarations</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>UBI</th>
+                <th>Intensity (kg/kWh)</th>
+                <th>Class</th>
+                <th>Compliant</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="carbonTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-recycled" class="view-panel">
+        <div class="card">
+          <h3>Art. 8 Active-Material Recycled Content Declarations</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>UBI</th>
+                <th>Phase</th>
+                <th>Co %</th>
+                <th>Li %</th>
+                <th>Ni %</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recycledTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Art. 71 Annex XII Recycling Efficiency Reports</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Report ID</th>
+                <th>Chemistry</th>
+                <th>Target Year</th>
+                <th>Efficiency %</th>
+                <th>Compliant</th>
+                <th>Facility Permit</th>
+              </tr>
+            </thead>
+            <tbody id="recyclingTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-passports" class="view-panel">
+        <div class="card">
+          <h3>Art. 77 Digital Battery Passports &amp; GS1 QR Codes</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Passport ID</th>
+                <th>UBI</th>
+                <th>EU DoC Ref</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="passportsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Public Annex XIII Tier-1 QR Preview</h3>
+          <div id="qrPreviewBox" class="qr-box">Select a passport to inspect its GS1 QR and Annex XIII Tier-1 public payload.</div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <h3>10-Year EU 2023/1542 Art. 38(3) AES-256-GCM Technical Vault</h3>
+          <div class="action-bar">
+            <button type="button" id="btnRotateKek" class="btn">Rotate Master KEK</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Doc ID</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Region</th>
+                <th>Legal Hold</th>
+                <th>Shredded</th>
+              </tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-panel">
+        <div class="card">
+          <h3>Exports, JWKS Key Rotation &amp; SHA-256 Audit Ledger</h3>
+          <div class="action-bar">
+            <button type="button" id="btnRotateJwks" class="btn">Rotate Ed25519 JWKS</button>
+            <button type="button" id="btnExportCsv" class="btn">Download Passports CSV</button>
+            <button type="button" id="btnExportDoc" class="btn">Open A4 EU DoC HTML</button>
+          </div>
+          <p id="auditSummary" class="muted"></p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Actor</th>
+                <th>Target</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

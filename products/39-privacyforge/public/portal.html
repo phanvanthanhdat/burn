@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrivacyForge — Department Owner Self-Service Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h2 id="portal-title">PrivacyForge Department Owner Portal</h2>
+        <div class="muted" id="portal-subtitle">Zero-Leakage Scoped RoPA, DPIA &amp; Retention Purge Workspace</div>
+      </div>
+      <span class="badge badge-info">PFOP1 Scoped Session</span>
+    </header>
+
+    <section id="portal-login-panel" class="panel">
+      <h3>Authenticate Scoped Department Session</h3>
+      <form id="portal-auth-form">
+        <div class="form-grid">
+          <input id="portal-token-input" name="token" placeholder="PFOP1 portal token" required>
+          <input id="portal-pin-input" name="pin" type="password" placeholder="Department Access PIN" required>
+        </div>
+        <button type="submit" class="btn">Unlock Department Portal</button>
+      </form>
+      <p class="muted" id="portal-auth-error"></p>
+    </section>
+
+    <section id="portal-workspace" class="hidden">
+      <div class="panel">
+        <h3>Department Processing Activities (GDPR Art. 30 Scope)</h3>
+        <table>
+          <thead><tr><th>Code</th><th>Activity</th><th>Lawful Basis</th><th>Retention</th><th>DPIA Trigger</th></tr></thead>
+          <tbody id="portal-ropa-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Department DPIAs — Submit Technical Mitigations for DPO Sign-Off</h3>
+        <table>
+          <thead><tr><th>RoPA</th><th>Title</th><th>Residual Risk</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="portal-dpia-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Retention Schedules — Log Purge Execution Proof</h3>
+        <table>
+          <thead><tr><th>RoPA</th><th>Schedule</th><th>System</th><th>SLA Status</th><th>Action</th></tr></thead>
+          <tbody id="portal-schedule-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

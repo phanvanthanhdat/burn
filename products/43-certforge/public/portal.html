@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertForge — Zero-Leakage Partner Certificate Rotation Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="brand">
+      <div class="brand-mark">CF</div>
+      <div>
+        <div class="brand-title">CertForge Partner Rotation Portal</div>
+        <div class="brand-sub">Zero-Leakage Scoped Certificate Exchange (CFPP1)</div>
+      </div>
+    </div>
+
+    <div id="portalToast" class="toast hidden"></div>
+
+    <section class="card" id="unlockCard">
+      <h2>Authenticate Scoped Rotation Link</h2>
+      <div class="form-stack">
+        <label class="field-label" for="portalTokenInput">Portal Token (CFPP1)</label>
+        <input id="portalTokenInput" class="input" placeholder="Token from URL ?token=...">
+        <label class="field-label" for="portalPinInput">Access PIN</label>
+        <input id="portalPinInput" type="password" class="input" placeholder="Enter Partner PIN">
+        <button id="unlockPortalBtn" class="btn btn-primary">Unlock Scoped Certificate</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="scopedCertCard">
+      <div class="card-header">
+        <h2 id="scopedCnTitle">Certificate</h2>
+        <span class="badge badge-info" id="scopedTierBadge">-</span>
+      </div>
+      <pre id="scopedCertDetails" class="code-box"></pre>
+
+      <h3>Submit Rotated Replacement X.509 PEM</h3>
+      <textarea id="partnerPemInput" class="textarea" rows="6" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+      <input id="partnerNotesInput" class="input" placeholder="Rotation cutover window / notes">
+      <button id="submitPartnerPemBtn" class="btn btn-accent">Validate &amp; Submit Replacement PEM</button>
+    </section>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

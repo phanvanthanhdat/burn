@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnboardForge — B2B Client Onboarding &amp; Implementation Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>OnboardForge</h1>
+        <span>Mutual Action Plan &amp; Client Hub</span>
+      </div>
+      <button class="nav-btn active" data-view="overview">1. Executive Overview</button>
+      <button class="nav-btn" data-view="plans">2. Mutual Action Plans</button>
+      <button class="nav-btn" data-view="playbooks">3. Playbook Studio</button>
+      <button class="nav-btn" data-view="signoffs">4. Ed25519 Sign-Offs</button>
+      <button class="nav-btn" data-view="nudges">5. SLA Nudges &amp; Risk</button>
+      <button class="nav-btn" data-view="integrations">6. Webhooks, Keys &amp; Widget</button>
+      <button class="nav-btn" data-view="audit">7. Audit Chain &amp; Exports</button>
+      <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
+        <div id="sse-status">SSE: Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h2 id="view-title">Executive Overview &amp; Portfolio Health</h2>
+        <div class="controls">
+          <select id="workspace-select"></select>
+          <input id="api-key-input" type="password" placeholder="API Key (ob_adm_...)" style="width:240px;" />
+          <button id="refresh-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Client vs. Vendor Bottleneck Attribution</h3>
+            <div id="bottleneck-panel"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">CSM Workload &amp; Jain Fairness Index</h3>
+            <div id="csm-workload-panel"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Playbook Velocity Breakdown</h3>
+          <div id="playbook-breakdown-panel"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MUTUAL ACTION PLANS -->
+      <section id="view-plans" class="view">
+        <div class="card">
+          <h3 style="margin-top:0;">Launch New Client Onboarding Plan from Playbook</h3>
+          <form id="create-plan-form">
+            <div class="form-row">
+              <select id="plan-playbook-select" required></select>
+              <input id="plan-client-name" placeholder="Client Name (e.g. Helio Logistics)" required />
+              <input id="plan-contact-name" placeholder="Executive Sponsor" required />
+              <input id="plan-contact-email" type="email" placeholder="sponsor@client.com" required />
+            </div>
+            <div class="form-row">
+              <input id="plan-csm-name" placeholder="CSM Name" value="Jordan Lee" />
+              <input id="plan-arr-dollars" type="number" placeholder="Contract ARR ($)" value="36000" />
+              <input id="plan-kickoff-date" type="date" />
+              <input id="plan-pin" placeholder="Optional Client Portal PIN (4+ digits)" />
+              <button class="btn" type="submit">Instantiate MAP</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Active &amp; Completed Mutual Action Plans</h3>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Client &amp; Plan</th>
+                <th>Health</th>
+                <th>Progress</th>
+                <th>Target / Projected Go-Live</th>
+                <th>ARR</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="plans-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="plan-detail-card" class="card" style="display:none;"></div>
+      </section>
+
+      <!-- VIEW 3: PLAYBOOK STUDIO -->
+      <section id="view-playbooks" class="view">
+        <div class="card">
+          <h3 style="margin-top:0;">Create Reusable Onboarding Playbook Template</h3>
+          <form id="create-playbook-form">
+            <div class="form-row">
+              <input id="pb-name" placeholder="Playbook Name" required />
+              <select id="pb-category">
+                <option value="enterprise_saas">Enterprise SaaS</option>
+                <option value="agency_retainer">Agency Retainer</option>
+                <option value="technical_integration">Technical Integration</option>
+              </select>
+              <input id="pb-days" type="number" value="15" min="1" placeholder="Target Business Days" />
+              <button class="btn" type="submit">Create Playbook</button>
+            </div>
+            <input id="pb-desc" placeholder="Playbook description..." style="width:100%;" />
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Playbook Library</h3>
+          <div id="playbooks-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ED25519 SIGN-OFFS -->
+      <section id="view-signoffs" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Ed25519 Signing Keys (JWKS)</h3>
+            <div id="signing-keys-panel"></div>
+            <button id="rotate-signing-key-btn" class="btn btn-secondary" style="margin-top:10px;">Rotate Ed25519 Signing Key</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Verify OFM1 Milestone Certificate</h3>
+            <textarea id="verify-cert-input" placeholder="Paste OFM1 Ed25519 certificate string..."></textarea>
+            <button id="verify-cert-btn" class="btn" style="margin-top:8px;">Verify Signature</button>
+            <pre id="verify-cert-result" class="code" style="margin-top:10px;">Ready to verify.</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Executed Milestone Sign-Off Certificates</h3>
+          <table class="table">
+            <thead><tr><th>Client</th><th>Milestone</th><th>Signer</th><th>Signed At</th><th>Ed25519 KID &amp; Hash</th></tr></thead>
+            <tbody id="signoffs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SLA NUDGES -->
+      <section id="view-nudges" class="view">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="margin:0;">Overdue &amp; Due-Soon SLA Nudge Engine</h3>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">Idempotent sweep with cooldown deduplication for overdue tasks, pending milestone sign-offs, and at-risk Go-Lives.</p>
+            </div>
+            <button id="run-nudge-tick-btn" class="btn">Run SLA Nudge Tick</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Nudge Queue History</h3>
+          <table class="table">
+            <thead><tr><th>Type</th><th>Client / Plan</th><th>Recipient</th><th>Message</th><th>Created</th></tr></thead>
+            <tbody id="nudges-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: INTEGRATIONS -->
+      <section id="view-integrations" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Scoped RBAC API Keys</h3>
+            <form id="create-key-form" class="form-row">
+              <input id="key-name" placeholder="Key label" required />
+              <select id="key-role">
+                <option value="csm">CSM (ob_csm_)</option>
+                <option value="observer">Observer (ob_obs_)</option>
+                <option value="public">Public Widget (ob_pub_)</option>
+                <option value="admin">Admin (ob_adm_)</option>
+              </select>
+              <button class="btn" type="submit">Generate Key</button>
+            </form>
+            <div id="new-key-banner" class="mono" style="margin-bottom:10px;color:#6ee7b7;"></div>
+            <table class="table">
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">1-Line Shadow-DOM Embeddable Widget</h3>
+            <p style="color:var(--muted);font-size:13px;">Drop this script into your SaaS app to render a live client onboarding checklist drawer:</p>
+            <pre id="widget-snippet" class="code"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">SSRF-Guarded Dual-Secret HMAC-SHA256 Webhooks</h3>
+          <form id="create-webhook-form" class="form-row">
+            <input id="wh-name" placeholder="Endpoint name (e.g. Slack CS Alerts)" required />
+            <input id="wh-url" placeholder="https://hooks.example.com/onboardforge" required />
+            <select id="wh-format">
+              <option value="json">Standard JSON</option>
+              <option value="slack">Slack Block Kit</option>
+              <option value="discord">Discord Embed</option>
+            </select>
+            <button class="btn" type="submit">Add Webhook</button>
+          </form>
+          <table class="table">
+            <thead><tr><th>Name</th><th>URL</th><th>Format</th><th>Last Status</th><th>Actions</th></tr></thead>
+            <tbody id="webhooks-tbody"></tbody>
+          </table>
+          <h4 style="margin:16px 0 8px;">Recent Deliveries</h4>
+          <table class="table">
+            <thead><tr><th>Event</th><th>Status</th><th>Duration</th><th>Time</th><th>Action</th></tr></thead>
+            <tbody id="deliveries-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT & EXPORTS -->
+      <section id="view-audit" class="view">
+        <div class="card">
+          <h3 style="margin-top:0;">Compliance Exports &amp; Prometheus Telemetry</h3>
+          <div class="controls">
+            <button id="exp-plans-csv" class="btn btn-secondary">Download Plans CSV (UTF-8 BOM)</button>
+            <button id="exp-tasks-csv" class="btn btn-secondary">Download Tasks CSV (UTF-8 BOM)</button>
+            <button id="exp-signoffs-csv" class="btn btn-secondary">Download Sign-Offs CSV</button>
+            <button id="exp-forensic-json" class="btn btn-secondary">Download Forensic JSON Bundle</button>
+            <button id="load-metrics-btn" class="btn btn-secondary">Preview /metrics</button>
+          </div>
+          <pre id="metrics-preview" class="code" style="display:none;margin-top:12px;"></pre>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">SHA-256 Hash-Chained Audit Ledger</h3>
+            <span id="audit-chain-badge" class="badge badge-on_track">Checking...</span>
+          </div>
+          <table class="table" style="margin-top:10px;">
+            <thead><tr><th>Seq</th><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

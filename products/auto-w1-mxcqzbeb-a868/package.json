@@ -1,0 +1,41 @@
+{
+  "name": "h2secforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Green Hydrogen Electrolyzer, Storage & H35/H70 Refueling Station OT Cybersecurity, Safety-PLC Air-Gap, ATEX IIC & RFNBO/45V Telemetry Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "h2secforge": "./bin/h2secforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/h2secforge.test.js",
+    "cli": "node bin/h2secforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "hydrogen",
+    "electrolyzer",
+    "ot-cybersecurity",
+    "nis2",
+    "iso-22734",
+    "nfpa-2",
+    "iso-19880",
+    "sae-j2601",
+    "atex",
+    "iec-62443",
+    "iec-61511",
+    "rfnbo",
+    "ira-45v",
+    "safety-plc",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

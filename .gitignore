@@ -1,0 +1,37 @@
+# Burn / Orchestrator runtime state & logs
+.idle-burn/
+.agy-orchestrator/
+*.log
+
+# Dependencies & package managers
+node_modules/
+.pnpm-store/
+.yarn/
+
+# Build & output artifacts
+.next/
+dist/
+build/
+out/
+bin/
+obj/
+coverage/
+.turbo/
+
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vs/
+*.user
+*.suo

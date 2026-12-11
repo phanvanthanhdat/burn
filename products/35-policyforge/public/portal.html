@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolicyForge — Staff Policy Sign-Off Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="topbar">
+      <div>
+        <h1 id="portalOrgTitle">Staff Policy Sign-Off Portal</h1>
+        <div id="portalEmployeeMeta" class="meta">Zero-Leakage Cryptographic Policy Attestation</div>
+      </div>
+      <span id="portalBadge" class="badge badge-info">PFSP1 Verified</span>
+    </div>
+
+    <div id="pinGateCard" class="card hidden">
+      <h2>Enter Portal Access PIN</h2>
+      <p class="meta">This policy sign-off link is protected by a security PIN.</p>
+      <form id="pinUnlockForm" class="actions-inline">
+        <input id="portalPinInput" type="password" placeholder="Enter PIN" style="max-width:220px;" required>
+        <button type="submit" class="btn">Unlock Portal</button>
+      </form>
+    </div>
+
+    <div id="portalErrorBox" class="card hidden" style="border-color: var(--danger);">
+      <h2>Portal Access Denied</h2>
+      <div id="portalErrorText" class="meta"></div>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="card">
+        <h2>Your Assigned Policies</h2>
+        <div id="portalAssignmentsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Your Cryptographic Receipts (Ed25519 PFPA1)</h2>
+        <div id="portalReceiptsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Request a Time-Boxed Policy Exception Waiver</h2>
+        <form id="portalWaiverForm">
+          <div class="form-row">
+            <div class="field"><label>Policy</label><select name="policyId" id="portalWaiverPolicySelect"></select></div>
+            <div class="field"><label>Risk Level</label>
+              <select name="riskLevel">
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM" selected>MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Justification</label><input name="justification" required placeholder="Explain why a temporary exception is needed"></div>
+          <div class="field"><label>Compensating Controls (semicolon-separated)</label><input name="compensatingControls" required placeholder="Isolated VLAN; Weekly audit log review"></div>
+          <button type="submit" class="btn">Submit Exception Request</button>
+        </form>
+        <div id="portalWaiversList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

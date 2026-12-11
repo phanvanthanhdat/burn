@@ -1,0 +1,29 @@
+{
+  "name": "soxforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SOX 404 ICFR Internal Controls Studio, PCAOB AS 2201 Sample-Size & Walkthrough Engine, Deficiency Materiality Aggregator (CD/SD/MW) & Zero-Leakage Big-4 Auditor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "soxforge": "./bin/soxforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/soxforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "sox-404",
+    "icfr",
+    "pcaob-as-2201",
+    "internal-controls",
+    "coso",
+    "material-weakness",
+    "itgc",
+    "audit-workpapers",
+    "sox-302",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

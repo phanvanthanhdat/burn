@@ -1,0 +1,41 @@
+{
+  "name": "searchforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Instant Site/Docs/Catalog BM25F Full-Text Search, Typo-Tolerant Autocomplete, Facets & Merchandising Rules Engine",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "searchforge": "./bin/searchforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./search": "./src/search-engine.js",
+    "./filter": "./src/filter-parser.js",
+    "./merchandising": "./src/merchandising-engine.js",
+    "./analytics": "./src/analytics-engine.js",
+    "./security": "./src/security.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "full-text-search",
+    "bm25f",
+    "typo-tolerant-search",
+    "autocomplete",
+    "faceted-search",
+    "merchandising",
+    "query-rules",
+    "synonyms",
+    "algolia-alternative",
+    "meilisearch-alternative",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

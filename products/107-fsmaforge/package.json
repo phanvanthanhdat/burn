@@ -1,0 +1,34 @@
+{
+  "name": "fsmaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted FDA FSMA Section 204 & EU Reg. 178/2002 Food Traceability Studio, Critical Tracking Events (CTE/KDE) Lot Genealogy Graph, 24-Hour FDA Sortable Spreadsheet Compiler, HACCP CCP & FSVP Foreign Supplier Verification Vault + Zero-Leakage FDA / Supply-Chain Partner Portal",
+  "main": "src/server.js",
+  "bin": {
+    "fsmaforge": "./bin/fsmaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/fsmaforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "fsma-204",
+    "fda-traceability",
+    "21-cfr-1-subpart-s",
+    "eu-178-2002",
+    "cte-kde",
+    "lot-genealogy",
+    "gs1-128",
+    "gtin-14",
+    "sscc-18",
+    "haccp",
+    "fsvp",
+    "food-safety",
+    "mock-recall",
+    "rfr",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

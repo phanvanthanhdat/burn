@@ -1,0 +1,28 @@
+{
+  "name": "whistleforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Directive 2019/1937 & SOX §301 Anonymous Whistleblower Hotline, Zero-Knowledge Two-Way Case Drop, Conflict-of-Interest Recusal & Board Audit Committee Portal",
+  "main": "src/server.js",
+  "bin": {
+    "whistleforge": "./bin/whistleforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/whistleforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "whistleblower",
+    "eu-directive-2019-1937",
+    "sox-301",
+    "hinschg",
+    "sapin-ii",
+    "ethics-hotline",
+    "compliance",
+    "anonymous-reporting",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

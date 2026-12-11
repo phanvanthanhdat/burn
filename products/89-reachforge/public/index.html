@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReachForge — EU REACH SVHC, RoHS 3, ECHA SCIP &amp; TSCA/PFAS Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ReachForge</h1>
+      <p>EU REACH SVHC (O5A) • RoHS 3 (2015/863) • ECHA SCIP • US TSCA/PFAS • IPC-1752A FMD Studio</p>
+    </div>
+    <div class="auth-bar">
+      <select id="apiKeySelect" aria-label="Role API Key">
+        <option value="rf_admin_key">ADMIN (Global)</option>
+        <option value="rf_director_key">COMPLIANCE_DIRECTOR (Global)</option>
+        <option value="rf_regmgr_key">REGULATORY_MGR (Global)</option>
+        <option value="rf_mateng_key">MATERIALS_ENG (Global)</option>
+        <option value="rf_eumgr_key">EU_REGULATORY_MGR (EU Scoped)</option>
+        <option value="rf_auditor_key">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="refreshAllBtn" class="btn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button type="button" class="active" data-view="view-overview">1. Overview</button>
+    <button type="button" data-view="view-products">2. Product BOMs &amp; Gate</button>
+    <button type="button" data-view="view-substances">3. Substances &amp; Exemptions</button>
+    <button type="button" data-view="view-fmd">4. IPC-1752A FMDs &amp; Linter</button>
+    <button type="button" data-view="view-scip">5. ECHA SCIP &amp; CAPs</button>
+    <button type="button" data-view="view-vault">6. Vault &amp; Supplier Portal</button>
+    <button type="button" data-view="view-governance">7. Governance &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="globalStatus" class="status-banner">Loading ReachForge compliance studio...</div>
+
+    <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <div class="toolbar">
+          <button id="runRadarBtn" class="btn" type="button">Run 24h Posture Radar (RFPS1)</button>
+          <a id="downloadBomCsvLink" class="btn-secondary" href="/api/exports/bom-compliance.csv?apiKey=rf_admin_key">Export BOM CSV</a>
+          <a id="downloadDocPackLink" class="btn-secondary" href="/api/exports/doc-pack.html?apiKey=rf_admin_key" target="_blank" rel="noopener">Open Printable EU DoC / SCIP Pack</a>
+        </div>
+        <h3>Product Chemical Compliance Summary</h3>
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>Product</th><th>Region</th><th>Gate</th><th>RoHS 3</th><th>REACH SVHC</th><th>TSCA / PFAS</th><th>FMD Cov</th></tr>
+          </thead>
+          <tbody id="overviewProductsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PRODUCT BOMS & MARKET-RELEASE GATE -->
+    <section id="view-products" class="view">
+      <div class="card">
+        <h3>Register Product SKU</h3>
+        <form id="registerProductForm" class="form-grid">
+          <input id="prodSku" type="text" placeholder="SKU (e.g. CTRL-EU-500)" required />
+          <input id="prodName" type="text" placeholder="Product Name" required />
+          <select id="prodRegion">
+            <option value="EU">EU</option>
+            <option value="US">US</option>
+            <option value="APAC">APAC</option>
+          </select>
+          <input id="prodTaric" type="text" placeholder="TARIC Code" value="8517620000" />
+          <input id="prodPartNumber" type="text" placeholder="Primary BOM Part Number" value="CONN-BRASS-6C" required />
+          <input id="prodSupplierId" type="text" placeholder="Supplier ID" value="sup_eu_nordic" required />
+          <input id="prodMassUg" type="number" placeholder="Article Mass (ug)" value="10000000" required />
+          <button class="btn" type="submit">Register Product</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Market-Release Gate Inspector</h3>
+        <div class="toolbar">
+          <input id="gateSkuInput" type="text" placeholder="Enter SKU (e.g. IOT-GW-EU-200)" value="IOT-GW-EU-200" />
+          <button id="checkGateBtn" class="btn" type="button">Evaluate Gate</button>
+        </div>
+        <pre id="gateOutput" class="output"></pre>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SUBSTANCES & ROHS ANNEX III EXEMPTIONS -->
+    <section id="view-substances" class="view">
+      <div class="card">
+        <h3>CAS Checksum &amp; BigInt Homogeneous PPM Calculator</h3>
+        <div class="toolbar">
+          <input id="calcCasInput" type="text" placeholder="CAS RN (e.g. 7439-92-1)" value="7439-92-1" />
+          <button id="validateCasBtn" class="btn-secondary" type="button">Validate CAS</button>
+          <input id="calcSubUg" type="number" placeholder="Substance ug" value="1500" />
+          <input id="calcMatUg" type="number" placeholder="Material ug" value="1000000" />
+          <button id="calcPpmBtn" class="btn" type="button">Calculate PPM</button>
+        </div>
+        <pre id="calcOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <h3>Regulated Substance Registry</h3>
+          <a id="downloadSubCsvLink" class="btn-secondary" href="/api/exports/substances.csv?apiKey=rf_admin_key">Export Substances CSV</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th>CAS RN</th><th>Name</th><th>RoHS 3 Limit</th><th>SVHC</th><th>Annex XVII</th><th>TSCA PBT</th><th>PFAS</th><th>Status</th></tr>
+          </thead>
+          <tbody id="substancesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>RoHS Annex III Exemption Expiry Radar</h3>
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Annex</th><th>Description</th><th>Applicable CAS</th><th>Expires</th><th>Status</th></tr>
+          </thead>
+          <tbody id="exemptionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: IPC-1752A FMDS & LINTER -->
+    <section id="view-fmd" class="view">
+      <div class="card">
+        <h3>Submit or Lint IPC-1752A Full Material Disclosure (Class D)</h3>
+        <form id="fmdForm" class="form-grid">
+          <input id="fmdSupplierId" type="text" placeholder="Supplier ID" value="sup_eu_nordic" required />
+          <input id="fmdPartNumber" type="text" placeholder="Part Number" value="RES-0402-LF" required />
+          <input id="fmdPartMassUg" type="number" placeholder="Part Total Mass (ug)" value="1000000" required />
+          <input id="fmdMaterialName" type="text" placeholder="Homogeneous Material" value="Ceramic Substrate" required />
+          <input id="fmdCas" type="text" placeholder="CAS RN" value="7440-50-8" required />
+          <input id="fmdSubMassUg" type="number" placeholder="Substance Mass (ug)" value="1000000" required />
+          <input id="fmdSignatory" type="text" placeholder="Signatory Name" value="Dr. Clara Weber" required />
+          <button id="lintFmdBtn" class="btn-secondary" type="button">Lint Only</button>
+          <button class="btn" type="submit">Submit FMD</button>
+        </form>
+        <pre id="fmdLintOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <h3>IPC-1752A FMD Declarations</h3>
+          <a id="downloadDeclCsvLink" class="btn-secondary" href="/api/exports/declarations.csv?apiKey=rf_admin_key">Export FMDs CSV</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Supplier</th><th>Part</th><th>Class</th><th>Drift (bps)</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="declarationsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ECHA SCIP DOSSIERS & CAPS -->
+    <section id="view-scip" class="view">
+      <div class="card">
+        <h3>Compile ECHA SCIP &amp; EU RoHS 3 DoC Dossier</h3>
+        <div class="toolbar">
+          <input id="scipSkuInput" type="text" placeholder="Product SKU" value="IOT-GW-EU-200" />
+          <button id="compileScipBtn" class="btn" type="button">Compile SCIP Dossier</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Submission #</th><th>SKU</th><th>SVHC Articles</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="scipBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Corrective Action Plans (CAPs)</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>SKU</th><th>Part</th><th>Issue Code</th><th>Status</th><th>Plan</th></tr>
+          </thead>
+          <tbody id="capsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 6: AES-256-GCM VAULT & SUPPLIER PORTAL -->
+    <section id="view-vault" class="view">
+      <div class="card">
+        <div class="toolbar">
+          <h3>7-Year AES-256-GCM Lab &amp; Technical File Vault</h3>
+          <button id="rotateKekBtn" class="btn-secondary" type="button">Rotate Master KEK</button>
+          <a class="btn-secondary" href="/portal" target="_blank" rel="noopener">Open Supplier Portal (/portal)</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Doc ID</th><th>Supplier</th><th>Type</th><th>Title</th><th>Legal Hold</th><th>Status</th></tr>
+          </thead>
+          <tbody id="vaultBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Supplier Portal Invites (Salted-Scrypt PIN)</h3>
+        <table>
+          <thead>
+            <tr><th>Invite Code</th><th>Supplier</th><th>Region</th><th>Requested Parts</th><th>Active</th></tr>
+          </thead>
+          <tbody id="invitesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 7: GOVERNANCE, WAIVERS, WEBHOOKS & AUDIT -->
+    <section id="view-governance" class="view">
+      <div class="card">
+        <h3>Governance &amp; Security Controls</h3>
+        <div class="toolbar">
+          <button id="rotateJwksBtn" class="btn-secondary" type="button">Rotate Ed25519 JWKS Key</button>
+          <input id="freezeRegionInput" type="text" value="EU" placeholder="Region (EU/US)" />
+          <button id="freezeRegionBtn" class="btn-secondary" type="button">Freeze Region</button>
+          <button id="unfreezeRegionBtn" class="btn-secondary" type="button">Unfreeze Region</button>
+        </div>
+        <pre id="jwksOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <h3>Compliance Waivers</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>SKU</th><th>Scope Blocker</th><th>Status</th><th>Expires</th></tr>
+          </thead>
+          <tbody id="waiversBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+        <table>
+          <thead>
+            <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Region</th><th>Hash</th></tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "assetforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted IT Hardware & Endpoint Asset Inventory, MDM/Encryption Compliance Attestation, Employee Offboarding Return Custody Ledger & Zero-Leakage Equipment Handover Portal",
+  "main": "src/server.js",
+  "bin": {
+    "assetforge": "bin/assetforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/assetforge.test.js"
+  },
+  "keywords": [
+    "it-asset-management",
+    "itam",
+    "soc2-cc61",
+    "soc2-cc67",
+    "iso27001",
+    "mdm-compliance",
+    "offboarding",
+    "nist-800-88",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "contractforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Contract Lifecycle (CLM) & Obligation Radar, MSA/DPA Clause Playbook Risk Scorer, Auto-Renewal & Price-Escalator Kill-Switch & Zero-Leakage Counterparty Review Portal",
+  "main": "src/server.js",
+  "bin": {
+    "contractforge": "bin/contractforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/contractforge.test.js"
+  },
+  "keywords": [
+    "clm",
+    "contract-lifecycle",
+    "legal-ops",
+    "msa",
+    "dpa",
+    "clause-playbook",
+    "auto-renewal",
+    "kill-switch",
+    "obligations",
+    "redline",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

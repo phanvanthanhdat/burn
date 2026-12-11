@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notification Preferences &amp; Live Inbox — NotifyForge</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div class="brand" style="padding:0;">
+        <div class="brand-icon">NF</div>
+        <div>
+          <div class="brand-title">Notification Center &amp; Preferences</div>
+          <div class="brand-sub" id="portalSubscriberInfo">Authenticating secure link...</div>
+        </div>
+      </div>
+      <span class="status-dot" id="portalSseStatus">Connecting</span>
+    </header>
+
+    <div id="portalError" class="card" style="display:none;border-color:var(--rose);"></div>
+
+    <div id="portalContent" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live In-App Inbox <span id="unreadBadge" class="pill pill-cyan" style="margin-left:6px;">0 unread</span></h2>
+          <button class="btn btn-sm" id="btnMarkAllRead">Mark All Read</button>
+        </div>
+        <div id="inboxList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Channel &amp; Topic Notification Preferences</h2>
+          <button class="btn btn-primary" id="btnSavePrefs">Save Preferences</button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Global Mute (Unsubscribe from all non-critical notifications)</strong>
+            <div class="muted" style="font-size:12px;">Critical security &amp; 2FA alerts will still be delivered.</div>
+          </div>
+          <input type="checkbox" id="prefGlobalMute" />
+        </div>
+
+        <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;">Delivery Channels</h3>
+        <div id="channelToggles"></div>
+
+        <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;">Notification Topics</h3>
+        <div id="topicToggles"></div>
+
+        <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;">Quiet Hours &amp; Timezone</h3>
+        <div class="toggle-row">
+          <div>
+            <strong>Enable Quiet Hours</strong>
+            <div class="muted" style="font-size:12px;">Pause outbound email/Slack/SMS notifications while you sleep.</div>
+          </div>
+          <input type="checkbox" id="qhEnabled" />
+        </div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field"><label>IANA Timezone</label><input id="prefTimezone" placeholder="America/New_York" /></div>
+          <div class="field"><label>Start Time (HH:MM)</label><input id="qhStart" value="22:00" /></div>
+          <div class="field"><label>End Time (HH:MM)</label><input id="qhEnd" value="07:00" /></div>
+          <div class="field"><label>Quiet Mode</label>
+            <select id="qhMode">
+              <option value="defer">Defer until quiet hours end</option>
+              <option value="drop">Drop silently</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

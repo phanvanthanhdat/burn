@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnvGuard — Zero-Knowledge AES-256-GCM Team .env Vault</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">EG</div>
+      <span>EnvGuard</span>
+      <span class="brand-badge">AES-256-GCM VAULT</span>
+    </div>
+    <div class="topbar-controls">
+      <input id="apiKeyInput" type="password" value="envguard-demo-admin-key" placeholder="Admin API Key" style="width:210px;">
+      <button class="btn btn-primary btn-sm" id="btnConnect">Reconnect</button>
+      <span id="healthPill" class="badge badge-muted">Connecting...</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">Operations</div>
+      <button class="nav-btn active" data-view="dashboard"><span>Dashboard & Radar</span></button>
+      <button class="nav-btn" data-view="vault"><span>Secret Vault (.env)</span></button>
+      <button class="nav-btn" data-view="diff"><span>Drift Diff Engine</span></button>
+      <button class="nav-btn" data-view="scanner"><span>Leak & Hygiene Scan</span></button>
+      <div class="sidebar-section">Sharing & Security</div>
+      <button class="nav-btn" data-view="shares"><span>Ephemeral Drops</span></button>
+      <button class="nav-btn" data-view="security"><span>Tokens, Hooks & Audit</span></button>
+    </aside>
+
+    <main class="main">
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="page-head">
+          <div>
+            <h1>Vault Operations & Rotation Radar</h1>
+            <div class="page-sub">Envelope-encrypted team .env vault • Per-project 256-bit DEKs • Tamper-evident SHA-256 audit chain</div>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnDownloadReport">Compliance A4 HTML</button>
+            <button class="btn btn-primary" id="btnRotateKek">Rotate Master KEK</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Secret Rotation SLA Radar</h2>
+              <button class="btn btn-sm" id="btnDownloadRotationCsv">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Project / Env</th><th>Key</th><th>Age</th><th>Status</th></tr></thead>
+                <tbody id="radarBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Envelope Keyring & Drift Alerts</h2>
+              <span id="kekBadge" class="badge badge-info">KEK v1</span>
+            </div>
+            <div id="keyringInfo" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></div>
+            <h3 style="font-size:13.5px; margin:12px 0 8px;">Cross-Environment Drift Warnings</h3>
+            <div id="driftAlertsList"></div>
+            <h3 style="font-size:13.5px; margin:14px 0 8px;">Recent Audit Activity</h3>
+            <div id="recentAuditList" style="font-size:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SECRET VAULT -->
+      <section id="view-vault" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Encrypted Secret Vault</h1>
+            <div class="page-sub">Manage per-project environments, versioned rollback, snapshots, and multi-format exports</div>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnNewProjectModal">+ New Project</button>
+            <button class="btn" id="btnSnapshot">Create Snapshot</button>
+            <button class="btn btn-primary" id="btnImportModal">Import .env</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div class="row">
+              <label style="font-size:12px; color:var(--muted); font-weight:700;">Project:</label>
+              <select id="vaultProjectSelect" style="min-width:220px;"></select>
+              <div class="env-tabs" id="vaultEnvTabs"></div>
+              <button class="btn btn-sm" id="btnAddEnv">+ Env</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" id="btnValidateSchema">Validate Schema</button>
+              <select id="exportFormatSelect">
+                <option value="dotenv">.env (dotenv)</option>
+                <option value="json">JSON</option>
+                <option value="docker">Docker env-file</option>
+                <option value="k8s">Kubernetes Secret YAML</option>
+                <option value="shell">Shell export</option>
+              </select>
+              <button class="btn btn-sm btn-indigo" id="btnExportEnv">Export / Pull</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;">
+            <div class="field"><label>Secret Key</label><input id="newSecretKey" placeholder="DATABASE_URL"></div>
+            <div class="field"><label>Value</label><input id="newSecretVal" placeholder="postgres://..."></div>
+            <div class="field"><label>Rotation SLA (Days)</label><input id="newSecretRot" type="number" value="90" min="0"></div>
+            <div class="field"><label>Note</label><input id="newSecretNote" placeholder="Optional description"></div>
+            <div class="field" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" id="btnSaveSecret" style="width:100%;">Encrypt & Save</button>
+            </div>
+          </div>
+
+          <div id="schemaBanner" style="display:none; margin-bottom:12px;"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Value (Masked)</th><th>Ver</th><th>Rotation</th><th>Updated</th><th>Actions</th></tr></thead>
+              <tbody id="secretsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Export Preview</h2>
+              <button class="btn btn-sm" id="btnCopyExport">Copy Output</button>
+            </div>
+            <pre class="code-box" id="exportOutput"># Click "Export / Pull" to render decrypted output in .env, JSON, Docker, K8s YAML, or Shell format.</pre>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Environment Snapshots (Point-in-Time Restore)</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Snapshot</th><th>Env</th><th>Keys</th><th>Action</th></tr></thead>
+                <tbody id="snapshotsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DRIFT DIFF ENGINE -->
+      <section id="view-diff" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Cross-Environment Drift Diff Engine</h1>
+            <div class="page-sub">Compare HMAC value fingerprints in Safe Mode (zero plaintext prod exposure) and sync missing keys in 1 click</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:14px;">
+            <select id="diffProjectSelect" style="min-width:210px;"></select>
+            <select id="diffSourceEnv"></select>
+            <span style="color:var(--muted); font-weight:700;">→</span>
+            <select id="diffTargetEnv"></select>
+            <select id="diffModeSelect">
+              <option value="safe">Safe Mode (HMAC Fingerprints Only)</option>
+              <option value="reveal">Admin Reveal Mode</option>
+            </select>
+            <button class="btn btn-primary" id="btnRunDiff">Compare Environments</button>
+            <button class="btn btn-indigo" id="btnSyncMissing">Sync Missing Keys → Target</button>
+          </div>
+          <div id="diffSummary" class="row" style="margin-bottom:12px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Status</th><th>Source Preview / Hash</th><th>Target Preview / Hash</th></tr></thead>
+              <tbody id="diffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: LEAK & HYGIENE SCANNER -->
+      <section id="view-scanner" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Secret Leak & Hygiene Scanner</h1>
+            <div class="page-sub">Detect production Stripe/AWS/GitHub keys pasted into dev, weak defaults, trailing whitespace & schema violations</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Scan Raw .env Content</h2></div>
+            <div class="row" style="margin-bottom:8px;">
+              <label style="font-size:12px; color:var(--muted);">Target Env Context:</label>
+              <select id="scanEnvContext">
+                <option value="development">development (Strict live-key check)</option>
+                <option value="staging">staging</option>
+                <option value="production">production</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="btnRunRawScan">Scan Text</button>
+            </div>
+            <textarea id="scanTextarea" rows="10" placeholder="Paste raw .env lines here...">STRIPE_SECRET_KEY=sk_demo_51N9xDemoAccidentallyInDev99887766
+DB_PASSWORD=changeme
+API_TOKEN=abc123 </textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Scan Results</h2>
+              <span id="scanScoreBadge" class="badge badge-muted">Ready</span>
+            </div>
+            <div id="scanResultsList" style="font-size:13px; color:var(--muted);">Run a scan to inspect findings and hygiene score.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EPHEMERAL BURN-AFTER-READ SHARES -->
+      <section id="view-shares" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Ephemeral Burn-After-Read Secret Drops</h1>
+            <div class="page-sub">Stop leaking client .env files in Slack. Create self-destructing drops with optional Passphrase + Browser Zero-Knowledge #zk Key!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Create Self-Destructing Secret Drop</h2></div>
+          <div class="form-grid">
+            <div class="field"><label>Title</label><input id="shareTitle" placeholder="Client Prod Stripe Key"></div>
+            <div class="field"><label>Max Views Before Burn</label><input id="shareMaxViews" type="number" value="1" min="1" max="20"></div>
+            <div class="field"><label>TTL (Minutes)</label><input id="shareTtl" type="number" value="60" min="1" max="10080"></div>
+            <div class="field"><label>Optional Passphrase</label><input id="sharePassphrase" type="password" placeholder="Leave blank for link-only"></div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Secret Payload (.env snippet, password, API key)</label>
+            <textarea id="sharePayload" rows="4" placeholder="DATABASE_URL=postgres://..."></textarea>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <label class="row" style="font-size:13px; cursor:pointer;">
+              <input id="shareZkCheck" type="checkbox" checked>
+              <span>Enable Browser Zero-Knowledge Encryption (AES-256-GCM key stays in URL <code>#zk=</code> fragment, never sent to server)</span>
+            </label>
+            <button class="btn btn-primary" id="btnCreateShare">Generate Burn-After-Read Link</button>
+          </div>
+          <div id="shareCreatedBox" style="display:none; margin-top:12px;">
+            <div style="font-size:12px; color:#34d399; font-weight:700; margin-bottom:4px;">One-Time Share Link Ready (copy now — #zk fragment is never stored on server):</div>
+            <div class="row">
+              <input id="shareGeneratedUrl" readonly style="flex:1; font-family:var(--mono);">
+              <button class="btn btn-primary btn-sm" id="btnCopyShareUrl">Copy Link</button>
+              <a id="shareOpenLink" target="_blank" class="btn btn-sm">Open Portal ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Active & Burned Drops</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Security</th><th>Views</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="sharesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: TOKENS, WEBHOOKS & AUDIT CHAIN -->
+      <section id="view-security" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Scoped Service Tokens, Webhooks & SHA-256 Audit Chain</h1>
+            <div class="page-sub">Least-privilege CI/CD tokens, SSRF-protected HMAC alert webhooks, and cryptographic audit verification</div>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnDownloadAuditCsv">Audit CSV</button>
+            <button class="btn" id="btnDownloadForensic">Forensic JSON</button>
+            <button class="btn btn-primary" id="btnVerifyChain">Verify SHA-256 Chain</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Mint Scoped Service Token</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Token Name</label><input id="tokName" placeholder="CI/CD Staging Puller"></div>
+              <div class="field"><label>Project Scope</label><select id="tokProject"></select></div>
+              <div class="field"><label>Environments (comma or *)</label><input id="tokEnvs" value="staging"></div>
+              <div class="field"><label>Permissions</label><input id="tokPerms" value="read,diff"></div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnMintToken">Mint Token</button>
+            <div id="mintedTokenBox" class="code-box" style="display:none; margin-top:10px; color:#34d399;"></div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Uses</th><th>Action</th></tr></thead>
+                <tbody id="tokensBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>HMAC Security Webhooks</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Webhook Name</label><input id="whName" placeholder="Slack SecOps Relay"></div>
+              <div class="field"><label>Target URL (SSRF-Guarded)</label><input id="whUrl" placeholder="https://hooks.example.com/envguard"></div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddWebhook">Register Webhook</button>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Name</th><th>URL</th><th>Events</th><th>Action</th></tr></thead>
+                <tbody id="webhooksBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+            <span id="auditChainBadge" class="badge badge-ok">Verified</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>SHA-256 Hash</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="btn btn-sm" id="btnCloseModal">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

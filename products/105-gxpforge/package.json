@@ -1,0 +1,34 @@
+{
+  "name": "gxpforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted FDA 21 CFR Part 11, EU GMP Annex 11 & GAMP 5 (2nd Ed.) Computer Software Assurance (CSA) Validation Studio, IQ/OQ/PQ Protocol & Deviation CAPA Engine, ALCOA+ Electronic Signature Ledger & Zero-Leakage FDA/EMA Inspector / Sponsor QA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "gxpforge": "./bin/gxpforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/gxpforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "gxp",
+    "21-cfr-part-11",
+    "eu-gmp-annex-11",
+    "gamp-5",
+    "csa",
+    "csv",
+    "iq-oq-pq",
+    "capa",
+    "alcoa-plus",
+    "fda",
+    "ema",
+    "pharma",
+    "biotech",
+    "electronic-signature",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaterSecForge — Zero-Leakage State Primacy Agency &amp; SCADA Integrator Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EPA</div>
+      <div>
+        <h1>WaterSecForge External Verification Portal</h1>
+        <small>Scoped Zero-Leakage Room for State Primacy Agencies, EPA Sanitary Surveyors &amp; Water SCADA Integrators</small>
+      </div>
+    </div>
+    <a href="/" class="nav-btn">Back to Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalToast" class="toast hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Scoped Invite (Salted-Scrypt PIN -&gt; WSXP1)</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="inviteCodeInput" value="EPA-FL-2026" placeholder="Invite Code" required />
+        <input id="portalPinInput" type="password" value="652131" placeholder="6-Digit PIN" required />
+        <button type="submit">Enter Scoped Sanitary Survey Room</button>
+      </form>
+    </section>
+
+    <section id="portalDossierSection" class="hidden">
+      <div class="card">
+        <h2 id="portalUtilityTitle">Water Utility Dossier</h2>
+        <p id="portalUtilityMeta"></p>
+      </div>
+
+      <div class="card">
+        <h3>Assigned Utility Chemical-Dosing PLCs &amp; Water OT Assets</h3>
+        <table>
+          <thead>
+            <tr><th>OT Asset</th><th>Type</th><th>Purdue</th><th>Chem Interlock</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalAssetsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Water SCADA Integrator Security Attestation</h3>
+        <form id="portalIntegratorForm" class="form-grid">
+          <input id="vendorNameInput" placeholder="SCADA Integrator / Telemetry Vendor" required />
+          <input id="productLineInput" placeholder="PLC / HMI / Telemetry Product Line" required />
+          <button type="submit">Submit for Utility CISO Gate Review</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

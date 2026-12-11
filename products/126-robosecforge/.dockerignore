@@ -1,0 +1,9 @@
+node_modules
+data
+*.log
+*.tmp
+.git
+.gitignore
+tests
+DELIVERY_REPORT.md
+DELIVERY_REPORT.json

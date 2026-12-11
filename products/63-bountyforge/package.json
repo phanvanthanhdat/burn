@@ -1,0 +1,29 @@
+{
+  "name": "bountyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Vulnerability Disclosure Program (VDP), Bug Bounty Triage, CVSS v3.1/v4.0 Payout Matrix, Safe-Harbor Legal Shield & Zero-Leakage Security Researcher Portal",
+  "main": "src/server.js",
+  "bin": {
+    "bountyforge": "bin/bountyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/bountyforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "vdp",
+    "bug-bounty",
+    "cvss",
+    "security-txt",
+    "rfc-9116",
+    "iso-29147",
+    "safe-harbor",
+    "ed25519",
+    "aes-256-gcm",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

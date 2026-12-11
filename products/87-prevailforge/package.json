@@ -1,0 +1,29 @@
+{
+  "name": "prevailforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Davis-Bacon & State Prevailing Wage Certified Payroll (WH-347), Fringe-Benefit Annualization & IRA 15% Apprenticeship Ratio Studio + Zero-Leakage GC Subcontractor Payroll Portal",
+  "main": "src/server.js",
+  "bin": {
+    "prevailforge": "./bin/prevailforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/prevailforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "davis-bacon",
+    "prevailing-wage",
+    "certified-payroll",
+    "wh-347",
+    "ira-pwa",
+    "apprenticeship-ratio",
+    "fringe-annualization",
+    "cwhssa",
+    "construction-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

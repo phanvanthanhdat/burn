@@ -1,0 +1,37 @@
+{
+  "name": "rateshield",
+  "version": "1.0.0",
+  "description": "Self-Hosted API Rate Limiter, Token/Request Usage Metering, Double-Entry Prepaid Credit Wallet Ledger & White-Label Customer Usage Portal",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "rateshield": "./bin/rateshield.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./limiter": "./src/limiter-engine.js",
+    "./wallet": "./src/wallet-ledger.js",
+    "./metering": "./src/metering-engine.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "rate-limiter",
+    "token-bucket",
+    "sliding-window",
+    "usage-metering",
+    "credit-wallet",
+    "double-entry-ledger",
+    "ai-saas",
+    "api-monetization",
+    "self-hosted",
+    "b2b-saas"
+  ],
+  "license": "MIT"
+}

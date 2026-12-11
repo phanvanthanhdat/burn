@@ -1,0 +1,29 @@
+{
+  "name": "freightforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Freight Audit, Parcel/LTL/Ocean Detention & Demurrage Recovery Studio, NMFC/DIM-Weight Carrier Overcharge Detector, Carmack Claim SLA Engine & Zero-Leakage Carrier Dispute Portal",
+  "main": "src/server.js",
+  "bin": {
+    "freightforge": "./bin/freightforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/freightforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "freight-audit",
+    "parcel-audit",
+    "ltl-freight",
+    "detention-demurrage",
+    "osra-2022",
+    "carmack-claims",
+    "nmfc-density",
+    "dim-weight",
+    "supply-chain-finance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhistleForge — EU Directive 2019/1937 &amp; SOX §301 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WF</div>
+      <div>
+        <h1>WhistleForge Command Studio</h1>
+        <small>EU Directive 2019/1937 &bull; HinSchG &bull; Loi Sapin II &bull; US SOX &sect;301 &bull; Zero-IP Anonymity</small>
+      </div>
+    </div>
+    <div class="controls">
+      <a class="link-btn" href="/drop" target="_blank" rel="noopener">Anonymous Drop &rarr;</a>
+      <a class="link-btn" href="/portal" target="_blank" rel="noopener">Board Portal &rarr;</a>
+      <select id="actorKeySelect" aria-label="Active API Persona">
+        <option value="wf_adm_demo_2026">CCO Admin (wf_adm_demo_2026)</option>
+        <option value="wf_inv_board_2026">Board Audit Chair (wf_inv_board_2026)</option>
+        <option value="wf_inv_ombuds_2026">External Ombuds (wf_inv_ombuds_2026)</option>
+        <option value="wf_inv_cfo_2026">VP Finance - Recused Demo (wf_inv_cfo_2026)</option>
+        <option value="wf_aud_demo_2026">External Auditor (wf_aud_demo_2026)</option>
+      </select>
+      <span id="sseStatus" class="pill pill-info">SSE: Connecting</span>
+      <button id="refreshAllBtn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" type="button" data-view="overview">1. Executive &amp; SLA Radar</button>
+      <button class="nav-btn" type="button" data-view="cases">2. Cases &amp; Encrypted Inbox</button>
+      <button class="nav-btn" type="button" data-view="coi">3. COI Ethical Wall</button>
+      <button class="nav-btn" type="button" data-view="retaliation">4. Anti-Retaliation Shield</button>
+      <button class="nav-btn" type="button" data-view="vault">5. AES-256-GCM Vault</button>
+      <button class="nav-btn" type="button" data-view="governance">6. Board Portal &amp; Certs</button>
+      <button class="nav-btn" type="button" data-view="webhooks">7. Webhooks &amp; Audit Chain</button>
+    </nav>
+
+    <main class="main">
+      <div id="globalToast" class="notice hidden" role="status"></div>
+      <div id="globalError" class="alert-banner hidden" role="alert"></div>
+
+      <!-- View 1: Overview & Statutory SLA Radar -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="card">
+          <div class="row-actions">
+            <h2>Statutory SLA &amp; Compliance Gate Radar</h2>
+            <button id="runSweepBtn" class="btn btn-sm" type="button">Run Statutory Sweep</button>
+            <button id="evalGateBtn" class="btn btn-secondary btn-sm" type="button">Evaluate Compliance Gate</button>
+            <button id="issuePostureBtn" class="btn btn-secondary btn-sm" type="button">Issue Posture Cert (WFPS1)</button>
+          </div>
+          <div id="gateSummary" class="status-bar"></div>
+          <div id="radarAlerts"></div>
+        </div>
+        <div class="card">
+          <h3>Recent Anonymous Cases</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Case Code</th>
+                <th>Title</th>
+                <th>Jurisdiction</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>7d Ack SLA</th>
+                <th>Feedback SLA</th>
+                <th>Recusals</th>
+              </tr>
+            </thead>
+            <tbody id="overviewCasesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Cases & Encrypted Two-Way Inbox -->
+      <section id="view-cases" class="view">
+        <div class="card">
+          <h2>Anonymous Case Register</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Assigned</th>
+                <th>Recusals</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="casesTableBody"></tbody>
+          </table>
+        </div>
+        <div id="caseDetailPanel" class="card hidden">
+          <h3 id="caseDetailHeading">Case Inspection</h3>
+          <div id="caseDetailMeta" class="status-bar"></div>
+          <div id="caseNarrativeBox" class="notice"></div>
+          <div class="row-actions">
+            <button id="ackCaseBtn" class="btn btn-sm" type="button">Acknowledge (7d SLA + WFAK1)</button>
+            <select id="assignInvestigatorSelect" aria-label="Assign Investigator"></select>
+            <button id="assignInvestigatorBtn" class="btn btn-secondary btn-sm" type="button">Assign</button>
+          </div>
+          <h3>Encrypted Two-Way Dialogue</h3>
+          <div id="caseMessagesList" class="msg-list"></div>
+          <form id="investigatorReplyForm">
+            <label for="investigatorReplyText">Encrypted Reply to Anonymous Reporter</label>
+            <textarea id="investigatorReplyText" placeholder="Write a confidential follow-up question or statutory status update..."></textarea>
+            <div class="row-actions">
+              <button class="btn btn-sm" type="submit">Send Encrypted Reply</button>
+            </div>
+          </form>
+          <hr>
+          <h3>Statutory Feedback Extension &amp; Dual-Control Closure</h3>
+          <form id="extendCaseForm" class="form-grid">
+            <div>
+              <label for="extendDaysInput">Extra Days (EU Cap &le; 90d)</label>
+              <input id="extendDaysInput" type="number" min="1" max="90" value="30">
+            </div>
+            <div>
+              <label for="extendJustificationInput">Written Justification</label>
+              <input id="extendJustificationInput" type="text" placeholder="Complex cross-border forensic review required...">
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="btn btn-secondary btn-sm" type="submit">Extend Deadline</button>
+            </div>
+          </form>
+          <form id="proposeClosureForm" class="form-grid">
+            <div>
+              <label for="closureOutcomeSelect">Outcome</label>
+              <select id="closureOutcomeSelect">
+                <option value="substantiated">Substantiated</option>
+                <option value="partially_substantiated">Partially Substantiated</option>
+                <option value="unsubstantiated">Unsubstantiated</option>
+                <option value="referred_external_regulator">Referred to External Regulator</option>
+              </select>
+            </div>
+            <div>
+              <label for="closureSummaryInput">Remediation Summary</label>
+              <input id="closureSummaryInput" type="text" placeholder="Document root cause and corrective actions...">
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <div class="row-actions">
+                <button class="btn btn-sm" type="submit">Propose Closure</button>
+                <button id="approveClosureBtn" class="btn btn-secondary btn-sm" type="button">Dual-Control Approve Closure</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 3: COI Ethical Wall & Investigators -->
+      <section id="view-coi" class="view">
+        <div class="card">
+          <h2>Designated Handlers &amp; Independent Ombuds Directory</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Title</th>
+                <th>Department</th>
+                <th>Independent</th>
+                <th>Board Audit</th>
+              </tr>
+            </thead>
+            <tbody id="investigatorsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Add Designated Handler</h3>
+          <form id="addInvestigatorForm" class="form-grid">
+            <div><label for="invName">Full Name</label><input id="invName" required></div>
+            <div><label for="invEmail">Email</label><input id="invEmail" type="email" required></div>
+            <div><label for="invTitle">Title</label><input id="invTitle" required></div>
+            <div><label for="invDept">Department</label><input id="invDept" required></div>
+            <div>
+              <label for="invType">Independence</label>
+              <select id="invType">
+                <option value="internal">Internal Compliance</option>
+                <option value="external">External Ombudsperson</option>
+                <option value="board">Board Audit Committee</option>
+              </select>
+            </div>
+            <div><label>&nbsp;</label><button class="btn btn-sm" type="submit">Add Handler</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Declare Manual COI Recusal (Issues WFRC1 Certificate)</h3>
+          <form id="declareRecusalForm" class="form-grid">
+            <div><label for="recuseCaseSelect">Case</label><select id="recuseCaseSelect"></select></div>
+            <div><label for="recuseInvSelect">Handler to Recuse</label><select id="recuseInvSelect"></select></div>
+            <div><label for="recuseReasonInput">Conflict Reason</label><input id="recuseReasonInput" placeholder="Direct reporting line conflict..." required></div>
+            <div><label>&nbsp;</label><button class="btn btn-danger btn-sm" type="submit">Enforce Ethical Wall</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 4: Anti-Retaliation Shield -->
+      <section id="view-retaliation" class="view">
+        <div class="card">
+          <h2>Anti-Retaliation Incidents &amp; HR Action Freezes (EU Art. 19 / SOX &sect;806)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Case</th>
+                <th>Action Type</th>
+                <th>Status</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="retaliationIncidentsBody"></tbody>
+          </table>
+          <h3>Log Suspected Retaliation Alert</h3>
+          <form id="reportRetaliationForm" class="form-grid">
+            <div><label for="retCaseSelect">Case</label><select id="retCaseSelect"></select></div>
+            <div>
+              <label for="retActionType">Adverse Action Type</label>
+              <select id="retActionType">
+                <option value="sudden_negative_pip">Sudden Negative PIP</option>
+                <option value="demotion_reassignment">Demotion / Reassignment</option>
+                <option value="termination_threat">Termination Threat</option>
+                <option value="bonus_withholding">Bonus / Equity Withholding</option>
+              </select>
+            </div>
+            <div><label for="retDescInput">Details</label><input id="retDescInput" placeholder="Describe suspected retaliatory conduct..." required></div>
+            <div><label>&nbsp;</label><button class="btn btn-danger btn-sm" type="submit">Escalate to Board</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>30 / 60 / 90 / 180-Day Post-Report Welfare Check-Ins</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Day Mark</th>
+                <th>Due At</th>
+                <th>Status</th>
+                <th>Welfare Result</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="retaliationCheckinsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: AES-256-GCM AAD Vault -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <div class="row-actions">
+            <h2>AES-256-GCM AAD Evidence Vault &amp; GDPR Art. 17 Shredding</h2>
+            <button id="rotateKekBtn" class="btn btn-secondary btn-sm" type="button">Rotate Vault KEK</button>
+          </div>
+          <div id="vaultMetaBar" class="status-bar"></div>
+          <form id="storeVaultForm" class="form-grid">
+            <div><label for="vaultTitle">Artifact Title</label><input id="vaultTitle" required></div>
+            <div><label for="vaultCaseSelect">Linked Case</label><select id="vaultCaseSelect"></select></div>
+            <div><label for="vaultContent">Confidential Evidence Content</label><input id="vaultContent" required></div>
+            <div><label>&nbsp;</label><button class="btn btn-sm" type="submit">Encrypt &amp; Seal</button></div>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>KEK</th>
+                <th>Legal Hold</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+          <div id="vaultDecryptOutput" class="notice hidden"></div>
+        </div>
+      </section>
+
+      <!-- View 6: Board Portal, Waivers, Certificates & Exports -->
+      <section id="view-governance" class="view">
+        <div class="card">
+          <h2>Zero-Leakage Board Audit Committee Portal Links (WFBP1 + PIN)</h2>
+          <form id="createPortalLinkForm" class="form-grid">
+            <div><label for="portalLabelInput">Briefing Label</label><input id="portalLabelInput" placeholder="Q1 Audit Committee Review" required></div>
+            <div><label for="portalPinInput">Access PIN (min 4 chars)</label><input id="portalPinInput" type="password" required></div>
+            <div><label for="portalTtlInput">TTL (Hours)</label><input id="portalTtlInput" type="number" value="168" min="1" max="720"></div>
+            <div><label>&nbsp;</label><button class="btn btn-sm" type="submit">Generate Portal Link</button></div>
+          </form>
+          <div id="newPortalTokenBox" class="notice hidden"></div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Label</th><th>Expires At</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="portalLinksBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Dual-Control Governance Waivers (WFWA1)</h2>
+          <form id="createWaiverForm" class="form-grid">
+            <div><label for="waiverTitleInput">Waiver Title</label><input id="waiverTitleInput" required></div>
+            <div><label for="waiverReasonInput">Justification</label><input id="waiverReasonInput" required></div>
+            <div><label>&nbsp;</label><button class="btn btn-sm" type="submit">Request Waiver</button></div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Requested By</th><th>Status</th><th>Approved By</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="row-actions">
+            <h2>Ed25519 Certificates &amp; Statutory Exports</h2>
+            <button id="rotateJwksBtn" class="btn btn-secondary btn-sm" type="button">Rotate Ed25519 JWKS</button>
+            <button id="exportCasesCsvBtn" class="btn btn-secondary btn-sm" type="button">Export Cases CSV (BOM)</button>
+            <button id="exportRecusalsCsvBtn" class="btn btn-secondary btn-sm" type="button">Export Recusals CSV</button>
+            <button id="exportAuditCsvBtn" class="btn btn-secondary btn-sm" type="button">Export Audit CSV</button>
+            <button id="exportBoardHtmlBtn" class="btn btn-sm" type="button">Open A4 Board Pack HTML</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Cert ID</th><th>Type</th><th>Key ID</th><th>Issued At</th><th>Payload SHA-256</th></tr>
+            </thead>
+            <tbody id="certsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks & Audit Chain -->
+      <section id="view-webhooks" class="view">
+        <div class="card">
+          <h2>SSRF-Guarded HMAC Webhooks</h2>
+          <form id="registerWebhookForm" class="form-grid">
+            <div><label for="whNameInput">Webhook Name</label><input id="whNameInput" placeholder="SIEM / Legal Alert Hook" required></div>
+            <div><label for="whUrlInput">Target HTTPS URL</label><input id="whUrlInput" placeholder="https://hooks.example.com/whistleforge" required></div>
+            <div><label>&nbsp;</label><button class="btn btn-sm" type="submit">Register Webhook</button></div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>URL</th><th>Events</th><th>Action</th></tr>
+            </thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+          <h3>Recent Webhook Deliveries</h3>
+          <table>
+            <thead>
+              <tr><th>Delivery ID</th><th>Event</th><th>Status</th><th>HTTP</th><th>Action</th></tr>
+            </thead>
+            <tbody id="deliveriesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditChainBanner" class="status-bar"></div>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Entry Hash</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

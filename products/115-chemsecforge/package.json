@@ -1,0 +1,30 @@
+{
+  "name": "chemsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted DHS CISA CFATS (6 CFR Part 27 RBPS 8/12), EPA RMP (40 CFR Part 68) & EU Seveso III Chemical/Petrochemical Facility OT & IEC 61511 Safety Instrumented Systems (SIS) Cybersecurity Compliance Studio, BPCS/SIS Air-Gap & Safety PLC Key-Switch Gate, 15m/24h NRC/EPA/CISA Incident Studio & Zero-Leakage DHS/EPA Inspector / SIS Vendor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "chemsecforge": "./bin/chemsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/chemsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "dhs-cisa-cfats",
+    "rbps-8-cyber",
+    "epa-rmp-40cfr68",
+    "eu-seveso-iii",
+    "iec-61511-sis",
+    "safety-plc-keyswitch",
+    "bpcs-sis-airgap",
+    "cas-registry-validator",
+    "osha-psm-pha",
+    "chemical-ot-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

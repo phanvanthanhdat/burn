@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPAForge — Customer Privacy Counter-Sign &amp; Subprocessor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DPAFORGE PORTAL</div>
+      <div>
+        <h1 id="portal-header-title">Customer Privacy Counter-Sign Portal</h1>
+        <p>Zero-Leakage Scoped Access · GDPR Art. 28 · Ed25519 Cryptographic Seal</p>
+      </div>
+    </div>
+    <span class="status-pill ok" id="portal-status-pill">LOADING</span>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portal-banner" class="banner" role="status"></div>
+
+    <section id="pin-gate-section" class="panel hidden">
+      <h3>PIN Verification Required</h3>
+      <p id="pin-gate-meta"></p>
+      <form id="pin-unlock-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="portal-pin-input">Portal Access PIN</label>
+            <input id="portal-pin-input" type="password" required placeholder="Enter 6-digit access PIN">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn">Unlock Customer DPA Portal</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portal-content-section" class="hidden">
+      <div class="panel">
+        <div class="view-header">
+          <h2 id="dpa-ref-title">Data Processing Agreement</h2>
+          <button type="button" class="btn secondary" id="open-a4-btn">Open Printable A4 Legal DPA</button>
+        </div>
+        <div id="dpa-meta-block" class="code-block"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Operative DPA Clauses</h3>
+        <div id="dpa-legal-text" class="code-block"></div>
+      </div>
+
+      <div class="panel" id="countersign-panel">
+        <h3>Customer Cryptographic Counter-Signature</h3>
+        <form id="customer-sign-form">
+          <div class="form-grid">
+            <div class="field"><label for="cs-name">Authorized Signatory Name</label><input id="cs-name" required placeholder="Jane Doe"></div>
+            <div class="field"><label for="cs-title">Title</label><input id="cs-title" required value="General Counsel / DPO"></div>
+            <div class="field"><label for="cs-email">Work Email</label><input id="cs-email" type="email" required placeholder="privacy@customer.example"></div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn success">Execute Customer DPA Signature</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Active Subprocessor Notices &amp; GDPR Art. 28(2) Right to Object</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subprocessor</th><th>Window</th><th>Effective Date</th><th>Summary</th></tr></thead>
+            <tbody id="portal-notices-tbody"></tbody>
+          </table>
+        </div>
+        <form id="portal-objection-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="obj-subp-select">Subprocessor Under Notice</label>
+              <select id="obj-subp-select"></select>
+            </div>
+            <div class="field">
+              <label for="obj-reason">Reasonable Data Protection Objection Grounds</label>
+              <input id="obj-reason" required placeholder="Explain regulatory or data-residency grounds...">
+            </div>
+            <div class="field">
+              <label for="obj-mitigation">Proposed Mitigation</label>
+              <input id="obj-mitigation" placeholder="EU-only regional pinning or opt-out">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn danger">File Formal GDPR Art. 28(2) Objection</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

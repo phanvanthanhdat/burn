@@ -1,0 +1,29 @@
+{
+  "name": "escrowforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SaaS Source-Code & Data Escrow Vault, Automated Release Deposit Verification, Beneficiary Release Trigger Governance & Enterprise Continuity Portal",
+  "main": "src/server.js",
+  "bin": {
+    "escrowforge": "bin/escrowforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/escrowforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "source-code-escrow",
+    "saas-escrow",
+    "business-continuity",
+    "shamir-secret-sharing",
+    "ed25519",
+    "aes-256-gcm",
+    "enterprise-procurement",
+    "soc2",
+    "dora",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

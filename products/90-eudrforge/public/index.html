@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EUDRForge — EU 2023/1115 Deforestation Due Diligence Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>EUDRForge</h1>
+      <p>EU 2023/1115 GeoJSON Polygon Validator, 7-Commodity TRACES NT DDS Compiler &amp; Dec-31-2020 Cut-Off Studio</p>
+    </div>
+    <div class="auth-bar">
+      <label for="apiKeySelect">Role Key:</label>
+      <select id="apiKeySelect">
+        <option value="ed_admin_key">ADMIN (Global)</option>
+        <option value="ed_director_key">COMPLIANCE_DIRECTOR (Global)</option>
+        <option value="ed_officer_key">EUDR_OFFICER (Global)</option>
+        <option value="ed_gis_key">GIS_ANALYST (Global)</option>
+        <option value="ed_sea_key">SEA_SOURCING_MGR (SEA Only)</option>
+        <option value="ed_auditor_key">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="btnRefreshAll" class="btn" type="button">Refresh Studio</button>
+      <a class="link-btn" href="/portal">Exporter Portal</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button type="button" class="active" data-view="overview">1. Overview &amp; Customs Gate</button>
+    <button type="button" data-view="shipments">2. Shipments &amp; Traceability</button>
+    <button type="button" data-view="plots">3. GeoJSON Plots &amp; Cut-Off</button>
+    <button type="button" data-view="risks">4. Risk, RMAPs &amp; Art. 31</button>
+    <button type="button" data-view="dds">5. TRACES NT DDS Studio</button>
+    <button type="button" data-view="vault">6. 5-Yr Vault &amp; Governance</button>
+    <button type="button" data-view="ops">7. Portal, Webhooks &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Ready — EU 2023/1115 Cut-Off: 2020-12-31 | Zero-Dependency Self-Hosted Studio</div>
+
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>EU Customs Release Gate (Art. 26) &amp; 24h Posture Radar</h2>
+        <div class="toolbar">
+          <input id="gateShipmentInput" type="text" value="SHP-2026-VN-COF-01" placeholder="Shipment Ref (e.g., SHP-2026-VN-COF-01)">
+          <button id="btnCheckGate" class="btn" type="button">Evaluate Customs Gate</button>
+          <button id="btnRunRadar" class="btn-secondary" type="button">Run Posture Radar (EDPS1)</button>
+        </div>
+        <pre id="overviewOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <h2>Portfolio Customs Readiness Matrix</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Shipment Ref</th>
+              <th>Region</th>
+              <th>Commodity</th>
+              <th>Net Mass (kg)</th>
+              <th>DD Path</th>
+              <th>Risk</th>
+              <th>TRACES Ref</th>
+              <th>Gate</th>
+            </tr>
+          </thead>
+          <tbody id="overviewGatesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-shipments" class="view">
+      <div class="card">
+        <h2>Register 7-Commodity EUDR Shipment</h2>
+        <div class="form-grid">
+          <input id="shpRef" type="text" placeholder="Shipment Ref (e.g., SHP-2026-VN-09)">
+          <select id="shpCommodity">
+            <option value="COFFEE">COFFEE (0901)</option>
+            <option value="COCOA">COCOA (1801)</option>
+            <option value="RUBBER">RUBBER (4001)</option>
+            <option value="WOOD">WOOD (4407)</option>
+            <option value="PALM_OIL">PALM_OIL (1511)</option>
+            <option value="SOY">SOY (1201)</option>
+            <option value="CATTLE">CATTLE (0201)</option>
+          </select>
+          <input id="shpHsCode" type="text" value="09011100" placeholder="Annex I HS/CN Code">
+          <input id="shpMassGrams" type="number" value="1000000" placeholder="Net Mass (grams)">
+          <input id="shpPlotId" type="text" value="plt_vn_coffee_01" placeholder="Linked Plot ID">
+          <input id="shpRegion" type="text" value="SEA" placeholder="Region (SEA/EU/LATAM/WEST_AFRICA)">
+          <input id="shpEori" type="text" value="DE8492017462910" placeholder="Operator EORI">
+          <input id="shpSpecies" type="text" placeholder="Scientific Name (Required for WOOD)">
+        </div>
+        <button id="btnCreateShipment" class="btn" type="button">Register Shipment</button>
+      </div>
+      <div class="card">
+        <h2>Active Shipments &amp; Mass-Balance Ledger</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Region</th>
+              <th>Commodity / HS</th>
+              <th>Net Mass (g)</th>
+              <th>Risk Score</th>
+              <th>Conclusion</th>
+              <th>Customs Gate</th>
+            </tr>
+          </thead>
+          <tbody id="shipmentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-plots" class="view">
+      <div class="card">
+        <h2>Live WGS84 6-Decimal GeoJSON Polygon Validator (EC TRACES NT)</h2>
+        <div class="form-grid">
+          <input id="plotCodeInput" type="text" placeholder="Plot Code (e.g., VN-DLK-099)">
+          <input id="plotNameInput" type="text" placeholder="Plot Name">
+          <input id="plotExporterInput" type="text" value="exp_vn_daklak" placeholder="Exporter ID">
+          <select id="plotCommodityInput">
+            <option value="COFFEE">COFFEE</option>
+            <option value="COCOA">COCOA</option>
+            <option value="RUBBER">RUBBER</option>
+            <option value="WOOD">WOOD</option>
+            <option value="PALM_OIL">PALM_OIL</option>
+            <option value="SOY">SOY</option>
+            <option value="CATTLE">CATTLE</option>
+          </select>
+          <input id="plotCountryInput" type="text" value="VN" placeholder="ISO-2 Country">
+        </div>
+        <textarea id="plotGeoJsonInput">{"type":"Polygon","coordinates":[[[108.051234,12.671234],[108.053234,12.671234],[108.053234,12.673234],[108.051234,12.673234],[108.051234,12.671234]]]}</textarea>
+        <div class="toolbar">
+          <button id="btnValidateGeoJson" class="btn-secondary" type="button">Validate GeoJSON &amp; Geodesic Area</button>
+          <button id="btnRegisterPlot" class="btn" type="button">Register Plot</button>
+        </div>
+        <pre id="plotValidationOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <h2>Production Plots &amp; Dec-31-2020 Satellite Cut-Off Ledger</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Plot Code</th>
+              <th>Name</th>
+              <th>Country / Region</th>
+              <th>Commodity</th>
+              <th>Area (ha)</th>
+              <th>GeoJSON</th>
+              <th>Post-2020 Cut-Off</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="plotsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-risks" class="view">
+      <div class="card">
+        <h2>Art. 11 Risk Mitigation Action Plans (RMAPs)</h2>
+        <div class="form-grid">
+          <input id="rmapShipmentId" type="text" value="shp_br_soy_2026" placeholder="Shipment ID">
+          <input id="rmapActionInput" type="text" value="Independent 50cm satellite verification + CAR deed audit" placeholder="Mitigation Action">
+          <input id="rmapAuditRef" type="text" value="TUV-EUDR-2026-BR108" placeholder="Audit Reference">
+        </div>
+        <button id="btnCreateRmap" class="btn" type="button">Create Art. 11 RMAP</button>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Shipment</th>
+              <th>Initial Risk</th>
+              <th>Conclusion</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rmapsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Art. 31 Substantiated Concerns</h2>
+        <div class="form-grid">
+          <input id="concernShipmentId" type="text" value="shp_br_soy_2026" placeholder="Shipment ID">
+          <input id="concernSource" type="text" value="ForestWatch NGO" placeholder="Source">
+          <input id="concernSummary" type="text" value="Adjacent parcel clearing investigation requested" placeholder="Concern Summary">
+        </div>
+        <button id="btnFileConcern" class="btn-secondary" type="button">File Art. 31 Concern</button>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Source</th>
+              <th>Severity</th>
+              <th>Summary</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="concernsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-dds" class="view">
+      <div class="card">
+        <h2>Compile TRACES NT Annex II Due Diligence Statement (DDS)</h2>
+        <div class="toolbar">
+          <input id="ddsShipmentId" type="text" value="shp_vn_coffee_2026" placeholder="Shipment ID or Ref">
+          <input id="ddsEoriInput" type="text" value="DE8492017462910" placeholder="Operator EORI">
+          <button id="btnCompileDds" class="btn" type="button">Compile Annex II DDS</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>TRACES Ref</th>
+              <th>Verify #</th>
+              <th>Shipment</th>
+              <th>Path</th>
+              <th>Net Mass (kg)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ddsBody"></tbody>
+        </table>
+        <pre id="ddsXmlOutput" class="output"></pre>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view">
+      <div class="card">
+        <h2>5-Year EUDR Art. 12(3) AES-256-GCM AAD Land-Tenure Vault</h2>
+        <div class="form-grid">
+          <input id="vaultExporterId" type="text" value="exp_vn_daklak" placeholder="Exporter ID">
+          <input id="vaultTitle" type="text" value="Land Tenure Deed &amp; FPIC Record" placeholder="Document Title">
+          <input id="vaultContent" type="text" value="LURC-2026-VERIFIED-PLOT-A1" placeholder="Encrypted Content">
+        </div>
+        <div class="toolbar">
+          <button id="btnStoreVault" class="btn" type="button">Encrypt &amp; Store Document</button>
+          <button id="btnRotateKek" class="btn-secondary" type="button">Rotate Vault KEK</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Region</th>
+              <th>Legal Hold</th>
+              <th>Retention Until</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vaultBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Administrative Waivers (EDWA1) &amp; Regional Freezes</h2>
+        <div class="toolbar">
+          <input id="freezeRegion" type="text" value="LATAM" placeholder="Region (GLOBAL/SEA/EU/LATAM)">
+          <button id="btnFreezeRegion" class="btn-secondary" type="button">Freeze Region</button>
+          <button id="btnUnfreezeRegion" class="btn-secondary" type="button">Unfreeze Region</button>
+        </div>
+        <pre id="governanceOutput" class="output"></pre>
+      </div>
+    </section>
+
+    <section id="view-ops" class="view">
+      <div class="card">
+        <h2>Upstream Exporter Portal Invites, Webhooks, JWKS &amp; Exports</h2>
+        <div class="toolbar">
+          <input id="inviteExporterId" type="text" value="exp_vn_daklak" placeholder="Exporter ID">
+          <button id="btnCreateInvite" class="btn" type="button">Create Portal Invite</button>
+          <button id="btnRotateJwks" class="btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+          <button id="btnDownloadShipmentsCsv" class="btn-secondary" type="button">Export Shipments CSV</button>
+          <button id="btnDownloadGeoJson" class="btn-secondary" type="button">Export TRACES GeoJSON</button>
+          <button id="btnDownloadAuditHtml" class="btn-secondary" type="button">Open A4 Audit Pack</button>
+        </div>
+        <pre id="opsOutput" class="output"></pre>
+      </div>
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+        <div id="auditChainBanner" class="status-banner">Verifying audit chain...</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Region</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

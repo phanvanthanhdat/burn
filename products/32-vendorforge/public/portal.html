@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VendorForge — Secure Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-container">
+    <div class="brand" style="margin-bottom:18px;">
+      <div class="brand-badge">VF</div>
+      <div>
+        <h1 id="portalOrg">VendorForge Secure Portal</h1>
+        <small>Zero-Leakage Scoped Security Review &amp; Renewal Kill-Switch</small>
+      </div>
+    </div>
+
+    <div class="panel" id="pinGatePanel" style="display:none;">
+      <div class="panel-head"><h3>PIN Verification Required</h3></div>
+      <p style="font-size:13px;color:var(--text-secondary)" id="pinGateTitle"></p>
+      <form id="pinForm" style="display:flex;gap:10px;align-items:center;">
+        <input id="pinInput" type="password" required placeholder="Enter access PIN" style="flex:1;background:#070b14;border:1px solid var(--border-strong);color:#fff;padding:10px;border-radius:8px;">
+        <button class="btn btn-primary" type="submit">Unlock Portal</button>
+      </form>
+    </div>
+
+    <div class="panel" id="portalContent">
+      <p style="color:var(--text-secondary)">Loading secure link...</p>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

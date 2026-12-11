@@ -1,0 +1,31 @@
+{
+  "name": "certforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Internal & External TLS/mTLS/SAML/Code-Signing Certificate Expiry Radar, Native X.509 Inspector, Outage Blast-Radius Map & Rotation Runbook Studio",
+  "main": "src/server.js",
+  "bin": {
+    "certforge": "bin/certforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/certforge.test.js"
+  },
+  "keywords": [
+    "x509",
+    "tls",
+    "mtls",
+    "saml",
+    "pki",
+    "certificate-management",
+    "expiry-radar",
+    "blast-radius",
+    "soc2-cc6-7",
+    "pci-dss",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

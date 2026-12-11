@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AffiliateForge — Partner Self-Service Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 style="margin:0;font-size:22px;background:linear-gradient(90deg,#38bdf8,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Partner Portal</h1>
+        <div id="portalSubtitle" style="font-size:13px;color:var(--muted);">Zero-Leakage Scoped Partner Workspace</div>
+      </div>
+      <div class="topbar-controls">
+        <button id="openStatementBtn" class="secondary" style="display:none;">Printable A4 Statement</button>
+      </div>
+    </header>
+
+    <div id="pinGate" class="card" style="display:none;max-width:420px;margin:40px auto;">
+      <h3 style="margin:0 0 8px;">Partner Portal PIN Required</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Enter your Partner PIN to unlock commission balances and payout settings.</p>
+      <form id="pinForm" style="display:flex;gap:8px;">
+        <input id="pinInput" type="password" placeholder="Enter PIN" required style="flex:1;">
+        <button type="submit">Unlock</button>
+      </form>
+      <div id="pinError" style="color:#fca5a5;font-size:12px;margin-top:8px;"></div>
+    </div>
+
+    <div id="portalError" class="card" style="display:none;border-color:var(--red);"></div>
+
+    <div id="portalContent" style="display:none;">
+      <div id="portalKpis" class="kpi-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">Your Referral Link &amp; Sub-ID Builder</h3>
+          <div class="form-grid">
+            <label>Custom Sub-ID Campaign <input id="subIdInput" placeholder="e.g. youtube-march"></label>
+          </div>
+          <div id="referralLinkBox" class="code-box" style="margin-bottom:10px;"></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button id="copyLinkBtn" class="sm">Copy Referral Link</button>
+            <span id="promoCodesBadge" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">Tier Progress &amp; Commission Rate</h3>
+          <div id="tierSummary"></div>
+          <div class="progress-track"><div id="tierBar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">Payout Settings</h3>
+        <form id="payoutSettingsForm">
+          <div class="form-grid">
+            <label>Method
+              <select name="payoutMethod" id="pMethod">
+                <option value="wise">Wise</option>
+                <option value="paypal">PayPal</option>
+                <option value="ach">ACH / Wire</option>
+              </select>
+            </label>
+            <label>Destination (Email / Account) <input name="payoutDestination" id="pDest" required></label>
+            <label>Tax ID / VAT (Optional) <input name="taxId" id="pTaxId"></label>
+          </div>
+          <button type="submit" class="sm">Save Payout Settings</button>
+        </form>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">Recent Commissions</h3>
+          <table>
+            <thead><tr><th>Order</th><th>Kind</th><th class="num">Amount</th><th>Status</th><th>Available</th></tr></thead>
+            <tbody id="portalCommissionsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">Payout History</h3>
+          <table>
+            <thead><tr><th>Batch</th><th>Method</th><th class="num">Amount</th><th>Status</th><th>Paid Date</th></tr></thead>
+            <tbody id="portalPayoutsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

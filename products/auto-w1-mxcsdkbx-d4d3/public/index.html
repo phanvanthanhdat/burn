@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LNGSecForge — Cryogenic LNG &amp; FSRU OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">LNG</div>
+      <div>
+        <h1>LNGSecForge <span class="ver">v1.0.0</span></h1>
+        <p class="subtitle">PHMSA 49 CFR 193 • USCG 33 CFR 127 • NFPA 59A • EN 1473 • SIGTTO SSL • EU NIS2 / Methane Reg</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="key-label" for="apiKeyInput">API Key</label>
+      <input id="apiKeyInput" type="password" value="lngsf_admin_demo_key_2026_v1" autocomplete="off">
+      <button id="connectBtn" class="btn btn-primary" type="button">Connect</button>
+      <span id="freezePill" class="pill pill-ok">OT NORMAL</span>
+      <a class="btn btn-ghost" href="/portal" target="_blank" rel="noopener">Regulator Portal</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-tab="overview" type="button">Fleet Overview</button>
+        <button class="nav-btn" data-tab="safety-gate" type="button">5-Block Safety-PLC / SSL Gate</button>
+        <button class="nav-btn" data-tab="firmware" type="button">Firmware OTA &amp; Kill-Switch</button>
+        <button class="nav-btn" data-tab="telemetry" type="button">Cryogenic &amp; Rollover Physics</button>
+        <button class="nav-btn" data-tab="incidents" type="button">Incident &amp; Fine Studio</button>
+        <button class="nav-btn" data-tab="controls" type="button">18 Controls &amp; 2FA Waivers</button>
+        <button class="nav-btn" data-tab="vault" type="button">15-Yr AES-256-GCM Vault</button>
+        <button class="nav-btn" data-tab="portal-admin" type="button">Regulator Portal &amp; Exports</button>
+      </nav>
+      <div class="sidebar-card">
+        <h3>Live SSE Feed</h3>
+        <div id="sseFeed" class="feed-list"></div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="facility-bar">
+        <label for="facilitySelect">Active LNG Facility / FSRU:</label>
+        <select id="facilitySelect"></select>
+        <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+        <button id="totpBtn" class="btn btn-ghost" type="button">Get 2FA TOTP Code</button>
+        <span id="totpDisplay" class="mono muted"></span>
+      </div>
+
+      <!-- TAB 1: FLEET OVERVIEW -->
+      <div class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>LNG Terminals &amp; FSRU Fleet</h2>
+          <div id="facilitiesTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 5-BLOCK SAFETY-PLC / SIGTTO SSL GATE -->
+      <div class="tab-panel" id="tab-safety-gate">
+        <div class="card">
+          <h2>5-Hard-Block Safety-PLC, SIGTTO SSL &amp; Tank Rollover Gate (LNSG1)</h2>
+          <p class="muted">Evaluates HB-LNG-01 (SIGTTO SSL ESD-1/2 PERC), HB-LNG-02 (Safety-PLC RUN &amp; SL-3 Diode), HB-LNG-03 (Tank Overfill/Rollover LTD), HB-LNG-04 (CH4 LEL/Cryo-Spill Deluge), and HB-LNG-05 (BAHX/Compressor/Vaporizer).</p>
+          <div class="form-grid">
+            <label><input type="checkbox" id="sgSslHardwired" checked> Hard-Wired Fiber/Pneumatic SIGTTO SSL</label>
+            <label>ESD-1 Liquid Closure (sec): <input type="number" id="sgEsd1Liq" value="18"></label>
+            <label>ESD-2 PERC Release (sec): <input type="number" id="sgEsd2Perc" value="3"></label>
+            <label><input type="checkbox" id="sgWanActuation"> Direct WAN Loading-Arm Actuation (Forbidden)</label>
+            <label>Safety-PLC Key Switch:
+              <select id="sgKeySwitch">
+                <option value="RUN" selected>RUN (Locked)</option>
+                <option value="PROGRAM">PROGRAM (Unsafe)</option>
+                <option value="REMOTE">REMOTE (Unsafe)</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="sgDataDiode" checked> IEC 62443 SL-3+ Hardware Data Diode</label>
+            <label><input type="checkbox" id="sgRogueModem"> Rogue Cellular/VPN Modem Detected</label>
+            <label><input type="checkbox" id="sgTankLshh" checked> Independent SIL-2+ Tank LSHH &amp; LTD Profiler</label>
+            <label>CH4 ESD Trip (% LEL): <input type="number" id="sgCh4Trip" value="30"></label>
+            <label>BAHX Cooldown (°C/min): <input type="number" step="0.1" id="sgBahxRate" value="1.5"></label>
+          </div>
+          <button id="runSafetyGateBtn" class="btn btn-primary" type="button">Evaluate Safety-PLC Gate &amp; Sign LNSG1</button>
+          <pre id="safetyGateOut" class="output-box"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 3: FIRMWARE OTA & EMERGENCY FREEZE -->
+      <div class="tab-panel" id="tab-firmware">
+        <div class="card">
+          <h2>Global Emergency Freeze Kill-Switch (HTTP 451)</h2>
+          <div class="inline-row">
+            <input id="freezeReason" type="text" placeholder="Emergency reason (e.g., Active SSL cyber anomaly)">
+            <input id="freezeTotp" type="text" placeholder="6-digit 2FA TOTP">
+            <button id="activateFreezeBtn" class="btn btn-danger" type="button">Activate Freeze (451)</button>
+            <button id="liftFreezeBtn" class="btn btn-ghost" type="button">Lift Freeze</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Signed Cryogenic PLC / ESD Firmware OTA Gate (LNFW1)</h2>
+          <div class="form-grid">
+            <label>Firmware Version: <input type="text" id="fwVersion" value="SIS-TRICON-v4.12.2"></label>
+            <label>Signature Algorithm:
+              <select id="fwSigAlg">
+                <option value="ED25519" selected>Ed25519</option>
+                <option value="ECDSA-P256">ECDSA-P256</option>
+                <option value="RSA-PSS-2048">RSA-PSS-2048</option>
+              </select>
+            </label>
+            <label>SBOM Format:
+              <select id="fwSbom">
+                <option value="CYCLONEDX-1.6" selected>CycloneDX 1.6</option>
+                <option value="SPDX-2.3">SPDX 2.3</option>
+              </select>
+            </label>
+            <label>HIL ESD Trip Time (ms): <input type="number" id="fwHilMs" value="240"></label>
+            <label>Canary Rollout (%): <input type="number" id="fwCanary" value="5"></label>
+            <label>Train Pressure bar(g): <input type="number" step="0.1" id="fwPressure" value="0.2"></label>
+            <label><input type="checkbox" id="fwBerthed"> LNG Carrier Berthed at Jetty</label>
+            <label><input type="checkbox" id="fwPurged" checked> Loading Arms Disconnected &amp; N2-Purged + LOTO</label>
+            <label>2nd Safety Approver: <input type="text" id="fwApprover" value="Chief Cryo Safety Officer"></label>
+            <label>2FA TOTP Code: <input type="text" id="fwTotp" placeholder="6-digit TOTP"></label>
+          </div>
+          <button id="runFirmwareBtn" class="btn btn-primary" type="button">Evaluate Firmware OTA Gate &amp; Sign LNFW1</button>
+          <pre id="firmwareOut" class="output-box"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 4: CRYOGENIC PHYSICS & TANK ROLLOVER -->
+      <div class="tab-panel" id="tab-telemetry">
+        <div class="card">
+          <h2>Exact BigInt Cryogenic Physics, Tank Rollover &amp; EU Methane Telemetry (LNCR1)</h2>
+          <div class="form-grid">
+            <label>Top Layer Temp (°C): <input type="number" step="0.1" id="telTempTop" value="-161.6"></label>
+            <label>Bottom Layer Temp (°C): <input type="number" step="0.1" id="telTempBot" value="-161.2"></label>
+            <label>Top Density (kg/m³): <input type="number" step="0.1" id="telRhoTop" value="448.0"></label>
+            <label>Bottom Density (kg/m³): <input type="number" step="0.1" id="telRhoBot" value="453.5"></label>
+            <label>Tank Pressure mbar(g): <input type="number" step="0.5" id="telPress" value="115"></label>
+            <label>Actual BOR (%/day): <input type="number" step="0.01" id="telBor" value="0.08"></label>
+            <label>Flare DRE (%): <input type="number" step="0.1" id="telDre" value="99.4"></label>
+            <label>Cargo / Sendout Volume (m³): <input type="number" id="telVol" value="160000"></label>
+            <label>LNG Spot Price ($/MMBtu): <input type="number" step="0.1" id="telPrice" value="13.2"></label>
+          </div>
+          <button id="runTelemetryBtn" class="btn btn-primary" type="button">Evaluate Cryogenic Physics &amp; Sign LNCR1</button>
+          <pre id="telemetryOut" class="output-box"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 5: INCIDENT & STATUTORY PENALTY STUDIO -->
+      <div class="tab-panel" id="tab-incidents">
+        <div class="card">
+          <h2>Cyber-Physical &amp; LNG Release Incident Studio (LNIN1)</h2>
+          <div class="form-grid">
+            <label>Incident Title: <input type="text" id="incTitle" value="Marine Loading Arm SSL Optical Link Disruption"></label>
+            <label>Severity:
+              <select id="incSeverity">
+                <option value="CRITICAL" selected>CRITICAL</option>
+                <option value="MAJOR">MAJOR</option>
+                <option value="MINOR">MINOR</option>
+              </select>
+            </label>
+            <label>Outage Days: <input type="number" id="incDays" value="3"></label>
+            <label>Delayed LNG Carriers: <input type="number" id="incVessels" value="2"></label>
+            <label>Curtailed MMBtu/Day: <input type="number" id="incMmbtu" value="450000"></label>
+            <label>Global Turnover (EUR): <input type="number" id="incTurnover" value="900000000"></label>
+          </div>
+          <button id="recordIncidentBtn" class="btn btn-danger" type="button">Log Statutory Incident &amp; Compute Clocks/Fines</button>
+          <pre id="incidentOut" class="output-box"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 6: 18 CONTROLS & 2FA WAIVERS -->
+      <div class="tab-panel" id="tab-controls">
+        <div class="card">
+          <h2>18-Control Regulatory Matrix (LNG-01..LNG-04 Non-Waivable Safety Invariants)</h2>
+          <div class="inline-row">
+            <input id="waiverControlId" type="text" placeholder="Control ID (e.g. LNG-11)">
+            <input id="waiverApprover" type="text" placeholder="Approver" value="VP Process Safety">
+            <input id="waiverTotp" type="text" placeholder="6-digit 2FA TOTP">
+            <button id="issueWaiverBtn" class="btn btn-primary" type="button">Issue 2FA Waiver (LNWV1)</button>
+            <button id="sealAuditPackBtn" class="btn btn-ghost" type="button">Seal Executive Audit Pack (LNPA1)</button>
+          </div>
+          <pre id="controlsActionOut" class="output-box"></pre>
+          <div id="controlsTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: 15-YEAR AES-256-GCM VAULT -->
+      <div class="tab-panel" id="tab-vault">
+        <div class="card">
+          <h2>15-Year AES-256-GCM Live-Metadata AAD Evidence Vault</h2>
+          <div class="inline-row">
+            <input id="vaultTitle" type="text" placeholder="Artifact title" value="PHMSA 49 CFR 193 Cryogenic Impoundment Inspection">
+            <input id="vaultContent" type="text" placeholder="Sensitive artifact JSON/text" value="Verified dike containment 110% tank volume">
+            <button id="sealVaultBtn" class="btn btn-primary" type="button">Seal Evidence</button>
+            <button id="rotateKekBtn" class="btn btn-ghost" type="button">Zero-Downtime Rotate KEK</button>
+          </div>
+          <pre id="vaultOut" class="output-box"></pre>
+          <div id="vaultListWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 8: REGULATOR PORTAL & EXPORTS -->
+      <div class="tab-panel" id="tab-portal-admin">
+        <div class="card">
+          <h2>Zero-Leakage PIN-Gated Regulator Portal Token Issuer (LNPT1)</h2>
+          <div class="inline-row">
+            <input id="portalAuthority" type="text" value="USCG COTP / PHMSA Inspector">
+            <input id="portalPin" type="text" value="849201" placeholder="Min 6-char PIN">
+            <button id="issuePortalBtn" class="btn btn-primary" type="button">Issue Scoped LNPT1 Token</button>
+          </div>
+          <pre id="portalOut" class="output-box"></pre>
+        </div>
+        <div class="card">
+          <h2>Printable A4 Dossier &amp; OWASP-Hardened CSV Exports</h2>
+          <div class="inline-row">
+            <button id="openDossierBtn" class="btn btn-primary" type="button">Open A4 HTML Dossier</button>
+            <button id="dlFacilitiesCsvBtn" class="btn btn-ghost" type="button">Export Facilities CSV</button>
+            <button id="dlControlsCsvBtn" class="btn btn-ghost" type="button">Export Controls CSV</button>
+            <button id="dlAuditCsvBtn" class="btn btn-ghost" type="button">Export Audit Chain CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

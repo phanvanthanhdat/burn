@@ -1,0 +1,45 @@
+{
+  "name": "billingforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SaaS Subscription Billing, Integer-Cent Proration Engine, Smart Dunning Recovery & ASC 606 Revenue Recognition Ledger",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "billingforge": "./bin/billingforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./pricing": "./src/pricing-engine.js",
+    "./billing": "./src/billing-engine.js",
+    "./dunning": "./src/dunning-engine.js",
+    "./revrec": "./src/revrec-engine.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "saas-billing",
+    "subscription-billing",
+    "proration",
+    "dunning",
+    "asc-606",
+    "ifrs-15",
+    "revenue-recognition",
+    "mrr",
+    "arr",
+    "metered-billing",
+    "invoicing",
+    "ed25519",
+    "stripe-billing-alternative",
+    "chargebee-alternative",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

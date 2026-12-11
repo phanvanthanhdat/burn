@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BCPForge — BCDR Tabletop Drill &amp; RTO/RPO Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">BF</div>
+        <div>
+          <h1>BCPForge</h1>
+          <small>SOC2 A1.3 &bull; ISO 27001 &bull; DORA</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-btn active" data-view="overview">1. Readiness Overview</button>
+        <button type="button" class="nav-btn" data-view="services">2. Critical Services &amp; BIA</button>
+        <button type="button" class="nav-btn" data-view="drills">3. Tabletop &amp; Failover Drills</button>
+        <button type="button" class="nav-btn" data-view="restores">4. Backup Restores &amp; Vault</button>
+        <button type="button" class="nav-btn" data-view="actions">5. Remediation &amp; Waivers</button>
+        <button type="button" class="nav-btn" data-view="exports">6. Exports, JWKS &amp; Webhooks</button>
+        <button type="button" class="nav-btn" data-view="audit">7. Audit Chain &amp; Access</button>
+      </nav>
+
+      <div class="key-box">
+        <label for="api-key-input">Workspace API Key</label>
+        <input id="api-key-input" type="password" value="bf_adm_demo_00000000000000000000000000000001">
+        <button type="button" class="btn btn-sm" id="btn-connect">Reconnect &amp; Refresh</button>
+        <small class="muted" id="role-indicator">Role: loading...</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="workspace-title">BCPForge BCDR Command Studio</h2>
+          <p id="workspace-sub">Tabletop Failover Drills, RTO/RPO SLA Tracking, Encrypted Restore Evidence &amp; Cryptographic Audit Packs</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-run-sweep">Run Governance Sweep</button>
+          <button type="button" class="btn" id="btn-issue-posture">Issue Ed25519 Posture Cert</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Regulatory Framework Alignment</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Framework</th><th>Coverage</th><th>Status</th></tr></thead>
+                <tbody id="framework-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Service Readiness &amp; Cadence Radar</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Service</th><th>Tier</th><th>Score</th><th>Blockers</th></tr></thead>
+                <tbody id="radar-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Latest Governance Sweep Output</h3>
+          <div id="sweep-output" class="code-box muted">Click "Run Governance Sweep" to check overdue DR drills, backup restores, dependency RTO mismatches, and expired waivers.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SERVICES & BIA -->
+      <section class="view" id="view-services">
+        <div class="card">
+          <h3>Register Critical Service (BIA &amp; RTO/RPO Targets)</h3>
+          <form id="form-service">
+            <div class="form-grid">
+              <div class="field"><label for="svc-name">Service Name</label><input id="svc-name" required placeholder="e.g. Card Tokenization Vault"></div>
+              <div class="field">
+                <label for="svc-tier">Criticality Tier</label>
+                <select id="svc-tier">
+                  <option value="TIER_0_MISSION_CRITICAL">Tier 0 — Mission Critical</option>
+                  <option value="TIER_1_BUSINESS_CRITICAL">Tier 1 — Business Critical</option>
+                  <option value="TIER_2_OPERATIONAL">Tier 2 — Operational</option>
+                  <option value="TIER_3_NON_CRITICAL">Tier 3 — Non-Critical</option>
+                </select>
+              </div>
+              <div class="field"><label for="svc-rto">Target RTO (min)</label><input id="svc-rto" type="number" min="1" value="15"></div>
+              <div class="field"><label for="svc-rpo">Target RPO (min)</label><input id="svc-rpo" type="number" min="0" value="5"></div>
+              <div class="field"><label for="svc-cost">Downtime Cost ($/hr)</label><input id="svc-cost" type="number" min="0" value="12000"></div>
+              <div class="field"><label for="svc-owner">Owner Email</label><input id="svc-owner" type="email" value="sre@aegispay.io"></div>
+              <div class="field"><label for="svc-region">Primary Region</label><input id="svc-region" value="us-east-1"></div>
+              <div class="field"><label for="svc-failover">Failover Region</label><input id="svc-failover" value="us-west-2"></div>
+            </div>
+            <button type="submit" class="btn">Add Critical Service</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Registered Services &amp; Dependency Alignment</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Service</th><th>Tier</th><th>RTO / RPO</th><th>Downtime $/hr</th><th>Regions</th><th>Score</th><th>Dependency Check</th></tr></thead>
+              <tbody id="services-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Create Versioned Recovery Runbook</h3>
+          <form id="form-runbook">
+            <div class="form-grid">
+              <div class="field"><label for="rbk-service">Service</label><select id="rbk-service"></select></div>
+              <div class="field"><label for="rbk-title">Runbook Title</label><input id="rbk-title" required placeholder="e.g. Ransomware Clean-Room Rebuild"></div>
+              <div class="field">
+                <label for="rbk-scenario">Scenario</label>
+                <select id="rbk-scenario">
+                  <option value="SCENARIO_REGION_OUTAGE">Region Outage</option>
+                  <option value="SCENARIO_RANSOMWARE">Ransomware / Compromise</option>
+                  <option value="SCENARIO_DB_CORRUPTION">Database Corruption</option>
+                  <option value="SCENARIO_CLOUD_IAM_LOCKOUT">Cloud IAM Lockout</option>
+                  <option value="SCENARIO_THIRD_PARTY_OUTAGE">Third-Party Outage</option>
+                  <option value="SCENARIO_KEY_PERSON_LOSS">Key Person Loss</option>
+                </select>
+              </div>
+              <div class="field"><label for="rbk-step">Primary Recovery Step</label><input id="rbk-step" required placeholder="e.g. Promote warm standby and verify checksum"></div>
+            </div>
+            <button type="submit" class="btn">Create Runbook</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DRILLS -->
+      <section class="view" id="view-drills">
+        <div class="card">
+          <h3>Schedule Tabletop / Live Failover Drill</h3>
+          <form id="form-drill">
+            <div class="form-grid">
+              <div class="field"><label for="drl-service">Service</label><select id="drl-service"></select></div>
+              <div class="field"><label for="drl-title">Drill Title</label><input id="drl-title" required placeholder="e.g. Q1 Multi-Region Failover Game Day"></div>
+              <div class="field">
+                <label for="drl-mode">Mode</label>
+                <select id="drl-mode">
+                  <option value="TABLETOP_WALKTHROUGH">Tabletop Walkthrough</option>
+                  <option value="SIMULATED_FAILOVER">Simulated Failover</option>
+                  <option value="LIVE_REGION_FAILOVER">Live Region Failover</option>
+                  <option value="CHAOS_GAME_DAY">Chaos Game Day</option>
+                </select>
+              </div>
+              <div class="field"><label for="drl-facilitator">Facilitator Email</label><input id="drl-facilitator" type="email" value="elena.sre@aegispay.io"></div>
+              <div class="field"><label for="drl-participant">Participant Email</label><input id="drl-participant" type="email" value="marcus.dba@aegispay.io"></div>
+            </div>
+            <button type="submit" class="btn">Schedule Drill</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>BCDR Drill Ledger &amp; Dual-Control Sign-Off</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Drill</th><th>Service</th><th>Status</th><th>RTO (Act/Tgt)</th><th>RPO (Act/Tgt)</th><th>Approver / Cert</th><th>Controls</th></tr></thead>
+              <tbody id="drills-tbody"></tbody>
+            </table>
+          </div>
+          <div id="portal-link-box" class="code-box" style="margin-top:12px; display:none;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RESTORES & VAULT -->
+      <section class="view" id="view-restores">
+        <div class="card">
+          <h3>Log Isolated Backup Restore Verification Test</h3>
+          <form id="form-restore">
+            <div class="form-grid">
+              <div class="field"><label for="rst-service">Service</label><select id="rst-service"></select></div>
+              <div class="field">
+                <label for="rst-type">Restore Type</label>
+                <select id="rst-type">
+                  <option value="FULL_DB_RESTORE">Full DB Restore</option>
+                  <option value="PITR_WAL_REPLAY">PITR WAL Replay</option>
+                  <option value="SNAPSHOT_VOLUME_MOUNT">Snapshot Volume Mount</option>
+                  <option value="OBJECT_STORAGE_SYNC">Object Storage Sync</option>
+                  <option value="CONFIG_IAC_REBUILD">Config / IaC Rebuild</option>
+                  <option value="KMS_KEY_RECOVERY">KMS Key Recovery</option>
+                </select>
+              </div>
+              <div class="field"><label for="rst-snap">Snapshot ID</label><input id="rst-snap" required placeholder="snap-2026-12-06-01"></div>
+              <div class="field"><label for="rst-dur">Restore Duration (sec)</label><input id="rst-dur" type="number" min="1" value="300"></div>
+              <div class="field"><label for="rst-age">Backup Age / RPO (sec)</label><input id="rst-age" type="number" min="0" value="120"></div>
+              <div class="field"><label for="rst-checksum">Verified SHA-256 Checksum</label><input id="rst-checksum" value="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"></div>
+              <div class="field"><label for="rst-operator">Operator Email</label><input id="rst-operator" type="email" value="marcus.dba@aegispay.io"></div>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="rst-transcript">Restore Log Transcript (Encrypted inside AES-256-GCM Vault)</label>
+              <textarea id="rst-transcript" placeholder="Paste pg_restore / verification output..."></textarea>
+            </div>
+            <button type="submit" class="btn">Log Restore Test</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Backup Restore Ledger &amp; Dual-Control BCFR1 Certification</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Restore</th><th>Service</th><th>Snapshot</th><th>RTO / RPO</th><th>Checksum</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="restores-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>AES-256-GCM AAD-Bound Restore Evidence Vault <button type="button" class="btn btn-secondary btn-sm" id="btn-rotate-vault">Rotate Vault KEK</button></h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vault ID</th><th>Label</th><th>Key ID</th><th>Bytes</th><th>Created By</th><th>Inspect</th></tr></thead>
+              <tbody id="vault-tbody"></tbody>
+            </table>
+          </div>
+          <div id="vault-preview" class="code-box" style="margin-top:12px; display:none;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ACTIONS & WAIVERS -->
+      <section class="view" id="view-actions">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Log Drill Remediation Action Item</h3>
+            <form id="form-action">
+              <div class="form-grid">
+                <div class="field"><label for="act-drill">Drill (Optional)</label><select id="act-drill"></select></div>
+                <div class="field"><label for="act-title">Remediation Title</label><input id="act-title" required placeholder="Automate Route53 failover DNS update"></div>
+                <div class="field">
+                  <label for="act-severity">Severity</label>
+                  <select id="act-severity">
+                    <option value="P0_CRITICAL">P0 Critical</option>
+                    <option value="P1_HIGH">P1 High</option>
+                    <option value="P2_MEDIUM">P2 Medium</option>
+                    <option value="P3_LOW">P3 Low</option>
+                  </select>
+                </div>
+                <div class="field"><label for="act-owner">Owner Email</label><input id="act-owner" type="email" value="kai.platform@aegispay.io"></div>
+              </div>
+              <button type="submit" class="btn">Create Action Item</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Grant Time-Boxed Compliance Waiver</h3>
+            <form id="form-waiver">
+              <div class="form-grid">
+                <div class="field"><label for="wvr-service">Service</label><select id="wvr-service"></select></div>
+                <div class="field">
+                  <label for="wvr-control">Control</label>
+                  <select id="wvr-control">
+                    <option value="DRILL_CADENCE">Drill Cadence</option>
+                    <option value="RESTORE_CADENCE">Restore Cadence</option>
+                    <option value="ALL">All BCDR Controls</option>
+                  </select>
+                </div>
+                <div class="field"><label for="wvr-reason">Business Justification</label><input id="wvr-reason" required placeholder="Peak Black Friday freeze window"></div>
+                <div class="field"><label for="wvr-comp">Compensating Control</label><input id="wvr-comp" required placeholder="Continuous synthetic failover canary enabled"></div>
+              </div>
+              <button type="submit" class="btn">Issue Waiver</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Remediation Action Items</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Action</th><th>Severity</th><th>Owner</th><th>Due</th><th>Status</th><th>Controls</th></tr></thead>
+              <tbody id="actions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Compliance Waivers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Service</th><th>Control</th><th>Status</th><th>Expires</th><th>Compensating Control</th></tr></thead>
+              <tbody id="waivers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: EXPORTS, JWKS & WEBHOOKS -->
+      <section class="view" id="view-exports">
+        <div class="card">
+          <h3>SOC 2 A1.3 / ISO 27001 A.5.30 / DORA Audit Exports</h3>
+          <div class="topbar-actions" id="export-buttons">
+            <button type="button" class="btn" data-export="/api/exports/evidence-pack.html">Open Printable A4 Evidence Pack</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/services.csv">Services CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/drills.csv">Drills CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/restores.csv">Restores CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/actions.csv">Actions CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/forensic-bundle.json">Forensic Bundle JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ed25519 Certificates (BCFD1 / BCFR1 / BCFS1) &amp; JWKS <button type="button" class="btn btn-secondary btn-sm" id="btn-rotate-jwks">Rotate Ed25519 JWKS</button></h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cert ID</th><th>Type</th><th>Key ID</th><th>Fingerprint</th><th>Issued</th><th>Print</th></tr></thead>
+              <tbody id="certs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Outbound SSRF-Guarded HMAC Webhooks</h3>
+          <form id="form-webhook" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <div class="field"><label for="wh-label">Label</label><input id="wh-label" required placeholder="PagerDuty / Slack BCDR Feed"></div>
+              <div class="field"><label for="wh-url">Endpoint URL</label><input id="wh-url" required placeholder="https://hooks.example.com/bcpforge"></div>
+            </div>
+            <button type="submit" class="btn">Register Webhook</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Label</th><th>URL</th><th>Status</th><th>Dual Secret</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT CHAIN & ACCESS -->
+      <section class="view" id="view-audit">
+        <div class="card">
+          <h3>SHA-256 Tamper-Evident Audit Chain <button type="button" class="btn btn-secondary btn-sm" id="btn-verify-audit">Verify Chain</button></h3>
+          <div id="audit-summary" class="code-box" style="margin-bottom:12px;">Loading chain verification...</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>RBAC API Keys</h3>
+          <form id="form-key" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <div class="field"><label for="key-label">Key Label</label><input id="key-label" required placeholder="CI/CD Readiness Gate"></div>
+              <div class="field">
+                <label for="key-role">Role</label>
+                <select id="key-role">
+                  <option value="sre_lead">SRE Lead (bf_sre_)</option>
+                  <option value="compliance_officer">Compliance Officer (bf_cmp_)</option>
+                  <option value="dr_coordinator">DR Coordinator (bf_ops_)</option>
+                  <option value="observer">Auditor / Observer (bf_obs_)</option>
+                  <option value="admin">Workspace Admin (bf_adm_)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn">Issue API Key</button>
+          </form>
+          <div id="new-key-box" class="code-box" style="margin-bottom:12px; display:none;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Label</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

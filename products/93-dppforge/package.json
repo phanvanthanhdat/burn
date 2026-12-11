@@ -1,0 +1,29 @@
+{
+  "name": "dppforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Ecodesign for Sustainable Products Regulation (ESPR — EU 2024/1781) Digital Product Passport, Repairability & Durability Index Engine & Unsold-Goods Destruction Ban Ledger",
+  "main": "src/server.js",
+  "bin": {
+    "dppforge": "./bin/dppforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dppforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-espr",
+    "eu-2024-1781",
+    "digital-product-passport",
+    "dpp",
+    "gs1-digital-link",
+    "repairability-index",
+    "unsold-goods-ban",
+    "circular-economy",
+    "ecodesign",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

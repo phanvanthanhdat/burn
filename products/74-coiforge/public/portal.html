@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COIForge — Zero-Leakage Broker &amp; Vendor COI Renewal Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-container">
+    <div class="topbar">
+      <div>
+        <h1>COIForge Broker &amp; Vendor Renewal Portal</h1>
+        <p class="brand-sub">Zero-Leakage ACORD 25 Deficiency Cure &amp; Direct Certificate Upload</p>
+      </div>
+      <span class="badge" id="portal-status">PIN Required</span>
+    </div>
+
+    <div id="portal-banner" class="status-banner hidden"></div>
+
+    <section id="portal-login-panel" class="panel">
+      <h2>Unlock Scoped Vendor Insurance Requirements</h2>
+      <form id="portal-auth-form">
+        <div class="form-grid">
+          <div class="field"><label for="p-invite-id">Broker Invite ID</label><input id="p-invite-id" value="inv_broker_demo_01" required></div>
+          <div class="field"><label for="p-pin">Access PIN</label><input id="p-pin" type="password" value="739204" required></div>
+        </div>
+        <button type="submit" class="btn">Unlock Renewal Dossier</button>
+      </form>
+    </section>
+
+    <section id="portal-dossier-panel" class="hidden">
+      <div class="kpi-grid" id="portal-kpis"></div>
+
+      <div class="panel">
+        <h2>Required Coverage &amp; Deficiencies to Cure</h2>
+        <p class="kpi-sub" id="portal-holder-req"></p>
+        <table>
+          <thead><tr><th>Code</th><th>Line</th><th>Severity</th><th>Action Required</th></tr></thead>
+          <tbody id="portal-deficiencies-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Submit Renewal ACORD 25 Policy</h2>
+        <form id="portal-renew-form">
+          <div class="form-grid">
+            <div class="field"><label for="pr-certnum">Certificate Number</label><input id="pr-certnum" value="ACORD-RENEWAL-2026" required></div>
+            <div class="field"><label for="pr-holder">Certificate Holder Name</label><input id="pr-holder" value="Apex Cloud Systems Inc." required></div>
+            <div class="field"><label for="pr-polnum">CGL Policy Number</label><input id="pr-polnum" value="TRV-CGL-RENEW-99" required></div>
+            <div class="field"><label for="pr-naic">Carrier NAIC</label><input id="pr-naic" value="25658" required></div>
+            <div class="field"><label for="pr-eff">Effective Date</label><input id="pr-eff" value="2026-01-01" required></div>
+            <div class="field"><label for="pr-exp">Expiration Date</label><input id="pr-exp" value="2027-06-01" required></div>
+          </div>
+          <button type="submit" class="btn">Submit Renewal ACORD 25</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BESSForge — Zero-Leakage AHJ Fire Marshal &amp; Utility Interconnection Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1>BESSForge External AHJ / Utility Interconnection Portal</h1>
+        <p class="subtitle">Zero-Leakage Salted-Scrypt PIN-Gated NFPA 855 &amp; UL 9540A Inspection Room (BSXP1)</p>
+      </div>
+      <a href="/" class="btn btn-ghost">Return to Studio</a>
+    </header>
+
+    <div id="portalToast" class="toast hidden" role="status"></div>
+
+    <section class="card">
+      <h2>Authenticate External Inspector / Utility Engineer / OEM</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <input id="inviteIdInput" name="inviteId" placeholder="Portal Invite ID (e.g. pinv_...)" required>
+        <input id="pinInput" name="pin" type="password" placeholder="Access PIN" required>
+        <button type="submit" class="btn btn-amber">Unlock Scoped BESS Site Room</button>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="portalSiteName">BESS Site</h2>
+          <span id="portalGatePill" class="pill pill-ok">PASS</span>
+        </div>
+        <div id="portalMeta"></div>
+        <div id="portalCertBadge" class="actor-badge">Certificate status pending</div>
+        <div id="portalBlockersList" class="actor-badge">No active blockers</div>
+      </div>
+
+      <div class="card">
+        <h2>Scoped Battery Blocks &amp; IEEE 1547 Inverters</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tag</th><th>UL 9540A Report</th><th>Off-Gas LFL</th><th>OT Protocol</th><th>Fire E-Stop</th><th>Status</th></tr></thead>
+            <tbody id="portalUnitsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scoped AHJ Commissioning &amp; HMA Audits</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Assessor</th><th>HMA</th><th>E-Stop Trip</th><th>Status</th></tr></thead>
+            <tbody id="portalAuditsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Submit BESS OEM / EPC Compliance Attestation</h2>
+        <form id="portalVendorForm" class="form-grid">
+          <input name="name" placeholder="OEM / EPC Company Name" required>
+          <select name="category">
+            <option value="BESS_INVERTER_BMS_OEM">BESS Inverter / BMS OEM</option>
+            <option value="EPC_COMMISSIONING_INTEGRATOR">EPC Commissioning Integrator</option>
+            <option value="FIRE_SUPPRESSION_VENDOR">Fire Suppression &amp; Gas Sensor Vendor</option>
+          </select>
+          <button type="submit" class="btn btn-emerald">Submit for Dual-Control Review</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

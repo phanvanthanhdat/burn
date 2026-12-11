@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HydroSecForge — Zero-Leakage Regulator &amp; FERC Independent Consultant Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">HydroSecForge Regulator Portal</div>
+      <div class="brand-sub">Zero-Leakage Scoped View · PIN-Gated HYPT1 Token · Offline Ed25519 Verifiable</div>
+    </div>
+    <div class="toolbar">
+      <a class="btn-link secondary" href="/.well-known/jwks.json" target="_blank" rel="noopener">Verify JWKS</a>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section class="card">
+      <h2 class="section-title">Regulator / Independent Consultant Access</h2>
+      <div class="form-grid">
+        <input id="sessionIdInput" type="text" placeholder="Portal Session ID (pts_...)" />
+        <input id="pinInput" type="password" placeholder="6+ digit Regulator PIN" />
+        <button id="loginBtn" type="button">Unlock Scoped Dossier</button>
+      </div>
+      <pre id="portalStatus" class="output-box">Enter the Session ID and PIN provided by the Dam Safety Officer.</pre>
+    </section>
+
+    <section id="portalDataCard" class="card hidden">
+      <h2 class="section-title">Verified Facility Compliance View</h2>
+      <pre id="portalDataOut" class="output-box"></pre>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

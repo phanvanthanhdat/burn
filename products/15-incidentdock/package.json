@@ -1,0 +1,41 @@
+{
+  "name": "incidentdock",
+  "version": "1.0.0",
+  "description": "Self-Hosted On-Call Rotation, Multi-Tier Escalation Policy Engine, Alert Deduplication & Postmortem SLA Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "incidentdock": "./bin/incidentdock.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./schedule": "./src/schedule-engine.js",
+    "./dedup": "./src/dedup-router.js",
+    "./escalation": "./src/escalation-engine.js",
+    "./postmortem": "./src/postmortem-engine.js",
+    "./security": "./src/security.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "on-call",
+    "incident-management",
+    "pagerduty-alternative",
+    "opsgenie-alternative",
+    "escalation-policy",
+    "alert-deduplication",
+    "alertmanager",
+    "postmortem",
+    "sre",
+    "devops",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "cbamforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU CBAM (Regulation 2023/956) & UK CBAM Embedded Emissions Ledger, Free-Allocation Phase-Out & Carbon-Price Deduction Engine, 80% Quarterly Certificate Holding Guard & Zero-Leakage Non-EU Installation Supplier Portal",
+  "main": "src/server.js",
+  "bin": {
+    "cbamforge": "./bin/cbamforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/cbamforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-cbam",
+    "uk-cbam",
+    "carbon-border-adjustment",
+    "embedded-emissions",
+    "eu-ets",
+    "customs-compliance",
+    "regulation-2023-956",
+    "esg-trade",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

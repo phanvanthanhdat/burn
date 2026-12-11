@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BatteryForge — Zero-Leakage Cell Supplier &amp; Recycler Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1>BatteryForge Partner Portal</h1>
+        <p class="muted">EU 2023/1542 Annex XIII Tier-2 (Legitimate Interest) &amp; Cell Supplier Exchange</p>
+      </div>
+      <a href="/" class="btn">Back to Studio</a>
+    </header>
+
+    <section id="loginSection" class="card">
+      <h3>Partner PIN Authentication</h3>
+      <form id="portalLoginForm" class="form-grid">
+        <input name="inviteId" placeholder="Invite ID (e.g. inv_sup_dach or inv_rec_benelux)" required>
+        <input name="pin" type="password" placeholder="Partner PIN" required>
+        <button type="submit" class="btn btn-primary">Authenticate</button>
+      </form>
+      <p id="portalStatus" class="muted"></p>
+    </section>
+
+    <section id="sessionSection" class="card hidden">
+      <h3 id="partnerHeading">Partner Session</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>UBI</th>
+            <th>Model</th>
+            <th>Category / Chem</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="portalBatteryBody"></tbody>
+      </table>
+      <pre id="tier2DetailBox"></pre>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

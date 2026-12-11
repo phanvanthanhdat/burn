@@ -1,0 +1,29 @@
+{
+  "name": "transferforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted OECD BEPS Intercompany Transfer Pricing Ledger, Arm's-Length IQR Benchmark Validator, Cost-Plus & Royalty Netting Elimination Engine & Zero-Leakage Tax Auditor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "transferforge": "./bin/transferforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/transferforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "transfer-pricing",
+    "oecd-beps",
+    "arms-length",
+    "interquartile-range",
+    "intercompany-elimination",
+    "cost-plus",
+    "cbcr",
+    "local-file",
+    "tax-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

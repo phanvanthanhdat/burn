@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EscheatForge — RUUPA Unclaimed Property &amp; NAUPA II Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">EF</span>
+      <span>EscheatForge Command Studio</span>
+    </div>
+    <div class="controls">
+      <select id="apiKeySelect" aria-label="Role API Key">
+        <option value="ef_admin_key">Admin (Global)</option>
+        <option value="ef_director_key">Compliance Director</option>
+        <option value="ef_controller_key">Treasury Controller</option>
+        <option value="ef_analyst_key">Escheat Analyst</option>
+        <option value="ef_ca_mgr_key">CA State Filing Mgr (CA Only)</option>
+        <option value="ef_auditor_key">External RUUPA Auditor</option>
+      </select>
+      <select id="cycleSelect" aria-label="Filing Cycle">
+        <option value="2026-FALL">2026-FALL</option>
+        <option value="2026-SPRING">2026-SPRING</option>
+        <option value="2027-SPRING">2027-SPRING</option>
+      </select>
+      <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+      <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">Owner Portal</a>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Studio Views">
+    <button class="tab-btn active" data-view="overview" type="button">1. Overview &amp; Gate</button>
+    <button class="tab-btn" data-view="items" type="button">2. Dormancy Ledger</button>
+    <button class="tab-btn" data-view="dd" type="button">3. Due-Diligence Radar</button>
+    <button class="tab-btn" data-view="filings" type="button">4. NAUPA II Filings &amp; JEs</button>
+    <button class="tab-btn" data-view="rules" type="button">5. State Rules &amp; Resolver</button>
+    <button class="tab-btn" data-view="vault" type="button">6. 10-Yr RUUPA Vault</button>
+    <button class="tab-btn" data-view="governance" type="button">7. Governance &amp; Audit</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner hidden"></div>
+
+    <section id="view-overview" class="view-panel active">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="card">
+        <h3>ERP / Treasury Close Gate &amp; Posture Radar</h3>
+        <div id="gateBox"></div>
+        <div class="action-row">
+          <button id="runRadarBtn" class="btn" type="button">Run Posture Radar (EFPS1)</button>
+          <a class="btn btn-secondary" href="/api/exports/items.csv" id="exportItemsLink">Export Items CSV</a>
+          <a class="btn btn-secondary" href="/api/exports/filings-je.csv" id="exportJeLink">Export Filings JE CSV</a>
+          <a class="btn btn-secondary" href="/api/exports/audit-pack.html?cycle=2026-FALL" target="_blank" rel="noopener">Print A4 Audit Pack</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Jurisdiction Exposure Matrix</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>State</th><th class="num">Items</th><th class="num">Open Liability</th><th class="num">DD Required</th><th class="num">Ready</th><th class="num">Overdue</th></tr>
+            </thead>
+            <tbody id="stateExposureBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-items" class="view-panel">
+      <div class="card">
+        <h3>Register Unclaimed Property Obligation</h3>
+        <form id="registerItemForm">
+          <div class="form-grid">
+            <input name="externalRef" placeholder="Ref (e.g. CHK-CA-2026-009)" required>
+            <select name="propertyType">
+              <option value="CK01">CK01 — Payroll / Wages</option>
+              <option value="CK15">CK15 — Vendor / AP Check</option>
+              <option value="MS08">MS08 — Customer Credit Balance</option>
+              <option value="MS09">MS09 — Unclaimed Refund</option>
+              <option value="SD01">SD01 — Stored-Value / Gift Card</option>
+            </select>
+            <input name="amountCents" type="number" placeholder="Amount (cents)" required>
+            <input name="ownerName" placeholder="Owner Legal Name" required>
+            <input name="ownerState" placeholder="Owner US State (blank=DE fallback)">
+            <input name="lastActivityDate" value="2023-05-01T00:00:00.000Z" required>
+            <input name="description" placeholder="Obligation description">
+          </div>
+          <button class="btn" type="submit">Register Property Item</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Dormancy Ledger (Texas v. New Jersey Priority Resolved)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Ref</th><th>NAUPA</th><th>Owner</th><th>State / Rule</th><th class="num">Amount</th><th>Dormancy / Cycle</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="itemsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-dd" class="view-panel">
+      <div class="card">
+        <h3>Statutory Due-Diligence Outreach Notices (EFDD1)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Notice ID</th><th>Item</th><th>State</th><th>Mail Class</th><th>Tracking</th><th>RPO</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="ddTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-filings" class="view-panel">
+      <div class="card">
+        <h3>Prepare State NAUPA II Filing &amp; Balanced GAAP JEs</h3>
+        <form id="prepareFilingForm">
+          <div class="form-grid">
+            <input name="stateCode" value="CA" placeholder="State (CA, DE, NY)" required>
+            <input name="cycleKey" value="2026-FALL" placeholder="Cycle (2026-FALL)" required>
+            <select name="negativeReport">
+              <option value="false">Positive Filing (Auto-select Dormant)</option>
+              <option value="true">Negative ($0) Statutory Report</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Prepare State Filing</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>State NAUPA II Filings &amp; Certified Remittances (EFRT1)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Filing ID</th><th>State</th><th>Cycle</th><th>Type</th><th class="num">Total Remittance</th><th>JE Balanced</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="filingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rules" class="view-panel">
+      <div class="card">
+        <h3>Texas v. New Jersey Jurisdiction &amp; Exemption Simulator</h3>
+        <form id="resolveJurisdictionForm">
+          <div class="form-grid">
+            <input name="ownerState" placeholder="Owner State (CA, NY, OH, or blank)">
+            <input name="ownerCountry" value="US" placeholder="Owner Country">
+            <select name="propertyType">
+              <option value="CK01">CK01 — Payroll</option>
+              <option value="CK15">CK15 — Vendor Check</option>
+              <option value="MS08">MS08 — Customer Credit</option>
+              <option value="SD01">SD01 — Gift Card</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Resolve Jurisdiction</button>
+        </form>
+        <pre id="resolverOutput" class="mono"></pre>
+      </div>
+      <div class="card">
+        <h3>50-State Statutory Dormancy &amp; Due-Diligence Rules Matrix</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>State</th><th>Statute</th><th>Cycle</th><th>CK01/CK15/SD01</th><th class="num">DD Floor</th><th>Certified Floor</th><th>Neg Report</th></tr>
+            </thead>
+            <tbody id="rulesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view-panel">
+      <div class="card">
+        <h3>Store 10-Year RUUPA AES-256-GCM AAD Evidence</h3>
+        <form id="vaultStoreForm">
+          <div class="form-grid">
+            <input name="title" placeholder="Document Title" required>
+            <input name="stateCode" value="DE" placeholder="State Code">
+            <input name="docType" value="DUE_DILIGENCE_CERTIFIED_MAIL">
+            <input name="content" placeholder="Confidential receipt / USPS return card content" required>
+          </div>
+          <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+          <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Encrypted 10-Year RUUPA Evidence Vault</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>State</th><th>Type</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-governance" class="view-panel">
+      <div class="card">
+        <h3>Global State Audit Freeze &amp; VDA Waivers (EFWA1)</h3>
+        <div class="action-row">
+          <button id="freezeToggleBtn" class="btn btn-danger" type="button">Toggle Audit Freeze</button>
+          <button id="rotateKeysBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS Keys</button>
+        </div>
+        <form id="waiverForm">
+          <div class="form-grid">
+            <select name="waiverType">
+              <option value="VDA_AUDIT_PROGRAM">VDA_AUDIT_PROGRAM</option>
+              <option value="DUE_DILIGENCE_RPO_EXCEPTION">DUE_DILIGENCE_RPO_EXCEPTION</option>
+            </select>
+            <input name="stateCode" value="DE" placeholder="State Code">
+            <input name="reason" placeholder="Compliance justification" required>
+          </div>
+          <button class="btn" type="submit">Request Dual-Control Waiver</button>
+        </form>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Type</th><th>State</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+        <div id="auditChainStatus"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

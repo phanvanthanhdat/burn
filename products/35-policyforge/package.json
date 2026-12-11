@@ -1,0 +1,29 @@
+{
+  "name": "policyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Employee Security & HR Policy Hub, Versioned Acknowledgement Tracker, Annual Re-Attestation Radar, Exception Waiver Ledger & Zero-Leakage Staff Sign-Off Portal",
+  "main": "src/server.js",
+  "bin": {
+    "policyforge": "bin/policyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/policyforge.test.js"
+  },
+  "keywords": [
+    "policy-management",
+    "soc2-cc14",
+    "iso27001",
+    "hipaa",
+    "policy-acknowledgement",
+    "compliance",
+    "exception-waiver",
+    "governance",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

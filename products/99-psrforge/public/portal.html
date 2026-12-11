@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSRForge — Zero-Leakage EBA / NCA / Correspondent PSP Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>PSRForge External Portal</h1>
+      <span class="badge badge-gold">EU 2024/886 IPR · PSD3 / PSR</span>
+      <span id="portal-session-badge" class="badge">Unauthenticated</span>
+    </div>
+    <div class="auth-bar">
+      <a href="/" class="badge">Back to Command Studio</a>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section class="card">
+      <h2>Salted-Scrypt PIN Authentication (PSXP1 Bearer Session)</h2>
+      <p class="card-subtitle">
+        Zero-leakage PSP-scoped supervisory portal for EBA / NCA Supervisors, Correspondent PSPs, and Independent Auditors.
+      </p>
+      <form id="portal-auth-form">
+        <div class="form-grid">
+          <label>Invite ID<input id="portal-invite-id" required placeholder="inv_xxxxxxxxxxxxxxxx"></label>
+          <label>Access PIN<input id="portal-pin" type="password" required placeholder="Enter assigned portal PIN"></label>
+        </div>
+        <div class="actions-row">
+          <button class="primary" type="submit">Authenticate Portal Session</button>
+          <button id="btn-portal-refresh" class="secondary hidden" type="button">Refresh Scoped Workspace</button>
+          <button id="btn-portal-logout" class="secondary hidden" type="button">Clear Local Session</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portal-workspace-section" class="hidden">
+      <div class="card">
+        <h2 id="portal-role-heading">Scoped PSP Workspace</h2>
+        <div id="portal-psp-kpis" class="kpi-grid"></div>
+        <div id="portal-gate-blockers" class="empty-state"></div>
+      </div>
+
+      <div class="card">
+        <h3>EPC Verification of Payee (VoP) Ledger</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>VoP ID</th>
+                <th>IBAN</th>
+                <th>Outcome</th>
+                <th>Similarity</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="portal-vop-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>10-Second SEPA Instant (SCT Inst) Transfers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transfer ID</th>
+                <th>Amount (EUR cents)</th>
+                <th>Elapsed</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="portal-transfers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Art. 5d Daily Sanctions Sweeps &amp; APP Fraud Ledger</h3>
+        <pre id="portal-workspace-json" class="pre-box"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

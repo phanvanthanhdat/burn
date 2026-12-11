@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolarSecForge — Solar PV, IBR & DER OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">☀</div>
+        <div>
+          <h1>SolarSecForge <span class="ver">v1.0.0</span></h1>
+          <p class="subtitle">IEEE 1547.3 · IEEE 2030.5 CSIP PKI · UL 2941 · NERC CIP IBR · EU NCCS (2024/1366)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="key-label">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" value="ssf_admin_local_dev_key" autocomplete="off" />
+        </label>
+        <button id="connectBtn" class="btn btn-primary" type="button">Load Fleet</button>
+        <button id="freezeToggleBtn" class="btn btn-danger" type="button">Grid Freeze: OFF</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card"><span class="kpi-label">Solar / VPP Plants</span><strong id="kpiPlants">—</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Protected AC Capacity</span><strong id="kpiMw">—</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Blocked OT Assets</span><strong id="kpiBlocked">—</strong></div>
+      <div class="kpi-card"><span class="kpi-label">IEEE 2030.5 PKI Endpoints</span><strong id="kpiPki">—</strong></div>
+      <div class="kpi-card"><span class="kpi-label">Ed25519 Certificates</span><strong id="kpiCerts">—</strong></div>
+      <div class="kpi-card"><span class="kpi-label">10-Yr AES-256 Vault Docs</span><strong id="kpiVault">—</strong></div>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Solar PV &amp; VPP DER Fleet Readiness</h2>
+          <button id="radarBtn" class="btn btn-secondary" type="button">Run Radar Sweep</button>
+        </div>
+        <div id="plantsList" class="card-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>IEEE 2030.5 LFDI → SFDI (§6.3.3) &amp; EIC Validator</h2>
+        </div>
+        <form id="validatorForm" class="stack-form">
+          <label>EIA-860 Plant Code
+            <input id="valEia" type="text" value="EIA-64821" />
+          </label>
+          <label>NERC NCR ID
+            <input id="valNcr" type="text" value="NCR-11842" />
+          </label>
+          <label>IEEE 2030.5 LFDI (40 hex)
+            <input id="valLfdi" type="text" value="3E4F45AB31EDFE5B67E343E5E4562E31984E23E5" />
+          </label>
+          <label>SunSpec Modbus Models (comma-separated)
+            <input id="valSunspec" type="text" value="1,103,123,701,704,707" />
+          </label>
+          <button class="btn btn-primary" type="submit">Validate &amp; Derive SFDI</button>
+        </form>
+        <pre id="validatorOut" class="code-out">Click Validate to inspect EIA, NCR, LFDI→SFDI Mod-10 &amp; SunSpec models.</pre>
+      </section>
+
+      <section class="panel panel-wide">
+        <div class="panel-head">
+          <h2>Inverter / PPC / Gateway OT Isolation Gate (HB-PV-01 .. HB-PV-05)</h2>
+          <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">Open Utility Portal</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Type</th>
+                <th>OEM</th>
+                <th>Blast Radius</th>
+                <th>SunSpec</th>
+                <th>Gate Decision</th>
+                <th>Hard Blocks</th>
+              </tr>
+            </thead>
+            <tbody id="invertersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Signed Firmware &amp; Grid-Code OTA Gate</h2>
+        </div>
+        <div id="otaList" class="card-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>SHA-256 Audit Chain &amp; Ed25519 JWKS</h2>
+          <button id="verifyAuditBtn" class="btn btn-secondary" type="button">Verify Chain</button>
+        </div>
+        <pre id="auditOut" class="code-out">Click Verify Chain to check tamper-evident hash chain integrity.</pre>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

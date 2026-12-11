@@ -1,0 +1,29 @@
+{
+  "name": "rebateforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Rebate, Channel Partner MDF, Volume-Tier Retroactive Accrual & Billback Settlement Engine + Zero-Leakage Distributor/Reseller Rebate Portal",
+  "main": "src/server.js",
+  "bin": {
+    "rebateforge": "./bin/rebateforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/rebateforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "rebates",
+    "channel-partner",
+    "mdf",
+    "billback",
+    "ship-and-debit",
+    "asc-606",
+    "accruals",
+    "volume-tiers",
+    "b2b-finance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

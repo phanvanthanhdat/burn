@@ -1,0 +1,29 @@
+{
+  "name": "taxforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Global SaaS VAT/GST & US Economic Nexus Threshold Radar, B2B Reverse-Charge Tax ID Validator, Exemption Certificate Vault & Zero-Leakage CPA Filing Portal",
+  "main": "src/server.js",
+  "bin": {
+    "taxforge": "./bin/taxforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/taxforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "saas-tax",
+    "economic-nexus",
+    "vat",
+    "gst",
+    "reverse-charge",
+    "exemption-certificates",
+    "cpa-portal",
+    "sales-tax",
+    "compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITARForge — External DDTC / Prime-Contractor / Sub-Tier Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ITARForge Zero-Leakage External Portal</h1>
+      <p>Single-Program Scoped DDTC / BIS Inspector, Prime Contractor &amp; Sub-Tier Flow-Down Room</p>
+    </div>
+    <div class="auth-bar"><a href="/" class="mono portal-link">← Command Studio</a></div>
+  </header>
+  <main>
+    <div id="portalStatus" class="status-banner">Sign in with your Invite Code and PIN (e.g. DDTC-PRIME-2026 / 332209).</div>
+    <div class="card">
+      <h2>Portal Login (Salted-Scrypt PIN + ITXP1 Token)</h2>
+      <div class="form-grid">
+        <input id="inviteCodeInput" value="DDTC-PRIME-2026" placeholder="Invite Code" />
+        <input id="invitePinInput" type="password" value="332209" placeholder="Portal PIN" />
+      </div>
+      <button id="btnPortalLogin" type="button">Enter Program Room</button>
+    </div>
+    <div id="dossierCard" class="card" style="display:none;">
+      <h2 id="dossierHeading">Program Dossier</h2>
+      <div id="dossierMeta" class="mono"></div>
+      <div id="dossierGateSummary"></div>
+      <table>
+        <thead><tr><th>Vendor</th><th>DDTC Code</th><th>DDTC Verified</th><th>Status</th></tr></thead>
+        <tbody id="portalVendorsTbody"></tbody>
+      </table>
+    </div>
+    <div id="subtierCard" class="card" style="display:none;">
+      <h2>Sub-Tier DDTC Flow-Down Submission</h2>
+      <div class="form-grid">
+        <input id="subVendorName" placeholder="Supplier Name" />
+        <input id="subDdtcCode" placeholder="DDTC Code (M-NNNNN)" />
+        <input id="subCageCode" placeholder="CAGE Code" />
+      </div>
+      <button id="btnSubtierSubmit" type="button">Submit Flow-Down Attestation</button>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

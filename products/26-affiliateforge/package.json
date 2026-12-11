@@ -1,0 +1,27 @@
+{
+  "name": "affiliateforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SaaS Affiliate, Partner Referral Ledger, Double-Entry Commission Payout Engine, Anti-Self-Referral Fraud Guard & Zero-Leakage Partner Portal",
+  "main": "src/server.js",
+  "bin": {
+    "affiliateforge": "bin/affiliateforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/affiliateforge.test.js"
+  },
+  "keywords": [
+    "affiliate",
+    "referral",
+    "partner-program",
+    "commission",
+    "double-entry-ledger",
+    "fraud-detection",
+    "saas",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

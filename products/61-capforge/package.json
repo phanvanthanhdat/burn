@@ -1,0 +1,29 @@
+{
+  "name": "capforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Startup Cap Table, SAFE/Convertible Note Dilution & Waterfall Modeler, 409A Vesting Ledger, Board Consent Resolutions & Zero-Leakage Stakeholder Equity Portal",
+  "main": "src/server.js",
+  "bin": {
+    "capforge": "bin/capforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/capforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cap-table",
+    "equity-management",
+    "safe-dilution",
+    "waterfall-model",
+    "409a-valuation",
+    "vesting-ledger",
+    "board-consent",
+    "ed25519",
+    "aes-256-gcm",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBOMForge — EU CRA / EO 14028 Supply-Chain Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">SBOMForge</div>
+        <div class="brand-sub">CycloneDX / SPDX Vault · OpenChain · VEX · EU CRA</div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-view="overview">1. Command Overview</button>
+        <button class="nav-btn" data-view="sboms">2. SBOM Vault &amp; Diff</button>
+        <button class="nav-btn" data-view="licenses">3. License Policy &amp; Waivers</button>
+        <button class="nav-btn" data-view="vex">4. VEX &amp; KEV Triage</button>
+        <button class="nav-btn" data-view="crypto">5. Evidence Vault &amp; Crypto</button>
+        <button class="nav-btn" data-view="portals">6. Buyer Portals &amp; Widget</button>
+        <button class="nav-btn" data-view="ops">7. Ops, Webhooks &amp; Exports</button>
+      </nav>
+
+      <div class="auth-box">
+        <label>
+          Active API Key
+          <input type="password" id="api-key-input" placeholder="sb_adm_...">
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="btn-connect">Connect</button>
+          <button class="btn btn-secondary btn-sm" id="btn-load-demo">Demo Key</button>
+        </div>
+        <div class="muted" id="actor-badge">Not connected</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <h1 class="page-title" id="page-title">Supply-Chain Command Overview</h1>
+        <div class="btn-row">
+          <span class="status-pill" id="sse-pill">SSE: Disconnected</span>
+          <a class="btn btn-secondary btn-sm" href="/portal" target="_blank" rel="noopener">Open Buyer Portal</a>
+          <button class="btn btn-sm" id="btn-refresh">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Regulatory Framework Readiness</h2>
+            <div id="framework-bars"></div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-sm" id="btn-certify-posture">Issue Ed25519 SBCP1 Posture Cert</button>
+            </div>
+            <div class="code-box mt-12 hidden" id="posture-cert-box"></div>
+          </div>
+          <div class="card">
+            <h2>Real-Time Supply-Chain Event Stream</h2>
+            <div class="code-box" id="sse-log">Waiting for events...</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Product SBOM &amp; CI/CD Release Gate Matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Distribution</th>
+                <th>Latest Release</th>
+                <th>NTIA Score</th>
+                <th>Attestation</th>
+                <th>License Denies</th>
+                <th>KEV / Critical</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="product-matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SBOM VAULT & DIFF -->
+      <section class="view-panel" id="view-sboms">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ingest CycloneDX / SPDX / Lockfile SBOM</h2>
+            <div class="form-grid">
+              <label>Product
+                <select id="ingest-product-id"></select>
+              </label>
+              <label>Release Version
+                <input id="ingest-version" placeholder="2.5.0">
+              </label>
+              <label>Git Commit SHA
+                <input id="ingest-commit" placeholder="deadbeef1234">
+              </label>
+            </div>
+            <label>SBOM JSON Document (CycloneDX 1.5 or SPDX 2.3)
+              <textarea id="ingest-document" placeholder='{"bomFormat":"CycloneDX","specVersion":"1.5",...}'></textarea>
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn" id="btn-ingest-sbom">Ingest &amp; Score NTIA</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Release-to-Release SBOM Diff</h2>
+            <div class="form-grid">
+              <label>From SBOM
+                <select id="diff-from-id"></select>
+              </label>
+              <label>To SBOM
+                <select id="diff-to-id"></select>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-run-diff">Compare Releases</button>
+            </div>
+            <div class="code-box mt-12" id="diff-result-box">Select two SBOM releases to inspect added, removed, upgraded, and license-changed components.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Stored SBOM Releases &amp; Dual-Control SBAT1 Attestation</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>SBOM ID</th>
+                <th>Product</th>
+                <th>Version</th>
+                <th>Format</th>
+                <th>Components</th>
+                <th>NTIA</th>
+                <th>Attestation</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sboms-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LICENSE POLICY & WAIVERS -->
+      <section class="view-panel" id="view-licenses">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Organization SPDX License Policy</h2>
+            <div class="form-grid">
+              <label>Block Unknown/NOASSERTION Licenses
+                <select id="policy-block-unknown">
+                  <option value="true">Yes (DENY)</option>
+                  <option value="false">Warn Only</option>
+                </select>
+              </label>
+              <label>Explicitly Denied SPDX IDs (comma-separated)
+                <input id="policy-explicit-deny" placeholder="AGPL-3.0-only, SSPL-1.0">
+              </label>
+              <label>Explicitly Allowed SPDX IDs (comma-separated)
+                <input id="policy-explicit-allow" placeholder="MIT, Apache-2.0">
+              </label>
+            </div>
+            <button class="btn" id="btn-save-policy">Update License Policy</button>
+          </div>
+
+          <div class="card">
+            <h2>Request Legal License Waiver</h2>
+            <div class="form-grid">
+              <label>Product
+                <select id="waiver-product-id"></select>
+              </label>
+              <label>Component Name
+                <input id="waiver-component" placeholder="itextpdf-core">
+              </label>
+              <label>SPDX License ID
+                <input id="waiver-license" placeholder="AGPL-3.0-only">
+              </label>
+              <label>Expires In Days
+                <input type="number" id="waiver-days" value="90">
+              </label>
+            </div>
+            <label>Business Justification
+              <input id="waiver-justification" placeholder="Temporary transition while replacing dependency">
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn" id="btn-request-waiver">Submit Waiver Request</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Legal License Waivers (Ed25519 SBLW1)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Waiver ID</th>
+                <th>Product</th>
+                <th>Component</th>
+                <th>License</th>
+                <th>Status</th>
+                <th>Expires</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="waivers-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VEX & KEV TRIAGE -->
+      <section class="view-panel" id="view-vex">
+        <div class="card">
+          <h2>Active Vulnerability &amp; EU CRA 24h CISA KEV Radar</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Vuln ID</th>
+                <th>CVE</th>
+                <th>Product</th>
+                <th>Severity / CVSS</th>
+                <th>CISA KEV / EU CRA 24h</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vulns-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Author OpenVEX Statement</h2>
+            <div class="form-grid">
+              <label>Product
+                <select id="vex-product-id"></select>
+              </label>
+              <label>CVE ID
+                <input id="vex-cve" placeholder="CVE-2026-20419">
+              </label>
+              <label>Affected PURL
+                <input id="vex-purl" placeholder="pkg:generic/libxml2@2.11.5">
+              </label>
+              <label>Status
+                <select id="vex-status">
+                  <option value="not_affected">not_affected</option>
+                  <option value="fixed">fixed</option>
+                  <option value="affected">affected</option>
+                  <option value="under_investigation">under_investigation</option>
+                </select>
+              </label>
+              <label>Justification (for not_affected)
+                <select id="vex-justification">
+                  <option value="vulnerable_code_not_in_execute_path">vulnerable_code_not_in_execute_path</option>
+                  <option value="vulnerable_code_not_present">vulnerable_code_not_present</option>
+                  <option value="component_not_present">component_not_present</option>
+                  <option value="vulnerable_code_cannot_be_controlled_by_adversary">vulnerable_code_cannot_be_controlled_by_adversary</option>
+                  <option value="inline_mitigations_already_exist">inline_mitigations_already_exist</option>
+                </select>
+              </label>
+            </div>
+            <label>Impact Statement
+              <input id="vex-impact" placeholder="XML external entity resolution is disabled at compile time.">
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn" id="btn-create-vex">Create VEX Statement</button>
+              <button class="btn btn-secondary" id="btn-export-openvex">Download OpenVEX JSON</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>VEX Statements &amp; Ed25519 SBVX1 Sealing</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>VEX ID</th>
+                  <th>CVE</th>
+                  <th>Status</th>
+                  <th>Sealed</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="vex-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EVIDENCE VAULT & CRYPTO -->
+      <section class="view-panel" id="view-crypto">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Store AES-256-GCM AAD Supply-Chain Evidence</h2>
+            <div class="form-grid">
+              <label>Title
+                <input id="ev-title" placeholder="SLSA v1.0 Provenance Bundle">
+              </label>
+              <label>Category
+                <input id="ev-category" value="slsa_provenance">
+              </label>
+            </div>
+            <label>Plaintext Content (Encrypted at Rest with Per-Document AAD)
+              <textarea id="ev-content" placeholder='{"predicateType":"https://slsa.dev/provenance/v1"}'></textarea>
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn" id="btn-store-evidence">Encrypt &amp; Store</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Zero-Downtime Key Rotation &amp; Cert Verifier</h2>
+            <div class="btn-row">
+              <button class="btn" id="btn-rotate-vault">Rotate Vault KEK (Re-Wrap All)</button>
+              <button class="btn btn-secondary" id="btn-rotate-signing">Rotate Ed25519 Signing Key</button>
+            </div>
+            <label class="mt-12">Verify Ed25519 Certificate (SBAT1 / SBVX1 / SBLW1 / SBCP1)
+              <textarea id="verify-cert-input" placeholder="Paste certificate string..."></textarea>
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn btn-sm" id="btn-verify-cert">Verify Against JWKS</button>
+            </div>
+            <div class="code-box mt-12 hidden" id="verify-cert-output"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Encrypted Evidence Vault</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Vault Key (KID)</th>
+                <th>Size</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-table-body"></tbody>
+          </table>
+          <div class="code-box mt-12 hidden" id="evidence-decrypt-output"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BUYER PORTALS & WIDGET -->
+      <section class="view-panel" id="view-portals">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Issue Zero-Leakage Buyer SBOM Portal Grant</h2>
+            <div class="form-grid">
+              <label>Buyer Organization
+                <input id="portal-buyer-org" placeholder="Acme Enterprise Procurement">
+              </label>
+              <label>Buyer Email
+                <input id="portal-buyer-email" placeholder="security@acme.example">
+              </label>
+              <label>PIN (min 4 chars)
+                <input id="portal-pin" value="842910">
+              </label>
+              <label>Scoped Product
+                <select id="portal-product-id"></select>
+              </label>
+            </div>
+            <button class="btn" id="btn-create-portal">Create SBBP1 Portal Grant</button>
+            <div class="code-box mt-12 hidden" id="portal-created-box"></div>
+          </div>
+
+          <div class="card">
+            <h2>1-Line Shadow-DOM Supply-Chain Trust Badge</h2>
+            <p class="muted">Embed live EU CRA / EO 14028 SBOM compliance posture on your website or Trust Center:</p>
+            <div class="code-box" id="widget-snippet-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active Buyer Portal Grants</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Grant ID</th>
+                <th>Buyer Org</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th>Expires</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="portals-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: OPS, WEBHOOKS & EXPORTS -->
+      <section class="view-panel" id="view-ops">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Governance Sweep &amp; Regulator Exports</h2>
+            <div class="btn-row">
+              <button class="btn" id="btn-run-sweep">Run 24h Governance Sweep</button>
+              <button class="btn btn-secondary" id="btn-verify-audit">Verify Audit Chain</button>
+            </div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-secondary btn-sm" id="btn-dl-components-csv">Components CSV (BOM)</button>
+              <button class="btn btn-secondary btn-sm" id="btn-dl-vex-csv">VEX Ledger CSV (BOM)</button>
+              <button class="btn btn-secondary btn-sm" id="btn-dl-dossier">A4 EU CRA Dossier HTML</button>
+              <button class="btn btn-secondary btn-sm" id="btn-dl-forensic">Forensic JSON Bundle</button>
+            </div>
+            <div class="code-box mt-12 hidden" id="ops-output-box"></div>
+          </div>
+
+          <div class="card">
+            <h2>Register SSRF-Guarded Webhook</h2>
+            <div class="form-grid">
+              <label>Name
+                <input id="wh-name" placeholder="SIEM / Slack Alert Sink">
+              </label>
+              <label>Target HTTPS URL
+                <input id="wh-url" placeholder="https://hooks.example.com/sbomforge">
+              </label>
+            </div>
+            <button class="btn" id="btn-create-webhook">Register Webhook</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Webhooks &amp; Recent Deliveries</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>URL</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="webhooks-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Actor</th>
+                <th>Target</th>
+                <th>Hash</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

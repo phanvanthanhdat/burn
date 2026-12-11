@@ -1,0 +1,30 @@
+{
+  "name": "bcpforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Business Continuity & Disaster Recovery (BCDR) Tabletop Drill Studio, RTO/RPO SLA Tracker, Backup Restore Evidence Vault & SOC2 A1.3 / ISO27001 A.5.30 / DORA Audit Pack",
+  "main": "src/server.js",
+  "bin": {
+    "bcpforge": "bin/bcpforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/bcpforge.test.js"
+  },
+  "keywords": [
+    "bcdr",
+    "business-continuity",
+    "disaster-recovery",
+    "tabletop-drill",
+    "rto-rpo",
+    "backup-restore",
+    "soc2-a13",
+    "iso27001",
+    "dora",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

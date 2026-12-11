@@ -1,0 +1,31 @@
+{
+  "name": "accessforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SOC2 CC6.2 User Access Review (UAR), Just-In-Time (JIT) Privileged Access Elevation, Auto-Revoke TTL Grants & Zero-Leakage Manager Certification Portal",
+  "main": "src/server.js",
+  "bin": {
+    "accessforge": "bin/accessforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/accessforge.test.js"
+  },
+  "keywords": [
+    "user-access-review",
+    "uar",
+    "soc2-cc62",
+    "iso27001",
+    "jit-access",
+    "just-in-time-access",
+    "privileged-access-management",
+    "separation-of-duties",
+    "sod",
+    "iga",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

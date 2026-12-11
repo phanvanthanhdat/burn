@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaxForge — Global SaaS VAT/GST &amp; US Economic Nexus Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">TaxForge</h1>
+      <p class="brand-sub">Self-Hosted Global SaaS VAT/GST &amp; US Economic Nexus Radar • B2B Reverse-Charge • Exemption Vault • CPA Portal</p>
+    </div>
+    <div class="auth-controls">
+      <select id="personaSelect" aria-label="Demo Persona">
+        <option value="tf_adm_demo_2026">CFO Admin (tf_adm_demo_2026)</option>
+        <option value="tf_ctl_demo_2026">Tax Controller (tf_ctl_demo_2026)</option>
+        <option value="tf_cpa_demo_2026">External CPA Partner (tf_cpa_demo_2026)</option>
+        <option value="tf_aud_demo_2026">Tax Auditor (tf_aud_demo_2026)</option>
+      </select>
+      <input id="apiKeyInput" type="password" value="tf_adm_demo_2026" aria-label="API Key">
+      <button id="refreshAllBtn" class="btn" type="button">Refresh Studio</button>
+      <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">Open CPA Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="view-nexus" type="button">1. Nexus Radar &amp; Overview</button>
+      <button class="nav-btn" data-view="view-calc" type="button">2. Tax Calculator &amp; ID Check</button>
+      <button class="nav-btn" data-view="view-tx" type="button">3. Transactions Ledger</button>
+      <button class="nav-btn" data-view="view-exemptions" type="button">4. Exemption Vault</button>
+      <button class="nav-btn" data-view="view-filings" type="button">5. Filings &amp; SoD Lock</button>
+      <button class="nav-btn" data-view="view-governance" type="button">6. Waivers, Gate &amp; CPA Portal</button>
+      <button class="nav-btn" data-view="view-audit" type="button">7. Webhooks, Exports &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="status-banner">Initializing TaxForge Command Studio...</div>
+
+      <!-- View 1: Nexus Radar & Overview -->
+      <section id="view-nexus" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Economic &amp; Physical Nexus Threshold Radar</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Proactive Radar Sweep</button>
+            <button id="issuePostureBtn" class="btn btn-secondary" type="button">Issue TXPS1 Posture Cert</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Jurisdiction</th>
+                <th>Status</th>
+                <th>SaaS Taxable</th>
+                <th>Threshold</th>
+                <th>Gross Sales</th>
+                <th>Tx Count</th>
+                <th>Progress</th>
+                <th>Exposure</th>
+              </tr>
+            </thead>
+            <tbody id="nexusTableBody"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register Jurisdiction Permit</h3>
+            <form id="registerJurisdictionForm">
+              <div class="form-grid">
+                <label>Jurisdiction Code<input name="jurisdictionCode" value="US-NY" required></label>
+                <label>Permit / VAT Number<input name="permitNumber" value="NY-ST-8841209" required></label>
+                <label>Filing Frequency
+                  <select name="filingFrequency">
+                    <option value="QUARTERLY">QUARTERLY</option>
+                    <option value="MONTHLY">MONTHLY</option>
+                    <option value="ANNUAL">ANNUAL</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn" type="submit">Activate Registration</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Set Physical Nexus Flag</h3>
+            <form id="physicalNexusForm">
+              <div class="form-grid">
+                <label>Jurisdiction Code<input name="jurisdictionCode" value="US-WA" required></label>
+                <label>Reason<input name="reason" value="Remote W-2 Solutions Architect" required></label>
+              </div>
+              <button class="btn" type="submit">Mark Physical Nexus Active</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Tax Calculator & ID Validator -->
+      <section id="view-calc" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Deterministic Multi-Country Tax ID Validator</h2>
+            <form id="validateIdForm">
+              <div class="form-grid">
+                <label>Tax ID Type
+                  <select name="type">
+                    <option value="EU_VAT">EU VAT (DE/FR/NL/BE/PL)</option>
+                    <option value="UK_VAT">UK VAT (GB Mod-97)</option>
+                    <option value="AU_ABN">Australia ABN (Mod-89)</option>
+                    <option value="CA_GST">Canada GST/HST (Luhn)</option>
+                    <option value="VN_MST">Vietnam MST (Mod-11)</option>
+                    <option value="US_EIN">US EIN (IRS Campus)</option>
+                    <option value="SG_GST">Singapore GST</option>
+                  </select>
+                </label>
+                <label>Identifier Value<input name="value" value="DE294817367" required></label>
+              </div>
+              <button class="btn" type="submit">Verify Checksum</button>
+            </form>
+            <pre id="validateIdOutput" class="code-box"></pre>
+          </div>
+
+          <div class="card">
+            <h2>SaaS Taxability &amp; B2B Reverse-Charge Calculator</h2>
+            <form id="calcTaxForm">
+              <div class="form-grid">
+                <label>Buyer Country<input name="buyerCountry" value="DE" required></label>
+                <label>Buyer State (US)<input name="buyerState" placeholder="TX, NY, CA..."></label>
+                <label>Buyer Type
+                  <select name="buyerType">
+                    <option value="B2B">B2B</option>
+                    <option value="B2C">B2C</option>
+                  </select>
+                </label>
+                <label>Amount (Cents)<input name="amountCents" type="number" value="100000" required></label>
+                <label>Buyer Tax ID<input name="taxId" value="DE294817367"></label>
+              </div>
+              <button class="btn" type="submit">Determine Tax Treatment</button>
+            </form>
+            <pre id="calcTaxOutput" class="code-box"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Transactions Ledger -->
+      <section id="view-tx" class="view">
+        <div class="card">
+          <h2>Record SaaS Invoice / Sale Transaction</h2>
+          <form id="recordTxForm">
+            <div class="form-grid">
+              <label>External Invoice ID<input name="externalInvoiceId" placeholder="INV-2026-099"></label>
+              <label>Customer ID<input name="customerId" value="cust_enterprise_demo" required></label>
+              <label>Customer Name<input name="customerName" value="Northstar SaaS Corp." required></label>
+              <label>Buyer Country<input name="buyerCountry" value="US" required></label>
+              <label>Buyer State<input name="buyerState" value="WA"></label>
+              <label>Buyer Type
+                <select name="buyerType">
+                  <option value="B2B">B2B</option>
+                  <option value="B2C">B2C</option>
+                </select>
+              </label>
+              <label>Period Key<input name="periodKey" value="2026-Q4" required></label>
+              <label>Amount (Cents)<input name="amountCents" type="number" value="2500000" required></label>
+              <label>Tax ID (Optional)<input name="taxId" placeholder="DE294817367"></label>
+            </div>
+            <button class="btn" type="submit">Record &amp; Evaluate Nexus</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Transactions Ledger</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Period</th>
+                <th>Customer</th>
+                <th>Jurisdiction</th>
+                <th>Treatment</th>
+                <th>Amount</th>
+                <th>Taxable Base</th>
+                <th>Tax Collected</th>
+                <th>Expected</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Exemption Vault -->
+      <section id="view-exemptions" class="view">
+        <div class="card">
+          <h2>Upload &amp; Encrypt Exemption Certificate (AES-256-GCM AAD)</h2>
+          <form id="createExemptionForm">
+            <div class="form-grid">
+              <label>Customer ID<input name="customerId" value="cust_edu_org" required></label>
+              <label>Customer Name<input name="customerName" value="Horizon University" required></label>
+              <label>Jurisdiction<input name="jurisdictionCode" value="US-NY" required></label>
+              <label>Form Type
+                <select name="formType">
+                  <option value="MTC_UNIFORM">MTC_UNIFORM</option>
+                  <option value="SST_F0003">SST_F0003</option>
+                  <option value="NY_ST120">NY_ST120</option>
+                  <option value="TX_01_339">TX_01_339</option>
+                  <option value="NONPROFIT_501C3">NONPROFIT_501C3</option>
+                  <option value="GOVERNMENT">GOVERNMENT</option>
+                </select>
+              </label>
+              <label>Exemption Number<input name="exemptionNumber" value="NY-EX-44291" required></label>
+              <label>Document Content<input name="documentContent" value="Signed NY ST-120 Exemption Form" required></label>
+            </div>
+            <button class="btn" type="submit">Store in AES-256-GCM Vault</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Exemption Certificates Registry</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Customer</th><th>Jurisdiction</th><th>Form</th><th>Status</th><th>Expires</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="exemptionTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>AES-256-GCM Tax Vault Artifacts</h3>
+          <div class="btn-row">
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Vault ID</th><th>Title</th><th>Jurisdiction</th><th>KEK</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Filings & Dual-Control Lock -->
+      <section id="view-filings" class="view">
+        <div class="card">
+          <h2>Prepare Period Tax Return</h2>
+          <form id="prepareReturnForm">
+            <div class="form-grid">
+              <label>Jurisdiction Code<input name="jurisdictionCode" value="US-WA" required></label>
+              <label>Period Key<input name="periodKey" value="2026-Q4" required></label>
+              <label>Notes<input name="notes" value="Q4 Washington SaaS Sales Tax Return"></label>
+            </div>
+            <button class="btn" type="submit">Prepare Return Draft</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Tax Returns &amp; Dual-Control SoD Certifications (TXFL1)</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Jurisdiction</th><th>Period</th><th>Status</th><th>Gross</th><th>Collected</th><th>Variance</th><th>Cert</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="returnsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: Waivers, Gate & CPA Portal -->
+      <section id="view-governance" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Request Dual-Control Tax Waiver (TXWA1)</h2>
+            <form id="requestWaiverForm">
+              <div class="form-grid">
+                <label>Scope
+                  <select name="scopeType">
+                    <option value="NEXUS_GRACE_PERIOD">NEXUS_GRACE_PERIOD</option>
+                    <option value="FILING_VARIANCE">FILING_VARIANCE</option>
+                    <option value="EXEMPTION_GRACE">EXEMPTION_GRACE</option>
+                  </select>
+                </label>
+                <label>Target ID<input name="targetId" value="US-NY" required></label>
+                <label>Justification<input name="justification" value="State registration submitted; awaiting permit issuance" required></label>
+              </div>
+              <button class="btn" type="submit">Submit Waiver Request</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Scope</th><th>Target</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waiversTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>External CPA Filing Portal Invites (TXCP1)</h2>
+            <form id="createPortalInviteForm">
+              <div class="form-grid">
+                <label>CPA Firm Name<input name="cpaFirmName" value="Apex Indirect Tax LLP" required></label>
+                <label>CPA Email<input name="contactEmail" value="partner@apextax.example.com" required></label>
+                <label>6-Digit PIN<input name="pin" value="774411" required></label>
+              </div>
+              <button class="btn" type="submit">Create PIN-Gated Invite</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>Invite ID</th><th>CPA Firm</th><th>Email</th><th>Expires</th></tr></thead>
+              <tbody id="invitesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Compliance Gate &amp; Ed25519 JWKS Controls</h3>
+          <div class="btn-row">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Compliance Gate</button>
+            <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 Signing Key</button>
+          </div>
+          <pre id="gateOutput" class="code-box"></pre>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Exports & Audit -->
+      <section id="view-audit" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register Outbound Webhook (SSRF-Guarded)</h2>
+            <form id="registerWebhookForm">
+              <div class="form-grid">
+                <label>Endpoint URL<input name="url" placeholder="https://erp.example.com/taxforge-hook" required></label>
+                <label>Description<input name="description" value="NetSuite Tax Alert Sync"></label>
+              </div>
+              <button class="btn" type="submit">Register Webhook</button>
+            </form>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>URL</th><th>Events</th></tr></thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Exports, Audit Chain &amp; Embeddable Widget</h2>
+            <div class="btn-row">
+              <button id="dlNexusCsvBtn" class="btn" type="button">Download Nexus CSV (UTF-8 BOM)</button>
+              <button id="dlTxCsvBtn" class="btn btn-secondary" type="button">Download Transactions CSV</button>
+              <button id="openAuditPackBtn" class="btn btn-secondary" type="button">Open A4 CPA Audit Pack</button>
+              <button id="verifyAuditBtn" class="btn btn-secondary" type="button">Verify SHA-256 Audit Chain</button>
+            </div>
+            <pre id="auditVerifyOutput" class="code-box"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Tamper-Evident Audit Ledger</h3>
+          <table class="data-table">
+            <thead><tr><th>Seq</th><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

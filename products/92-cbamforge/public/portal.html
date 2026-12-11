@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBAMForge — Non-EU Producer &amp; Accredited Verifier Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ZERO-LEAKAGE PORTAL</span>
+      <div>
+        <h1 class="brand-title">CBAMForge Partner Portal</h1>
+        <p class="brand-sub">Isolated Non-EU Installation Emissions Submission &amp; ISO 14065 Accredited Verification</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <a href="/" class="btn btn-secondary">Back to Command Studio</a>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section id="loginCard" class="card">
+      <div class="card-header">
+        <h2 class="card-title">Partner PIN Sign-In (Salted-Scrypt + CBPP1 Session)</h2>
+      </div>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="inviteId">Invite ID</label>
+            <input id="inviteId" name="inviteId" value="inv_prod_tr" required>
+          </div>
+          <div class="field">
+            <label for="pin">6-Digit Access PIN</label>
+            <input id="pin" name="pin" type="password" value="202692" required>
+          </div>
+        </div>
+        <button class="btn" type="submit">Authenticate Partner Session</button>
+      </form>
+    </section>
+
+    <section id="workspaceSection" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="partnerHeader" class="card-title">Assigned Installations</h2>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Sign Out</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Installation</th>
+                <th>Country</th>
+                <th>Sector</th>
+                <th>Production Route</th>
+              </tr>
+            </thead>
+            <tbody id="portalInstBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Submit EU CBAM Communication Template (Installation SEE)</h2>
+        </div>
+        <form id="portalDisclosureForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pInstId">Installation</label>
+              <select id="pInstId" name="installationId"></select>
+            </div>
+            <div class="field">
+              <label for="pCnCode">8-Digit CN Code</label>
+              <input id="pCnCode" name="cnCode" value="72081000" required>
+            </div>
+            <div class="field">
+              <label for="pYear">Reporting Year</label>
+              <input id="pYear" name="reportingYear" type="number" value="2026" required>
+            </div>
+            <div class="field">
+              <label for="pDirect">Direct SEE (gCO2e/t)</label>
+              <input id="pDirect" name="directSeeGco2ePerUnit" type="number" value="1650000" required>
+            </div>
+            <div class="field">
+              <label for="pIndirect">Indirect SEE (gCO2e/t)</label>
+              <input id="pIndirect" name="indirectSeeGco2ePerUnit" type="number" value="210000" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Submit Emissions Communication</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Scoped Emissions Disclosures</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Installation</th>
+                <th>CN</th>
+                <th>Direct SEE (g/t)</th>
+                <th>Status</th>
+                <th>Verifier Action</th>
+              </tr>
+            </thead>
+            <tbody id="portalDiscBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoyaltyForge — Zero-Leakage Licensor Statement Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>RoyaltyForge Licensor Portal</span>
+      <span class="brand-badge">Zero-Leakage RFLP1</span>
+    </div>
+    <div class="topbar-controls">
+      <a href="/" class="secondary">Admin Studio</a>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Licensor Statement Access</h2>
+      <p>Sign in with your invited rights-holder email and PIN to view certified RFST1 royalty statements, advance recoupment balances, and WHT treaty status.</p>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <label><span>Licensor Email</span><input name="email" type="email" value="finance@kurogane.jp.example" required></label>
+          <label><span>6-Digit PIN</span><input name="pin" type="password" value="884210" required></label>
+        </div>
+        <button class="primary" type="submit">Unlock Royalty Portal</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalLicensorTitle">Licensor Profile</h2>
+        <div id="portalKpis" class="kpi-grid"></div>
+      </div>
+
+      <div class="card table-wrap">
+        <h3>My IP License Agreements &amp; Recoupment Ledger</h3>
+        <table id="portalAgreementsTable">
+          <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Advance</th><th>Unrecouped</th><th>Min Guarantee</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card table-wrap">
+        <h3>Certified Royalty Statements (Ed25519 RFST1)</h3>
+        <table id="portalStatementsTable">
+          <thead><tr><th>ID</th><th>Agreement</th><th>Period</th><th>Gross Sales</th><th>Gross Royalty</th><th>Recouped</th><th>WHT</th><th>Net Payable</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Royalty Statement Audit Inquiry / Dispute</h3>
+        <form id="portalDisputeForm">
+          <div class="form-grid">
+            <label><span>Agreement ID</span><input name="agreementId" required placeholder="agr_jp_game_alpha"></label>
+            <label><span>Category</span>
+              <select name="category">
+                <option value="UNREPORTED_SALES">UNREPORTED_SALES</option>
+                <option value="DEDUCTION_CAP_DISPUTE">DEDUCTION_CAP_DISPUTE</option>
+                <option value="TIER_RATE_DISPUTE">TIER_RATE_DISPUTE</option>
+              </select>
+            </label>
+            <label><span>Claimed Variance (Cents)</span><input name="claimedUnderpaymentCents" type="number" value="125000" required></label>
+            <label><span>Details</span><input name="description" required placeholder="Explain variance or missing territory"></label>
+          </div>
+          <button class="primary" type="submit">Submit Formal Inquiry</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

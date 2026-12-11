@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TariffForge — Global Customs HS Classifier, FTA Origin &amp; Landed-Cost Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>TariffForge</h1>
+        <p>Global Customs HS • FTA Origin • Sec 301/CBAM Studio</p>
+      </div>
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-btn active" data-view="overview">1. Command Overview</button>
+        <button type="button" class="nav-btn" data-view="classifier">2. HS Classifier &amp; SKUs</button>
+        <button type="button" class="nav-btn" data-view="origin">3. FTA Origin &amp; RVC (TFCO1)</button>
+        <button type="button" class="nav-btn" data-view="landed">4. Landed-Cost &amp; Corridors</button>
+        <button type="button" class="nav-btn" data-view="governance">5. Customs Gate &amp; Radar</button>
+        <button type="button" class="nav-btn" data-view="vault">6. 5-Yr CBP Vault &amp; Broker</button>
+        <button type="button" class="nav-btn" data-view="security">7. Webhooks, Keys &amp; Audit</button>
+      </nav>
+      <div class="sidebar-footer">
+        <label for="roleSelect">Demo Persona / API Key</label>
+        <select id="roleSelect">
+          <option value="tf_adm_demo_master_key_0001">ADMIN — VP Trade Compliance</option>
+          <option value="tf_trd_demo_officer_key_0002">TRADE_OFFICER — Licensed Broker</option>
+          <option value="tf_cls_demo_analyst_key_0003">CLASSIFIER — HS Specialist</option>
+          <option value="tf_sup_demo_ops_key_0004">SUPPLY_OPS — Global Supply Ops</option>
+          <option value="tf_brk_demo_ext_key_0005">EXTERNAL_BROKER — US/EU Scoped</option>
+          <option value="tf_obs_vn_only_key_0006">ENTITY_OBSERVER — VN Plant Only</option>
+        </select>
+        <label for="importerFilter">Importer Scope Filter</label>
+        <select id="importerFilter">
+          <option value="">All Accessible Importers</option>
+        </select>
+        <a href="/portal" class="btn btn-secondary btn-sm">Open External Broker Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Global Trade Compliance Command Overview</h2>
+        </div>
+        <div class="topbar-meta">
+          <span id="actorBadge" class="badge badge-info">Authenticating...</span>
+          <span id="freezeBadge" class="badge badge-ok">Audit Freeze: OFF</span>
+          <span id="sseBadge" class="badge badge-info">SSE: Connecting</span>
+          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registered Importer Entities (IOR / EORI / EPE)</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Entity Name</th><th>Country</th><th>IOR / EORI</th><th>Bond</th></tr></thead>
+              <tbody id="importersTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Audit Exports &amp; CBP 19 CFR §163 Dossier</h3>
+            <p class="kpi-sub">All CSVs include raw UTF-8 BOM (0xEF 0xBB 0xBF) and Excel formula neutralization. HTML dossier is A4 print-ready and XSS-escaped.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="dlClassificationsCsvBtn">Classifications CSV</button>
+              <button type="button" class="btn btn-sm" id="dlOriginCertsCsvBtn">Origin Certs CSV</button>
+              <button type="button" class="btn btn-sm" id="dlLandedCostCsvBtn">Landed-Cost CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="openDossierHtmlBtn">Open A4 Customs Dossier</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Quick Customs Clearance Gate Evaluation</h3>
+          <form id="quickGateForm" class="form-grid">
+            <div class="field">
+              <label for="quickGateImporter">Importer ID</label>
+              <input id="quickGateImporter" value="imp_us_hq">
+            </div>
+            <div class="field">
+              <label for="quickGateShipment">Shipment ID / Entry # (Optional)</label>
+              <input id="quickGateShipment" placeholder="shp_us_usmca_01">
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-sm">Evaluate Customs Gate</button>
+            </div>
+          </form>
+          <div id="quickGateResult" class="code-box">Run evaluation to inspect ALLOW / BLOCK decision and blockers.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: HS CLASSIFIER & SKU REGISTRY -->
+      <section class="view-panel" id="view-classifier">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Deterministic GRI 1–6 HS/HTS Classifier</h3>
+            <form id="classifyForm" class="form-grid">
+              <div class="field">
+                <label for="clsProductName">Product Name</label>
+                <input id="clsProductName" value="CNC Machined 6061 Aluminum Robotic Enclosure" required>
+              </div>
+              <div class="field">
+                <label for="clsMaterials">Materials (CSV)</label>
+                <input id="clsMaterials" value="aluminum, alloy">
+              </div>
+              <div class="field">
+                <label for="clsDescription">Technical Description</label>
+                <input id="clsDescription" value="Anodized industrial automation controller housing">
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Classify Product</button>
+              </div>
+            </form>
+            <div id="classifyResult" class="code-box">Submit product attributes to receive ranked WCO HS/HTS candidates and PGA/CBAM flags.</div>
+          </div>
+
+          <div class="card">
+            <h3>Register &amp; Static-Lint SKU Classification</h3>
+            <form id="createSkuForm" class="form-grid">
+              <div class="field">
+                <label for="skuImporterId">Importer</label>
+                <input id="skuImporterId" value="imp_us_hq" required>
+              </div>
+              <div class="field">
+                <label for="skuCode">SKU Code</label>
+                <input id="skuCode" placeholder="APX-LIDAR-V3" required>
+              </div>
+              <div class="field">
+                <label for="skuName">Product Name</label>
+                <input id="skuName" placeholder="Solid-State Optical LiDAR Sensor" required>
+              </div>
+              <div class="field">
+                <label for="skuHsCode">HS / HTS Code</label>
+                <input id="skuHsCode" value="9013.80.90" required>
+              </div>
+              <div class="field">
+                <label for="skuOrigin">Origin Country (ISO-2)</label>
+                <input id="skuOrigin" value="VN" required>
+              </div>
+              <div class="field">
+                <label for="skuUnitCents">Unit Value (Cents)</label>
+                <input id="skuUnitCents" type="number" value="42000" required>
+              </div>
+              <div class="field">
+                <label for="skuGri">GRI Legal Justification</label>
+                <input id="skuGri" value="GRI 1: optical solid-state LiDAR sensor assembly classified in 9013.80.90." required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <div class="btn-row">
+                  <button type="button" id="lintSkuBtn" class="btn btn-secondary btn-sm">Static Lint</button>
+                  <button type="submit" class="btn btn-sm">Create SKU</button>
+                </div>
+              </div>
+            </form>
+            <div id="skuLintResult" class="code-box">Static linter enforces GRI citations, 10000 bps material composition, PGA &amp; SoD rules.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Master SKU HS Classification Registry</h3>
+          <table>
+            <thead>
+              <tr><th>SKU</th><th>Product</th><th>HS/HTS</th><th>Origin</th><th>MFN</th><th>Sec 301</th><th>CBAM</th><th>PGA</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="skusTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FTA RULES OF ORIGIN & TFCO1 -->
+      <section class="view-panel" id="view-origin">
+        <div class="card">
+          <h3>FTA Rules-of-Origin &amp; RVC Qualification Studio (USMCA / EVFTA / RCEP / CPTPP / UK-EU TCA)</h3>
+          <form id="originForm" class="form-grid">
+            <div class="field">
+              <label for="origSkuId">SKU ID / Code</label>
+              <input id="origSkuId" value="sku_ev_pwr_02" required>
+            </div>
+            <div class="field">
+              <label for="origFta">FTA Agreement</label>
+              <select id="origFta">
+                <option value="USMCA">USMCA (US/MX/CA)</option>
+                <option value="EVFTA">EVFTA (EU/VN)</option>
+                <option value="RCEP">RCEP (APAC)</option>
+                <option value="CPTPP">CPTPP</option>
+                <option value="UK_EU_TCA">UK-EU TCA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="origExport">Export Country</label>
+              <input id="origExport" value="MX" required>
+            </div>
+            <div class="field">
+              <label for="origImport">Import Country</label>
+              <input id="origImport" value="US" required>
+            </div>
+            <div class="field">
+              <label for="origMethod">RVC Method</label>
+              <select id="origMethod">
+                <option value="BUILD_DOWN">BUILD_DOWN</option>
+                <option value="BUILD_UP">BUILD_UP</option>
+                <option value="NET_COST">NET_COST</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="origTxCents">Transaction Value (Cents)</label>
+              <input id="origTxCents" type="number" value="64000" required>
+            </div>
+          </form>
+          <div class="field">
+            <label for="origBomJson">Bill of Materials (JSON Array)</label>
+            <textarea id="origBomJson">[{"partNumber":"MX-PCB-01","description":"Monterrey SMT Board","hsCode":"8534.00","originCountry":"MX","valueCents":26000},{"partNumber":"US-IC-02","description":"US Silicon Controller","hsCode":"8542.31","originCountry":"US","valueCents":18000},{"partNumber":"JP-CAP-03","description":"Capacitor Bank","hsCode":"8532.25","originCountry":"JP","valueCents":11000}]</textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="evalOriginBtn" class="btn btn-secondary btn-sm">Simulate RVC &amp; Tariff Shift</button>
+            <button type="button" id="createOriginBtn" class="btn btn-sm">Save Origin Assessment</button>
+          </div>
+          <div id="originEvalResult" class="code-box">Evaluate BOM for RVC bps, CTH/CC tariff shift, 10% De Minimis, and Section 301 circumvention risk.</div>
+        </div>
+
+        <div class="card">
+          <h3>Certificates of Origin Ledger (TFCO1)</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>SKU</th><th>FTA</th><th>Corridor</th><th>RVC (bps)</th><th>Circumvention</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="originCertsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: LANDED-COST & CORRIDOR SIMULATOR -->
+      <section class="view-panel" id="view-landed">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Landed-Cost Duty, MPF/HMF, Section 301/232 &amp; EU CBAM Simulator</h3>
+            <form id="simForm" class="form-grid">
+              <div class="field">
+                <label for="simImporterId">Importer ID</label>
+                <input id="simImporterId" value="imp_us_hq">
+              </div>
+              <div class="field">
+                <label for="simSkuId">SKU ID (Optional)</label>
+                <input id="simSkuId" value="sku_ev_pwr_02">
+              </div>
+              <div class="field">
+                <label for="simOrigin">Origin</label>
+                <input id="simOrigin" value="CN">
+              </div>
+              <div class="field">
+                <label for="simDest">Destination</label>
+                <input id="simDest" value="US">
+              </div>
+              <div class="field">
+                <label for="simMode">Mode</label>
+                <select id="simMode">
+                  <option value="OCEAN">OCEAN</option>
+                  <option value="AIR">AIR</option>
+                  <option value="TRUCK">TRUCK</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="simQty">Quantity</label>
+                <input id="simQty" type="number" value="100">
+              </div>
+              <div class="field">
+                <label for="simUnitCents">Unit Value (Cents)</label>
+                <input id="simUnitCents" type="number" value="64000">
+              </div>
+              <div class="field">
+                <label for="simFreightCents">Freight (Cents)</label>
+                <input id="simFreightCents" type="number" value="220000">
+              </div>
+            </form>
+            <div class="btn-row">
+              <button type="button" id="runSimBtn" class="btn btn-secondary btn-sm">Simulate Landed Cost</button>
+              <button type="button" id="compareCorridorsBtn" class="btn btn-secondary btn-sm">Compare CN vs VN vs MX</button>
+              <button type="button" id="createShipmentBtn" class="btn btn-sm">Create Shipment Entry</button>
+            </div>
+            <div id="simResult" class="code-box">Run exact integer-cent landed-cost simulation or multi-corridor tariff arbitrage comparison.</div>
+          </div>
+
+          <div class="card">
+            <h3>Shipment Entries &amp; TFLC1 Certifications</h3>
+            <table>
+              <thead>
+                <tr><th>Entry #</th><th>SKU</th><th>Corridor</th><th>Duty</th><th>CBAM</th><th>Landed Total</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="shipmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CUSTOMS GATE, WAIVERS & RADAR -->
+      <section class="view-panel" id="view-governance">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Global CBP/Customs Audit Freeze &amp; Posture Radar (TFPS1)</h3>
+            <div class="btn-row">
+              <button type="button" id="enableFreezeBtn" class="btn btn-danger btn-sm">Enable Audit Freeze (423)</button>
+              <button type="button" id="disableFreezeBtn" class="btn btn-ok btn-sm">Lift Audit Freeze</button>
+              <button type="button" id="runRadarBtn" class="btn btn-sm">Run Posture Radar (TFPS1)</button>
+              <button type="button" id="forceRadarBtn" class="btn btn-warn btn-sm">Force Radar (ADMIN)</button>
+            </div>
+            <div id="radarOutput" class="code-box">Run Posture Radar to generate signed TFPS1 compliance snapshot.</div>
+          </div>
+
+          <div class="card">
+            <h3>Request Dual-Control Provisional Trade Waiver (TFWA1)</h3>
+            <form id="waiverForm" class="form-grid">
+              <div class="field">
+                <label for="waiverImporter">Importer ID</label>
+                <input id="waiverImporter" value="imp_us_hq" required>
+              </div>
+              <div class="field">
+                <label for="waiverTarget">Target SKU/Shipment ID</label>
+                <input id="waiverTarget" placeholder="Optional target ID">
+              </div>
+              <div class="field">
+                <label for="waiverTtl">TTL Hours</label>
+                <input id="waiverTtl" type="number" value="72" required>
+              </div>
+              <div class="field">
+                <label for="waiverJust">Justification</label>
+                <input id="waiverJust" value="Provisional customs release pending CBP CROSS ruling confirmation" required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Request Waiver</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Pending Trade Waivers (TFWA1)</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Importer</th><th>Reason</th><th>Requested By</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: 5-YR CBP VAULT & BROKER PORTAL -->
+      <section class="view-panel" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h3>5-Year CBP 19 CFR §163 AES-256-GCM AAD Vault</h3>
+            <form id="vaultForm" class="form-grid">
+              <div class="field">
+                <label for="vaultImporter">Importer ID</label>
+                <input id="vaultImporter" value="imp_us_hq" required>
+              </div>
+              <div class="field">
+                <label for="vaultCategory">Document Category</label>
+                <select id="vaultCategory">
+                  <option value="COMMERCIAL_INVOICE">COMMERCIAL_INVOICE</option>
+                  <option value="CBP_FORM_7501">CBP_FORM_7501</option>
+                  <option value="USMCA_CERT">USMCA_CERT</option>
+                  <option value="CBAM_EMISSIONS_DECLARATION">CBAM_EMISSIONS_DECLARATION</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="vaultFilename">Filename</label>
+                <input id="vaultFilename" value="CBP-7501-Entry-Packet.txt" required>
+              </div>
+              <div class="field">
+                <label for="vaultContent">Record Content</label>
+                <input id="vaultContent" value="Verified commercial invoice and packing list record." required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-sm">Encrypt &amp; Store</button>
+                  <button type="button" id="rotateKekBtn" class="btn btn-warn btn-sm">Rotate Vault KEK</button>
+                </div>
+              </div>
+            </form>
+            <div id="vaultDecryptOutput" class="code-box">Active KEK metadata and decrypted customs documents appear here.</div>
+            <table>
+              <thead><tr><th>ID</th><th>Importer</th><th>Category</th><th>Filename</th><th>Hold</th><th>Actions</th></tr></thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Customs Broker Invites &amp; Entry Q&amp;A</h3>
+            <form id="brokerInviteForm" class="form-grid">
+              <div class="field">
+                <label for="invFirm">Broker Firm</label>
+                <input id="invFirm" value="DHL Global Forwarding Brokerage" required>
+              </div>
+              <div class="field">
+                <label for="invEmail">Broker Email</label>
+                <input id="invEmail" value="customs@dhl-demo.com" required>
+              </div>
+              <div class="field">
+                <label for="invImporters">Importer IDs (CSV)</label>
+                <input id="invImporters" value="imp_us_hq" required>
+              </div>
+              <div class="field">
+                <label for="invPin">6+ Digit PIN</label>
+                <input id="invPin" value="882244" required>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Issue Broker Invite</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>Query ID</th><th>Entry</th><th>Subject</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="brokerQueriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS, KEYS & AUDIT CHAIN -->
+      <section class="view-panel" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Dual-Secret HMAC Webhooks (SSRF Hardened)</h3>
+            <form id="webhookForm" class="form-grid">
+              <div class="field">
+                <label for="whUrl">Target Webhook URL</label>
+                <input id="whUrl" value="https://erp.example.com/webhooks/tariffforge" required>
+              </div>
+              <div class="field">
+                <label for="whEvents">Events (CSV)</label>
+                <input id="whEvents" value="*">
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Register Webhook</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>URL</th><th>Events</th><th>Action</th></tr></thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Ed25519 JWKS Key Rotation &amp; Certificate Verifier</h3>
+            <div class="btn-row">
+              <button type="button" id="rotateKeysBtn" class="btn btn-warn btn-sm">Rotate Ed25519 Signing Key</button>
+              <button type="button" id="verifyAuditBtn" class="btn btn-secondary btn-sm">Verify SHA-256 Audit Chain</button>
+            </div>
+            <form id="verifyCertForm" class="form-grid">
+              <div class="field">
+                <label for="certTokenInput">Certificate Token (TFCO1 / TFLC1 / TFWA1 / TFPS1)</label>
+                <input id="certTokenInput" placeholder="TFCO1.ey...">
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Verify Certificate</button>
+              </div>
+            </form>
+            <div id="securityOutput" class="code-box">JWKS keys, certificate verification, and audit chain integrity appear here.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Importer</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "kybforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Know-Your-Business (KYB) Onboarding, UBO & Corporate Registry Verifier, AML Risk Scoring Engine, Periodic Review Radar & Zero-Leakage Counterparty Document Portal",
+  "main": "src/server.js",
+  "bin": {
+    "kybforge": "./bin/kybforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/kybforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "kyb",
+    "know-your-business",
+    "ubo",
+    "aml",
+    "fincen-cdd",
+    "fatf",
+    "lei",
+    "ein",
+    "vn-mst",
+    "eu-vat",
+    "compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

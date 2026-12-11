@@ -1,0 +1,29 @@
+{
+  "name": "trustforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Security Trust Center, SOC2/ISO27001 Evidence Vault, NDA-Gated Document Room, Security Questionnaire Answer Bank & Zero-Leakage Buyer Portal",
+  "main": "src/server.js",
+  "bin": {
+    "trustforge": "bin/trustforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/trustforge.test.js"
+  },
+  "keywords": [
+    "trust-center",
+    "soc2",
+    "iso27001",
+    "security-questionnaire",
+    "nda",
+    "ed25519",
+    "aes-256-gcm",
+    "evidence-vault",
+    "b2b-saas",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

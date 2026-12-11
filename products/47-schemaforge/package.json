@@ -1,0 +1,30 @@
+{
+  "name": "schemaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted API Contract Registry, OpenAPI/JSON-Schema Breaking-Change Detector, RFC 8594 Deprecation Sunset Radar, Consumer Blast-Radius Matrix & Zero-Leakage Partner API Migration Portal",
+  "main": "src/server.js",
+  "bin": {
+    "schemaforge": "bin/schemaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/schemaforge.test.js"
+  },
+  "keywords": [
+    "openapi",
+    "json-schema",
+    "api-governance",
+    "breaking-changes",
+    "schema-registry",
+    "rfc-8594",
+    "sunset-header",
+    "api-deprecation",
+    "contract-testing",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

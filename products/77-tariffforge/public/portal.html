@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TariffForge — Zero-Leakage Customs Broker Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h2>TariffForge External Customs Broker Portal</h2>
+      </div>
+      <div class="topbar-meta">
+        <span id="portalFirmBadge" class="badge badge-info">Zero-Leakage Importer-Scoped Session</span>
+        <a href="/" class="btn btn-secondary btn-sm">Back to Command Studio</a>
+      </div>
+    </header>
+
+    <section id="portalLoginCard" class="card">
+      <h3>PIN-Gated Broker Authentication (TFBP1)</h3>
+      <form id="portalLoginForm" class="form-grid">
+        <div class="field">
+          <label for="portalInviteId">Broker Invite ID</label>
+          <input id="portalInviteId" value="brkinv_expeditors_us" required>
+        </div>
+        <div class="field">
+          <label for="portalPin">6-Digit PIN</label>
+          <input id="portalPin" type="password" value="750199" required>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn btn-sm">Unlock Scoped Entry Room</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <h3>Approved HS / HTS SKU Schedule</h3>
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>Product</th><th>HS/HTS</th><th>Origin</th><th>MFN</th><th>Sec 301</th><th>PGA</th><th>Ruling Ref</th></tr>
+          </thead>
+          <tbody id="portalSkusBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Signed FTA Certificates of Origin (TFCO1) &amp; Entry Certifications (TFLC1)</h3>
+        <table>
+          <thead>
+            <tr><th>Entry / Cert</th><th>SKU</th><th>Corridor</th><th>Details</th><th>Status</th><th>Key ID</th></tr>
+          </thead>
+          <tbody id="portalCertsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Broker Entry Inquiry / CBP CF-28 Question</h3>
+        <form id="portalQueryForm" class="form-grid">
+          <div class="field">
+            <label for="queryImporterId">Importer Scope</label>
+            <select id="queryImporterId"></select>
+          </div>
+          <div class="field">
+            <label for="queryEntryNumber">Entry Number</label>
+            <input id="queryEntryNumber" value="CBP-7501-2026-001">
+          </div>
+          <div class="field">
+            <label for="querySubject">Subject</label>
+            <input id="querySubject" placeholder="CBP Form 7501 Valuation Inquiry" required>
+          </div>
+          <div class="field">
+            <label for="queryQuestion">Question</label>
+            <input id="queryQuestion" placeholder="Please confirm blanket certificate period" required>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-sm">Submit Inquiry</button>
+          </div>
+        </form>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Entry</th><th>Subject</th><th>Status</th><th>Response</th></tr>
+          </thead>
+          <tbody id="portalQueriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

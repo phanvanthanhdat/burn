@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NERCForge — NERC CIP v5/v7/v8 &amp; FERC BES Cyber Asset Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>NERCForge Studio</h1>
+      <p>NERC CIP v5/v7/v8 · CIP-002 Bright-Line · CIP-007 35d Patch · CIP-004 24h Access · CIP-010 Baseline/TCA · CIP-008 1h E-ISAC</p>
+    </div>
+    <div class="auth-bar">
+      <select id="personaSelect" aria-label="Persona API Key">
+        <option value="nerc_admin_demo_key_110">VP Grid Security (ADMIN)</option>
+        <option value="nerc_cipsm_demo_key_110">CIP Senior Manager</option>
+        <option value="nerc_comp_demo_key_110">NERC CIP Compliance Lead</option>
+        <option value="nerc_oteng_demo_key_110">OT Patch &amp; Substation Eng</option>
+        <option value="nerc_wecc_demo_key_110">WECC Regional Ops Lead</option>
+        <option value="nerc_auditor_demo_key_110">Regional Entity ERO Auditor</option>
+      </select>
+      <input id="apiKeyInput" type="password" value="nerc_admin_demo_key_110" aria-label="API Key">
+      <button id="refreshAllBtn" class="btn" type="button">Sync Studio</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; FERC Risk</button>
+      <button class="nav-btn" data-view="view-facilities" type="button">2. CIP-002 BES &amp; Controls</button>
+      <button class="nav-btn" data-view="view-patches" type="button">3. CIP-007 35d &amp; CIP-004 24h</button>
+      <button class="nav-btn" data-view="view-baselines" type="button">4. CIP-010 Baselines &amp; TCA</button>
+      <button class="nav-btn" data-view="view-ops" type="button">5. CIP-008 E-ISAC &amp; CIP-013</button>
+      <button class="nav-btn" data-view="view-vault" type="button">6. 6-Yr BCSI Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="view-audit" type="button">7. RSAW Exports, Hooks &amp; Audit</button>
+    </nav>
+
+    <main class="main-content">
+      <section id="view-overview" class="view-panel active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>BES Facility Energization Gates &amp; FERC Audit Governance</h2>
+          <div class="auth-bar">
+            <button id="runRadarBtn" class="btn" type="button">Run CIP Posture Radar (NCPR1)</button>
+            <button id="toggleFreezeBtn" class="btn danger" type="button">Toggle Global FERC Freeze</button>
+            <button id="rotateJwksBtn" class="btn secondary" type="button">Rotate Ed25519 JWKS</button>
+          </div>
+          <div id="gatesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-facilities" class="view-panel">
+        <div class="card">
+          <h2>Register Bulk Electric System (BES) Facility (CIP-002-5.1a)</h2>
+          <form id="facilityForm" class="form-grid">
+            <input name="name" placeholder="Facility Name (e.g. DesertSun 500kV Substation)" required>
+            <input name="organizationName" placeholder="Registered Entity Name" required>
+            <select name="regionalEntity">
+              <option value="WECC">WECC</option>
+              <option value="RF">RF</option>
+              <option value="TEXAS_RE">TEXAS_RE</option>
+              <option value="SERC">SERC</option>
+              <option value="NPCC">NPCC</option>
+              <option value="MRO">MRO</option>
+            </select>
+            <select name="functionalRole">
+              <option value="TOP">TOP (Transmission Operator)</option>
+              <option value="RC">RC (Reliability Coordinator)</option>
+              <option value="BA">BA (Balancing Authority)</option>
+              <option value="GOP">GOP (Generator Operator)</option>
+              <option value="TO">TO (Transmission Owner)</option>
+              <option value="GO">GO (Generator Owner)</option>
+            </select>
+            <select name="facilityType">
+              <option value="TRANSMISSION_SUBSTATION">TRANSMISSION_SUBSTATION</option>
+              <option value="CONTROL_CENTER">CONTROL_CENTER</option>
+              <option value="BESS_SOLAR_WIND_IPP">BESS_SOLAR_WIND_IPP</option>
+              <option value="GENERATION_PLANT">GENERATION_PLANT</option>
+              <option value="DATACENTER_MICROGRID">DATACENTER_MICROGRID</option>
+              <option value="BLACKSTART_RESOURCE">BLACKSTART_RESOURCE</option>
+            </select>
+            <input name="ncrId" placeholder="NCR ID (e.g. NCR04421)" required>
+            <input name="espId" placeholder="ESP ID (e.g. ESP-WECC-009)" required>
+            <input name="maxVoltageKv" type="number" value="500" placeholder="Max Voltage kV">
+            <input name="generationMw" type="number" value="0" placeholder="Generation MW">
+            <button class="btn" type="submit">Register &amp; Classify BES Facility</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>BES Facilities &amp; CIP-002..CIP-013 Control Matrix</h2>
+          <div id="facilitiesListWrap"></div>
+          <div id="controlsListWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-patches" class="view-panel">
+        <div class="card">
+          <h2>CIP-007-6 R2 — 35-Day Security Patch Assessment</h2>
+          <form id="patchForm" class="form-grid">
+            <select name="facilityId" id="patchFacilitySelect"></select>
+            <input name="besAssetId" placeholder="BES Asset ID (e.g. BCA-WECC-002)" required>
+            <input name="advisoryId" placeholder="Advisory ID (e.g. ICSA-26-088-02)" required>
+            <input name="cveId" placeholder="CVE ID (e.g. CVE-2026-30411)" required>
+            <input name="patchSource" placeholder="Vendor / Advisory Source" required>
+            <button class="btn" type="submit">Log 35-Day Patch Assessment</button>
+          </form>
+          <div id="patchesTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>CIP-004-7 R5 — 24-Hour Access Revocation &amp; 7-Year PRA Ledger</h2>
+          <form id="revocationForm" class="form-grid">
+            <select name="facilityId" id="revocationFacilitySelect"></select>
+            <input name="personnelName" placeholder="Personnel Full Name" required>
+            <input name="employeeId" placeholder="Employee ID (e.g. EMP-5512)" required>
+            <select name="triggerType">
+              <option value="FOR_CAUSE_TERMINATION">FOR_CAUSE_TERMINATION (24h)</option>
+              <option value="INVOLUNTARY_TERMINATION">INVOLUNTARY_TERMINATION (24h)</option>
+              <option value="ROLE_TRANSFER">ROLE_TRANSFER (24h IRA / 48h Local)</option>
+            </select>
+            <button class="btn" type="submit">Log CIP-004 Revocation</button>
+          </form>
+          <div id="revocationsTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-baselines" class="view-panel">
+        <div class="card">
+          <h2>CIP-010-4 — Configuration Baseline &amp; Transient Cyber Asset (TCA) Gate</h2>
+          <form id="baselineForm" class="form-grid">
+            <select name="facilityId" id="baselineFacilitySelect"></select>
+            <input name="besAssetId" placeholder="BES Asset ID (e.g. BCA-WECC-004)" required>
+            <input name="osFirmwareVersion" placeholder="OS / Relay Firmware Version" required>
+            <input name="expectedBaselineSha256" placeholder="Expected 64-hex SHA-256" required>
+            <input name="observedBaselineSha256" placeholder="Observed 64-hex SHA-256" required>
+            <button class="btn" type="submit">Submit CIP-010 Baseline Check</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Baseline Drift &amp; TCA Inspection Ledger</h2>
+          <div id="baselinesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-ops" class="view-panel">
+        <div class="card">
+          <h2>CIP-008-6 — 1-Hour Reportable / Next-Day E-ISAC &amp; CISA Incident Studio</h2>
+          <form id="incidentForm" class="form-grid">
+            <select name="facilityId" id="incidentFacilitySelect"></select>
+            <input name="title" placeholder="Cyber Security Incident Title" required>
+            <input name="affectedAssetId" placeholder="Affected BES Asset ID (e.g. BCA-SUB500-001)" required>
+            <select name="classification">
+              <option value="REPORTABLE_CYBER_INCIDENT">REPORTABLE_CYBER_INCIDENT (1-Hour)</option>
+              <option value="ATTEMPT_TO_COMPROMISE">ATTEMPT_TO_COMPROMISE (Next-Day 24h)</option>
+            </select>
+            <button class="btn" type="submit">Open CIP-008 Incident</button>
+          </form>
+          <div id="incidentsTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>CIP-013-2 Supply Chain Vendors &amp; TFE Waivers</h2>
+          <div id="vendorsTableWrap"></div>
+          <div id="waiversTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <h2>CIP-011-3 — 6-Year (72-Month) AES-256-GCM BCSI &amp; RSAW Evidence Vault</h2>
+          <form id="vaultForm" class="form-grid">
+            <select name="facilityId" id="vaultFacilitySelect"></select>
+            <input name="title" placeholder="BCSI / RSAW Artifact Title" required>
+            <input name="artifactType" value="CIP011_BCSI_NETWORK_TOPOLOGY" placeholder="Artifact Type">
+            <textarea name="content" placeholder="Protected BCSI or RSAW evidence payload" required></textarea>
+            <button class="btn" type="submit">Encrypt &amp; Store BCSI</button>
+            <button id="rotateKekBtn" class="btn secondary" type="button">Rotate Vault KEK</button>
+          </form>
+          <div id="vaultTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Zero-Leakage Regional Entity / FERC / OT Vendor Portal Invites</h2>
+          <form id="inviteForm" class="form-grid">
+            <select name="facilityId" id="inviteFacilitySelect"></select>
+            <input name="recipientName" placeholder="ERO Auditor / OT Vendor Name" required>
+            <select name="portalRole">
+              <option value="REGIONAL_ENTITY_AUDITOR">REGIONAL_ENTITY_AUDITOR</option>
+              <option value="FERC_INSPECTOR">FERC_INSPECTOR</option>
+              <option value="OT_VENDOR_PARTNER">OT_VENDOR_PARTNER</option>
+            </select>
+            <input name="pin" placeholder="Access PIN (min 8 chars)" required>
+            <button class="btn" type="submit">Create Portal Invite</button>
+          </form>
+          <div id="invitesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view-panel">
+        <div class="card">
+          <h2>RSAW Compliance Exports &amp; Printable A4 Dossiers</h2>
+          <div class="auth-bar">
+            <button id="expFacilitiesCsv" class="btn secondary" type="button">BES Facilities CSV (BOM)</button>
+            <button id="expPatchesCsv" class="btn secondary" type="button">CIP-007 Patches CSV</button>
+            <button id="expRevocationsCsv" class="btn secondary" type="button">CIP-004 Revocations CSV</button>
+            <button id="expBaselinesCsv" class="btn secondary" type="button">CIP-010 Baselines CSV</button>
+            <button id="expIncidentsCsv" class="btn secondary" type="button">CIP-008 Incidents CSV</button>
+            <button id="openDossierBtn" class="btn" type="button">Open A4 RSAW Dossier</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Live Dual-Secret HMAC-SHA256 Webhooks</h2>
+          <form id="webhookForm" class="form-grid">
+            <input name="name" placeholder="Webhook Name (e.g. Grid SOC SIEM)" required>
+            <input name="url" placeholder="https://siem.utility.example/nerccip" required>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <div id="webhooksTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 NERC CIP Audit Ledger</h2>
+          <div id="auditMeta"></div>
+          <div id="auditTableWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

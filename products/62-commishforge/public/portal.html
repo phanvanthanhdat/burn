@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CommishForge — Sales Rep Commission Statement Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="card">
+      <h1>Sales Rep Commission Portal</h1>
+      <p class="brand-sub">Zero-Leakage Isolated Equity &amp; Commission Statement Access (CMSP1)</p>
+    </header>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Unlock Your Commission Portal</h2>
+      <form id="portalPinForm" class="auth-bar">
+        <input id="portalPinInput" type="password" placeholder="Enter your 6-digit PIN" required>
+        <button class="btn" type="submit">Unlock Statements</button>
+      </form>
+      <p id="portalError" class="brand-sub"></p>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div id="portalKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h2>Interactive Deal What-If Calculator</h2>
+        <form id="portalSimForm" class="auth-bar">
+          <input id="portalSimAcv" type="number" value="5000000" aria-label="ACV in cents">
+          <input id="portalSimTerm" type="number" value="24" aria-label="Term in months">
+          <button class="btn" type="submit">Estimate Payout</button>
+          <button id="portalAckBtn" class="btn-secondary" type="button">Acknowledge Plan (CMPA1)</button>
+          <button id="portalLogoutBtn" class="btn-secondary" type="button">Revoke Session</button>
+        </form>
+        <pre id="portalSimOut" class="code-output">Enter a hypothetical deal ACV (in cents) to preview your accelerator payout.</pre>
+      </div>
+      <div class="card">
+        <h2>My Commission Statements</h2>
+        <table class="data-table">
+          <thead><tr><th>Period</th><th>Credited ACV</th><th>Attainment</th><th>Gross Comm</th><th>Clawbacks</th><th>Net Payout</th><th>Cert</th></tr></thead>
+          <tbody id="portalStmtBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

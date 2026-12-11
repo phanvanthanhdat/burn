@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunbookForge — Zero-Leakage Incident Evidence Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="card">
+      <div class="brand-title">RunbookForge Incident Evidence Portal</div>
+      <div id="portalSubtitle" class="brand-sub">Zero-Leakage Cryptographically Verifiable SOC2 / DORA Evidence Room</div>
+    </header>
+
+    <div id="portalNotice" class="status-banner hidden" role="status"></div>
+
+    <section id="portalGateCard" class="card">
+      <div class="section-header">
+        <h2>Authenticate with Portal PIN</h2>
+      </div>
+      <form id="portalPinForm" class="form-grid">
+        <div class="field">
+          <label for="portalSlugInput">Portal Slug</label>
+          <input id="portalSlugInput" required placeholder="vanguard-soc2-audit">
+        </div>
+        <div class="field">
+          <label for="portalPinInput">Access PIN</label>
+          <input id="portalPinInput" type="password" required placeholder="Enter PIN" autocomplete="off">
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn">Unlock Scoped Evidence</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Scoped Published Runbooks (Version-Locked SHA-256)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Runbook</th><th>Service</th><th>Version</th><th>Safety Score</th><th>Last Verified</th></tr>
+            </thead>
+            <tbody id="portalRunbooksBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Signed Execution History (Ed25519 RFEX1)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Incident</th><th>Runbook</th><th>Env</th><th>Outcome</th><th>Duration</th><th>Certificate</th></tr>
+            </thead>
+            <tbody id="portalExecutionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

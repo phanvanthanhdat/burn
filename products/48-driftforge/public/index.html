@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriftForge — IaC Plan Risk Scorer &amp; Cloud Config Drift Radar Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>DriftForge</h1>
+        <div class="sub">IaC Policy-as-Code &amp; Cloud Drift Studio</div>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-view="overview">1. Overview &amp; Infra Posture</button>
+        <button class="nav-btn" data-view="environments">2. Environments &amp; Freeze Guard</button>
+        <button class="nav-btn" data-view="plans">3. IaC Plan Analyzer &amp; Gate</button>
+        <button class="nav-btn" data-view="drifts">4. Drift Radar &amp; Remediation</button>
+        <button class="nav-btn" data-view="waivers">5. Dual-Control Waivers (SoD)</button>
+        <button class="nav-btn" data-view="vault">6. Vault, Portals &amp; Ed25519</button>
+        <button class="nav-btn" data-view="ops">7. Exports, Webhooks &amp; Audit</button>
+      </nav>
+      <div class="auth-box">
+        <label for="api-key-input">Workspace API Key</label>
+        <input id="api-key-input" type="password" placeholder="df_adm_..." autocomplete="off">
+        <label for="actor-email-input">Actor Email (SoD Audit)</label>
+        <input id="actor-email-input" type="email" placeholder="architect@apex.example" value="architect@apex.example">
+        <button class="btn" id="btn-connect">Connect &amp; Load</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Overview &amp; Infrastructure Governance Posture</h2>
+          <div class="muted" id="workspace-subtitle">Connect with a workspace API key to inspect live Terraform plans, CIS/SOC2 policies, and cloud drift</div>
+        </div>
+        <div class="sse-pill" id="sse-pill">SSE: Disconnected</div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Governance Actions</h3>
+            <p class="muted">Run an idempotent 24h-cooldown Drift &amp; Waiver SLA Radar sweep, mint an Ed25519 DFPS1 posture certificate, or verify the SHA-256 audit chain.</p>
+            <div class="btn-row">
+              <button class="btn" id="btn-run-sweep">Run Radar Sweep</button>
+              <button class="btn btn-secondary" id="btn-issue-posture">Issue DFPS1 Posture Cert</button>
+              <button class="btn btn-secondary" id="btn-verify-audit-quick">Verify Audit Chain</button>
+            </div>
+            <pre class="code-block mt-12" id="overview-action-output">Ready.</pre>
+          </div>
+          <div class="card">
+            <h3>Recent IaC Plans &amp; Pre-Apply Gates</h3>
+            <table>
+              <thead><tr><th>Plan</th><th>Environment</th><th>Risk</th><th>Critical</th><th>Status</th></tr></thead>
+              <tbody id="overview-plans-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ENVIRONMENTS & FREEZE GUARD -->
+      <section class="view" id="view-environments">
+        <div class="card">
+          <h3>Managed Cloud Environments</h3>
+          <table>
+            <thead><tr><th>Environment</th><th>Cloud / Region</th><th>Tier</th><th>Max Risk</th><th>Freeze</th><th>Drift</th><th>Action</th></tr></thead>
+            <tbody id="envs-table-body"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register Cloud Environment</h3>
+            <div class="form-row"><label for="env-slug">Slug</label><input id="env-slug" placeholder="prod-ap-southeast-1"></div>
+            <div class="form-row"><label for="env-name">Display Name</label><input id="env-name" placeholder="Production APAC AWS"></div>
+            <div class="form-row">
+              <label for="env-provider">Cloud Provider</label>
+              <select id="env-provider">
+                <option value="aws">AWS</option>
+                <option value="gcp">GCP</option>
+                <option value="azure">Azure</option>
+                <option value="kubernetes">Kubernetes</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="env-tier">Criticality Tier</label>
+              <select id="env-tier">
+                <option value="tier0_prod">Tier 0 — Production</option>
+                <option value="tier1_staging">Tier 1 — Staging</option>
+                <option value="tier2_dev">Tier 2 — Development</option>
+              </select>
+            </div>
+            <div class="form-row"><label for="env-region">Region</label><input id="env-region" value="ap-southeast-1"></div>
+            <div class="btn-row"><button class="btn" id="btn-register-env">Register Environment</button></div>
+          </div>
+          <div class="card">
+            <h3>Add Custom Policy-as-Code Rule (Zero-Eval)</h3>
+            <div class="form-row"><label for="pol-rule-id">Rule ID</label><input id="pol-rule-id" placeholder="CORP-RDS-01"></div>
+            <div class="form-row"><label for="pol-resource-type">Resource Type</label><input id="pol-resource-type" placeholder="aws_db_instance"></div>
+            <div class="form-row"><label for="pol-attr-path">Attribute Path</label><input id="pol-attr-path" placeholder="engine_version"></div>
+            <div class="form-row">
+              <label for="pol-operator">Operator</label>
+              <select id="pol-operator">
+                <option value="eq">eq</option>
+                <option value="neq">neq</option>
+                <option value="exists">exists</option>
+                <option value="contains">contains</option>
+              </select>
+            </div>
+            <div class="form-row"><label for="pol-expected">Expected Value</label><input id="pol-expected" placeholder="16.3"></div>
+            <div class="btn-row"><button class="btn" id="btn-create-policy">Add Custom Policy</button></div>
+            <pre class="code-block mt-12" id="env-action-output">22 built-in CIS/SOC2 rules active.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IAC PLAN ANALYZER & PRE-APPLY GATE -->
+      <section class="view" id="view-plans">
+        <div class="card">
+          <h3>Analyzed Terraform / Kubernetes IaC Plans</h3>
+          <table>
+            <thead><tr><th>Plan ID</th><th>Environment</th><th>Branch</th><th>Risk (Grade)</th><th>Findings</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="plans-table-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Interactive Terraform Plan JSON / K8s Manifest Analyzer &amp; CI/CD Gate</h3>
+          <div class="grid-2">
+            <div>
+              <div class="form-row"><label for="plan-env-slug">Target Environment</label><input id="plan-env-slug" value="prod-us-east-1"></div>
+              <div class="form-row"><label for="plan-branch">Git Branch</label><input id="plan-branch" value="feat/infra-hardening"></div>
+              <div class="form-row"><label for="plan-commit">Git Commit SHA</label><input id="plan-commit" value="9a8b7c6d5e4f"></div>
+            </div>
+            <div>
+              <div class="form-row"><label for="plan-json-input">Terraform Plan JSON (resource_changes) or K8s Manifest</label><textarea id="plan-json-input" placeholder="Paste terraform show -json tfplan output..."></textarea></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-submit-plan">Submit &amp; Score Plan</button>
+            <button class="btn btn-secondary" id="btn-eval-ci-gate">Evaluate CI/CD Pre-Apply Gate</button>
+          </div>
+          <pre class="code-block mt-12" id="plan-action-output">Paste a Terraform plan JSON or click a plan to approve.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DRIFT RADAR & REMEDIATION -->
+      <section class="view" id="view-drifts">
+        <div class="card">
+          <h3>Live-vs-Desired Cloud Config Drift Ledger</h3>
+          <table>
+            <thead><tr><th>Drift ID</th><th>Environment</th><th>Score</th><th>Mod / Shadow / Missing</th><th>Status</th><th>DFDR1 Cert</th><th>Action</th></tr></thead>
+            <tbody id="drifts-table-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Ingest Live Cloud Snapshot &amp; Detect Out-of-Band ClickOps Drift</h3>
+          <div class="form-row"><label for="drift-env-slug">Environment Slug</label><input id="drift-env-slug" value="prod-us-east-1"></div>
+          <div class="form-row"><label for="drift-snapshot-json">Live Cloud Snapshot JSON Array</label><textarea id="drift-snapshot-json" placeholder="Paste live cloud resources[] array..."></textarea></div>
+          <div class="btn-row"><button class="btn" id="btn-run-drift-scan">Run Drift Diff</button></div>
+          <pre class="code-block mt-12" id="drift-action-output">Ready to compare live cloud state against IaC baseline.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DUAL-CONTROL WAIVERS (SoD) -->
+      <section class="view" id="view-waivers">
+        <div class="card">
+          <h3>Plan Waiver Requests (Cryptographically Bound to planSha256 &amp; SoD Enforced)</h3>
+          <table>
+            <thead><tr><th>Waiver ID</th><th>Plan &amp; Env</th><th>Risk</th><th>Requested By</th><th>Reviewed By</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="waivers-table-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Request Dual-Control Plan Waiver</h3>
+          <div class="grid-2">
+            <div>
+              <div class="form-row"><label for="wvr-plan-id">Blocked Plan ID</label><input id="wvr-plan-id" placeholder="pln_..."></div>
+              <div class="form-row"><label for="wvr-ttl-hours">Expiry TTL (Hours)</label><input id="wvr-ttl-hours" type="number" value="24"></div>
+            </div>
+            <div>
+              <div class="form-row"><label for="wvr-justification">Business Justification</label><input id="wvr-justification" placeholder="Emergency maintenance window reason..."></div>
+              <div class="form-row"><label for="wvr-rollback">Rollback Plan</label><input id="wvr-rollback" placeholder="Snapshot restore + DNS rollback procedure..."></div>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn" id="btn-request-waiver">Submit Waiver Request</button></div>
+          <pre class="code-block mt-12" id="waiver-action-output">Self-approval is strictly blocked (409 SELF_APPROVAL_FORBIDDEN).</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VAULT, PORTALS & ED25519 -->
+      <section class="view" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h3>AES-256-GCM AAD-Bound State/Plan Vault</h3>
+            <div class="form-row"><label for="vault-env-slug">Environment</label><input id="vault-env-slug" value="prod-us-east-1"></div>
+            <div class="form-row"><label for="vault-title">Artifact Title</label><input id="vault-title" placeholder="Q4 Production tfplan snapshot"></div>
+            <div class="form-row"><label for="vault-content">Payload Content</label><textarea id="vault-content" placeholder='{"terraform_version":"1.9.5"}'></textarea></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-store-vault">Encrypt &amp; Store</button>
+              <button class="btn btn-secondary" id="btn-rotate-vault">Rotate Vault KEK</button>
+            </div>
+            <table class="mt-12">
+              <thead><tr><th>ID</th><th>Env</th><th>Title</th><th>KEK</th></tr></thead>
+              <tbody id="vault-table-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Zero-Leakage Environment Change Audit Portals (DFEP1)</h3>
+            <div class="form-row"><label for="portal-env-slug">Environment</label><input id="portal-env-slug" value="prod-us-east-1"></div>
+            <div class="form-row"><label for="portal-audience">Auditor / Customer Name</label><input id="portal-audience" placeholder="SOC2 External Auditor"></div>
+            <div class="form-row"><label for="portal-pin">Access PIN (Scrypt)</label><input id="portal-pin" placeholder="123456"></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-create-portal">Mint Portal Link</button>
+              <button class="btn btn-secondary" id="btn-rotate-ed25519">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre class="code-block mt-12" id="vault-portal-output">Portals strictly scope to one environment with zero secret leakage.</pre>
+            <table class="mt-12">
+              <thead><tr><th>Portal ID</th><th>Env</th><th>Audience</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="portals-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: EXPORTS, WEBHOOKS & AUDIT -->
+      <section class="view" id="view-ops">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Compliance Exports &amp; OPA Rego Starter</h3>
+            <p class="muted">Formula-safe UTF-8 BOM CSVs, printable A4 SOC2 CC8.1 Infrastructure Evidence Pack, OPA Rego bundle, Prometheus metrics, and Forensic JSON.</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" data-export="/api/exports/plans.csv">Plans CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/drifts.csv">Drifts CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/waivers.csv">Waivers CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/audit.csv">Audit CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/policy.rego">OPA Rego</button>
+              <button class="btn btn-secondary" data-export="/api/exports/compliance-pack.html">A4 Compliance Pack</button>
+              <button class="btn btn-secondary" data-export="/api/exports/forensic-bundle.json">Forensic Bundle</button>
+            </div>
+            <pre class="code-block mt-12" id="ops-export-output">Select an export above to fetch with your workspace API key.</pre>
+          </div>
+          <div class="card">
+            <h3>SSRF-Guarded Dual-Secret HMAC Webhooks</h3>
+            <div class="form-row"><label for="wh-url">Target HTTPS URL</label><input id="wh-url" placeholder="https://hooks.example.com/driftforge"></div>
+            <div class="form-row">
+              <label for="wh-format">Payload Format</label>
+              <select id="wh-format">
+                <option value="json">Standard JSON</option>
+                <option value="slack">Slack Block Kit</option>
+                <option value="discord">Discord Embed</option>
+              </select>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-register-webhook">Register Webhook</button></div>
+            <table class="mt-12">
+              <thead><tr><th>ID</th><th>URL</th><th>Format</th><th>Action</th></tr></thead>
+              <tbody id="webhooks-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Hash-Chained Audit Ledger</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash Prefix</th></tr></thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

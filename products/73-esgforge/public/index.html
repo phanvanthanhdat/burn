@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESGForge — Carbon Ledger &amp; CSRD/ISSB S2 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">ESGForge</h1>
+        <p class="brand-sub">GHG Scope 1/2/3 &amp; CSRD/ISSB S2 Studio</p>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-btn active" data-view="dashboard">1. Executive Carbon Dashboard</button>
+        <button type="button" class="nav-btn" data-view="ledger">2. Activity Ledger &amp; Factors</button>
+        <button type="button" class="nav-btn" data-view="recs">3. Scope 2 Dual-Report &amp; RECs</button>
+        <button type="button" class="nav-btn" data-view="targets">4. SBTi Targets &amp; Suppliers</button>
+        <button type="button" class="nav-btn" data-view="assurance">5. CSRD/ISSB Assurance Gates</button>
+        <button type="button" class="nav-btn" data-view="vault">6. Evidence Vault &amp; RFP Portals</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Governance, Exports &amp; Audit</button>
+      </nav>
+      <div class="sidebar-controls">
+        <div class="field">
+          <label for="api-key-select">Active RBAC Role Key</label>
+          <select id="api-key-select">
+            <option value="esg_adm_demo_master_key_0001">SUPER_ADMIN (CSO)</option>
+            <option value="esg_mgr_demo_lead_key_0002">SUSTAINABILITY_LEAD</option>
+            <option value="esg_anl_demo_data_key_0003">CARBON_ANALYST (US HQ)</option>
+            <option value="esg_aud_demo_assure_key_0004">ASSURANCE_REVIEWER</option>
+            <option value="esg_sup_demo_procure_key_0005">PROCUREMENT_OPS</option>
+            <option value="esg_obs_demo_view_key_0006">OBSERVER (Read-Only)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="entity-select">Organizational Boundary</label>
+          <select id="entity-select"></select>
+        </div>
+        <div class="field">
+          <label for="period-select">Reporting Period</label>
+          <select id="period-select">
+            <option value="FY2026">FY2026</option>
+            <option value="FY2025">FY2025</option>
+          </select>
+        </div>
+        <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">Open Buyer RFP Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <h1 id="view-title">Executive Carbon Dashboard</h1>
+        <div class="toolbar-group">
+          <span class="badge" id="actor-badge">Loading...</span>
+          <button type="button" class="btn btn-secondary" id="refresh-btn">Refresh Data</button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Scope 3 Category Breakdown (tCO2e)</h2>
+            <table>
+              <thead><tr><th>Category</th><th>Exact Grams</th><th>Metric Tonnes</th></tr></thead>
+              <tbody id="dash-scope3-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Live SSE Telemetry Stream</h2>
+            <div class="sse-feed" id="sse-feed">Connecting to /api/stream...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVITY LEDGER & FACTORS -->
+      <section id="view-ledger" class="view-section">
+        <div class="panel">
+          <h2>Record GHG Activity (Exact Integer-Gram Ledger)</h2>
+          <form id="activity-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="act-factor">Emission Factor</label>
+                <select id="act-factor"></select>
+              </div>
+              <div class="field">
+                <label for="act-qty">Quantity</label>
+                <input id="act-qty" type="number" step="any" min="0.001" value="1000" required>
+              </div>
+              <div class="field">
+                <label for="act-dqs">PCAF DQS (1-5)</label>
+                <input id="act-dqs" type="number" min="1" max="5" value="2" required>
+              </div>
+              <div class="field">
+                <label for="act-facility">Facility / Region</label>
+                <input id="act-facility" type="text" value="SF-HQ" required>
+              </div>
+              <div class="field">
+                <label for="act-desc">Description</label>
+                <input id="act-desc" type="text" value="Quarterly Metered Activity" required>
+              </div>
+            </div>
+            <button type="submit" class="btn">Record Activity</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Activity Ledger</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Scope</th><th>Category</th><th>Description</th><th>Qty</th><th>Factor</th><th>Loc tCO2e</th><th>DQS</th></tr>
+            </thead>
+            <tbody id="activities-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SCOPE 2 RECS -->
+      <section id="view-recs" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Register REC / EU GO Certificate</h2>
+            <form id="rec-form">
+              <div class="form-grid">
+                <div class="field"><label for="rec-serial">Serial Number</label><input id="rec-serial" required></div>
+                <div class="field"><label for="rec-type">Instrument</label><select id="rec-type"><option value="GREEN_E_REC">GREEN_E_REC</option><option value="EU_GO">EU_GO</option><option value="I_REC">I_REC</option><option value="PPA">PPA</option></select></div>
+                <div class="field"><label for="rec-boundary">Market Boundary</label><select id="rec-boundary"><option value="US">US</option><option value="EU">EU</option><option value="UK">UK</option><option value="APAC">APAC</option></select></div>
+                <div class="field"><label for="rec-vintage">Vintage Year</label><input id="rec-vintage" type="number" value="2026" required></div>
+                <div class="field"><label for="rec-kwh">Total kWh</label><input id="rec-kwh" type="number" value="50000" required></div>
+              </div>
+              <button type="submit" class="btn">Register Certificate</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h2>Retire REC to Reporting Period</h2>
+            <form id="retire-form">
+              <div class="form-grid">
+                <div class="field"><label for="ret-rec-id">REC Certificate</label><select id="ret-rec-id"></select></div>
+                <div class="field"><label for="ret-kwh">kWh to Retire</label><input id="ret-kwh" type="number" value="10000" required></div>
+              </div>
+              <button type="submit" class="btn">Retire kWh (Zero Double-Count)</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>REC / GO Registry</h2>
+          <table>
+            <thead><tr><th>Serial</th><th>Type</th><th>Market</th><th>Vintage</th><th>Total kWh</th><th>Retired</th><th>Remaining</th></tr></thead>
+            <tbody id="recs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SBTI TARGETS & SUPPLIERS -->
+      <section id="view-targets" class="view-section">
+        <div class="kpi-grid" id="sbti-kpis"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Add Decarbonization Initiative</h2>
+            <form id="initiative-form">
+              <div class="form-grid">
+                <div class="field"><label for="ini-title">Initiative Title</label><input id="ini-title" required></div>
+                <div class="field"><label for="ini-scope">Scope</label><select id="ini-scope"><option value="SCOPE_2">SCOPE_2</option><option value="SCOPE_3">SCOPE_3</option><option value="SCOPE_1">SCOPE_1</option></select></div>
+                <div class="field"><label for="ini-grams">Annual Abatement (gCO2e)</label><input id="ini-grams" type="number" value="12000000" required></div>
+                <div class="field"><label for="ini-cost">Net Cost (Cents USD)</label><input id="ini-cost" type="number" value="50000" required></div>
+              </div>
+              <button type="submit" class="btn">Add Abatement Lever</button>
+            </form>
+            <table>
+              <thead><tr><th>Initiative</th><th>Scope</th><th>Abatement</th><th>MAC ($/t)</th><th>Status</th></tr></thead>
+              <tbody id="initiatives-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Register Scope 3 Supplier</h2>
+            <form id="supplier-form">
+              <div class="form-grid">
+                <div class="field"><label for="sup-name">Supplier Name</label><input id="sup-name" required></div>
+                <div class="field"><label for="sup-spend">Annual Spend (USD)</label><input id="sup-spend" type="number" value="150000" required></div>
+                <div class="field"><label for="sup-status">Data Status</label><select id="sup-status"><option value="SPEND_PROXY">SPEND_PROXY</option><option value="REQUESTED">REQUESTED</option><option value="PRIMARY_VERIFIED">PRIMARY_VERIFIED</option></select></div>
+                <div class="field"><label for="sup-cdp">CDP Score</label><input id="sup-cdp" value="B"></div>
+              </div>
+              <button type="submit" class="btn">Register Supplier</button>
+            </form>
+            <table>
+              <thead><tr><th>Supplier</th><th>Spend USD</th><th>Data Status</th><th>SBTi</th><th>CDP</th></tr></thead>
+              <tbody id="suppliers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CSRD / ISSB S2 ASSURANCE GATES -->
+      <section id="view-assurance" class="view-section">
+        <div class="panel">
+          <h2>CSRD ESRS E1 &amp; ISSB IFRS S2 Readiness Matrix</h2>
+          <div class="toolbar-group">
+            <button type="button" class="btn" id="btn-init-lock">1. Initiate Period Lock</button>
+            <button type="button" class="btn" id="btn-req-disc">2. Request CSRD Cert (ESGC1)</button>
+            <button type="button" class="btn btn-secondary" id="btn-run-radar">Run Carbon Radar Sweep (ESGP1)</button>
+            <button type="button" class="btn btn-secondary" id="btn-rfp-gate">Test RFP Gate</button>
+          </div>
+          <table>
+            <thead><tr><th>Control Code</th><th>Framework</th><th>Checkpoint</th><th>Status</th><th>Detail</th></tr></thead>
+            <tbody id="readiness-body"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Period Assurance Locks (ESGG1) &amp; Disclosures (ESGC1)</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Type</th><th>Period</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="locks-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Request Methodology Waiver (ESGW1)</h2>
+            <form id="waiver-form">
+              <div class="form-grid">
+                <div class="field"><label for="wav-type">Waiver Type</label><select id="wav-type"><option value="DQS_METHODOLOGY">DQS_METHODOLOGY</option><option value="TARGET_VARIANCE">TARGET_VARIANCE</option><option value="SCOPE3_EXCLUSION">SCOPE3_EXCLUSION</option></select></div>
+                <div class="field"><label for="wav-reason">Justification</label><input id="wav-reason" required></div>
+              </div>
+              <button type="submit" class="btn">Request Waiver</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waivers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VAULT & BUYER RFP PORTALS -->
+      <section id="view-vault" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Store AES-256-GCM Evidence Artifact</h2>
+            <form id="vault-form">
+              <div class="form-grid">
+                <div class="field"><label for="vlt-cat">Category</label><select id="vlt-cat"><option value="UTILITY_BILL">UTILITY_BILL</option><option value="CLOUD_CARBON_STATEMENT">CLOUD_CARBON_STATEMENT</option><option value="REC_RETIREMENT_CERT">REC_RETIREMENT_CERT</option><option value="ASSURANCE_LETTER">ASSURANCE_LETTER</option></select></div>
+                <div class="field"><label for="vlt-file">Filename</label><input id="vlt-file" value="q3-utility-bill.txt" required></div>
+                <div class="field"><label for="vlt-content">Evidence Content</label><input id="vlt-content" value="Metered electricity 45,000 kWh" required></div>
+              </div>
+              <button type="submit" class="btn">Encrypt &amp; Store</button>
+              <button type="button" class="btn btn-secondary" id="btn-rotate-kek">Rotate Vault KEK</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Filename</th><th>Category</th><th>Hold</th><th>Action</th></tr></thead>
+              <tbody id="vault-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Zero-Leakage Enterprise Buyer RFP Invites</h2>
+            <form id="invite-form">
+              <div class="form-grid">
+                <div class="field"><label for="inv-company">Buyer Company</label><input id="inv-company" required></div>
+                <div class="field"><label for="inv-email">Buyer Email</label><input id="inv-email" type="email" required></div>
+                <div class="field"><label for="inv-ref">RFP Reference</label><input id="inv-ref" value="RFP-2026-ESG" required></div>
+                <div class="field"><label for="inv-pin">6+ Char PIN</label><input id="inv-pin" value="991234" required></div>
+              </div>
+              <button type="submit" class="btn">Create Buyer Invite</button>
+            </form>
+            <table>
+              <thead><tr><th>Invite ID</th><th>Buyer</th><th>RFP Ref</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="invites-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, EXPORTS & AUDIT -->
+      <section id="view-governance" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Compliance Exports &amp; Cryptographic Keys</h2>
+            <div class="toolbar-group">
+              <button type="button" class="btn" id="btn-exp-act">Activities CSV</button>
+              <button type="button" class="btn" id="btn-exp-recs">RECs CSV</button>
+              <button type="button" class="btn" id="btn-exp-sup">Suppliers CSV</button>
+              <button type="button" class="btn" id="btn-exp-html">A4 Assurance Report</button>
+              <button type="button" class="btn btn-secondary" id="btn-exp-bundle">Forensic JSON</button>
+              <button type="button" class="btn btn-secondary" id="btn-rot-jwks">Rotate Ed25519 JWKS</button>
+            </div>
+            <p class="kpi-sub" id="audit-status-text">Checking SHA-256 audit chain...</p>
+          </div>
+          <div class="panel">
+            <h2>SSRF-Guarded HMAC Webhooks</h2>
+            <form id="webhook-form">
+              <div class="form-grid">
+                <div class="field"><label for="wh-url">Webhook URL (https://...)</label><input id="wh-url" placeholder="https://hooks.example.com/esg" required></div>
+              </div>
+              <button type="submit" class="btn">Register Webhook</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>URL</th><th>Rotated</th></tr></thead>
+              <tbody id="webhooks-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Tamper-Evident SHA-256 Audit Chain (Latest)</h2>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash</th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

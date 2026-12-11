@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIS2Forge — Zero-Leakage CSIRT / Supplier / Board Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h1>NIS2Forge External Partner Portal</h1>
+      <p>Zero-Leakage Scoped Access (Salted-Scrypt PIN · NI2X1 Token · Instant JTI Revocation)</p>
+      <form id="portal-auth-form">
+        <div class="form-grid">
+          <label>Invite ID<input id="portal-invite-id" required value="inv_supplier_fr"></label>
+          <label>Access PIN<input id="portal-pin" type="password" required value="SUP-2026-FR"></label>
+        </div>
+        <button class="primary" type="submit">Authenticate Portal Session</button>
+      </form>
+    </div>
+
+    <div id="portal-workspace-card" class="card">
+      <h2 id="portal-role-heading">Partner Workspace</h2>
+      <pre id="portal-workspace-out" class="pre-box">Authenticate above to view your strictly scoped NIS2 workspace.</pre>
+      <div class="actions-row">
+        <button id="btn-supplier-attest" class="primary" type="button">Submit Supplier Security Attestation</button>
+        <button id="btn-director-train" class="secondary" type="button">Confirm Art. 20 Board Training</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "125-bessforge",
+  "name": "BESSForge",
+  "version": "1.1.0",
+  "status": "COMPLETED",
+  "verified": true,
+  "tests_passed": 100,
+  "score": 9.7,
+  "summary": "Self-Hosted NFPA 855, UL 9540A & IEEE 1547-2018 / IEEE 1547.3 Utility-Scale BESS Thermal-Runaway BMS, Gas-Detection/Deflagration Interlock & Inverter OT Cybersecurity Compliance Studio (v1.1.0). Completed full enterprise security hardening & commercial polish increment: fixed Ed25519 certificate type-confusion/prefix forgery, NaN/negative gate bypasses, 3xx redirect/DNS/IPv6 SSRF defenses, 10-yr vault retention & 90-day waiver statutory caps, 2FA e-Sig PIN brute-force lockout with Retry-After, clean 413 handling, transactional AtomicStore rollback, 50/60 Hz EN 50549 & IEEE 1547 engineering calculator, CORS/OPTIONS widget support, OpenAPI 3.1, K8s /livez+/readyz, Admin API key management, full 6-section A4 HTML dossier, zero-URL-key Studio exports, live SSE UI refresh, complete SDK + TypeScript declarations (sdk/index.d.ts), CLI v1.1, and non-root Docker packaging. Verified 100/100 automated subtests PASS (exit 0) and 16/16 JS bundles pass node --check.",
+  "commercial_model": "$49-$169/mo Flat BESS-Site SaaS + $289 Self-Hosted Pro License (Zero Per-MWh/Battery-Rack/Inverter Tax; ~$0-$5/mo OpEx replacing $45k-$220k+/yr Energy Storage Safety/OT GRC suites)",
+  "verified_at": "2026-12-07T02:45:00Z"
+}

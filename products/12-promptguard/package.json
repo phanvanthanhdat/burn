@@ -1,0 +1,38 @@
+{
+  "name": "promptguard",
+  "version": "1.0.0",
+  "description": "Self-Hosted LLM Prompt Injection Firewall, Reversible Vaulted PII/Secret Scrubber, Output Schema Enforcer & AI Governance Proxy",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "promptguard": "./bin/promptguard.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./injection": "./src/injection-engine.js",
+    "./pii": "./src/pii-vault.js",
+    "./schema": "./src/schema-enforcer.js",
+    "./proxy": "./src/proxy-router.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "prompt-injection",
+    "llm-firewall",
+    "pii-redaction",
+    "ai-governance",
+    "openai-proxy",
+    "json-schema",
+    "ai-security",
+    "owasp-llm",
+    "self-hosted",
+    "b2b-saas"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+{
+  "name": "royaltyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted IP Licensing, Media/Software/Patent Royalty Accounting, Minimum-Guarantee Recoupment, Tiered Sales Split & Zero-Leakage Licensor Statement Portal",
+  "main": "src/server.js",
+  "bin": {
+    "royaltyforge": "./bin/royaltyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/royaltyforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "royalty-accounting",
+    "ip-licensing",
+    "minimum-guarantee",
+    "recoupment",
+    "cross-collateralization",
+    "asc-606",
+    "tiered-royalties",
+    "withholding-tax",
+    "licensor-portal",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

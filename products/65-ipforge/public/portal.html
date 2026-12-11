@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPForge — Zero-Leakage M&amp;A Legal Diligence Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h1>M&amp;A &amp; Financing IP Chain-of-Title Diligence Portal</h1>
+      <p id="portalMeta" class="brand-sub">Zero-Leakage Scoped Legal Verification Room (Salted Scrypt PIN + IPDP1 Token)</p>
+      <div id="portalStatus" class="status-banner">Enter your diligence room slug and access PIN to authenticate.</div>
+
+      <div id="portalAuthForm" class="form-grid">
+        <input id="portalSlugInput" placeholder="Portal Slug (e.g. ma-series-b-2026)">
+        <input id="portalPinInput" type="password" placeholder="Access PIN">
+        <button id="portalLoginBtn" class="primary">Unlock Diligence Room</button>
+      </div>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">Legal Entity</div><div class="kpi-value" id="pEntity">--</div></div>
+        <div class="card"><div class="kpi-label">Diligence Gate</div><div class="kpi-value" id="pGate">--</div></div>
+        <div class="card"><div class="kpi-label">Commit Coverage</div><div class="kpi-value" id="pCov">--</div></div>
+        <div class="card"><div class="kpi-label">Pack Status</div><div class="kpi-value" id="pPackStatus">--</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Anonymized Contributor Chain-of-Title Roster</h2>
+        <table>
+          <thead><tr><th>Code</th><th>Role</th><th>State</th><th>Commits</th><th>Clear</th><th>Status</th></tr></thead>
+          <tbody id="pRosterBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Registered IP Asset Ownership Alignment</h2>
+        <table>
+          <thead><tr><th>Type</th><th>Title</th><th>Jurisdiction</th><th>Entity Match</th><th>Deadline Status</th></tr></thead>
+          <tbody id="pAssetsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Submit Buyer Counsel Diligence Inquiry</h2>
+        <div class="form-grid">
+          <input id="noteAuthor" placeholder="Counsel Name / Firm">
+          <input id="noteCategory" placeholder="Category (e.g. piia_inquiry)" value="chain_of_title_inquiry">
+        </div>
+        <textarea id="noteMessage" rows="3" placeholder="Enter legal diligence question or concurrence note..."></textarea>
+        <button id="submitNoteBtn" class="primary">Submit Inquiry Note</button>
+        <ul id="pNotesList"></ul>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

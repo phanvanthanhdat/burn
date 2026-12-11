@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FedRAMPForge — US FedRAMP Rev. 5 / 20x &amp; NIST 800-53 ConMon Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">FEDRAMP REV.5 / 20X</span>
+      <div>
+        <h1>FedRAMPForge Command Studio</h1>
+        <small>NIST SP 800-53 Rev. 5 ConMon, Monthly POA&amp;M 30/90/180d SLA, SCR Gate &amp; FIPS 140-3 Inventory</small>
+      </div>
+    </div>
+    <div class="auth-controls">
+      <select id="roleSelect" aria-label="Demo API Role">
+        <option value="fedramp_adm_demo_001">ADMIN (ALL Agencies)</option>
+        <option value="fedramp_ciso_demo_002">ISSO_CISO (ALL)</option>
+        <option value="fedramp_ao_demo_003">AGENCY_AO_LIAISON (ALL)</option>
+        <option value="fedramp_eng_demo_004">CLOUD_SEC_ENGINEER (ALL)</option>
+        <option value="fedramp_dod_demo_005">DOD_DISA_LIAISON (DOD_DISA Only)</option>
+        <option value="fedramp_aud_demo_006">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="refreshBtn" type="button" class="secondary">Refresh</button>
+      <a href="/portal" class="btn">3PAO / AO Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button type="button" class="nav-btn active" data-view="view-overview">1. Executive Overview &amp; Gate</button>
+      <button type="button" class="nav-btn" data-view="view-packages">2. CSO Packages &amp; 800-53 / 20x</button>
+      <button type="button" class="nav-btn" data-view="view-poams">3. ConMon Scans, POA&amp;M &amp; DRs</button>
+      <button type="button" class="nav-btn" data-view="view-scrs">4. Significant Change (SCR)</button>
+      <button type="button" class="nav-btn" data-view="view-crypto">5. FIPS 140-3 Crypto Inventory</button>
+      <button type="button" class="nav-btn" data-view="view-vault">6. Evidence Vault &amp; 3PAO Portal</button>
+      <button type="button" class="nav-btn" data-view="view-governance">7. Governance, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="banner hidden"></div>
+
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div id="overviewKpis" class="grid-cards"></div>
+        <div class="card">
+          <div class="row">
+            <h2>FedRAMP ATO / ConMon Readiness Gates</h2>
+            <button id="runRadarBtn" type="button">Run 24h Posture Radar</button>
+            <button id="exportHtmlBtn" type="button" class="secondary">Open A4 ConMon Pack</button>
+            <button id="exportPoamsCsvBtn" type="button" class="secondary">Export POA&amp;M CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>FedRAMP ID</th>
+                <th>Impact</th>
+                <th>Agency</th>
+                <th>800-53 Readiness</th>
+                <th>20x KSI</th>
+                <th>Scan Coverage</th>
+                <th>Open / Overdue POA&amp;M</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="overviewPackagesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CSO PACKAGES & CONTROLS -->
+      <section id="view-packages" class="view-panel">
+        <div class="card">
+          <h2>Register New FedRAMP CSO Package</h2>
+          <form id="registerPackageForm">
+            <div class="form-grid">
+              <label>FedRAMP ID (FR + 9 digits)<input id="pkgFedrampId" placeholder="FR260123456" required></label>
+              <label>CSO Name<input id="pkgName" placeholder="GovPulse Analytics Cloud" required></label>
+              <label>CSO Organization<input id="pkgCsoOrg" placeholder="GovPulse Federal Inc." required></label>
+              <label>Agency Code<input id="pkgAgency" value="GSA_FEDRAMP" required></label>
+              <label>Impact Level
+                <select id="pkgImpact">
+                  <option value="LOW">LOW (156 controls)</option>
+                  <option value="MODERATE" selected>MODERATE (323 controls)</option>
+                  <option value="HIGH">HIGH (410 controls)</option>
+                </select>
+              </label>
+              <label>US Sovereign Regions (comma-separated)<input id="pkgRegions" value="US_GOV_WEST_1,US_GOV_EAST_1" required></label>
+              <label>3PAO Organization<input id="pkg3paoOrg" placeholder="Kratos Federal 3PAO" required></label>
+              <label>3PAO Accreditation<input id="pkg3paoCert" value="A2LA-4120-01" required></label>
+            </div>
+            <button type="submit">Register CSO Package</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <h2>NIST SP 800-53 Rev. 5 &amp; FedRAMP 20x KSI Controls</h2>
+            <select id="controlPkgSelect"></select>
+            <button id="loadOscalBtn" type="button" class="secondary">Compile OSCAL 1.1.2 JSON</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Control</th><th>Family</th><th>Title</th><th>20x KSI</th><th>Annual Core</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+          <pre id="oscalPreview" class="mono hidden"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MONTHLY CONMON SCANS, POAMS & DEVIATIONS -->
+      <section id="view-poams" class="view-panel">
+        <div class="card">
+          <h2>Record Monthly ConMon Vulnerability Scan (RA-5)</h2>
+          <form id="recordScanForm">
+            <div class="form-grid">
+              <label>Package<select id="scanPkgSelect"></select></label>
+              <label>Scan Type
+                <select id="scanType">
+                  <option value="OS_INFRA">OS_INFRA</option>
+                  <option value="WEB_APP_DAST">WEB_APP_DAST</option>
+                  <option value="CONTAINER_IMAGE">CONTAINER_IMAGE</option>
+                  <option value="DATABASE">DATABASE</option>
+                </select>
+              </label>
+              <label>Scanner Tool<input id="scanTool" value="Tenable Nessus Federal"></label>
+              <label>Assets Scanned<input id="scanAssetsScanned" type="number" value="100" required></label>
+              <label>Total Assets<input id="scanTotalAssets" type="number" value="100" required></label>
+            </div>
+            <button type="submit">Record ConMon Scan</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Open POA&amp;M Item (30d HIGH / 90d MODERATE / 180d LOW / 14d CISA KEV)</h2>
+          <form id="createPoamForm">
+            <div class="form-grid">
+              <label>Package<select id="poamPkgSelect"></select></label>
+              <label>Control ID<input id="poamControlId" value="SI-2" required></label>
+              <label>CVE ID<input id="poamCveId" placeholder="CVE-2026-44102"></label>
+              <label>Title<input id="poamTitle" placeholder="Patch OpenSSH Federal Module" required></label>
+              <label>Severity
+                <select id="poamSeverity">
+                  <option value="HIGH">HIGH (30d SLA)</option>
+                  <option value="MODERATE" selected>MODERATE (90d SLA)</option>
+                  <option value="LOW">LOW (180d SLA)</option>
+                </select>
+              </label>
+              <label>CISA KEV (14d BOD 22-01)
+                <select id="poamKev">
+                  <option value="false" selected>No</option>
+                  <option value="true">Yes (14-Day Mandate)</option>
+                </select>
+              </label>
+              <label>Budget (Cents)<input id="poamBudget" type="number" value="250000"></label>
+            </div>
+            <button type="submit">Create POA&amp;M</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Control</th><th>Title</th><th>Severity / SLA</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="poamsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Deviation Requests (DR)</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>POA&amp;M</th><th>Type</th><th>Compensating Controls</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="deviationsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SIGNIFICANT CHANGE REQUESTS -->
+      <section id="view-scrs" class="view-panel">
+        <div class="card">
+          <h2>Submit Significant Change Request (SCR)</h2>
+          <form id="createScrForm">
+            <div class="form-grid">
+              <label>Package<select id="scrPkgSelect"></select></label>
+              <label>Title<input id="scrTitle" placeholder="Add Sovereign KMS HSM Cluster" required></label>
+              <label>Change Type
+                <select id="scrType">
+                  <option value="ADAPTIVE">ADAPTIVE (Low Impact)</option>
+                  <option value="TRANSFORMATIVE_IMPACT">TRANSFORMATIVE_IMPACT</option>
+                  <option value="BOUNDARY_EXPANSION">BOUNDARY_EXPANSION</option>
+                  <option value="NEW_INTERCONNECTION">NEW_INTERCONNECTION</option>
+                  <option value="CRYPTO_SWAP">CRYPTO_SWAP</option>
+                </select>
+              </label>
+              <label>3PAO SIA Reference<input id="scrSiaRef" placeholder="SIA-2026-042"></label>
+              <label>Description<input id="scrDesc" placeholder="Architectural change summary" required></label>
+            </div>
+            <button type="submit">Submit SCR</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Package</th><th>Title</th><th>Type</th><th>SIA Risk</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="scrsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: FIPS 140-3 CRYPTO INVENTORY -->
+      <section id="view-crypto" class="view-panel">
+        <div class="card">
+          <h2>Register FIPS 140-3 Cryptographic Module (SC-13)</h2>
+          <form id="createCryptoForm">
+            <div class="form-grid">
+              <label>Package<select id="cryptoPkgSelect"></select></label>
+              <label>Module Name<input id="cryptoName" placeholder="BoringCrypto FIPS 140-3" required></label>
+              <label>CMVP Certificate<input id="cryptoCmvp" placeholder="#4901" required></label>
+              <label>Standard
+                <select id="cryptoStandard">
+                  <option value="FIPS_140_3" selected>FIPS_140_3</option>
+                  <option value="FIPS_140_2">FIPS_140_2</option>
+                </select>
+              </label>
+              <label>Security Level<input id="cryptoLevel" type="number" min="1" max="4" value="1"></label>
+              <label>Algorithms (comma-separated)<input id="cryptoAlgs" value="AES-256-GCM,TLS-1.3,SHA-384"></label>
+            </div>
+            <button type="submit">Register Crypto Module</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Module</th><th>CMVP</th><th>Standard</th><th>FIPS Mode</th><th>Compliant</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="cryptoTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: EVIDENCE VAULT & 3PAO PORTAL -->
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <div class="row">
+            <h2>7-Year AES-256-GCM ConMon Evidence Vault (AU-11 / NARA GRS 3.2)</h2>
+            <button id="rotateKekBtn" type="button" class="secondary">Rotate Vault KEK</button>
+          </div>
+          <form id="storeVaultForm">
+            <div class="form-grid">
+              <label>Package<select id="vaultPkgSelect"></select></label>
+              <label>Title<input id="vaultTitle" placeholder="SAR Executive Evidence Bundle" required></label>
+              <label>Document Type<input id="vaultDocType" value="CONMON_SCAN_REPORT"></label>
+              <label>Content<input id="vaultContent" placeholder="Signed scan digest / SAR artifact" required></label>
+            </div>
+            <button type="submit">Encrypt &amp; Store Artifact</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Marking</th><th>KEK</th><th>Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>External 3PAO / Agency AO Portal Invites</h2>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <label>Package<select id="invitePkgSelect"></select></label>
+              <label>Portal Role
+                <select id="inviteRole">
+                  <option value="3PAO_ASSESSOR">3PAO_ASSESSOR</option>
+                  <option value="AGENCY_AO">AGENCY_AO</option>
+                  <option value="FEDRAMP_PMO_REVIEWER">FEDRAMP_PMO_REVIEWER</option>
+                </select>
+              </label>
+              <label>Organization<input id="inviteOrg" placeholder="Schellman 3PAO" required></label>
+              <label>Access PIN (min 6 chars)<input id="invitePin" placeholder="AO-2026-SEC" required></label>
+            </div>
+            <button type="submit">Create Scoped Invite</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Invite ID</th><th>Package</th><th>Role</th><th>Org</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="invitesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, WEBHOOKS & AUDIT CHAIN -->
+      <section id="view-governance" class="view-panel">
+        <div class="card">
+          <h2>FedRAMP PMO / Agency AO Freeze &amp; Key Rotation</h2>
+          <div class="row">
+            <button id="freezeBtn" type="button" class="danger">Toggle Global PMO Freeze</button>
+            <button id="rotateJwksBtn" type="button" class="secondary">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <p id="freezeStatusText" class="kpi-sub"></p>
+        </div>
+
+        <div class="card">
+          <h2>HMAC Webhooks (SSRF Guarded)</h2>
+          <form id="createWebhookForm">
+            <div class="form-grid">
+              <label>Name<input id="whName" value="Agency SIEM ConMon Sink" required></label>
+              <label>URL<input id="whUrl" placeholder="https://siem.agency.example.gov/hooks/fedramp" required></label>
+            </div>
+            <button type="submit">Register Webhook</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Status</th></tr></thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <p id="auditVerificationText" class="kpi-sub"></p>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WarrantyForge — Zero-Leakage Customer RMA Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>WarrantyForge</span>
+      <span class="brand-badge">Customer RMA Portal</span>
+    </div>
+    <div class="topbar-controls">
+      <a href="/" class="nav-btn">Back to Studio</a>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalAuthCard" class="card">
+      <h3>Sign In to Customer Warranty &amp; RMA Portal</h3>
+      <p>Zero-Leakage Scoped Access — Demo Invite: <span class="mono">inv_demo_nordgrid</span> | PIN: <span class="mono">482910</span></p>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <div class="field"><label for="portalInviteId">Invite ID</label><input id="portalInviteId" required value="inv_demo_nordgrid"></div>
+          <div class="field"><label for="portalPin">Access PIN</label><input id="portalPin" type="password" required value="482910"></div>
+        </div>
+        <button class="btn" type="submit">Authenticate (WFCP1)</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="view-header">
+        <h2 id="portalCustomerHeading">Customer Account</h2>
+        <button id="portalLogoutBtn" class="btn btn-secondary" type="button">Sign Out</button>
+      </div>
+
+      <div class="card">
+        <h3>Check Serial Warranty Entitlement</h3>
+        <form id="portalEntitlementForm">
+          <div class="form-grid">
+            <div class="field"><label for="checkSerialInput">Serial Number</label><input id="checkSerialInput" required placeholder="SN-B2-0003"></div>
+          </div>
+          <button class="btn btn-secondary" type="submit">Check Coverage</button>
+        </form>
+        <div id="entitlementResult"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit New Hardware RMA Request</h3>
+        <form id="portalClaimForm">
+          <div class="form-grid">
+            <div class="field"><label for="pClaimSerial">Serial Number</label><input id="pClaimSerial" required placeholder="SN-B2-0003"></div>
+            <div class="field"><label for="pClaimFailure">Failure Code</label><input id="pClaimFailure" required value="SENSOR_DRIFT"></div>
+            <div class="field"><label for="pClaimInvoice">Purchase Invoice #</label><input id="pClaimInvoice" placeholder="INV-NG-2026-003"></div>
+          </div>
+          <div class="field">
+            <label for="pClaimSymptom">Failure Description</label>
+            <input id="pClaimSymptom" required value="Voltage sensor output deviates >5% from calibration standard">
+          </div>
+          <button class="btn" type="submit">Submit RMA Request</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Your Registered Serialized Equipment</h3>
+        <div class="table-wrap"><table class="data-table" id="portalSerialsTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h3>Your RMA Claims &amp; Certified Dispositions</h3>
+        <div class="table-wrap"><table class="data-table" id="portalClaimsTable"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="portalToast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EscrowForge — Beneficiary Enterprise Continuity Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">EscrowForge Beneficiary Continuity Portal</div>
+      <div class="brand-sub">Zero-Leakage PIN-Gated Verification Vault · Offline-Verifiable Ed25519 ESDP1 &amp; ESVR1 Proofs</div>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section id="pinGateCard" class="card">
+      <h2 class="section-title">Unlock Beneficiary Escrow Continuity Room</h2>
+      <div class="form-grid">
+        <div class="field"><label for="portalSlugInput">Portal Slug</label><input id="portalSlugInput" type="text"></div>
+        <div class="field"><label for="portalPinInput">Beneficiary Access PIN</label><input id="portalPinInput" type="password" placeholder="Enter 6-digit PIN"></div>
+      </div>
+      <div class="btn-row">
+        <button id="unlockPortalBtn" class="btn" type="button">Unlock Continuity Vault</button>
+      </div>
+      <p id="portalError" class="muted"></p>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <h2 class="section-title">Verified Escrow Deposits &amp; Ed25519 Proofs</h2>
+        <table>
+          <thead>
+            <tr><th>Deposit #</th><th>Release Tag</th><th>Verification</th><th>Files</th><th>Split Custody</th><th>Manifest SHA-256</th><th>ESDP1 Cert</th></tr>
+          </thead>
+          <tbody id="portalDepositsTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">File Formal Continuity Release Trigger Notice</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="portalTriggerSelect">Covered Release Trigger</label>
+            <select id="portalTriggerSelect"></select>
+          </div>
+          <div class="field">
+            <label for="portalEvidenceInput">Sworn Trigger Evidence Summary</label>
+            <input id="portalEvidenceInput" type="text" placeholder="Attach bankruptcy filing / material breach evidence summary">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="portalFileReleaseBtn" class="btn btn-danger" type="button">Submit Formal Release Trigger</button>
+        </div>
+        <pre id="portalReleaseOutput" class="mono"></pre>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Active Release Trigger Requests</h2>
+        <table>
+          <thead>
+            <tr><th>Release #</th><th>Trigger</th><th>Status</th><th>Requested</th><th>Notice Deadline</th><th>ESRL1 Cert</th></tr>
+          </thead>
+          <tbody id="portalReleasesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

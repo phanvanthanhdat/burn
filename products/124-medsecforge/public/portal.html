@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecForge — Zero-Leakage FDA CDRH Reviewer / Hospital CISO Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MedSecForge External Verification Portal</h1>
+      <p>Zero-Leakage FDA §524B / EU MDR MDCG 2019-16 Posture View for FDA CDRH Reviewers, Hospital CISOs &amp; SOUP Vendors</p>
+    </div>
+    <div class="auth-bar">
+      <a href="/" class="mono portal-link">← Command Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="portalStatus" class="status-banner">Authenticate with your Invite ID and 6-digit PIN to inspect the FDA §524B clinical cybersecurity dossier.</div>
+
+    <div class="card">
+      <h2>Portal Authentication (Salted-Scrypt PIN + MSXP1 Token)</h2>
+      <div class="form-grid">
+        <input id="portalInviteId" placeholder="Invite ID (e.g. pinv_...)" />
+        <input id="portalPin" type="password" placeholder="6-digit Portal PIN" />
+      </div>
+      <button id="btnPortalLogin" type="button">Unlock External Dossier</button>
+    </div>
+
+    <div id="portalContent" class="card">
+      <h2>Device Line Cybersecurity Posture</h2>
+      <div id="portalSummary" class="mono">Not authenticated.</div>
+      <h3>IoMT Segmented Nodes</h3>
+      <table>
+        <thead>
+          <tr><th>Node</th><th>VLAN</th><th>Isolated</th><th>TLS 1.3</th><th>Secure Boot</th><th>Status</th></tr>
+        </thead>
+        <tbody id="portalNodesTbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

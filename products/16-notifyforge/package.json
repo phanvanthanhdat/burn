@@ -1,0 +1,43 @@
+{
+  "name": "notifyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Multi-Channel Notification Orchestrator, Digest Batching, Template Studio, Preference Portal & Delivery Analytics",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "notifyforge": "./bin/notifyforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./templates": "./src/template-engine.js",
+    "./preferences": "./src/preference-engine.js",
+    "./digest": "./src/digest-engine.js",
+    "./delivery": "./src/delivery-engine.js",
+    "./orchestrator": "./src/orchestrator.js",
+    "./security": "./src/security.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "notifications",
+    "multi-channel",
+    "notification-orchestrator",
+    "digest-batching",
+    "template-engine",
+    "preference-portal",
+    "in-app-inbox",
+    "knock-alternative",
+    "novu-alternative",
+    "courier-alternative",
+    "rfc-8058",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

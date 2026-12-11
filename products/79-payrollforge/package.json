@@ -1,0 +1,30 @@
+{
+  "name": "payrollforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Global Contractor & EOR Compliance Studio, IRS/IR35 Worker Misclassification Scorer, W-8BEN/W-9/1099-NEC Tax Vault & Zero-Leakage Contractor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "payrollforge": "./bin/payrollforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/payrollforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "contractor-compliance",
+    "eor",
+    "ir35",
+    "irs-20-factor",
+    "w8ben",
+    "w9",
+    "1099-nec",
+    "backup-withholding",
+    "global-payroll",
+    "b2b-finance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

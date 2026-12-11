@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssetForge — IT Hardware, MDM Compliance &amp; Offboarding Custody Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AF</div>
+        <div>
+          <div class="brand-name">AssetForge</div>
+          <div class="brand-sub">SOC2 CC6.1 / CC6.7 ITAM</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button class="nav-btn active" data-view="overview">Command Overview</button>
+        <button class="nav-btn" data-view="assets">Asset Inventory</button>
+        <button class="nav-btn" data-view="compliance">MDM &amp; Encryption</button>
+        <button class="nav-btn" data-view="offboarding">Offboarding Custody</button>
+        <button class="nav-btn" data-view="wipe">NIST Wipe &amp; Certs</button>
+        <button class="nav-btn" data-view="vault">Encrypted Vault</button>
+        <button class="nav-btn" data-view="governance">Audit &amp; Integrations</button>
+      </nav>
+
+      <div class="sidebar-card">
+        <label class="field-label" for="apiKeyInput">Studio API Key</label>
+        <input id="apiKeyInput" class="input mono" type="password" placeholder="af_adm_..." autocomplete="off">
+        <button class="btn btn-primary btn-sm full" id="applyKeyBtn" type="button">Connect Studio</button>
+        <div class="muted small" id="roleBadge">Not connected</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Command Overview</h1>
+          <div class="muted" id="workspaceSubtitle">Loading workspace posture...</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="runSweepBtn" type="button">Run Governance Sweep</button>
+          <button class="btn btn-primary" id="signSnapshotBtn" type="button">Sign SOC2 Posture Cert</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Active Endpoint Compliance Violations</h2>
+              <span class="pill pill-warn" id="violationCountPill">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Asset</th><th>Custodian</th><th>Violation</th><th>Severity</th></tr></thead>
+                <tbody id="overviewViolationsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Fleet Breakdown by Department</h2>
+              <span class="pill" id="auditChainPill">Checking...</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Department</th><th>Assets</th><th>Compliant</th><th>Book Value</th></tr></thead>
+                <tbody id="overviewDeptBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ASSET INVENTORY -->
+      <section class="view" id="view-assets">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Register New Hardware Asset</h2>
+          </div>
+          <form id="createAssetForm" class="form-grid">
+            <input name="manufacturer" class="input" placeholder="Manufacturer (e.g. Apple)" required>
+            <input name="model" class="input" placeholder="Model (e.g. MacBook Pro 14 M4)" required>
+            <input name="serialNumber" class="input mono" placeholder="Serial Number" required>
+            <select name="category" class="input">
+              <option value="LAPTOP">LAPTOP</option>
+              <option value="WORKSTATION">WORKSTATION</option>
+              <option value="MOBILE">MOBILE</option>
+              <option value="TABLET">TABLET</option>
+              <option value="SECURITY_KEY">SECURITY_KEY</option>
+              <option value="MONITOR">MONITOR</option>
+              <option value="SERVER">SERVER</option>
+              <option value="PERIPHERAL">PERIPHERAL</option>
+            </select>
+            <input name="purchasePriceUsd" class="input" type="number" step="0.01" placeholder="Purchase USD (e.g. 2499)">
+            <input name="location" class="input" placeholder="Location (e.g. HQ Vault)">
+            <button class="btn btn-primary" type="submit">Add Asset</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Hardware Fleet Ledger</h2>
+            <div class="inline-controls">
+              <input id="assetSearchInput" class="input" placeholder="Search tag, serial, model, user...">
+              <select id="assetStatusFilter" class="input">
+                <option value="">All Statuses</option>
+                <option value="IN_STOCK">IN_STOCK</option>
+                <option value="PENDING_HANDOVER">PENDING_HANDOVER</option>
+                <option value="ASSIGNED">ASSIGNED</option>
+                <option value="RETURN_REQUESTED">RETURN_REQUESTED</option>
+                <option value="IN_TRANSIT">IN_TRANSIT</option>
+                <option value="RETURNED_PENDING_WIPE">RETURNED_PENDING_WIPE</option>
+                <option value="WIPED_READY">WIPED_READY</option>
+                <option value="LOST_STOLEN">LOST_STOLEN</option>
+                <option value="RETIRED">RETIRED</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Tag / Serial</th>
+                  <th>Hardware</th>
+                  <th>Status</th>
+                  <th>Custodian</th>
+                  <th>Book Value</th>
+                  <th>Compliance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Assign Hardware to Employee</h2>
+          </div>
+          <form id="assignAssetForm" class="form-grid">
+            <select name="assetId" id="assignAssetSelect" class="input" required></select>
+            <select name="employeeId" id="assignEmployeeSelect" class="input" required></select>
+            <label class="check-label"><input type="checkbox" name="requireHandoverSignature" checked> Require Portal AFHC1 Signature</label>
+            <button class="btn btn-primary" type="submit">Checkout Hardware</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MDM & ENCRYPTION COMPLIANCE -->
+      <section class="view" id="view-compliance">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Update Endpoint MDM / Encryption Attestation</h2>
+          </div>
+          <form id="postureForm" class="form-grid">
+            <select name="assetId" id="postureAssetSelect" class="input" required></select>
+            <label class="check-label"><input type="checkbox" name="diskEncrypted" checked> Disk Encrypted</label>
+            <label class="check-label"><input type="checkbox" name="mdmEnrolled" checked> MDM Enrolled</label>
+            <label class="check-label"><input type="checkbox" name="edrActive" checked> EDR Active</label>
+            <label class="check-label"><input type="checkbox" name="firewallEnabled" checked> Firewall Enabled</label>
+            <label class="check-label"><input type="checkbox" name="osUpToDate" checked> OS Up To Date</label>
+            <input name="screenLockMaxSeconds" class="input" type="number" value="180" placeholder="Screen lock (sec)">
+            <button class="btn btn-primary" type="submit">Record MDM Check-In</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Endpoint Security Compliance Matrix</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Custodian</th>
+                  <th>Encryption</th>
+                  <th>MDM</th>
+                  <th>EDR</th>
+                  <th>OS / Lock</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="complianceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OFFBOARDING CUSTODY -->
+      <section class="view" id="view-offboarding">
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>Start Employee Offboarding Return Case</h2></div>
+            <form id="startOffboardingForm" class="form-stack">
+              <select name="employeeId" id="offboardEmployeeSelect" class="input" required></select>
+              <input name="returnSlaDays" class="input" type="number" value="14" placeholder="Return SLA Days">
+              <input name="shippingAddress" class="input" value="HQ IT Vault, 548 Market St, San Francisco, CA" placeholder="Return Shipping Address">
+              <button class="btn btn-primary" type="submit">Trigger Offboarding Custody</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Mint Zero-Leakage Employee Portal Link</h2></div>
+            <form id="portalLinkForm" class="form-stack">
+              <select name="employeeId" id="portalEmployeeSelect" class="input" required></select>
+              <input name="pin" class="input mono" placeholder="Optional 6-digit PIN (e.g. 482910)">
+              <button class="btn btn-secondary" type="submit">Mint Signed AFEP1 Link</button>
+            </form>
+            <div id="mintedPortalResult" class="code-box hidden"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Active &amp; Closed Offboarding Return Cases</h2></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Return Due</th>
+                  <th>Status</th>
+                  <th>At-Risk Book Value</th>
+                  <th>Tracked Devices &amp; Intake</th>
+                </tr>
+              </thead>
+              <tbody id="offboardingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: NIST WIPE & CERTIFICATES -->
+      <section class="view" id="view-wipe">
+        <div class="panel">
+          <div class="panel-head"><h2>Dual-Control NIST SP 800-88 Wipe Certification (AFWC1)</h2></div>
+          <form id="wipeForm" class="form-grid">
+            <select name="assetId" id="wipeAssetSelect" class="input" required></select>
+            <select name="method" class="input">
+              <option value="CRYPTO_ERASE">CRYPTO_ERASE</option>
+              <option value="PURGE_NVME">PURGE_NVME</option>
+              <option value="CLEAR_ZERO">CLEAR_ZERO</option>
+              <option value="MDM_REMOTE_WIPE">MDM_REMOTE_WIPE</option>
+              <option value="PHYSICAL_DESTROY">PHYSICAL_DESTROY</option>
+            </select>
+            <input name="operatorEmail" class="input" placeholder="Operator Email (e.g. it-ops@acmecloud.io)" required>
+            <input name="verifierEmail" class="input" placeholder="Independent Verifier Email (SoD)" required>
+            <input name="wipeLog" class="input" placeholder="Optional Sanitization Tool Log (Encrypted in Vault)">
+            <button class="btn btn-primary" type="submit">Issue Ed25519 AFWC1 Certificate</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Issued Ed25519 Certificates (AFHC1 / AFWC1 / AFCC1)</h2>
+            <button class="btn btn-secondary btn-sm" id="rotateJwksBtn" type="button">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Type</th><th>Target</th><th>Summary</th><th>Fingerprint</th><th>Issued</th><th>Actions</th></tr></thead>
+              <tbody id="certsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ENCRYPTED EVIDENCE VAULT -->
+      <section class="view" id="view-vault">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Store Encrypted Hardware Evidence (AES-256-GCM AAD)</h2>
+            <button class="btn btn-secondary btn-sm" id="rotateVaultKeyBtn" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm" class="form-grid">
+            <select name="assetId" id="vaultAssetSelect" class="input"></select>
+            <select name="kind" class="input">
+              <option value="PURCHASE_INVOICE">PURCHASE_INVOICE</option>
+              <option value="RECOVERY_KEY_ESCROW">RECOVERY_KEY_ESCROW</option>
+              <option value="SHIPPING_LABEL">SHIPPING_LABEL</option>
+              <option value="WIPE_LOG">WIPE_LOG</option>
+            </select>
+            <input name="title" class="input" placeholder="Evidence Title" required>
+            <input name="plaintext" class="input" placeholder="Sensitive invoice / recovery receipt text" required>
+            <button class="btn btn-primary" type="submit">Encrypt &amp; Store</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Encrypted Vault Items</h2><span class="pill" id="activeVaultKidPill">-</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Asset</th><th>Kind</th><th>Title</th><th>Key ID</th><th>SHA-256</th><th>Action</th></tr></thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+          <div id="decryptedVaultBox" class="code-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT & INTEGRATIONS -->
+      <section class="view" id="view-governance">
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>SOC2 CC6.1 / CC6.7 Exports &amp; Evidence Packs</h2></div>
+            <div class="export-grid">
+              <button class="btn btn-secondary" data-export="/api/exports/assets.csv" type="button">Assets &amp; Depreciation CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/offboarding.csv" type="button">Offboarding Ledger CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/audit.csv" type="button">Audit Trail CSV</button>
+              <button class="btn btn-primary" data-export="/api/exports/soc2-pack.html" type="button">A4 SOC2 Evidence Pack HTML</button>
+              <button class="btn btn-secondary" data-export="/api/exports/forensic-bundle.json" type="button">Forensic Bundle JSON</button>
+              <button class="btn btn-secondary" id="verifyAuditBtn" type="button">Verify SHA-256 Chain</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Outbound HMAC Webhooks</h2></div>
+            <form id="webhookForm" class="form-stack">
+              <input name="url" class="input" placeholder="https://hooks.example.com/assetforge" required>
+              <button class="btn btn-primary" type="submit">Register Webhook</button>
+            </form>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>URL</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="webhooksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Tamper-Evident SHA-256 Audit Log</h2></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

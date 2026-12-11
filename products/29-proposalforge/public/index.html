@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProposalForge — Revenue &amp; CPQ Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">PF</div>
+        <div>
+          <div class="brand-title">ProposalForge</div>
+          <div class="brand-sub">CPQ &amp; Interactive Deal Room</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-btn active" data-view="overview"><span>1. Pipeline &amp; Hot Deals</span></button>
+        <button class="nav-btn" data-view="proposals"><span>2. Proposals &amp; CPQ</span></button>
+        <button class="nav-btn" data-view="approvals"><span>3. Deal Desk Approvals</span><span class="nav-badge" id="navPendingBadge">0</span></button>
+        <button class="nav-btn" data-view="catalog"><span>4. Product Catalog</span></button>
+        <button class="nav-btn" data-view="templates"><span>5. Templates &amp; Blocks</span></button>
+        <button class="nav-btn" data-view="integrations"><span>6. Webhooks &amp; Keys</span></button>
+        <button class="nav-btn" data-view="audit"><span>7. Exports, Certs &amp; Audit</span></button>
+      </nav>
+
+      <div class="key-box">
+        <label for="apiKeyInput">API Key (RBAC)</label>
+        <input id="apiKeyInput" type="password" value="pfg_adm_demo_master_key_2026_proposalforge" />
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-primary btn-sm" id="applyKeyBtn" style="flex:1">Connect</button>
+          <button class="btn btn-sm" id="refreshAllBtn">Sync</button>
+        </div>
+        <div class="muted" style="margin-top:8px;display:flex;align-items:center;gap:6px;">
+          <span class="live-dot" id="sseDot"></span>
+          <span id="sseStatusText">Live Stream Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="viewHeading">Pipeline &amp; Buyer Intent Overview</h1>
+          <div class="muted" id="workspaceSubline">Zero-Dependency Self-Hosted CPQ • Ed25519 Acceptance Certificates • Margin Guardrails</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" id="sweepExpiryBtn">Run Expiry Sweep</button>
+          <button class="btn btn-primary btn-sm" id="quickNewProposalBtn">+ New Proposal</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view-pane active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Hot Deals (Live Buyer Intent)</h2>
+              <span class="muted">Sorted by Buying Intent Score (0–100)</span>
+            </div>
+            <div id="hotDealsList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Live Deal Room Activity Feed (SSE)</h2>
+              <span class="muted">Real-time buyer opens, toggles &amp; signatures</span>
+            </div>
+            <div id="liveFeedList" class="muted">Waiting for live events...</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Rep Performance Leaderboard</h2></div>
+            <div id="repLeaderboard"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Template Conversion</h2></div>
+            <div id="templatePerf"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROPOSALS & CPQ BUILDER -->
+      <section class="view-pane" id="view-proposals">
+        <div class="card">
+          <div class="card-header">
+            <h2>Active Proposals</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="proposalSearchInput" placeholder="Search company, title, PF-..." style="width:220px;" />
+              <select id="proposalStatusFilter" style="width:160px;">
+                <option value="">All Statuses</option>
+                <option value="draft">Draft</option>
+                <option value="pending_approval">Pending Approval</option>
+                <option value="approved">Approved</option>
+                <option value="sent">Sent</option>
+                <option value="viewed">Viewed</option>
+                <option value="accepted">Accepted</option>
+                <option value="declined">Declined</option>
+                <option value="expired">Expired</option>
+                <option value="revoked">Revoked</option>
+              </select>
+            </div>
+          </div>
+          <div id="proposalsTableWrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Create Proposal (CPQ Builder)</h2></div>
+            <form id="createProposalForm">
+              <div class="grid-2">
+                <label class="field">Template (Optional)
+                  <select id="propTemplateSelect"><option value="">Custom Proposal</option></select>
+                </label>
+                <label class="field">Deal Title
+                  <input id="propTitleInput" required placeholder="e.g. Horizon AI — Annual Platform Deal" />
+                </label>
+              </div>
+              <div class="grid-3">
+                <label class="field">Client Company
+                  <input id="propCompanyInput" required placeholder="Horizon AI Inc." />
+                </label>
+                <label class="field">Client Contact
+                  <input id="propClientNameInput" placeholder="Jordan Lee" />
+                </label>
+                <label class="field">Client Email
+                  <input id="propClientEmailInput" type="email" placeholder="jordan@horizon.example" />
+                </label>
+              </div>
+              <div class="grid-3">
+                <label class="field">Term (Months)
+                  <input id="propTermInput" type="number" min="1" max="60" value="12" />
+                </label>
+                <label class="field">Tax (bps, e.g. 800 = 8%)
+                  <input id="propTaxInput" type="number" min="0" max="5000" value="800" />
+                </label>
+                <label class="field">Optional PIN Gate
+                  <input id="propPinInput" placeholder="Leave blank for open magic link" />
+                </label>
+              </div>
+              <div class="grid-3">
+                <label class="field">Primary Catalog SKU
+                  <select id="propPrimarySkuSelect"></select>
+                </label>
+                <label class="field">Quantity
+                  <input id="propPrimaryQtyInput" type="number" min="1" value="25" />
+                </label>
+                <label class="field">Extra Quote Discount (bps)
+                  <input id="propDiscountBpsInput" type="number" min="0" max="9000" value="0" />
+                </label>
+              </div>
+              <label class="field">Internal Notes (Zero-Leakage: Never shown in Buyer Deal Room)
+                <textarea id="propInternalNotesInput" placeholder="Internal margin notes, competitor context..."></textarea>
+              </label>
+              <div id="cpqPreviewBox" style="margin-bottom:12px;"></div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn" id="previewCpqBtn">Preview CPQ &amp; Margin</button>
+                <button type="submit" class="btn btn-primary">Create Proposal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Proposal Inspector &amp; Telemetry</h2>
+              <span class="muted" id="inspectorSubtitle">Select a proposal from the table</span>
+            </div>
+            <div id="proposalInspectorBody" class="muted">Click "Inspect" on any proposal to view section-by-section dwell telemetry, internal margin breakdown, comments, and Deal Room links.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DEAL DESK APPROVALS -->
+      <section class="view-pane" id="view-approvals">
+        <div class="card">
+          <div class="card-header">
+            <h2>Margin Guardrails &amp; Workspace Policy</h2>
+          </div>
+          <form id="workspacePolicyForm" class="grid-3">
+            <label class="field">Workspace Name
+              <input id="wsNameInput" />
+            </label>
+            <label class="field">Gross Margin Floor (bps, 3500 = 35%)
+              <input id="wsMarginFloorInput" type="number" min="0" max="9500" />
+            </label>
+            <label class="field">Max Rep Discount Without Approval (bps)
+              <input id="wsMaxDiscountInput" type="number" min="0" max="9000" />
+            </label>
+            <div>
+              <button type="submit" class="btn btn-primary">Save Guardrail Policy</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Pending Deal Desk Exception Queue</h2></div>
+          <div id="approvalsQueueWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PRODUCT CATALOG -->
+      <section class="view-pane" id="view-catalog">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>CPQ Product &amp; Service Catalog</h2></div>
+            <div id="catalogTableWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Add Catalog SKU</h2></div>
+            <form id="createCatalogForm">
+              <div class="grid-2">
+                <label class="field">SKU Code <input id="catSkuInput" required placeholder="ADDON-AI" /></label>
+                <label class="field">Product Name <input id="catNameInput" required placeholder="AI Copilot Add-On" /></label>
+              </div>
+              <div class="grid-3">
+                <label class="field">Billing Cycle
+                  <select id="catCycleInput">
+                    <option value="monthly">Monthly</option>
+                    <option value="annual">Annual</option>
+                    <option value="one_time">One-Time</option>
+                  </select>
+                </label>
+                <label class="field">Unit Price (cents) <input id="catPriceInput" type="number" required value="9900" /></label>
+                <label class="field">Internal Cost (cents) <input id="catCostInput" type="number" required value="1900" /></label>
+              </div>
+              <div class="grid-3">
+                <label class="field">Unit Label <input id="catUnitInput" value="seat" /></label>
+                <label class="field">Min Qty <input id="catMinQtyInput" type="number" value="1" /></label>
+                <label class="field">Max Qty <input id="catMaxQtyInput" type="number" value="500" /></label>
+              </div>
+              <label class="field">Description <textarea id="catDescInput" placeholder="Buyer-facing line item description"></textarea></label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
+                <input id="catOptionalInput" type="checkbox" style="width:auto;" /> Allow as Buyer-Toggleable Optional Add-On
+              </label>
+              <button type="submit" class="btn btn-primary">Add SKU to Catalog</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: TEMPLATES & BLOCKS -->
+      <section class="view-pane" id="view-templates">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Proposal Templates</h2></div>
+            <div id="templatesListWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Reusable Content Blocks (Zero-Eval Merge Tags)</h2></div>
+            <div id="blocksListWrap" style="margin-bottom:14px;"></div>
+            <form id="createBlockForm">
+              <div class="grid-2">
+                <label class="field">Block Title <input id="blockTitleInput" required placeholder="SLA & Support Guarantee" /></label>
+                <label class="field">Category
+                  <select id="blockCategoryInput">
+                    <option value="executive_summary">Executive Summary</option>
+                    <option value="scope">Scope</option>
+                    <option value="timeline">Timeline</option>
+                    <option value="case_study">Case Study</option>
+                    <option value="security">Security</option>
+                    <option value="terms">Terms</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">Content Body (supports {{client.company}}, {{client.name}}, {{workspace.name}})
+                <textarea id="blockBodyInput" required></textarea>
+              </label>
+              <button type="submit" class="btn btn-primary">Save Content Block</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS & KEYS -->
+      <section class="view-pane" id="view-integrations">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Signed Outbound Webhooks (HMAC-SHA256)</h2></div>
+            <form id="createWebhookForm" style="margin-bottom:14px;">
+              <label class="field">Destination URL (SSRF-Guarded)
+                <input id="whUrlInput" required placeholder="https://crm.example.com/webhooks/proposalforge" />
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Register Webhook</button>
+            </form>
+            <div id="webhooksListWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Scoped RBAC API Keys &amp; Ed25519 Keys</h2>
+              <button class="btn btn-amber btn-sm" id="rotateSigningKeyBtn">Rotate Ed25519 Key</button>
+            </div>
+            <form id="createApiKeyForm" style="display:flex;gap:8px;margin-bottom:14px;">
+              <input id="newKeyNameInput" required placeholder="Key label (e.g. HubSpot Sync)" />
+              <select id="newKeyRoleInput" style="width:150px;">
+                <option value="sales_rep">sales_rep</option>
+                <option value="observer">observer</option>
+                <option value="admin">admin</option>
+                <option value="public_portal">public_portal</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Mint</button>
+            </form>
+            <div id="newKeyReveal" style="margin-bottom:10px;"></div>
+            <div id="apiKeysListWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: EXPORTS, CERTIFICATES & AUDIT -->
+      <section class="view-pane" id="view-audit">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2>Compliance &amp; Revenue Exports</h2></div>
+            <p class="muted">All CSVs include raw UTF-8 BOM (0xEF 0xBB 0xBF) and Excel formula-injection neutralization.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <button class="btn btn-sm" data-export="/api/exports/proposals.csv" data-filename="proposalforge-proposals.csv">Proposals CSV</button>
+              <button class="btn btn-sm" data-export="/api/exports/catalog.csv" data-filename="proposalforge-catalog.csv">Catalog CSV</button>
+              <button class="btn btn-sm" data-export="/api/exports/telemetry.csv" data-filename="proposalforge-telemetry.csv">Telemetry CSV</button>
+              <button class="btn btn-sm" data-export="/api/exports/audit.csv" data-filename="proposalforge-audit.csv">Audit CSV</button>
+              <button class="btn btn-primary btn-sm" data-export="/api/exports/forensic.json" data-filename="proposalforge-forensic.json">Forensic Bundle JSON</button>
+              <a class="btn btn-sm" href="/.well-known/proposalforge-keys.json" target="_blank">JWKS Discovery</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank">Prometheus /metrics</a>
+            </div>
+
+            <h3>Verify Ed25519 Acceptance Certificate (PFAC1)</h3>
+            <textarea id="verifyCertInput" placeholder="Paste PFAC1 certificate token here..."></textarea>
+            <button class="btn btn-emerald btn-sm" id="verifyCertBtn" style="margin-top:8px;">Verify Signature</button>
+            <div id="verifyCertResult" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+              <button class="btn btn-emerald btn-sm" id="verifyAuditBtn">Verify Chain</button>
+            </div>
+            <div id="auditVerifyResult" style="margin-bottom:10px;"></div>
+            <div id="auditLogWrap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

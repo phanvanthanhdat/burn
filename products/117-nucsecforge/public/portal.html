@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NucSecForge — Zero-Leakage NRC Resident Inspector &amp; Class 1E Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>NucSecForge External Portal</h1>
+      <p>Zero-Leakage Scoped Dossier for US NRC Resident Inspectors, IAEA IPPAS Reviewers &amp; Class 1E Digital I&amp;C Vendors</p>
+    </div>
+    <div class="auth-bar">
+      <a href="/" class="muted">Command Studio</a>
+      <button id="portalLogoutBtn" type="button" class="secondary">Logout &amp; Revoke JTI</button>
+    </div>
+  </header>
+
+  <div class="portal-shell">
+    <div id="portalStatus" class="status-banner">Authenticate with your scoped NRC Inspector / Class 1E Vendor invite code and PIN.</div>
+
+    <div class="card" id="loginCard">
+      <h2>Scoped Portal Login (Salted-Scrypt PIN + NSXP1 Token)</h2>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <div class="form-row"><label>Invite Code</label><input name="inviteCode" value="NRC-RESIDENT-2026" required /></div>
+          <div class="form-row"><label>PIN</label><input name="pin" type="password" value="735419" required /></div>
+        </div>
+        <button type="submit">Enter Scoped Nuclear Dossier</button>
+      </form>
+    </div>
+
+    <div id="portalWorkspace" style="display:none;">
+      <div class="card">
+        <h2 id="portalFacilityHeading">Scoped Nuclear Facility Dossier</h2>
+        <div id="portalSummaryWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Class 1E Digital I&amp;C Firmware SBOM &amp; 10 CFR Part 21 Attestation</h2>
+        <form id="portalVendorForm">
+          <div class="form-grid">
+            <div class="form-row"><label>Vendor Name</label><input name="vendorName" required placeholder="Class 1E Supplier Corp." /></div>
+            <div class="form-row"><label>Product Line</label><input name="productLine" required placeholder="Optical Data Diode / Safety PLC" /></div>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="suppliesClass1E" checked /> Supplies Class 1E Safety I&amp;C</label>
+            <label><input type="checkbox" name="nrc10Cfr21Compliant" checked /> 10 CFR Part 21 Defect Program</label>
+            <label><input type="checkbox" name="cfatCyberTested" checked /> CFAT Cyber Tested</label>
+            <label><input type="checkbox" name="signedFirmwareSbom" checked /> Signed Firmware SBOM</label>
+            <label><input type="checkbox" name="foreignControlCleared" checked /> FOCI Cleared</label>
+          </div>
+          <button type="submit">Submit for CSAT Dual-Control Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

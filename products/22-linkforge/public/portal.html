@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>LinkForge — Client Attribution Portal</title>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+  <div class="portal-wrap">
+    <div id="portalLockCard" class="card portal-lock hidden">
+      <div class="brand" style="justify-content:center;margin-bottom:14px">
+        <div class="brand-logo">LF</div>
+        <div>
+          <div class="brand-name" id="lockClientName">Client Attribution Portal</div>
+          <div class="brand-sub">Zero-Leakage Live Campaign Dashboard</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-bottom:16px">Enter your client access PIN to view live campaign performance and download reports.</p>
+      <form id="portalPinForm" style="display:flex;flex-direction:column;gap:10px">
+        <input id="portalPinInput" type="password" placeholder="Access PIN" required autofocus/>
+        <button type="submit" class="btn btn-primary">Unlock Attribution Dashboard</button>
+      </form>
+      <p id="portalLockError" class="muted" style="color:#f87171;margin-top:10px"></p>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <header class="topbar">
+        <div>
+          <h1 id="portalTitle">Campaign Attribution Dashboard</h1>
+          <p class="muted" id="portalSubtitle">Live verified clicks, QR scans &amp; conversions</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="portalCsvBtn" class="btn btn-secondary">Export CSV</button>
+          <button id="portalReportBtn" class="btn btn-primary">Printable A4 Report</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid" id="portalKpis" style="margin-bottom:18px"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Campaign Short Links &amp; QR Codes</h2>
+          <span class="badge badge-live">Zero-Leakage Verified</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Short Link</th><th>Campaign</th><th>Clicks</th><th>QR Scans</th><th>Conversions</th><th>Revenue</th><th>QR</th></tr></thead>
+            <tbody id="portalLinksBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

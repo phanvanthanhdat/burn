@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSRForge — EU IPR (2024/886) VoP, 10s SEPA Instant &amp; PSD3/PSR Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>PSRForge</h1>
+      <span class="badge badge-gold">EU 2024/886 IPR · PSD3 / PSR · EPC VoP</span>
+      <span id="actor-badge" class="badge">Connecting...</span>
+    </div>
+    <div class="auth-bar">
+      <select id="role-select" aria-label="Demo API Key Role">
+        <option value="psr_adm_demo_001">ADMIN (All Member States)</option>
+        <option value="psr_hop_demo_001">HEAD_OF_PAYMENTS (All)</option>
+        <option value="psr_off_demo_001">PSR_COMPLIANCE_OFFICER (All)</option>
+        <option value="psr_frd_demo_001">FRAUD_OPS_LEAD (All)</option>
+        <option value="psr_de_demo_001">DE_BUNDESBANK_LIAISON (DE Only)</option>
+        <option value="psr_aud_demo_001">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="btn-refresh" class="secondary" type="button">Refresh</button>
+      <a href="/portal" class="badge">External Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; EBA Radar</button>
+      <button class="nav-btn" data-view="view-psps" type="button">2. PSPs &amp; Art. 5b Fee Parity</button>
+      <button class="nav-btn" data-view="view-vop" type="button">3. EPC VoP IBAN-Name Engine</button>
+      <button class="nav-btn" data-view="view-transfers" type="button">4. 10s SEPA Instant Ledger</button>
+      <button class="nav-btn" data-view="view-sweeps" type="button">5. Art. 5d Daily Sanctions Sweep</button>
+      <button class="nav-btn" data-view="view-fraud" type="button">6. APP Fraud &amp; Portal Invites</button>
+      <button class="nav-btn" data-view="view-vault" type="button">7. 7-Yr Vault, Webhooks &amp; Exports</button>
+    </nav>
+
+    <main class="content">
+      <div id="freeze-banner" class="banner-freeze hidden"></div>
+
+      <section id="view-overview" class="view active">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>PSP Readiness Gates &amp; EBA Supervisory Governance</h2>
+          <div class="actions-row">
+            <button id="btn-run-radar" class="primary" type="button">Run Posture Radar (PSPR1)</button>
+            <button id="btn-rotate-jwks" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+            <button id="btn-toggle-freeze" class="danger" type="button">Toggle EBA Supervisory Freeze</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PSP Legal Name</th>
+                  <th>MS</th>
+                  <th>BIC / Type</th>
+                  <th>Gate</th>
+                  <th>Blockers</th>
+                  <th>Supervisory Dossier</th>
+                </tr>
+              </thead>
+              <tbody id="gates-tbody"></tbody>
+            </table>
+          </div>
+          <pre id="overview-out" class="pre-box hidden"></pre>
+        </div>
+      </section>
+
+      <section id="view-psps" class="view">
+        <div class="card">
+          <h2>Register SEPA PSP &amp; Verify Art. 5b Fee Parity</h2>
+          <form id="psp-form">
+            <div class="form-grid">
+              <label>Legal Name<input id="psp-name" required placeholder="AlpenPay Bank AG"></label>
+              <label>ISO 17442 LEI<input id="psp-lei" required placeholder="20-char Mod-97-10 LEI"></label>
+              <label>ISO 9362 BIC<input id="psp-bic" required placeholder="ALPNDEFFXXX"></label>
+              <label>Member State<input id="psp-ms" required value="DE" maxlength="2"></label>
+              <label>NCA Authority<input id="psp-nca" value="BaFin / Bundesbank"></label>
+              <label>PSP Type
+                <select id="psp-type">
+                  <option value="CREDIT_INSTITUTION">CREDIT_INSTITUTION</option>
+                  <option value="PAYMENT_INSTITUTION">PAYMENT_INSTITUTION</option>
+                  <option value="E_MONEY_INSTITUTION">E_MONEY_INSTITUTION</option>
+                  <option value="NON_EURO_PSP">NON_EURO_PSP</option>
+                </select>
+              </label>
+              <label>Standard SCT Fee (EUR cents)<input id="psp-sct-fee" value="0"></label>
+              <label>SCT Inst Fee (EUR cents)<input id="psp-inst-fee" value="0"></label>
+              <label>VoP Fee (Must be 0 cents)<input id="psp-vop-fee" value="0"></label>
+            </div>
+            <div class="actions-row">
+              <button id="btn-preview-fee" class="secondary" type="button">Preview Art. 5b Fee Parity</button>
+              <button class="primary" type="submit">Register PSP</button>
+            </div>
+          </form>
+          <pre id="fee-preview-out" class="pre-box hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Registered SEPA PSPs (Dual-Control PSPS1 Certification)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PSP</th>
+                  <th>LEI / BIC</th>
+                  <th>MS</th>
+                  <th>Art. 5b Parity</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="psps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-vop" class="view">
+        <div class="card">
+          <h2>Execute EPC Verification of Payee (VoP — Art. 5c)</h2>
+          <form id="vop-form">
+            <div class="form-grid">
+              <label>Requesting PSP<select id="vop-psp"></select></label>
+              <label>Payee IBAN (ISO 13616)<input id="vop-iban" required placeholder="DE89370400440532013000"></label>
+              <label>Supplied Payee Name<input id="vop-supplied" required placeholder="Hans Muellr"></label>
+              <label>Registered Account Holder<input id="vop-registered" required placeholder="Hans Mueller"></label>
+              <label>Payer Type
+                <select id="vop-payer-type">
+                  <option value="CONSUMER">CONSUMER</option>
+                  <option value="CORPORATE">CORPORATE</option>
+                </select>
+              </label>
+              <label>Response Latency (ms, &le;5000)<input id="vop-ms" type="number" value="145"></label>
+            </div>
+            <div class="actions-row">
+              <button id="btn-preview-vop" class="secondary" type="button">Preview VoP Match</button>
+              <button class="primary" type="submit">Execute &amp; Sign VoP (PSVP1)</button>
+            </div>
+          </form>
+          <pre id="vop-preview-out" class="pre-box hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>EPC VoP Verification Ledger (PSVP1 Receipts)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>VoP ID</th>
+                  <th>IBAN</th>
+                  <th>Supplied Name</th>
+                  <th>Outcome / BPS</th>
+                  <th>Disclosed Name</th>
+                  <th>Latency</th>
+                  <th>EPC Package</th>
+                </tr>
+              </thead>
+              <tbody id="vop-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-transfers" class="view">
+        <div class="card">
+          <h2>Record 10-Second SEPA Instant (SCT Inst — Art. 5a)</h2>
+          <form id="tx-form">
+            <div class="form-grid">
+              <label>Originating PSP<select id="tx-psp"></select></label>
+              <label>Linked VoP Check ID (optional)<input id="tx-vop-id" placeholder="vop_..."></label>
+              <label>Payer IBAN<input id="tx-payer-iban" required placeholder="DE..."></label>
+              <label>Payee IBAN<input id="tx-payee-iban" required placeholder="DE..."></label>
+              <label>Amount (EUR cents)<input id="tx-amount" value="250000"></label>
+              <label>Elapsed Execution (ms, &le;10000)<input id="tx-elapsed" type="number" value="1350"></label>
+              <label>Inst Fee (EUR cents)<input id="tx-inst-fee" value="0"></label>
+              <label>Std SCT Fee (EUR cents)<input id="tx-std-fee" value="0"></label>
+              <label class="checkbox-label">
+                <input id="tx-override" type="checkbox" checked>
+                Payer Confirmed VoP Outcome
+              </label>
+            </div>
+            <button class="primary" type="submit">Record &amp; Sign SCT Inst (PSIN1)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>SEPA Instant 10-Second SLA Ledger</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transfer ID</th>
+                  <th>Amount (EUR cents)</th>
+                  <th>Elapsed</th>
+                  <th>VoP Outcome</th>
+                  <th>Status</th>
+                  <th>Violations</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-sweeps" class="view">
+        <div class="card">
+          <h2>Execute Art. 5d Daily Customer-Base Sanctions Sweep</h2>
+          <form id="sweep-form">
+            <div class="form-grid">
+              <label>PSP<select id="sweep-psp"></select></label>
+              <label>EU CFSP Sanctions List Version<input id="sweep-list-ver" value="EU-CFSP-2026-12-07"></label>
+              <label>Hours Since Previous Sweep (&le;24)<input id="sweep-hours" type="number" value="23"></label>
+              <label class="checkbox-label">
+                <input id="sweep-tx-disabled" type="checkbox" checked>
+                Per-Tx EU Sanctions Screening Disabled (Art. 5d(3))
+              </label>
+              <label class="checkbox-label">
+                <input id="sweep-list-trigger" type="checkbox">
+                Triggered by New EU Restrictive Measure
+              </label>
+            </div>
+            <button class="primary" type="submit">Run Daily Sanctions Sweep</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Art. 5d Daily Sanctions Sweeps (Dual-Control PSSW1)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sweep ID</th>
+                  <th>List Version</th>
+                  <th>Screened / Hits</th>
+                  <th>Cadence (h)</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sweeps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-fraud" class="view">
+        <div class="card">
+          <h2>Submit PSD3 / PSR Art. 59 APP Fraud Reimbursement Claim</h2>
+          <form id="fraud-form">
+            <div class="form-grid">
+              <label>PSP<select id="fraud-psp"></select></label>
+              <label>Claimant Ref<input id="fraud-claimant" required placeholder="PSU-DE-4401"></label>
+              <label>Amount (EUR cents)<input id="fraud-amount" value="320000"></label>
+              <label>Scenario
+                <select id="fraud-scenario">
+                  <option value="BANK_IMPERSONATION">BANK_IMPERSONATION (Art. 59)</option>
+                  <option value="VOP_FAILURE">VOP_FAILURE (Art. 5c(8))</option>
+                  <option value="INVOICE_REDIRECT">INVOICE_REDIRECT</option>
+                </select>
+              </label>
+              <label>Payer Type
+                <select id="fraud-payer-type">
+                  <option value="CONSUMER">CONSUMER</option>
+                  <option value="CORPORATE">CORPORATE</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input id="fraud-police" type="checkbox" checked>
+                Police Report Filed
+              </label>
+              <label class="checkbox-label">
+                <input id="fraud-ecp" type="checkbox" checked>
+                Telecom / ECP Spoofing Notice Sent
+              </label>
+            </div>
+            <button class="primary" type="submit">Submit APP Fraud Claim</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>APP Fraud Claims &amp; Dual-Control PSFR1 Certification</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim ID</th>
+                  <th>Claimant</th>
+                  <th>Liability Party</th>
+                  <th>Refund (EUR cents)</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fraud-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Operational Waivers (PSWA1) &amp; External Portal Invites (PSXP1)</h2>
+          <form id="waiver-form">
+            <div class="form-grid">
+              <label>PSP<select id="wav-psp"></select></label>
+              <label>Waiver Type
+                <select id="wav-type">
+                  <option value="VOP_LATENCY_DEGRADATION_WINDOW">VOP_LATENCY_DEGRADATION_WINDOW</option>
+                  <option value="NON_EURO_MIGRATION_BRIDGE">NON_EURO_MIGRATION_BRIDGE</option>
+                  <option value="LEGACY_CORP_API_PARITY_REMEDIATION">LEGACY_CORP_API_PARITY_REMEDIATION</option>
+                  <option value="ECP_TELECOM_RECOURSE_EXTENSION">ECP_TELECOM_RECOURSE_EXTENSION</option>
+                </select>
+              </label>
+              <label>Duration Days (&le;90)<input id="wav-days" type="number" value="30"></label>
+              <label>Justification<input id="wav-reason" required placeholder="Temporary VoP switchover window"></label>
+            </div>
+            <button class="primary" type="submit">Request Operational Waiver</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waiver ID</th><th>Type</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waivers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Create Zero-Leakage External Portal Invite (NCA / Correspondent PSP / Auditor)</h3>
+          <form id="invite-form">
+            <div class="form-grid">
+              <label>Scoped PSP<select id="inv-psp"></select></label>
+              <label>External Role
+                <select id="inv-role">
+                  <option value="NCA_EBA_SUPERVISOR">NCA_EBA_SUPERVISOR</option>
+                  <option value="CORRESPONDENT_PSP">CORRESPONDENT_PSP</option>
+                  <option value="EXTERNAL_AUDITOR">EXTERNAL_AUDITOR</option>
+                </select>
+              </label>
+              <label>Recipient Name<input id="inv-name" required placeholder="BaFin Payment Systems Inspector"></label>
+              <label>Access PIN (&ge;6 chars)<input id="inv-pin" required placeholder="PSRX2026"></label>
+            </div>
+            <button class="primary" type="submit">Create Portal Invite</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Invite ID</th><th>PSP</th><th>Role</th><th>Recipient</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="invites-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>7-Year AES-256-GCM AAD Payment Evidence Vault</h2>
+          <form id="vault-form">
+            <div class="form-grid">
+              <label>PSP<select id="vlt-psp"></select></label>
+              <label>Doc Type<input id="vlt-type" value="VOP_DISPUTE_EVIDENCE"></label>
+              <label>Title<input id="vlt-title" required placeholder="EPC VoP Audit Log Bundle Q4"></label>
+              <label>Payload / Evidence<input id="vlt-content" required placeholder="Signed dispute transcript..."></label>
+            </div>
+            <div class="actions-row">
+              <button class="primary" type="submit">Encrypt &amp; Store (AES-256-GCM)</button>
+              <button id="btn-rotate-kek" class="secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Doc ID</th><th>Title</th><th>MS</th><th>KEK v</th><th>Retain Until</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="vault-tbody"></tbody>
+            </table>
+          </div>
+          <pre id="vault-out" class="pre-box hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Webhooks &amp; EBA / EPC Supervisory Exports</h2>
+          <form id="wh-form">
+            <div class="form-grid">
+              <label>Endpoint Name<input id="wh-name" required placeholder="SIEM / Fraud Ops Collector"></label>
+              <label>Webhook URL (SSRF-Hardened)<input id="wh-url" required placeholder="https://siem.example.eu/psr-events"></label>
+            </div>
+            <button class="primary" type="submit">Register Webhook</button>
+          </form>
+          <div class="actions-row">
+            <button class="secondary export-btn" data-export="/api/exports/psps.csv" type="button">Export PSPs CSV</button>
+            <button class="secondary export-btn" data-export="/api/exports/vop.csv" type="button">Export VoP CSV</button>
+            <button class="secondary export-btn" data-export="/api/exports/transfers.csv" type="button">Export SCT Inst CSV</button>
+            <button class="secondary export-btn" data-export="/api/exports/fraud.csv" type="button">Export APP Fraud CSV</button>
+            <button class="secondary export-btn" data-export="/api/exports/audit.csv" type="button">Export Audit CSV</button>
+            <button id="btn-verify-audit" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Webhook ID</th><th>Name</th><th>URL</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="wh-tbody"></tbody>
+            </table>
+          </div>
+          <pre id="export-out" class="pre-box hidden"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

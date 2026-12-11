@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AvSecForge — Zero-Leakage EASA / FAA DER &amp; Supplier Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>AvSecForge DER &amp; Supplier Portal</h1>
+      <p>Zero-Leakage Salted-Scrypt PIN-Gated EASA Part-IS &amp; DO-326A/DO-355 Evidence Room</p>
+    </div>
+    <div class="auth-bar">
+      <button id="portalLogoutBtn" class="btn secondary" type="button">Sign Out (Revoke JTI)</button>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Portal Invite</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <input id="portalInviteId" name="inviteId" value="inv_der_a350" placeholder="Invite ID" required>
+        <input id="portalPin" name="pin" type="password" value="AVSEC-DER-2026" placeholder="Access PIN" required>
+        <button class="btn" type="submit">Unlock Scoped Dossier</button>
+      </form>
+      <p id="portalStatusMsg"></p>
+    </section>
+
+    <section id="portalDossierCard" class="card">
+      <h2>Scoped Aircraft Airworthiness Posture</h2>
+      <div id="portalSummaryWrap"></div>
+      <h3>DO-326A SRA Certification Summary</h3>
+      <div id="portalSraWrap"></div>
+      <h3>DO-355 / ARINC 665 FLS Release Summary</h3>
+      <div id="portalFlsWrap"></div>
+      <h3>Submit IS.D.OR.235 Avionics Supplier Attestation</h3>
+      <form id="portalSupplierForm" class="form-grid">
+        <input name="supplierName" placeholder="Supplier Organization Name" required>
+        <input name="lruComponent" placeholder="LRU / Airborne Software Module" required>
+        <button class="btn" type="submit">Submit Attestation</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

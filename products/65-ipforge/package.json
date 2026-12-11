@@ -1,0 +1,29 @@
+{
+  "name": "ipforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Software IP Chain-of-Title, Contributor Invention Assignment (PIIA) Coverage Radar, Clean-Room & AI-Code Provenance Vault & M&A Legal Diligence Portal",
+  "main": "src/server.js",
+  "bin": {
+    "ipforge": "bin/ipforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/ipforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "ip-chain-of-title",
+    "piia",
+    "invention-assignment",
+    "clean-room",
+    "ai-code-provenance",
+    "ma-due-diligence",
+    "copyleft",
+    "ed25519",
+    "aes-256-gcm",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

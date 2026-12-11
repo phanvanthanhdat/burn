@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeaseForge — Zero-Leakage CPA Audit Workpaper Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">LeaseForge CPA Workpaper Room</span>
+      <span class="brand-badge">Zero-Leakage External Auditor Portal</span>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalLoginCard" class="card">
+      <h2>External Auditor Authentication</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Invite Code
+            <input id="portalCodeInput" type="text" required>
+          </label>
+          <label>Access PIN
+            <input id="portalPinInput" type="password" required>
+          </label>
+        </div>
+        <button class="primary" type="submit">Unlock Workpaper Room</button>
+      </form>
+      <div id="portalError" class="toast hidden"></div>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="card">
+        <h2 id="portalEntityTitle"></h2>
+        <p id="portalMetaLine"></p>
+      </div>
+
+      <div class="card">
+        <h3>ASC 842 / IFRS 16 Balance Sheet &amp; 5-Year Maturity Reconciliation</h3>
+        <pre id="portalFootnotePre" class="output-pre"></pre>
+      </div>
+
+      <div class="card">
+        <h3>Approved Lease Schedules &amp; Ed25519 Certificates</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contract</th>
+                <th>Name</th>
+                <th>Standard</th>
+                <th>Classification</th>
+                <th>IBR</th>
+                <th>Initial ROU</th>
+                <th>Initial Liability</th>
+                <th>Schedule SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="portalLeasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>CPA PBC Workpaper Notes</h3>
+        <form id="portalCommentForm">
+          <div class="form-grid">
+            <label>Add Auditor PBC Note
+              <input id="portalCommentInput" type="text" placeholder="Confirmed 5-year maturity tie-out to GL" required>
+            </label>
+          </div>
+          <button class="primary" type="submit">Post PBC Comment</button>
+        </form>
+        <pre id="portalCommentsPre" class="output-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

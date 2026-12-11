@@ -1,0 +1,28 @@
+{
+  "name": "dataforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Data Observability, ODCS Data Contract Registry, Freshness/Volume/PSI Quality Engine, Column-Lineage Blast-Radius DAG & Zero-Leakage Consumer Data SLA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "dataforge": "bin/dataforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dataforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "data-observability",
+    "data-contracts",
+    "odcs",
+    "data-quality",
+    "lineage",
+    "psi-drift",
+    "freshness-sla",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

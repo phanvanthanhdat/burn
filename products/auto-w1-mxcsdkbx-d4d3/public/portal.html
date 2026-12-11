@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LNGSecForge — Zero-Leakage Regulator Inspection Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">LNG</div>
+      <div>
+        <h1>LNGSecForge Regulator Portal</h1>
+        <p class="subtitle">Zero-Leakage Scoped View • USCG COTP • PHMSA 49 CFR 193 • FERC • EU NIS2 / NRA</p>
+      </div>
+    </div>
+    <span class="pill pill-ok">PIN-GATED LNPT1</span>
+  </header>
+
+  <main class="portal-shell">
+    <div class="card">
+      <h2>Authenticate Regulator Inspection Token</h2>
+      <div class="form-grid">
+        <label>Scoped LNPT1 Bearer Token:
+          <input id="portalTokenInput" type="text" placeholder="LNPT1....">
+        </label>
+        <label>Access PIN:
+          <input id="portalPinInput" type="password" placeholder="6+ digit PIN">
+        </label>
+      </div>
+      <button id="unlockPortalBtn" class="btn btn-primary" type="button">Unlock Scoped Facility View</button>
+      <p id="portalStatus" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h2>Scoped Facility Inspection Dossier</h2>
+      <pre id="portalDataOut" class="output-box">Enter your LNPT1 token and regulator PIN to inspect the authorized LNG facility.</pre>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

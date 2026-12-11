@@ -1,0 +1,30 @@
+{
+  "name": "vendorforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Third-Party Vendor Risk Management (TPRM), Subprocessor Security Reviews, SaaS Auto-Renewal Kill-Switch & Zero-Leakage Vendor Assessment Portal",
+  "main": "src/server.js",
+  "bin": {
+    "vendorforge": "bin/vendorforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/vendorforge.test.js"
+  },
+  "keywords": [
+    "tprm",
+    "vendor-risk",
+    "soc2",
+    "iso27001",
+    "dora",
+    "subprocessors",
+    "saas-renewals",
+    "auto-renewal-kill-switch",
+    "ed25519",
+    "vendor-portal",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

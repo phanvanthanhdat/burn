@@ -1,0 +1,20 @@
+services:
+  hydrosecforge:
+    build: .
+    container_name: hydrosecforge
+    ports:
+      - "4135:4135"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4135"
+      HYDROSECFORGE_API_KEY: "${HYDROSECFORGE_API_KEY:-change-me-in-production}"
+      HYDROSECFORGE_DATA_FILE: "/app/data/hydrosecforge-state.json"
+    volumes:
+      - hydrosec_data:/app/data
+    restart: unless-stopped
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hydrosec_data:

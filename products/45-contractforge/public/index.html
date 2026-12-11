@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContractForge — Self-Hosted CLM, Clause Risk Playbook &amp; Renewal Kill-Switch Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">ContractForge</div>
+        <div class="brand-sub">Self-Hosted B2B CLM &amp; Obligation Radar</div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-btn active" data-view="overview">1. Executive Overview</button>
+        <button type="button" class="nav-btn" data-view="contracts">2. Contracts &amp; Approval Gate</button>
+        <button type="button" class="nav-btn" data-view="playbook">3. MSA/DPA Clause Playbook</button>
+        <button type="button" class="nav-btn" data-view="redlines">4. Redlines &amp; Version Diff</button>
+        <button type="button" class="nav-btn" data-view="radar">5. Renewal Kill-Switch &amp; SLAs</button>
+        <button type="button" class="nav-btn" data-view="vault">6. Vault, Certs &amp; Portals</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Deal Gate, Exports &amp; Audit</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="api-key-input">API Key (Scoped RBAC)</label>
+        <input id="api-key-input" type="password" value="ct_adm_demo_master_key_00000000000000000001">
+        <label for="actor-email-input">Actor Email (SoD Audit)</label>
+        <input id="actor-email-input" type="email" value="counsel@acme.example">
+        <button type="button" class="btn btn-sm" id="btn-connect">Reconnect &amp; Refresh</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="top-bar">
+        <div>
+          <h1 class="page-title" id="view-heading">Executive Legal &amp; Renewal Command</h1>
+          <p class="page-sub" id="workspace-meta">Loading workspace telemetry...</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-run-sweep">Run 24h Radar Sweep</button>
+          <button type="button" class="btn btn-sm" id="btn-certify-posture">Issue Ed25519 Posture Cert</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner is-hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="studio-view">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="split-grid">
+          <div class="card">
+            <h3>Urgent Auto-Renewal &amp; Escalator Radar</h3>
+            <div id="overview-renewals"></div>
+          </div>
+          <div class="card">
+            <h3>Overdue &amp; Upcoming Obligations</h3>
+            <div id="overview-obligations"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CONTRACTS & APPROVAL GATE -->
+      <section id="view-contracts" class="studio-view is-hidden">
+        <div class="card">
+          <h3>Create New Contract (Auto-Scored Against Playbook)</h3>
+          <form id="form-create-contract" class="form-grid">
+            <div class="form-row">
+              <label for="ctr-title">Contract Title</label>
+              <input id="ctr-title" name="title" required placeholder="Enterprise MSA — Horizon Corp">
+            </div>
+            <div class="form-row">
+              <label for="ctr-counterparty">Counterparty</label>
+              <input id="ctr-counterparty" name="counterparty" required placeholder="Horizon Corp">
+            </div>
+            <div class="form-row">
+              <label for="ctr-email">Counterparty Email</label>
+              <input id="ctr-email" name="counterpartyEmail" type="email" placeholder="legal@horizon.example">
+            </div>
+            <div class="form-row">
+              <label for="ctr-direction">Direction</label>
+              <select id="ctr-direction" name="direction">
+                <option value="SELL_SIDE">SELL_SIDE (Revenue)</option>
+                <option value="BUY_SIDE">BUY_SIDE (Vendor Spend)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="ctr-type">Type</label>
+              <select id="ctr-type" name="contractType">
+                <option value="MSA">MSA</option>
+                <option value="DPA">DPA</option>
+                <option value="VENDOR_SAAS">VENDOR_SAAS</option>
+                <option value="SOW">SOW</option>
+                <option value="ORDER_FORM">ORDER_FORM</option>
+                <option value="NDA">NDA</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="ctr-acv">ACV (USD)</label>
+              <input id="ctr-acv" name="acvUsd" type="number" min="0" step="100" value="75000">
+            </div>
+            <div class="form-row">
+              <label for="ctr-end">End Date (UTC)</label>
+              <input id="ctr-end" name="endDate" type="date" value="2027-06-30">
+            </div>
+            <div class="form-row">
+              <label for="ctr-notice">Notice Window (Days)</label>
+              <input id="ctr-notice" name="noticePeriodDays" type="number" min="0" value="30">
+            </div>
+            <div class="form-row">
+              <label for="ctr-cpi">CPI Escalator Cap (bps, 500 = 5%)</label>
+              <input id="ctr-cpi" name="cpiCapBps" type="number" min="0" value="500">
+            </div>
+            <div class="form-row">
+              <label for="ctr-cap">Liability Cap</label>
+              <select id="ctr-cap" name="liabilityCapType">
+                <option value="12mo">12 Months Fees (Standard)</option>
+                <option value="24mo">24 Months Fees (Fallback)</option>
+                <option value="supercap_2x">2x Supercap (Data/IP)</option>
+                <option value="uncapped">Uncapped Liability (Blocker)</option>
+              </select>
+            </div>
+            <div class="form-row span-2">
+              <label for="ctr-body">Contract Body Text</label>
+              <textarea id="ctr-body" name="bodyText" placeholder="Paste MSA/DPA clauses for instant risk evaluation..."></textarea>
+            </div>
+            <div class="form-row span-2">
+              <div class="btn-row">
+                <button type="submit" class="btn">Create &amp; Score Contract</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Contract Portfolio &amp; Dual-Control Sign-Off</h3>
+          <div id="contracts-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PLAYBOOK & LIVE RISK SCORER -->
+      <section id="view-playbook" class="studio-view is-hidden">
+        <div class="card">
+          <h3>Live MSA/DPA Clause Playbook Risk Scanner</h3>
+          <form id="form-analyze-clause" class="form-grid">
+            <div class="form-row span-2">
+              <label for="analyze-text">Paste Counterparty Clause / MSA Language</label>
+              <textarea id="analyze-text" name="text" placeholder="e.g. Vendor assumes unlimited liability and must notify within 12 hours..."></textarea>
+            </div>
+            <div class="form-row span-2">
+              <div class="btn-row">
+                <button type="submit" class="btn">Analyze Against Playbook</button>
+              </div>
+            </div>
+          </form>
+          <pre id="analyze-output" class="code-box is-hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Enterprise Legal Playbook Rules (10 Clause Families)</h3>
+          <div id="playbook-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: REDLINES & VERSION DIFF -->
+      <section id="view-redlines" class="studio-view is-hidden">
+        <div class="card">
+          <h3>Counterparty Redline Queue</h3>
+          <div id="redlines-table"></div>
+        </div>
+
+        <div class="card">
+          <h3>Pure-JS Contract Version Diff Inspector</h3>
+          <form id="form-diff" class="form-grid">
+            <div class="form-row">
+              <label for="diff-contract">Contract</label>
+              <select id="diff-contract" name="contractId"></select>
+            </div>
+            <div class="form-row">
+              <label for="diff-from">From Version</label>
+              <input id="diff-from" name="from" type="number" min="1" value="1">
+            </div>
+            <div class="form-row">
+              <label for="diff-to">To Version</label>
+              <input id="diff-to" name="to" type="number" min="1" value="2">
+            </div>
+            <div class="form-row">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn">Compute Line Diff</button>
+            </div>
+          </form>
+          <pre id="diff-output" class="code-box is-hidden"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 5: RENEWAL KILL-SWITCH & OBLIGATIONS -->
+      <section id="view-radar" class="studio-view is-hidden">
+        <div class="card">
+          <h3>Auto-Renewal &amp; Price-Escalator Kill-Switch Radar</h3>
+          <div id="radar-renewals-table"></div>
+        </div>
+
+        <div class="card">
+          <h3>Add Contractual Obligation</h3>
+          <form id="form-create-obligation" class="form-grid">
+            <div class="form-row">
+              <label for="obl-contract">Contract</label>
+              <select id="obl-contract" name="contractId"></select>
+            </div>
+            <div class="form-row">
+              <label for="obl-category">Category</label>
+              <select id="obl-category" name="category">
+                <option value="SOC2_REPORT_DELIVERY">SOC2_REPORT_DELIVERY</option>
+                <option value="DPA_SUBPROCESSOR_NOTICE">DPA_SUBPROCESSOR_NOTICE</option>
+                <option value="INSURANCE_COI_RENEWAL">INSURANCE_COI_RENEWAL</option>
+                <option value="PRICE_LOCK_REVIEW">PRICE_LOCK_REVIEW</option>
+                <option value="SLA_CREDIT_AUDIT">SLA_CREDIT_AUDIT</option>
+                <option value="DATA_DELETION_CERT">DATA_DELETION_CERT</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="obl-title">Title</label>
+              <input id="obl-title" name="title" required placeholder="Deliver SOC2 Type II Report">
+            </div>
+            <div class="form-row">
+              <label for="obl-due">Due Date (UTC)</label>
+              <input id="obl-due" name="dueDate" type="date" value="2027-01-15" required>
+            </div>
+            <div class="form-row">
+              <label for="obl-severity">Severity</label>
+              <select id="obl-severity" name="severity">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn">Track Obligation</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Obligations SLA Ledger</h3>
+          <div id="radar-obligations-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VAULT, CERTS & PORTALS -->
+      <section id="view-vault" class="studio-view is-hidden">
+        <div class="split-grid">
+          <div class="card">
+            <h3>AES-256-GCM Encrypted Contract Vault</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-rotate-vault-key">Rotate AES-256 KEK</button>
+            </div>
+            <div id="vault-table"></div>
+            <pre id="vault-reveal-output" class="code-box is-hidden"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Zero-Leakage Counterparty Review Portals (CTCP1)</h3>
+            <form id="form-create-portal" class="form-grid">
+              <div class="form-row">
+                <label for="prt-contract">Contract</label>
+                <select id="prt-contract" name="contractId"></select>
+              </div>
+              <div class="form-row">
+                <label for="prt-pin">Access PIN</label>
+                <input id="prt-pin" name="pin" value="482910" required>
+              </div>
+              <div class="form-row">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Issue Portal Link</button>
+              </div>
+            </form>
+            <pre id="portal-created-output" class="code-box is-hidden"></pre>
+            <div id="portals-table"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Native Ed25519 Signed Legal Certificates &amp; JWKS</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-rotate-signing-key">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <div id="certs-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: DEAL GATE, EXPORTS & AUDIT -->
+      <section id="view-governance" class="studio-view is-hidden">
+        <div class="split-grid">
+          <div class="card">
+            <h3>CI/CD &amp; CRM Legal Deal Gate Simulator</h3>
+            <form id="form-deal-gate" class="form-grid">
+              <div class="form-row">
+                <label for="gate-contract">Contract</label>
+                <select id="gate-contract" name="contractId"></select>
+              </div>
+              <div class="form-row">
+                <label for="gate-exec">Require Executed?</label>
+                <select id="gate-exec" name="requireExecuted">
+                  <option value="true">Yes (Strict Provisioning Gate)</option>
+                  <option value="false">No (Pre-Close Risk Check)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn">Evaluate Deal Gate</button>
+              </div>
+            </form>
+            <pre id="gate-output" class="code-box is-hidden"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Executive Exports &amp; Webhook Subscriptions</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/contracts.csv">Contracts CSV (BOM)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/renewals.csv">Renewals CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/obligations.csv">Obligations CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/board-pack.html">A4 Legal Board Pack HTML</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-export="/api/exports/forensic.json">Forensic Bundle JSON</button>
+            </div>
+            <form id="form-webhook" class="form-grid">
+              <div class="form-row">
+                <label for="wh-name">Webhook Name</label>
+                <input id="wh-name" name="name" placeholder="RevOps Slack Relay" required>
+              </div>
+              <div class="form-row">
+                <label for="wh-url">HTTPS Endpoint URL</label>
+                <input id="wh-url" name="url" placeholder="https://hooks.example.com/clm" required>
+              </div>
+              <div class="form-row">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-sm">Register Webhook</button>
+              </div>
+            </form>
+            <div id="webhooks-table"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Legal Audit Ledger</h3>
+          <div id="audit-summary"></div>
+          <div id="audit-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

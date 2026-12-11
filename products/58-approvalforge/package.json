@@ -1,0 +1,28 @@
+{
+  "name": "approvalforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Procurement, Multi-Tier Delegation of Authority (DoA) Spend Approval Engine, Department Budget Encumbrance Guard, 3-Way PO-Receipt-Invoice Matcher & Zero-Leakage Vendor PO Portal",
+  "main": "src/server.js",
+  "bin": {
+    "approvalforge": "bin/approvalforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/approvalforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "procurement",
+    "purchase-order",
+    "spend-approval",
+    "delegation-of-authority",
+    "three-way-matching",
+    "budget-encumbrance",
+    "sox-controls",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "grantforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted R&D Tax Credit (IRS §41 / SR&ED / UK RDEC) & SBIR Compliance Ledger, 65% Contractor QRE Engine, Contemporaneous Evidence Vault & Zero-Leakage CPA Audit Portal",
+  "main": "src/server.js",
+  "bin": {
+    "grantforge": "bin/grantforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/grantforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "rd-tax-credit",
+    "irc-41",
+    "form-6765",
+    "section-174",
+    "sred",
+    "rdec",
+    "sbir",
+    "qre",
+    "ed25519",
+    "aes-256-gcm",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

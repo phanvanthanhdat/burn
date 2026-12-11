@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RateShield — Customer Usage &amp; Credit Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 id="portalBrand">Customer Usage &amp; Credit Portal</h1>
+        <div style="color:var(--muted);font-size:13px" id="portalSub">Loading verified tenant session...</div>
+      </div>
+      <div class="status-row" id="portalActions">
+        <span class="pill ok" id="portalProofBadge">Verifying...</span>
+      </div>
+    </header>
+
+    <div id="portalError" class="card" style="display:none;border-color:rgba(239,68,68,0.5)"></div>
+
+    <div id="portalContent" style="display:none">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Metered Usage by Metric</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th class="num">Events</th><th class="num">Quantity</th><th class="num">Credits</th></tr></thead>
+              <tbody id="portalUsageBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Active Credit Lots (FEFO Order)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Source</th><th class="num">Remaining (cr)</th><th>Expires</th></tr></thead>
+              <tbody id="portalLotsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3 class="section-title">Active API Rate-Limit Quotas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Policy</th><th>Algorithm</th><th>Endpoint Pattern</th><th class="num">Limit / Window</th></tr></thead>
+            <tbody id="portalPoliciesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Double-Entry Credit Ledger</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Seq</th><th>Time (UTC)</th><th>Type</th><th class="num">Credits</th><th>Description</th></tr></thead>
+            <tbody id="portalLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

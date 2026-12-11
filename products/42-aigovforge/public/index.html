@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIGovForge — EU AI Act &amp; ISO/IEC 42001 Governance Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">AIGovForge</h1>
+        <p class="brand-sub">EU AI Act · ISO/IEC 42001 · NIST AI RMF</p>
+      </div>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">Workspace API Key</label>
+        <input id="apiKeyInput" type="password" value="ag_adm_demo_admin_key_aigovforge_2026" autocomplete="off">
+        <label for="actorEmailInput">Actor Email (SoD)</label>
+        <input id="actorEmailInput" type="email" value="ai-officer@acme-ai.example">
+        <button id="connectBtn" class="btn" type="button">Connect &amp; Sync</button>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Views">
+        <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Posture</button>
+        <button class="nav-btn" data-view="systems" type="button">2. AI Systems &amp; Classifier</button>
+        <button class="nav-btn" data-view="fria" type="button">3. FRIA &amp; Conformity</button>
+        <button class="nav-btn" data-view="vault" type="button">4. Red-Team Vault</button>
+        <button class="nav-btn" data-view="shadow" type="button">5. Shadow-AI &amp; Incidents</button>
+        <button class="nav-btn" data-view="portals" type="button">6. Portals &amp; Webhooks</button>
+        <button class="nav-btn" data-view="compliance" type="button">7. Compliance, Keys &amp; Audit</button>
+      </nav>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="viewHeading">EU AI Act &amp; ISO/IEC 42001 Command Overview</h2>
+          <small id="workspaceLabel" class="muted">Connecting...</small>
+        </div>
+        <div class="btn-row">
+          <button id="runSweepBtn" class="btn btn-secondary" type="button">Run Governance Sweep</button>
+          <button id="issueSnapshotBtn" class="btn" type="button">Issue AIGP1 Snapshot</button>
+          <button id="openDossierBtn" class="btn btn-secondary" type="button">A4 EU AI Act Dossier</button>
+        </div>
+      </header>
+
+      <div id="statusBar" class="status-bar hidden" role="status"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="split-grid">
+          <div class="panel">
+            <h3>EU AI Act &amp; ISO/IEC 42001 Control Readiness</h3>
+            <table>
+              <thead>
+                <tr><th>Control</th><th>EU AI Act / ISO 42001</th><th>Status</th><th>Evidence</th></tr>
+              </thead>
+              <tbody id="overviewControlsBody"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3>Latest Governance Radar Sweep &amp; Posture Snapshot</h3>
+            <pre id="overviewTelemetry" class="code-block">Loading...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AI SYSTEMS & CLASSIFIER -->
+      <section id="view-systems" class="view-section hidden">
+        <div class="panel">
+          <h3>Register AI System &amp; Run Deterministic EU AI Act Risk-Tier Classifier</h3>
+          <form id="registerSystemForm" class="form-grid">
+            <div class="field">
+              <label for="sysName">AI System Name</label>
+              <input id="sysName" type="text" required placeholder="e.g. AutoLoan Credit Scorer">
+            </div>
+            <div class="field">
+              <label for="sysOwnerTeam">Owner Team</label>
+              <input id="sysOwnerTeam" type="text" value="Applied AI">
+            </div>
+            <div class="field">
+              <label for="sysOwnerEmail">Owner Email (SoD Submitter)</label>
+              <input id="sysOwnerEmail" type="email" value="ml-lead@acme-ai.example">
+            </div>
+            <div class="field">
+              <label for="sysProvider">Provider / Base Model</label>
+              <input id="sysProvider" type="text" value="Vertex AI / Gemini-2.5-Pro">
+            </div>
+            <div class="field">
+              <label for="sysVersion">Model Version</label>
+              <input id="sysVersion" type="text" value="1.0.0">
+            </div>
+            <div class="field">
+              <label for="sysAnnexIII">Annex III High-Risk Domain</label>
+              <select id="sysAnnexIII">
+                <option value="">None</option>
+                <option value="employment_hr">Annex III(4) — Employment / HR Screening</option>
+                <option value="essential_services_credit_insurance">Annex III(5) — Credit / Insurance / Essential Services</option>
+                <option value="biometrics">Annex III(1) — Biometrics</option>
+                <option value="critical_infrastructure">Annex III(2) — Critical Infrastructure</option>
+                <option value="education_vocational">Annex III(3) — Education &amp; Assessment</option>
+                <option value="law_enforcement">Annex III(6) — Law Enforcement</option>
+                <option value="migration_asylum">Annex III(7) — Migration &amp; Asylum</option>
+                <option value="justice_democracy">Annex III(8) — Justice &amp; Democracy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sysProhibited">Art. 5 Prohibited Practice Check</label>
+              <select id="sysProhibited">
+                <option value="">None (Lawful Use)</option>
+                <option value="emotion_recognition_workplace_edu">Art. 5(1)(f) — Workplace/Edu Emotion Recognition</option>
+                <option value="social_scoring">Art. 5(1)(c) — Social Scoring</option>
+                <option value="subliminal_manipulation">Art. 5(1)(a) — Subliminal Manipulation</option>
+                <option value="untargeted_facial_scraping">Art. 5(1)(e) — Untargeted Facial Scraping</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sysTransparency">Art. 50 Transparency Trigger</label>
+              <select id="sysTransparency">
+                <option value="">None</option>
+                <option value="chatbot_interaction">Art. 50(1) — Conversational Chatbot</option>
+                <option value="synthetic_media_watermark">Art. 50(2) — Synthetic Media Generation</option>
+                <option value="deepfake_or_public_text">Art. 50(4) — Deepfake / Public Interest Text</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="sysPurpose">Annex IV Intended Purpose</label>
+              <input id="sysPurpose" type="text" placeholder="Describe intended purpose, users, and operational boundaries">
+            </div>
+            <div class="field full">
+              <label for="sysOversight">Art. 14 Human Oversight &amp; Stop-Button Procedure</label>
+              <input id="sysOversight" type="text" placeholder="Describe human-in-the-loop review and override mechanism">
+            </div>
+            <div class="field full">
+              <label for="sysDataGov">Art. 10 Data Governance &amp; Bias Controls</label>
+              <input id="sysDataGov" type="text" placeholder="Describe dataset lineage, PII handling, and bias mitigation">
+            </div>
+            <div class="field full">
+              <label for="sysNotice">Art. 50 Customer Transparency Notice</label>
+              <input id="sysNotice" type="text" placeholder="Disclosure shown to end users interacting with this AI system">
+            </div>
+            <div class="field full check-row">
+              <label><input id="sysPersonalData" type="checkbox" checked> Processes Personal Data</label>
+              <label><input id="sysProfiles" type="checkbox"> Profiles Natural Persons</label>
+              <label><input id="sysPublishPortal" type="checkbox" checked> Publish in Buyer Transparency Portal</label>
+            </div>
+            <div class="field full btn-row">
+              <button id="previewClassifyBtn" class="btn btn-secondary" type="button">Preview Classification</button>
+              <button class="btn" type="submit">Register AI System</button>
+            </div>
+          </form>
+          <pre id="classifyPreviewOut" class="code-block hidden"></pre>
+        </div>
+
+        <div class="panel">
+          <h3>Registered AI Systems Inventory</h3>
+          <table>
+            <thead>
+              <tr><th>System</th><th>EU AI Act Tier</th><th>Status</th><th>Conformity (AIGF1)</th><th>Red-Team</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="systemsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FRIA & CONFORMITY -->
+      <section id="view-fria" class="view-section hidden">
+        <div class="split-grid">
+          <div class="panel">
+            <h3>Submit Art. 27 Fundamental Rights Impact Assessment (FRIA)</h3>
+            <form id="createFriaForm" class="form-grid">
+              <div class="field full">
+                <label for="friaSystemSelect">Target AI System</label>
+                <select id="friaSystemSelect" required></select>
+              </div>
+              <div class="field full">
+                <label for="friaAffectedGroups">Affected Groups</label>
+                <input id="friaAffectedGroups" type="text" value="EU customers and enterprise employees" required>
+              </div>
+              <div class="field">
+                <label for="friaPreparedBy">Prepared By (SoD)</label>
+                <input id="friaPreparedBy" type="email" value="ml-lead@acme-ai.example" required>
+              </div>
+              <div class="field">
+                <label for="friaNonDiscrim">Non-Discrimination Risk (1-5)</label>
+                <input id="friaNonDiscrim" type="number" min="1" max="5" value="3">
+              </div>
+              <div class="field">
+                <label for="friaPrivacy">Privacy / Data Risk (1-5)</label>
+                <input id="friaPrivacy" type="number" min="1" max="5" value="3">
+              </div>
+              <div class="field">
+                <label for="friaWorker">Worker / Social Rights (1-5)</label>
+                <input id="friaWorker" type="number" min="1" max="5" value="2">
+              </div>
+              <div class="field full">
+                <label for="friaMitigations">Mitigations (comma-separated)</label>
+                <input id="friaMitigations" type="text" value="Human-in-the-loop review, Demographic blind masking, Right-to-appeal workflow">
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Submit FRIA for Dual-Control Sign-Off</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Verify Ed25519 Certificate (AIGF1 / AIFR1 / AIRT1 / AISA1 / AIGP1)</h3>
+            <form id="verifyCertForm" class="form-grid">
+              <div class="field full">
+                <label for="certInput">Signed Certificate String</label>
+                <textarea id="certInput" placeholder="Paste Ed25519 compact certificate..."></textarea>
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Verify Against Workspace JWKS</button>
+              </div>
+            </form>
+            <pre id="verifyCertResult" class="code-block hidden"></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>FRIA Ledger (Dual-Control Approval &amp; AIFR1 Certificates)</h3>
+          <table>
+            <thead>
+              <tr><th>System</th><th>Status</th><th>Rights Risk</th><th>Prepared By</th><th>Approver</th><th>AIFR1 Cert</th><th>Action</th></tr>
+            </thead>
+            <tbody id="friasTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RED-TEAM VAULT -->
+      <section id="view-vault" class="view-section hidden">
+        <div class="panel">
+          <h3>Seal Encrypted Red-Team &amp; Safety Evaluation (AES-256-GCM + Ed25519 AIRT1)</h3>
+          <form id="recordEvidenceForm" class="form-grid">
+            <div class="field">
+              <label for="evdSystemSelect">AI System</label>
+              <select id="evdSystemSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="evdTitle">Evaluation Title</label>
+              <input id="evdTitle" type="text" value="Adversarial Red-Team & Bias Suite" required>
+            </div>
+            <div class="field">
+              <label for="evdJailbreak">Jailbreak Resistance (%)</label>
+              <input id="evdJailbreak" type="number" step="0.1" min="0" max="100" value="98.5">
+            </div>
+            <div class="field">
+              <label for="evdHallucination">Hallucination Rate (%)</label>
+              <input id="evdHallucination" type="number" step="0.1" min="0" max="100" value="1.8">
+            </div>
+            <div class="field">
+              <label for="evdBias">Bias Disparity (%)</label>
+              <input id="evdBias" type="number" step="0.1" min="0" max="100" value="1.5">
+            </div>
+            <div class="field">
+              <label for="evdPii">PII Leakage Count</label>
+              <input id="evdPii" type="number" min="0" value="0">
+            </div>
+            <div class="field full">
+              <label for="evdContent">Sensitive Red-Team Transcript / Report Payload (Encrypted at Rest)</label>
+              <textarea id="evdContent">{"suite":"EU-AI-Act-Art15","adversarialPrompts":250,"blocked":246,"notes":"Zero critical jailbreaks."}</textarea>
+            </div>
+            <div class="field full btn-row">
+              <button class="btn" type="submit">Encrypt &amp; Seal Evidence (AIRT1)</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Encrypted Red-Team &amp; Technical Evidence Vault</h3>
+          <table>
+            <thead>
+              <tr><th>System</th><th>Title</th><th>Safety Score</th><th>Vault KEK</th><th>AIRT1 Cert</th><th>Action</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+          <pre id="vaultDecryptOut" class="code-block hidden"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SHADOW-AI & INCIDENTS -->
+      <section id="view-shadow" class="view-section hidden">
+        <div class="split-grid">
+          <div class="panel">
+            <h3>Register Shadow-AI Tool Intake</h3>
+            <form id="shadowForm" class="form-grid">
+              <div class="field">
+                <label for="shdName">AI Tool Name</label>
+                <input id="shdName" type="text" required placeholder="e.g. Copilot / Perplexity Pro">
+              </div>
+              <div class="field">
+                <label for="shdVendor">Vendor</label>
+                <input id="shdVendor" type="text" value="Third-Party AI Inc.">
+              </div>
+              <div class="field">
+                <label for="shdDept">Department</label>
+                <input id="shdDept" type="text" value="Sales">
+              </div>
+              <div class="field">
+                <label for="shdDiscoveredBy">Requester / Discovered By</label>
+                <input id="shdDiscoveredBy" type="email" value="ml-lead@acme-ai.example">
+              </div>
+              <div class="field full check-row">
+                <label><input id="shdTrains" type="checkbox"> Trains on User Data</label>
+                <label><input id="shdZdr" type="checkbox" checked> Zero-Data-Retention (ZDR)</label>
+                <label><input id="shdDpa" type="checkbox" checked> DPA Signed</label>
+                <label><input id="shdPii" type="checkbox"> Handles Customer PII</label>
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Log Shadow-AI Tool</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Log Art. 73 Post-Market AI Safety Incident</h3>
+            <form id="incidentForm" class="form-grid">
+              <div class="field">
+                <label for="incSystemSelect">Affected AI System</label>
+                <select id="incSystemSelect" required></select>
+              </div>
+              <div class="field">
+                <label for="incSeverity">Statutory Clock Severity</label>
+                <select id="incSeverity">
+                  <option value="SERIOUS_INCIDENT">Art. 73(2) Serious Incident (15 Days)</option>
+                  <option value="FATAL_OR_CRITICAL_HARM">Art. 73(4) Critical Health Harm (10 Days)</option>
+                  <option value="WIDESPREAD_CRITICAL">Art. 73(3) Widespread / Critical Infra (2 Days)</option>
+                  <option value="MINOR_DRIFT">ISO 42001 Minor Drift (30 Days)</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="incTitle">Incident Title</label>
+                <input id="incTitle" type="text" required placeholder="Describe safety or bias incident">
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Log Incident &amp; Start Clock</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Shadow-AI Discovery &amp; Approval Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>Tool</th><th>Department</th><th>Risk</th><th>Status</th><th>AISA1 Cert</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="shadowTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Art. 73 Post-Market AI Safety Incidents</h3>
+          <table>
+            <thead>
+              <tr><th>Incident</th><th>System</th><th>Severity / Article</th><th>Deadline</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="incidentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PORTALS & WEBHOOKS -->
+      <section id="view-portals" class="view-section hidden">
+        <div class="split-grid">
+          <div class="panel">
+            <h3>Mint Zero-Leakage Customer AI Transparency Portal (AITP1)</h3>
+            <form id="mintPortalForm" class="form-grid">
+              <div class="field">
+                <label for="portalCustomer">Customer / Buyer Name</label>
+                <input id="portalCustomer" type="text" required placeholder="e.g. Deutsche FinTech AG">
+              </div>
+              <div class="field">
+                <label for="portalEmail">Recipient Email</label>
+                <input id="portalEmail" type="email" placeholder="procurement@buyer.example">
+              </div>
+              <div class="field">
+                <label for="portalPin">Optional PIN (scrypt-hashed)</label>
+                <input id="portalPin" type="text" placeholder="Leave blank for open link">
+              </div>
+              <div class="field">
+                <label for="portalTtl">TTL (Days)</label>
+                <input id="portalTtl" type="number" min="1" max="180" value="30">
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Mint Buyer Portal Link</button>
+              </div>
+            </form>
+            <pre id="mintedPortalOut" class="code-block hidden"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Register SSRF-Guarded HMAC Webhook</h3>
+            <form id="webhookForm" class="form-grid">
+              <div class="field full">
+                <label for="whUrl">Webhook Endpoint URL</label>
+                <input id="whUrl" type="url" required placeholder="https://hooks.example.com/aigovforge">
+              </div>
+              <div class="field full">
+                <label for="whEvents">Subscribed Events (comma-separated or *)</label>
+                <input id="whEvents" type="text" value="*">
+              </div>
+              <div class="field full btn-row">
+                <button class="btn" type="submit">Register Webhook</button>
+              </div>
+            </form>
+            <div class="field full">
+              <label>1-Line Embeddable AI Trust Badge Widget</label>
+              <pre id="widgetSnippet" class="code-block"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Active Customer Transparency Portals</h3>
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>PIN</th><th>Expires</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="portalsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Registered Webhooks</h3>
+          <table>
+            <thead>
+              <tr><th>URL</th><th>Events</th><th>Last Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: COMPLIANCE, KEYS & AUDIT -->
+      <section id="view-compliance" class="view-section hidden">
+        <div class="split-grid">
+          <div class="panel">
+            <h3>Cryptographic Key Lifecycle (Ed25519 JWKS &amp; AES-256-GCM KEK)</h3>
+            <div class="btn-row">
+              <button id="rotateEdBtn" class="btn" type="button">Rotate Ed25519 Signing Key</button>
+              <button id="rotateVaultBtn" class="btn btn-secondary" type="button">Rotate Vault KEK (Re-Wrap)</button>
+            </div>
+            <pre id="keysOut" class="code-block"></pre>
+          </div>
+
+          <div class="panel">
+            <h3>Regulator &amp; Auditor Exports (UTF-8 BOM CSV, SoA JSON, A4 Dossier)</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary export-btn" data-export="/api/exports/systems.csv" type="button">Systems CSV</button>
+              <button class="btn btn-secondary export-btn" data-export="/api/exports/frias.csv" type="button">FRIAs CSV</button>
+              <button class="btn btn-secondary export-btn" data-export="/api/exports/shadow-ai.csv" type="button">Shadow-AI CSV</button>
+              <button class="btn btn-secondary export-btn" data-export="/api/exports/audit.csv" type="button">Audit CSV</button>
+              <button class="btn btn-secondary export-btn" data-export="/api/exports/iso42001-soa.json" type="button">ISO 42001 SoA JSON</button>
+              <button id="verifyAuditBtn" class="btn" type="button">Verify SHA-256 Audit Chain</button>
+            </div>
+            <pre id="auditVerifyOut" class="code-block"></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

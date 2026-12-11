@@ -1,0 +1,29 @@
+{
+  "name": "itarforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted US ITAR (22 CFR Parts 120-130) & EAR (15 CFR Parts 730-774) Defense Technical Data, Technology Control Plan (TCP), Deemed-Export Foreign-Person Access Gate, 22 CFR 126.1 Embargo Shield, DDTC 5-Day Voluntary Self-Disclosure (VSD) Studio & Zero-Leakage DDTC / Prime-Contractor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "itarforge": "./bin/itarforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/itarforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "us-itar-22cfr120",
+    "ear-15cfr730",
+    "ddtc-empowered-official",
+    "technology-control-plan",
+    "deemed-export-gate",
+    "usml-eccn-validator",
+    "cage-code-validator",
+    "22cfr126-1-proscribed",
+    "voluntary-self-disclosure-vsd",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WindSecForge — Zero-Leakage TSO / Turbine-OEM Inspector Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>WindSecForge Zero-Leakage TSO &amp; OEM Portal</h1>
+      <p>Farm-Scoped Cryptographic Compliance Dossier &bull; Ed25519 WSPA1 Receipt</p>
+    </div>
+  </header>
+  <main>
+    <section id="unlockPanel" class="panel">
+      <h2>Unlock Assigned Wind Farm Dossier</h2>
+      <div class="inline-form">
+        <input id="inviteIdInput" placeholder="Invite ID (wpi_...)" size="28">
+        <input id="pinInput" type="password" placeholder="6-digit PIN" size="14">
+        <button id="btnUnlock">Unlock Dossier</button>
+      </div>
+      <div id="portalMsg" class="small-note">Enter your TSO / Turbine-OEM Invite ID and PIN to access strictly your assigned wind farm.</div>
+    </section>
+
+    <section id="dossierPanel" class="panel hidden"></section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

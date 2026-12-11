@@ -1,0 +1,17 @@
+services:
+  solarsecforge:
+    build: .
+    container_name: solarsecforge
+    restart: unless-stopped
+    ports:
+      - "4292:4292"
+    environment:
+      - PORT=4292
+      - SOLARSEC_DATA_DIR=/app/data
+      - SOLARSEC_ADMIN_KEY=${SOLARSEC_ADMIN_KEY:-ssf_admin_local_dev_key}
+      - SOLARSEC_PORTAL_SECRET=${SOLARSEC_PORTAL_SECRET:-ssf_portal_hmac_dev_secret_change_me}
+    volumes:
+      - solarsec_data:/app/data
+
+volumes:
+  solarsec_data:

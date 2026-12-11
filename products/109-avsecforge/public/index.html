@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AvSecForge — EASA Part-IS &amp; DO-326A/DO-355 Aviation Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>AvSecForge Studio</h1>
+      <p>EASA Part-IS (EU 2022/1645 &amp; 2023/203) · DO-326A/ED-202A · DO-178C/DO-355 FLS Release Gate</p>
+    </div>
+    <div class="auth-bar">
+      <select id="personaSelect" aria-label="Persona API Key">
+        <option value="avsec_admin_demo_key_109">Accountable Manager (ADMIN)</option>
+        <option value="avsec_isrm_demo_key_109">Part-IS ISRM Manager</option>
+        <option value="avsec_der_demo_key_109">EASA CVE / FAA DER</option>
+        <option value="avsec_fls_demo_key_109">FLS Release Engineer</option>
+        <option value="avsec_eu_camo_demo_key_109">EASA EU CAMO Lead</option>
+        <option value="avsec_auditor_demo_key_109">Competent Authority Auditor</option>
+      </select>
+      <input id="apiKeyInput" type="password" value="avsec_admin_demo_key_109" aria-label="API Key">
+      <button id="refreshAllBtn" class="btn" type="button">Sync Studio</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; Gate</button>
+      <button class="nav-btn" data-view="view-programs" type="button">2. Aircraft &amp; Part-IS</button>
+      <button class="nav-btn" data-view="view-sra" type="button">3. DO-326A SRA Matrix</button>
+      <button class="nav-btn" data-view="view-fls" type="button">4. DO-355 FLS Releases</button>
+      <button class="nav-btn" data-view="view-ops" type="button">5. 72h ECCAIRS2 &amp; Supply</button>
+      <button class="nav-btn" data-view="view-vault" type="button">6. 15-Yr Vault &amp; DER Portal</button>
+      <button class="nav-btn" data-view="view-audit" type="button">7. Exports, Hooks &amp; Audit</button>
+    </nav>
+
+    <main class="main-content">
+      <section id="view-overview" class="view-panel active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Fleet Airworthiness Gates &amp; Governance</h2>
+          <div class="auth-bar">
+            <button id="runRadarBtn" class="btn" type="button">Run Posture Radar (AVPR1)</button>
+            <button id="toggleFreezeBtn" class="btn danger" type="button">Toggle Global Freeze</button>
+            <button id="rotateJwksBtn" class="btn secondary" type="button">Rotate Ed25519 JWKS</button>
+          </div>
+          <div id="gatesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-programs" class="view-panel">
+        <div class="card">
+          <h2>Register Aircraft / Avionics Program</h2>
+          <form id="programForm" class="form-grid">
+            <input name="name" placeholder="Program Name (e.g. A321XLR Avionics)" required>
+            <input name="organizationName" placeholder="DOA / POA Organization" required>
+            <select name="authority">
+              <option value="EASA_EU">EASA_EU</option>
+              <option value="FAA_US">FAA_US</option>
+              <option value="APAC_CAA">APAC_CAA</option>
+            </select>
+            <input name="referenceIcao24" placeholder="ICAO 24-bit Hex (e.g. 3C6551)" required>
+            <input name="activeFlsPartNumber" placeholder="FLS Part No (FLS-A321-IMA-01.0.0)" required>
+            <input name="orgApprovalNumber" placeholder="Approval (EASA.21J.0501)" required>
+            <button class="btn" type="submit">Register Program</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>EASA Part-IS 14-Control Baseline &amp; Programs</h2>
+          <div id="programsListWrap"></div>
+          <div id="controlsListWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-sra" class="view-panel">
+        <div class="card">
+          <h2>Log DO-326A / DO-356A Security Risk Assessment (SAL 1–3 / DAL A–E)</h2>
+          <form id="sraForm" class="form-grid">
+            <select name="programId" id="sraProgramSelect"></select>
+            <input name="assetName" placeholder="Target Avionics Asset / LRU" required>
+            <input name="attackScenario" placeholder="Threat Scenario Description" required>
+            <select name="safetyEffect">
+              <option value="CATASTROPHIC">CATASTROPHIC (DAL A)</option>
+              <option value="HAZARDOUS">HAZARDOUS (DAL B)</option>
+              <option value="MAJOR">MAJOR (DAL C)</option>
+              <option value="MINOR">MINOR (DAL D)</option>
+              <option value="NO_SAFETY_EFFECT">NO_SAFETY_EFFECT (DAL E)</option>
+            </select>
+            <select name="attackPath">
+              <option value="REMOTE_SATCOM_ACARS">REMOTE_SATCOM_ACARS</option>
+              <option value="PASSENGER_IFE_WIFI">PASSENGER_IFE_WIFI</option>
+              <option value="GROUND_EFB_GATESLINK">GROUND_EFB_GATESLINK</option>
+              <option value="MAINTENANCE_ARINC615A">MAINTENANCE_ARINC615A</option>
+              <option value="SUPPLY_CHAIN_LRU">SUPPLY_CHAIN_LRU</option>
+            </select>
+            <input name="mitigationControl" placeholder="Mitigation / Security Control">
+            <button class="btn" type="submit">Score &amp; Log SRA</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>DO-326A Threat Register</h2>
+          <div id="sraTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-fls" class="view-panel">
+        <div class="card">
+          <h2>Submit DO-355 / ARINC 665 Airborne FLS Package</h2>
+          <form id="flsForm" class="form-grid">
+            <select name="programId" id="flsProgramSelect"></select>
+            <input name="lruTarget" placeholder="Target LRU (e.g. FMS-NG Primary)" required>
+            <input name="flsPartNumber" placeholder="FLS Part No (FLS-A350-FMS-04.3.0)" required>
+            <select name="dalLevel">
+              <option value="DAL_A">DAL_A</option>
+              <option value="DAL_B">DAL_B</option>
+              <option value="DAL_C">DAL_C</option>
+              <option value="DAL_D">DAL_D</option>
+            </select>
+            <input name="previousSecurityVersion" type="number" value="42" placeholder="Prev Sec Ver">
+            <input name="securityVersion" type="number" value="43" placeholder="New Sec Ver">
+            <input name="packageSha256" placeholder="64-hex SHA-256 Digest" required>
+            <input name="luhCrc32" placeholder="8-hex ARINC 665 CRC-32" required>
+            <button class="btn" type="submit">Validate &amp; Submit FLS</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Airborne FLS Release Ledger</h2>
+          <div id="flsTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-ops" class="view-panel">
+        <div class="card">
+          <h2>IS.D.OR.230 — 72h ECCAIRS2 Cyber Occurrences</h2>
+          <form id="occForm" class="form-grid">
+            <select name="programId" id="occProgramSelect"></select>
+            <input name="title" placeholder="Occurrence Title" required>
+            <input name="affectedLru" placeholder="Affected LRU / Ground System" required>
+            <select name="safetyEffect">
+              <option value="MAJOR">MAJOR</option>
+              <option value="HAZARDOUS">HAZARDOUS</option>
+              <option value="CATASTROPHIC">CATASTROPHIC</option>
+              <option value="MINOR">MINOR</option>
+            </select>
+            <button class="btn" type="submit">Log Cyber Occurrence</button>
+          </form>
+          <div id="occTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>IS.D.OR.235 Avionics Suppliers, Bench Pentests &amp; Waivers</h2>
+          <div id="suppliersTableWrap"></div>
+          <div id="pentestsTableWrap"></div>
+          <div id="waiversTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <h2>15-Year AES-256-GCM Airworthiness Evidence Vault</h2>
+          <form id="vaultForm" class="form-grid">
+            <select name="programId" id="vaultProgramSelect"></select>
+            <input name="title" placeholder="Evidence Title (e.g. DO-326A SecAC)" required>
+            <input name="artifactType" value="DO326A_PSECAC_SUMMARY" placeholder="Artifact Type">
+            <textarea name="content" placeholder="Evidence JSON or summary content" required></textarea>
+            <button class="btn" type="submit">Encrypt &amp; Store</button>
+            <button id="rotateKekBtn" class="btn secondary" type="button">Rotate Vault KEK</button>
+          </form>
+          <div id="vaultTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Zero-Leakage EASA / FAA DER Portal Invites</h2>
+          <form id="inviteForm" class="form-grid">
+            <select name="programId" id="inviteProgramSelect"></select>
+            <input name="recipientName" placeholder="DER / Supplier Reviewer Name" required>
+            <input name="pin" placeholder="Optional Custom PIN (auto if empty)">
+            <button class="btn" type="submit">Create Portal Invite</button>
+          </form>
+          <div id="invitesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view-panel">
+        <div class="card">
+          <h2>Compliance Exports &amp; Airworthiness Dossiers</h2>
+          <div class="auth-bar">
+            <button id="expProgramsCsv" class="btn secondary" type="button">Programs CSV (BOM)</button>
+            <button id="expSraCsv" class="btn secondary" type="button">DO-326A SRA CSV</button>
+            <button id="expFlsCsv" class="btn secondary" type="button">DO-355 FLS CSV</button>
+            <button id="expOccCsv" class="btn secondary" type="button">ECCAIRS2 Occurrences CSV</button>
+            <button id="openDossierBtn" class="btn" type="button">Open A4 Airworthiness Dossier</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Live HMAC-SHA256 Webhooks</h2>
+          <form id="webhookForm" class="form-grid">
+            <input name="name" placeholder="Webhook Name" required>
+            <input name="url" placeholder="https://siem.airline.example/avsec" required>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <div id="webhooksTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <div id="auditMeta"></div>
+          <div id="auditTableWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

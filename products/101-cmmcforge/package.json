@@ -1,0 +1,31 @@
+{
+  "name": "cmmcforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted DoD CMMC 2.0 (32 CFR Part 170) & NIST SP 800-171 Rev. 2/3 SPRS Score Engine, 180-Day POA&M Gate, OSCAL 1.1.2 SSP Compiler, DFARS 252.204-7012 72h Cyber Incident Studio & Zero-Leakage C3PAO Assessor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "cmmcforge": "./bin/cmmcforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/cmmcforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cmmc",
+    "cmmc-2-0",
+    "32-cfr-170",
+    "nist-800-171",
+    "sprs",
+    "dfars-7012",
+    "oscal",
+    "poam",
+    "c3pao",
+    "dib",
+    "cui",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

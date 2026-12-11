@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BreachForge — External Counsel &amp; Regulator Dossier Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">BreachForge External Counsel &amp; Regulator Portal</h1>
+        <div class="muted">Zero-Leakage Scoped Incident Dossier, Statutory Countdowns &amp; Forensics Custody Room</div>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/">Back to Studio</a>
+    </header>
+
+    <section class="card" id="portal-auth-card">
+      <h2>Authenticate with Scoped BFCP1 Token &amp; PIN</h2>
+      <div class="form-grid">
+        <label>Scoped BFCP1 Token
+          <input id="portal-token-input" placeholder="Paste BFCP1 token...">
+        </label>
+        <label>Access PIN
+          <input type="password" id="portal-pin-input" placeholder="6-digit PIN">
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-portal-unlock">Unlock Counsel Room</button>
+        <button class="btn btn-secondary" id="btn-portal-demo">Fill Demo Counsel Credentials</button>
+      </div>
+      <div class="muted mt-12" id="portal-error"></div>
+    </section>
+
+    <section class="hidden" id="portal-content">
+      <div class="card" id="portal-header-card"></div>
+
+      <div class="card">
+        <h2>Statutory Notification Countdowns</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Jurisdiction</th>
+              <th>Authority</th>
+              <th>Primary Due (UTC)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="portal-clocks-body"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Sealed Regulator Filings (BFNR1)</h2>
+          <div id="portal-filings-body"></div>
+        </div>
+        <div class="card">
+          <h2>Forensics Chain-of-Custody Manifest (BFFC1)</h2>
+          <div id="portal-evidence-body"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Privileged Counsel Advisory Note</h2>
+        <textarea id="portal-note-input" placeholder="Enter legal assessment, jurisdiction guidance, or filing concurrence..."></textarea>
+        <div class="btn-row mt-12">
+          <button class="btn" id="btn-portal-submit-note">Submit Advisory Note</button>
+          <button class="btn btn-secondary" id="btn-portal-print-dossier">Open Printable A4 Dossier</button>
+        </div>
+        <div id="portal-notes-list" class="mt-12"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

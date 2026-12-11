@@ -1,0 +1,46 @@
+{
+  "name": "subseasecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Subsea Telecom Fiber, HVDC Power Interconnector & Cable Landing Station (CLS) OT Cybersecurity, EU 2024/779, NIS2/CER, FCC 47 CFR 1.767, UK TSA & ICPC Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "types": "./sdk/index.d.ts",
+  "bin": {
+    "subseasecforge": "./bin/subseasecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/subseasecforge.test.js",
+    "cli": "node bin/subseasecforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "subsea-cable",
+    "submarine-cable",
+    "hvdc-interconnector",
+    "cable-landing-station",
+    "slte",
+    "pfe",
+    "otdr",
+    "das",
+    "icpc",
+    "eu-2024-779",
+    "eu-nis2",
+    "eu-cer",
+    "fcc-1-767",
+    "team-telecom",
+    "uk-tsa",
+    "iec-62443",
+    "iec-61850",
+    "ot-cybersecurity",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

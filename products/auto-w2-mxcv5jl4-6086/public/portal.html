@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DroneSecForge — Zero-Leakage Regulator &amp; Auditor Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DSF</div>
+        <div>
+          <h1>Zero-Leakage Aviation Regulator Portal</h1>
+          <p class="subtitle">PIN-Gated UAPT1 Ed25519 Access &bull; FAA / EASA / CAA / Enterprise UAS Audit Desk</p>
+        </div>
+      </div>
+      <a href="/" class="btn btn-ghost">Back to Studio</a>
+    </header>
+
+    <section class="panel active">
+      <div class="panel-header">
+        <h2>Authenticate Scoped Audit Session</h2>
+        <span class="pill pill-info">Zero Vault / Secret Exposure</span>
+      </div>
+      <form id="portalForm" class="form-grid">
+        <label>UAPT1 Portal Token<input id="portalTokenInput" name="token" placeholder="Paste UAPT1... Ed25519 token" required /></label>
+        <label>Auditor PIN<input id="portalPinInput" name="pin" type="password" placeholder="6-12 digit PIN" required /></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Unlock Scoped Fleet Dossier</button>
+        </div>
+      </form>
+      <pre id="portalOutput" class="code-out">Enter your UAPT1 token and auditor PIN to inspect scoped fleet readiness and Ed25519 certificates...</pre>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

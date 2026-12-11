@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RigSecForge — Zero-Leakage Regulator Inspection Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>RigSecForge Zero-Leakage Regulator Portal</h1>
+      <p>Scoped Read-Only Inspection for BSEE • USCG • Norway Havtil • UK HSE Auditors</p>
+    </div>
+    <div class="auth-bar">
+      <a class="link-btn" href="/">Operator Studio</a>
+      <a class="link-btn" href="/.well-known/jwks.json" target="_blank" rel="noopener">Public JWKS</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>Authenticate Regulator Session (Ed25519 RGPT1 Token + 6-Digit PIN)</h2>
+      <div class="form-grid">
+        <label>RGPT1 Portal Token <input id="portalTokenInput" placeholder="RGPT1...."></label>
+        <label>6-Digit Access PIN <input id="portalPinInput" type="password" placeholder="250734" maxlength="6"></label>
+      </div>
+      <button id="inspectBtn" class="btn" type="button">Inspect Offshore Unit</button>
+      <pre id="portalStatus" class="output-box">Enter your RGPT1 token and 6-digit inspector PIN.</pre>
+    </div>
+
+    <div id="portalResultCard" class="card">
+      <h2>Verified Compliance Attestation</h2>
+      <div id="portalSummary" class="kpi-grid"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Control</th>
+            <th>Domain</th>
+            <th>Requirement</th>
+            <th>Standard</th>
+            <th>Policy</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="portalControlsBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

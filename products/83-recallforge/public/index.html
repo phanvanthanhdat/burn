@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RecallForge — Product Recall &amp; FSCA Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">RF</span>
+      <span>RecallForge — Product Recall &amp; FSCA Command Studio</span>
+    </div>
+    <div class="controls">
+      <select id="apiKeySelect" aria-label="Role API Key">
+        <option value="rf_admin_key">Admin (Global)</option>
+        <option value="rf_qa_director_key">VP QA &amp; Safety Director</option>
+        <option value="rf_counsel_key">Regulatory Counsel</option>
+        <option value="rf_coord_key">Recall Coordinator</option>
+        <option value="rf_eu_mgr_key">EU Regional Ops Mgr (EU Only)</option>
+        <option value="rf_auditor_key">External FDA/ISO Auditor</option>
+      </select>
+      <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+      <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">Distributor Portal</a>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Studio Views">
+    <button class="tab-btn active" data-view="overview" type="button">1. Overview &amp; Stop-Ship Gate</button>
+    <button class="tab-btn" data-view="recalls" type="button">2. Recalls &amp; HHE Triage</button>
+    <button class="tab-btn" data-view="lots" type="button">3. Lots &amp; Mass Balance</button>
+    <button class="tab-btn" data-view="effectiveness" type="button">4. Effectiveness Checks</button>
+    <button class="tab-btn" data-view="filings" type="button">5. Agency Filings (FDA/CPSC/EU)</button>
+    <button class="tab-btn" data-view="vault" type="button">6. 7-Yr Regulatory Vault</button>
+    <button class="tab-btn" data-view="governance" type="button">7. Governance &amp; Audit</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner hidden"></div>
+
+    <section id="view-overview" class="view-panel active">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="card">
+        <h3>WMS / ERP Stop-Ship Gate &amp; Recall Readiness Radar</h3>
+        <form id="gateCheckForm">
+          <div class="form-grid">
+            <input name="sku" placeholder="Check SKU (e.g. BAT-PRO-9000 or PKG-KIT-100)">
+            <input name="lotNumber" placeholder="Or Lot Number (e.g. LOT-2026-B01)">
+            <button class="btn" type="submit">Evaluate Stop-Ship Gate</button>
+          </div>
+        </form>
+        <div id="gateResultBox" class="code-box">Run Stop-Ship Gate check or refresh overview...</div>
+        <div class="action-row">
+          <button id="runRadarBtn" class="btn" type="button">Run Readiness Radar (RFPS1)</button>
+          <a class="btn btn-secondary" id="exportRecallsCsv" href="/api/exports/recalls.csv?apiKey=rf_admin_key">Export Recalls CSV</a>
+          <a class="btn btn-secondary" id="exportShipmentsCsv" href="/api/exports/shipments.csv?apiKey=rf_admin_key">Export Shipments CSV</a>
+          <a class="btn btn-secondary" id="exportFilingsCsv" href="/api/exports/filings.csv?apiKey=rf_admin_key">Export Filings CSV</a>
+          <a class="btn btn-secondary" id="exportAuditPackLink" href="/api/exports/audit-pack.html?apiKey=rf_admin_key" target="_blank" rel="noopener">Print A4 Audit Pack</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Regional Recall Exposure Matrix</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Region</th><th class="num">Total</th><th class="num">Active</th><th class="num">Active Class I</th><th class="num">Closed</th></tr>
+            </thead>
+            <tbody id="regionMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-recalls" class="view-panel">
+      <div class="card">
+        <h3>Create Recall Draft &amp; Run Statutory HHE Classification</h3>
+        <form id="createRecallForm">
+          <div class="form-grid">
+            <input name="recallCode" placeholder="Recall Code (e.g. RCL-2026-US-005)" required>
+            <input name="sku" placeholder="SKU (e.g. IOT-HUB-500)" required>
+            <input name="productName" placeholder="Product Name" required>
+            <select name="authority">
+              <option value="FDA_21CFR7">FDA 21 CFR Part 7</option>
+              <option value="FDA_21CFR806">FDA 21 CFR Part 806 (Med Device)</option>
+              <option value="CPSC_15B">US CPSC §15(b) (24h Mandate)</option>
+              <option value="EU_SAFETY_GATE">EU Safety Gate / MDR Art. 87</option>
+              <option value="UK_OPSS">UK OPSS / MHRA</option>
+            </select>
+            <select name="severity">
+              <option value="FATAL_OR_PERMANENT">Fatal or Permanent Injury</option>
+              <option value="SERIOUS_REVERSIBLE">Serious / Reversible</option>
+              <option value="MINOR_OR_QUALITY">Minor / Quality Violation</option>
+            </select>
+            <select name="probability">
+              <option value="HIGH">High Probability</option>
+              <option value="MODERATE">Moderate Probability</option>
+              <option value="LOW">Low Probability</option>
+              <option value="REMOTE">Remote Probability</option>
+            </select>
+            <input name="injuriesReported" type="number" value="0" min="0" placeholder="Injuries Reported">
+            <input name="deathsReported" type="number" value="0" min="0" placeholder="Deaths Reported">
+            <input name="defectSummary" placeholder="Defect &amp; Hazard Description" required>
+          </div>
+          <div class="action-row">
+            <button class="btn" type="submit">Create Recall Draft</button>
+            <button id="previewHheBtn" class="btn btn-secondary" type="button">Preview HHE Score</button>
+          </div>
+        </form>
+        <div id="hhePreviewBox" class="code-box hidden"></div>
+      </div>
+      <div class="card">
+        <h3>Recall &amp; FSCA Registry</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Product</th><th>Authority</th><th>Class / Level</th><th>Status</th><th class="num">Mass Bal.</th><th class="num">Eff. Check</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="recallsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-lots" class="view-panel">
+      <div class="card">
+        <h3>Register Affected Production Lot</h3>
+        <form id="registerLotForm">
+          <div class="form-grid">
+            <input name="recallId" placeholder="Recall ID (e.g. rcl_demo_us_class1)" required>
+            <input name="lotNumber" placeholder="Lot Number (e.g. LOT-2026-B02)" required>
+            <input name="manufacturingPlant" placeholder="Plant Name" value="Austin-Fab-02">
+            <input name="manufacturedUnits" type="number" min="1" placeholder="Manufactured Units" required>
+            <input name="quarantinedInPlantUnits" type="number" min="0" value="0" placeholder="Quarantined In-Plant">
+            <input name="shippedUnits" type="number" min="0" value="0" placeholder="Shipped Units">
+            <input name="unitCostCents" type="number" min="0" value="4500" placeholder="Unit Cost (cents)">
+          </div>
+          <button class="btn" type="submit">Register Lot</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Production Lot Genealogy</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Lot</th><th>Recall</th><th>SKU</th><th>Plant</th><th class="num">Mfg</th><th class="num">Quarantined</th><th class="num">Shipped</th></tr>
+            </thead>
+            <tbody id="lotsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-effectiveness" class="view-panel">
+      <div class="card">
+        <h3>Register Consignee Shipment</h3>
+        <form id="registerShipmentForm">
+          <div class="form-grid">
+            <input name="recallId" placeholder="Recall ID" required>
+            <input name="lotNumber" placeholder="Lot Number" required>
+            <input name="distributorId" placeholder="Distributor ID" required>
+            <input name="distributorName" placeholder="Distributor Legal Name" required>
+            <input name="distributorEmail" placeholder="Safety Contact Email">
+            <input name="shippedUnits" type="number" min="1" placeholder="Shipped Units" required>
+          </div>
+          <button class="btn" type="submit">Register Consignee Shipment</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Consignee Effectiveness-Check Tracker</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Shipment</th><th>Recall / Lot</th><th>Distributor</th><th class="num">Shipped</th><th>Notice</th><th>Response</th><th class="num">Follow-Ups</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="shipmentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-filings" class="view-panel">
+      <div class="card">
+        <h3>Prepare Regulatory Agency Notification (FDA / CPSC / EU Safety Gate)</h3>
+        <form id="createFilingForm">
+          <div class="form-grid">
+            <input name="recallId" placeholder="Recall ID" required>
+            <select name="authority">
+              <option value="CPSC_15B">US CPSC §15(b)</option>
+              <option value="FDA_21CFR7">US FDA 21 CFR Part 7</option>
+              <option value="FDA_21CFR806">US FDA 21 CFR Part 806</option>
+              <option value="EU_SAFETY_GATE">EU Safety Gate (RAPEX)</option>
+              <option value="UK_OPSS">UK OPSS</option>
+            </select>
+            <input name="filingType" value="INITIAL_NOTIFICATION" placeholder="Filing Type">
+            <input name="agencyCaseRef" placeholder="Agency Case Reference">
+            <input name="summary" placeholder="Notification Summary">
+          </div>
+          <button class="btn" type="submit">Prepare Agency Filing</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Regulatory Filings Ledger</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Filing</th><th>Recall</th><th>Authority</th><th>Case Ref</th><th>Due</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="filingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view-panel">
+      <div class="card">
+        <h3>Store 7-Year Encrypted Regulatory Evidence (AES-256-GCM AAD)</h3>
+        <form id="vaultUploadForm">
+          <div class="form-grid">
+            <input name="recallId" placeholder="Recall ID">
+            <input name="region" value="US" placeholder="Region (US/EU/UK)">
+            <input name="docType" value="DESTRUCTION_CERT" placeholder="Document Type">
+            <input name="title" placeholder="Evidence Title" required>
+            <input name="content" placeholder="Evidence Content / Certificate Text" required>
+          </div>
+          <div class="action-row">
+            <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>7-Year Evidence Vault Inventory</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Doc ID</th><th>Region</th><th>Type</th><th>Title</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+        <div id="vaultDecryptBox" class="code-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-governance" class="view-panel">
+      <div class="card">
+        <h3>Global Regulatory Hold, JWKS Rotation &amp; Webhooks</h3>
+        <div class="action-row">
+          <button id="toggleFreezeBtn" class="btn" type="button">Toggle Global Regulatory Hold</button>
+          <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+        </div>
+        <form id="createWebhookForm">
+          <div class="form-grid">
+            <input name="name" placeholder="Webhook Name" required>
+            <input name="url" placeholder="https://erp.example.com/recallforge-hook" required>
+          </div>
+          <button class="btn btn-secondary" type="submit">Register Webhook Endpoint</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+        <div id="auditChainStatus" class="status-banner ok">Chain verification pending...</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Region</th><th>Target</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

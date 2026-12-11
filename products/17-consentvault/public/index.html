@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConsentVault — Privacy &amp; Proof-of-Consent Operations Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CV</div>
+        <div>
+          <h1>ConsentVault</h1>
+          <small>GDPR · CCPA · VN PDPD</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button data-view="overview" class="active">1. Overview &amp; KPIs</button>
+        <button data-view="domains">2. Domains &amp; Banner Studio</button>
+        <button data-view="receipts">3. Proof-of-Consent Ledger</button>
+        <button data-view="dsars">4. DSAR &amp; 72h PDPD Workflow</button>
+        <button data-view="portal">5. Data Subject Portal Links</button>
+        <button data-view="security">6. Webhooks &amp; RBAC Tokens</button>
+        <button data-view="exports">7. Audit, Keys &amp; Exports</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="api-key-input">API Token (Admin / DPO / Observer)</label>
+        <input id="api-key-input" type="password" value="cv_adm_demo_master_key_2026" autocomplete="off">
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <button class="btn primary sm" id="btn-reconnect" style="flex:1;">Connect</button>
+          <span class="pill ok" id="sse-status">SSE</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Privacy Operations Overview</h2>
+          <p id="view-subtitle">Ed25519 cryptographically signed proof-of-consent ledger, GPC enforcement &amp; DSAR SLA monitoring.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill ok" id="chain-badge">Chain: Checking...</span>
+          <button class="btn sm" id="btn-refresh">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Category Opt-In Rates</h3>
+            <div id="category-rates-box"></div>
+          </div>
+          <div class="card">
+            <h3>Live Compliance Event Stream (SSE)</h3>
+            <div id="live-feed" style="max-height:240px;overflow-y:auto;font-size:12.5px;color:var(--muted);">
+              Listening for real-time consent &amp; DSAR events...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DOMAINS & BANNER STUDIO -->
+      <section class="view" id="view-domains">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register New Domain / Property</h3>
+            <div class="form-grid">
+              <label class="field">Property Name<input id="site-name" placeholder="EU Marketing Site"></label>
+              <label class="field">Domain<input id="site-domain" placeholder="www.example.eu"></label>
+              <label class="field">Default Jurisdiction
+                <select id="site-jurisdiction">
+                  <option value="GDPR">GDPR (EU/UK — Opt-In, 30d DSAR)</option>
+                  <option value="VN_PDPD">VN PDPD (Decree 13 — Opt-In, 72h SLA)</option>
+                  <option value="CCPA_CPRA">CCPA / CPRA (US-CA — GPC Opt-Out, 45d)</option>
+                  <option value="PDPA_SG">Singapore PDPA</option>
+                  <option value="GLOBAL_DEFAULT">Global Baseline</option>
+                </select>
+              </label>
+              <label class="field">Banner Locale
+                <select id="site-locale">
+                  <option value="en">English (en)</option>
+                  <option value="vi">Tiếng Việt (vi)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn primary" id="btn-create-site">Create Domain</button>
+          </div>
+
+          <div class="card">
+            <h3>Publish Policy Version (Trigger Re-Prompt)</h3>
+            <div class="form-grid">
+              <label class="field">Target Site<select id="policy-site-select"></select></label>
+              <label class="field">Policy Title<input id="policy-title" placeholder="Updated Privacy & AI Policy v2"></label>
+              <label class="field">Change Notes<input id="policy-notes" placeholder="Added AI Training opt-in category"></label>
+              <label class="field">Require User Re-Consent?
+                <select id="policy-reconsent">
+                  <option value="true">Yes — Re-Prompt Stale Users</option>
+                  <option value="false">No — Minor Text Update</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn emerald" id="btn-publish-policy">Publish Immutable Version</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Managed Domains, Live Banner Preview &amp; 1-Line Embed Snippet</h3>
+          <table>
+            <thead>
+              <tr><th>Property</th><th>Jurisdiction</th><th>Active Policy</th><th>Theme</th><th>1-Line Embed Snippet</th></tr>
+            </thead>
+            <tbody id="sites-tbody"></tbody>
+          </table>
+          <div id="banner-preview-host"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PROOF-OF-CONSENT RECEIPT LEDGER -->
+      <section class="view" id="view-receipts">
+        <div class="card">
+          <h3>Simulate / Record Signed Consent Receipt</h3>
+          <div class="form-grid">
+            <label class="field">Site<select id="rcpt-site"></select></label>
+            <label class="field">Subject ID<input id="rcpt-subject" value="usr_demo_001"></label>
+            <label class="field">Country<input id="rcpt-country" value="DE" placeholder="DE, VN, US"></label>
+            <label class="field">Action
+              <select id="rcpt-action">
+                <option value="accept_all">Accept All</option>
+                <option value="reject_all">Reject Non-Essential</option>
+                <option value="custom">Custom (Analytics Only)</option>
+                <option value="withdraw_all">Withdraw All Consent</option>
+              </select>
+            </label>
+            <label class="field">Simulate Sec-GPC: 1?
+              <select id="rcpt-gpc">
+                <option value="false">No</option>
+                <option value="true">Yes (Auto-Deny Marketing &amp; AI)</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn primary" id="btn-record-consent">Record Ed25519 Signed Receipt</button>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Cryptographic Proof-of-Consent Receipts</span>
+            <button class="btn sm emerald" id="btn-verify-chain">Verify Entire Ed25519 Chain</button>
+          </h3>
+          <table>
+            <thead>
+              <tr><th>Receipt ID</th><th>Site / Subject</th><th>Jurisdiction</th><th>Categories &amp; GCM v2</th><th>Key / Hash</th><th>Verify</th></tr>
+            </thead>
+            <tbody id="receipts-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DSAR & 72H PDPD WORKFLOW -->
+      <section class="view" id="view-dsars">
+        <div class="card">
+          <h3>Submit DSAR / Statutory Rights Request</h3>
+          <div class="form-grid">
+            <label class="field">Site<select id="dsar-site"></select></label>
+            <label class="field">Subject ID<input id="dsar-subject" placeholder="usr_minh_hcm"></label>
+            <label class="field">Subject Email<input id="dsar-email" placeholder="user@example.com"></label>
+            <label class="field">Request Type
+              <select id="dsar-type">
+                <option value="access">Access (GDPR Art. 15)</option>
+                <option value="erasure">Erasure / Right to be Forgotten (Art. 17)</option>
+                <option value="withdraw_consent">Withdraw Consent (VN Decree 13 — 72h)</option>
+                <option value="opt_out_sale">Opt-Out of Sale/Share (CCPA/CPRA)</option>
+                <option value="portability">Data Portability (Art. 20)</option>
+                <option value="rectification">Rectification (Art. 16)</option>
+              </select>
+            </label>
+            <label class="field">Country<input id="dsar-country" value="VN" placeholder="VN, DE, US"></label>
+          </div>
+          <button class="btn primary" id="btn-create-dsar">Create DSAR Request</button>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Fulfilled DSAR Tracker (GDPR 30d · CCPA 45d · VN PDPD 72h)</h3>
+          <table>
+            <thead>
+              <tr><th>DSAR ID</th><th>Site &amp; Subject</th><th>Type / Law</th><th>Status &amp; SLA</th><th>Tasks / Certificate</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="dsars-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DATA SUBJECT PORTAL LINKS -->
+      <section class="view" id="view-portal">
+        <div class="card">
+          <h3>Issue Zero-Leakage Signed Data Subject Privacy Portal Link</h3>
+          <p style="color:var(--muted);font-size:13px;margin-top:0;">
+            Generate an HMAC-SHA256 signed magic link bound strictly to one subject &amp; domain so end-users can inspect receipts, update preferences, download proofs, and submit DSARs with zero admin data exposure.
+          </p>
+          <div class="form-grid">
+            <label class="field">Site<select id="portal-site"></select></label>
+            <label class="field">Subject ID<input id="portal-subject" value="usr_anna_berlin"></label>
+            <label class="field">TTL (Seconds)<input id="portal-ttl" type="number" value="604800"></label>
+          </div>
+          <button class="btn primary" id="btn-issue-portal">Generate Signed Portal Link</button>
+          <div id="portal-output" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS & RBAC TOKENS -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register SSRF-Guarded Compliance Webhook</h3>
+            <div class="form-grid">
+              <label class="field">Name<input id="wh-name" placeholder="Snowflake Privacy Sink"></label>
+              <label class="field">HTTPS Endpoint URL<input id="wh-url" placeholder="https://hooks.acme.io/consent"></label>
+            </div>
+            <button class="btn primary" id="btn-create-webhook">Create Webhook</button>
+            <table style="margin-top:12px;">
+              <thead><tr><th>Webhook</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Issue Scoped RBAC API Token</h3>
+            <div class="form-grid">
+              <label class="field">Token Name<input id="tok-name" placeholder="EU Store Widget Key"></label>
+              <label class="field">Role
+                <select id="tok-role">
+                  <option value="public_site">public_site (cv_pub_ — Widget Only)</option>
+                  <option value="dpo">dpo (cv_dpo_ — DSAR &amp; Exports)</option>
+                  <option value="observer">observer (cv_obs_ — Read-Only)</option>
+                  <option value="admin">admin (cv_adm_ — Full Control)</option>
+                </select>
+              </label>
+              <label class="field">Site Allowlist (Optional)<select id="tok-site"></select></label>
+            </div>
+            <button class="btn primary" id="btn-create-token">Issue Scoped Token</button>
+            <div id="token-created-box" style="margin-top:10px;"></div>
+            <table style="margin-top:12px;">
+              <thead><tr><th>Name / Prefix</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tokens-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT, KEYS & EXPORTS -->
+      <section class="view" id="view-exports">
+        <div class="grid-2">
+          <div class="card">
+            <h3>
+              <span>Ed25519 Receipt Signing Keys (Dual-Key Rotation)</span>
+              <button class="btn sm emerald" id="btn-rotate-key">Rotate Ed25519 Key</button>
+            </h3>
+            <table>
+              <thead><tr><th>Key ID</th><th>Fingerprint</th><th>Status</th><th>Created</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);">
+              Public Offline Verification JWKS: <a href="/.well-known/consentvault-keys.json" target="_blank" style="color:#93c5fd;">/.well-known/consentvault-keys.json</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Regulatory Evidence &amp; Commercial Exports</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn primary" id="btn-exp-csv">Download Formula-Safe BOM CSV</button>
+              <button class="btn emerald" id="btn-exp-html">Open Printable A4 Compliance HTML</button>
+              <button class="btn" id="btn-exp-forensic">Download Forensic Bundle JSON</button>
+              <button class="btn" id="btn-exp-prom">View Prometheus /metrics</button>
+              <button class="btn" id="btn-verify-audit">Verify Dual Cryptographic Chains</button>
+            </div>
+            <pre class="code-box" id="export-preview" style="display:none;max-height:220px;"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Admin Audit Ledger</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>SHA-256 Hash</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

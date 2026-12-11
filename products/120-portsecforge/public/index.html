@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortSecForge — USCG MTSA 33 CFR 101 Subpart F &amp; MARSEC 105-4 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PSF</div>
+      <div>
+        <h1>PortSecForge Command Studio</h1>
+        <p>USCG 33 CFR Part 101 Subpart F • MARSEC Directive 105-4 • IMO ISPS &amp; EU NIS2 Maritime</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <label for="apiKeyInput">API Key</label>
+      <input id="apiKeyInput" type="password" value="psf_cyso_demo_key_2026" autocomplete="off" />
+      <button id="connectBtn" type="button" class="btn-primary">Connect</button>
+      <a href="/portal" class="btn-link">COTP / OEM Portal</a>
+      <span id="actorBadge" class="badge">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button type="button" class="nav-btn active" data-view="overview">1. Fleet &amp; Exposure</button>
+      <button type="button" class="nav-btn" data-view="terminals">2. Terminals &amp; Controls</button>
+      <button type="button" class="nav-btn" data-view="ot-assets">3. STS Cranes &amp; TOS OT</button>
+      <button type="button" class="nav-btn" data-view="audits">4. CSP Drills &amp; Remote/KEV</button>
+      <button type="button" class="nav-btn" data-view="incidents">5. USCG NRC / NIS2 Incidents</button>
+      <button type="button" class="nav-btn" data-view="vault">6. 10-Yr SSI Vault &amp; Portal</button>
+      <button type="button" class="nav-btn" data-view="governance">7. Radar, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="banner" role="status">Ready to connect to PortSecForge.</div>
+
+      <section id="view-overview" class="view active">
+        <div class="section-header">
+          <h2>Maritime Port Fleet Posture &amp; Financial Exposure</h2>
+          <div class="actions">
+            <button id="refreshAllBtn" type="button" class="btn-primary">Refresh Fleet</button>
+            <button id="runRadarBtn" type="button" class="btn-secondary">Run Signed Radar (PTPR1)</button>
+          </div>
+        </div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h3>Terminal Operational Gates</h3>
+          <div id="overviewGatesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-terminals" class="view">
+        <div class="section-header">
+          <h2>Seaport Terminals &amp; 12 Mandatory MTSA / ISPS Controls</h2>
+        </div>
+        <div class="card">
+          <h3>Register Maritime Port Terminal</h3>
+          <form id="createTerminalForm" class="form-grid">
+            <input name="name" placeholder="Terminal Name (e.g. Port of Rotterdam Maasvlakte II)" required />
+            <input name="unLocode" placeholder="UN/LOCODE (e.g. NLRTM)" required />
+            <input name="imoGisisId" placeholder="IMO GISIS ID (e.g. NLRTM-0042)" required />
+            <input name="uscgFspId" placeholder="FSP / ISPS ID (e.g. NIS2-PORT-NL-0042)" required />
+            <select name="portRegion">
+              <option value="USCG_PACIFIC_AREA">USCG_PACIFIC_AREA</option>
+              <option value="USCG_ATLANTIC_GULF">USCG_ATLANTIC_GULF</option>
+              <option value="EU_NORTH_SEA_NIS2">EU_NORTH_SEA_NIS2</option>
+              <option value="APAC_STRAIT_ISPS">APAC_STRAIT_ISPS</option>
+            </select>
+            <select name="terminalDomain">
+              <option value="CONTAINER_DEEPWATER_TERMINAL">CONTAINER_DEEPWATER_TERMINAL</option>
+              <option value="AUTOMATED_CRANE_TOS_OPERATIONS">AUTOMATED_CRANE_TOS_OPERATIONS</option>
+              <option value="LNG_PETROCHEMICAL_MARINE_TERMINAL">LNG_PETROCHEMICAL_MARINE_TERMINAL</option>
+              <option value="BULK_RORO_GENERAL_CARGO_TERMINAL">BULK_RORO_GENERAL_CARGO_TERMINAL</option>
+            </select>
+            <button type="submit" class="btn-primary">Register Terminal</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Registered Terminals</h3>
+          <div id="terminalsList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Mandatory 33 CFR 101 Subpart F Controls</h3>
+          <div id="controlsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-ot-assets" class="view">
+        <div class="section-header">
+          <h2>STS/RTG Cranes &amp; TOS OT Isolation Matrix (MARSEC 105-4)</h2>
+          <div class="actions">
+            <button id="exportOtCsvBtn" type="button" class="btn-secondary">Download OT Assets CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Register Crane / TOS OT Asset</h3>
+          <form id="createOtAssetForm" class="form-grid">
+            <input name="terminalId" placeholder="Terminal ID (e.g. term_uslax_pier400_01)" required />
+            <input name="name" placeholder="Asset Name (e.g. STS Crane #12)" required />
+            <select name="assetClass">
+              <option value="STS_SHIP_TO_SHORE_CRANE">STS_SHIP_TO_SHORE_CRANE</option>
+              <option value="RTG_ASC_YARD_CRANE">RTG_ASC_YARD_CRANE</option>
+              <option value="TOS_TERMINAL_OPERATING_SYSTEM">TOS_TERMINAL_OPERATING_SYSTEM</option>
+              <option value="GATE_OCR_ACCESS_PACS">GATE_OCR_ACCESS_PACS</option>
+              <option value="LNG_LOADING_ARM_SIS_PLC">LNG_LOADING_ARM_SIS_PLC</option>
+            </select>
+            <input name="vendorName" placeholder="OEM Vendor" required />
+            <input name="firmwareSha256" placeholder="64-hex SHA-256 Golden Firmware Digest" required />
+            <button type="submit" class="btn-primary">Register OT Asset</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>OT Asset Registry</h3>
+          <div id="otAssetsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-audits" class="view">
+        <div class="section-header">
+          <h2>MTSA CSP Audits, Biannual Drills &amp; Crane OEM Remote / KEV Patch Gate</h2>
+        </div>
+        <div class="card">
+          <h3>CSP Audits &amp; Drills</h3>
+          <div id="auditsList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Crane Remote-Access Sessions &amp; CISA KEV OT Patches</h3>
+          <div id="remotePatchesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="section-header">
+          <h2>Immediate USCG NRC / 24h EU NIS2 Maritime Incident Studio</h2>
+          <div class="actions">
+            <button id="exportIncCsvBtn" type="button" class="btn-secondary">Download Incidents CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Log Maritime Port Cyber Incident</h3>
+          <form id="createIncidentForm" class="form-grid">
+            <input name="terminalId" placeholder="Terminal ID" required />
+            <select name="notificationTier">
+              <option value="IMMEDIATE_USCG_NRC_1H">IMMEDIATE_USCG_NRC_1H</option>
+              <option value="EU_NIS2_MARITIME_24H">EU_NIS2_MARITIME_24H</option>
+              <option value="CISA_CIRCIA_72H">CISA_CIRCIA_72H</option>
+            </select>
+            <select name="severity">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+            <input name="summary" placeholder="Incident summary" required />
+            <button type="submit" class="btn-primary">Log Incident</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active &amp; Closed Incidents</h3>
+          <div id="incidentsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="section-header">
+          <h2>10-Year AES-256-GCM SSI Vault (49 CFR Part 1520) &amp; External Portal Invites</h2>
+          <div class="actions">
+            <button id="rotateKekBtn" type="button" class="btn-secondary">Rotate Vault KEK</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Store Encrypted SSI Evidence</h3>
+          <form id="storeVaultForm" class="form-grid">
+            <input name="terminalId" placeholder="Terminal ID" required />
+            <input name="title" placeholder="Document Title" required />
+            <input name="content" placeholder="SSI Payload Content" required />
+            <button type="submit" class="btn-primary">Encrypt &amp; Store (10-Yr)</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>SSI Vault Records</h3>
+          <div id="vaultList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>External USCG COTP / Crane OEM Portal Invites</h3>
+          <div id="invitesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view">
+        <div class="section-header">
+          <h2>Governance Freezes, Webhooks, Vendors, Waivers &amp; SHA-256 Audit Chain</h2>
+          <div class="actions">
+            <button id="rotateJwksBtn" type="button" class="btn-secondary">Rotate Ed25519 JWKS</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Crane OEM &amp; TOS Vendors</h3>
+          <div id="vendorsList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Compensating Waivers &amp; COTP Freezes</h3>
+          <div id="waiversList" class="list"></div>
+          <div id="freezesList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Webhooks &amp; Deliveries</h3>
+          <div id="webhooksList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Log</h3>
+          <div id="auditLogList" class="list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

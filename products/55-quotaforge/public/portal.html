@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuotaForge — Customer Plan &amp; Entitlements Inspector</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="topbar-title" id="portalHeading">Customer Plan Inspector</h1>
+        <div class="topbar-meta" id="portalSub">Zero-Leakage Live Plan, Usage &amp; Custom Contract Entitlements</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="downloadCertBtn" class="btn btn-primary btn-sm hidden" type="button">Download Signed QFEN1 Proof</button>
+      </div>
+    </header>
+
+    <section id="portalAuthCard" class="card">
+      <div class="card-title">Enter Access PIN</div>
+      <form id="portalPinForm" class="form-grid">
+        <div class="field">
+          <label for="portalPinInput">Portal PIN</label>
+          <input id="portalPinInput" type="password" required placeholder="Enter 4+ digit PIN" autocomplete="off">
+        </div>
+        <div class="field">
+          <button class="btn btn-primary" type="submit">Unlock Plan Inspector</button>
+        </div>
+      </form>
+      <div id="portalAuthError" class="brand-sub"></div>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Active Plan Entitlements &amp; Live Usage</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>Type</th><th>Access</th><th>Usage / Limit</th><th>Policy</th></tr>
+            </thead>
+            <tbody id="portalEntBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Assigned Named Seats</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pool</th><th>User</th><th>Role</th></tr></thead>
+              <tbody id="portalSeatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Approved Custom-Contract Grants</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Contract Ref</th><th>Title</th><th>Expires</th></tr></thead>
+              <tbody id="portalGrantsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Signed QFEN1 Entitlement Certificate</div></div>
+        <pre id="portalCertOutput" class="code-block">Click "Download Signed QFEN1 Proof" to generate an offline-verifiable Ed25519 entitlement receipt.</pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

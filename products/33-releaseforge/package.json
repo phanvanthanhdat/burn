@@ -1,0 +1,30 @@
+{
+  "name": "releaseforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted CI/CD Release Readiness Gate, Deployment Freeze Calendar, Dual-Control CAB Sign-Off, DORA Metrics Ledger & SOC2 CC8.1 Change Evidence Studio",
+  "main": "src/server.js",
+  "bin": {
+    "releaseforge": "bin/releaseforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/releaseforge.test.js"
+  },
+  "keywords": [
+    "release-management",
+    "cicd-gate",
+    "deployment-freeze",
+    "cab-approval",
+    "dual-control",
+    "dora-metrics",
+    "soc2-cc81",
+    "change-management",
+    "ed25519",
+    "release-notes",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

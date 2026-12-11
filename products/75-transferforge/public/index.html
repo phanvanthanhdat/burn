@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TransferForge — OECD BEPS Transfer Pricing &amp; Elimination Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2 class="brand-title">TransferForge</h2>
+        <p class="brand-sub">OECD BEPS Action 13 TP Ledger &amp; Zero-Drift Elimination</p>
+      </div>
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-view="view-radar">1. Executive Radar &amp; CbCR</button>
+        <button type="button" class="nav-btn" data-view="view-entities">2. Entities &amp; Agreements</button>
+        <button type="button" class="nav-btn" data-view="view-benchmarks">3. IQR Benchmarks (TPBM1)</button>
+        <button type="button" class="nav-btn" data-view="view-transactions">4. Intercompany Ledger</button>
+        <button type="button" class="nav-btn" data-view="view-eliminations">5. Netting &amp; Eliminations</button>
+        <button type="button" class="nav-btn" data-view="view-governance">6. Local File, Gate &amp; Waivers</button>
+        <button type="button" class="nav-btn" data-view="view-ops">7. Vault, Auditor Portal &amp; Audit</button>
+      </nav>
+      <div class="sidebar-controls">
+        <div class="field">
+          <label for="ctrl-api-key">API Key (RBAC)</label>
+          <input id="ctrl-api-key" value="tp_adm_demo_master_key_0001">
+        </div>
+        <div class="field">
+          <label for="ctrl-period">Fiscal Period</label>
+          <input id="ctrl-period" value="2026-Q3">
+        </div>
+        <button type="button" class="btn" id="btn-refresh-all">Refresh Workspace</button>
+        <a href="/portal" class="btn btn-secondary">Open Tax Auditor Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h1>TransferForge Command Studio</h1>
+          <p class="brand-sub" id="actor-banner">Connecting to TransferForge...</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary" id="btn-run-radar">Run 24h Radar Sweep (TPPS1)</button>
+          <button type="button" class="btn btn-danger" id="btn-toggle-freeze">Toggle Global Audit Freeze</button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: EXECUTIVE RADAR & CBCR -->
+      <section id="view-radar" class="view-section active">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>OECD BEPS Action 13 — Country-by-Country (CbCR) Table 1</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>Regime</th>
+                  <th>FTEs</th>
+                  <th>3rd-Party Rev</th>
+                  <th>Related-Party Rev</th>
+                  <th>Local File</th>
+                </tr>
+              </thead>
+              <tbody id="cbcr-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Live SSE Event Stream &amp; Radar Sweeps (TPPS1)</h2>
+            <div id="sse-feed" class="sse-feed">Waiting for live events...</div>
+            <h3>Certified Posture Sweeps</h3>
+            <table>
+              <thead><tr><th>Timestamp</th><th>Compliance</th><th>Out-of-IQR</th><th>Tax Exposure</th></tr></thead>
+              <tbody id="radar-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ENTITIES & AGREEMENTS -->
+      <section id="view-entities" class="view-section">
+        <div class="panel">
+          <h2>Register Legal Entity</h2>
+          <form id="form-entity">
+            <div class="form-grid">
+              <div class="field"><label for="ent-name">Legal Name</label><input id="ent-name" required placeholder="CloudScale SG Pte Ltd"></div>
+              <div class="field"><label for="ent-country">Country (ISO2)</label><input id="ent-country" value="SG" maxlength="2" required></div>
+              <div class="field">
+                <label for="ent-profile">Functional Profile</label>
+                <select id="ent-profile">
+                  <option value="CONTRACT_RD">CONTRACT_RD</option>
+                  <option value="ENTREPRENEUR_IP_OWNER">ENTREPRENEUR_IP_OWNER</option>
+                  <option value="LIMITED_RISK_DISTRIBUTOR">LIMITED_RISK_DISTRIBUTOR</option>
+                  <option value="SHARED_SERVICES">SHARED_SERVICES</option>
+                  <option value="SALES_AGENT">SALES_AGENT</option>
+                </select>
+              </div>
+              <div class="field"><label for="ent-currency">Currency</label><input id="ent-currency" value="SGD" maxlength="3" required></div>
+              <div class="field"><label for="ent-cit">CIT Rate (bps)</label><input id="ent-cit" type="number" value="1700"></div>
+              <div class="field"><label for="ent-fte">Headcount</label><input id="ent-fte" type="number" value="15"></div>
+            </div>
+            <button type="submit" class="btn">Register Entity</button>
+          </form>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Corporate Group Entities</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Legal Entity</th><th>Country</th><th>Profile</th><th>CIT</th><th>Currency</th></tr></thead>
+              <tbody id="entities-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Intercompany Agreements</h2>
+            <table>
+              <thead><tr><th>ID</th><th>Title</th><th>Method</th><th>Rate</th><th>WHT</th><th>Benchmark</th></tr></thead>
+              <tbody id="agreements-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IQR BENCHMARKS -->
+      <section id="view-benchmarks" class="view-section">
+        <div class="panel">
+          <h2>Create OECD Comparable Benchmark Study</h2>
+          <form id="form-benchmark">
+            <div class="form-grid">
+              <div class="field"><label for="bm-title">Study Title</label><input id="bm-title" required placeholder="APAC SaaS Support Cost-Plus 2026"></div>
+              <div class="field">
+                <label for="bm-method">OECD Method</label>
+                <select id="bm-method">
+                  <option value="COST_PLUS">COST_PLUS</option>
+                  <option value="TNMM_OM">TNMM_OM</option>
+                  <option value="CUP_ROYALTY">CUP_ROYALTY</option>
+                  <option value="RESALE_PRICE">RESALE_PRICE</option>
+                  <option value="PROFIT_SPLIT">PROFIT_SPLIT</option>
+                </select>
+              </div>
+              <div class="field"><label for="bm-source">Database Source</label><input id="bm-source" value="BvD Orbis 2026"></div>
+              <div class="field"><label for="bm-plis">Accepted PLIs (bps, comma-separated)</label><input id="bm-plis" value="650,780,860,970,1120" required></div>
+            </div>
+            <button type="submit" class="btn">Create Benchmark Study</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Comparable Benchmark Studies &amp; Ed25519 TPBM1 Seals</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Method</th><th>Q1 / Med / Q3</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="benchmarks-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: INTERCOMPANY TRANSACTIONS -->
+      <section id="view-transactions" class="view-section">
+        <div class="panel">
+          <h2>Record Intercompany Transaction</h2>
+          <form id="form-tx">
+            <div class="form-grid">
+              <div class="field"><label for="tx-agreement">Agreement</label><select id="tx-agreement"></select></div>
+              <div class="field"><label for="tx-period">Period</label><input id="tx-period" value="2026-Q3" required></div>
+              <div class="field"><label for="tx-base">Base Amount (Minor Cents)</label><input id="tx-base" type="number" value="50000000" required></div>
+              <div class="field"><label for="tx-desc">Description</label><input id="tx-desc" value="Quarterly intercompany service charge"></div>
+            </div>
+            <button type="submit" class="btn">Record Transaction</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Controlled Transactions &amp; Arm's-Length True-Up Ledger</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Tx ID</th>
+                <th>Period</th>
+                <th>Method</th>
+                <th>Billed (USD)</th>
+                <th>Actual PLI</th>
+                <th>IQR Range</th>
+                <th>Verdict</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="txs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: NETTING & ELIMINATIONS -->
+      <section id="view-eliminations" class="view-section">
+        <div class="panel">
+          <h2>Multilateral Intercompany Netting Matrix</h2>
+          <div id="elim-summary" class="kpi-sub"></div>
+          <table>
+            <thead><tr><th>Payer</th><th>Payee</th><th>Gross Pair Cash</th><th>Net Wire Settlement</th><th>FX / Wire Savings</th></tr></thead>
+            <tbody id="netting-body"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Zero-Drift Consolidation Elimination Journal Entries</h2>
+          <table>
+            <thead><tr><th>JE ID</th><th>Category</th><th>Debit Account</th><th>Credit Account</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead>
+            <tbody id="jes-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LOCAL FILE, GATE & WAIVERS -->
+      <section id="view-governance" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>OECD Local File Dual-Control Certification (TPLC1) &amp; Close Gate</h2>
+            <div class="action-row">
+              <button type="button" class="btn" id="btn-submit-lf">1. Submit Local File</button>
+              <button type="button" class="btn btn-secondary" id="btn-certify-lf">2. Certify &amp; Lock (TPLC1)</button>
+              <button type="button" class="btn btn-secondary" id="btn-eval-gate">Evaluate Close Gate</button>
+            </div>
+            <div id="gate-output" class="code-box">Run gate evaluation to inspect period readiness...</div>
+          </div>
+          <div class="panel">
+            <h2>Dual-Control Exception Waivers (TPWA1)</h2>
+            <form id="form-waiver">
+              <div class="form-grid">
+                <div class="field"><label for="waiv-tx">Target Tx ID (optional)</label><input id="waiv-tx" placeholder="tx_q3_ie_de_lrd_oor"></div>
+                <div class="field"><label for="waiv-basis">OECD Legal Basis</label><input id="waiv-basis" value="OECD_PARA_1_149_MARKET_PENETRATION"></div>
+                <div class="field"><label for="waiv-reason">Justification</label><input id="waiv-reason" required placeholder="DACH launch year market penetration"></div>
+              </div>
+              <button type="submit" class="btn">Request Waiver</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Period</th><th>Basis</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waivers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: VAULT, AUDITOR PORTAL & AUDIT -->
+      <section id="view-ops" class="view-section">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>AES-256-GCM Intercompany Agreement Vault</h2>
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary" id="btn-rotate-kek">Rotate Vault KEK</button>
+              <button type="button" class="btn btn-secondary" id="btn-rotate-jwks">Rotate Ed25519 JWKS</button>
+            </div>
+            <table>
+              <thead><tr><th>ID</th><th>Filename</th><th>Entity</th><th>Legal Hold</th><th>Status</th></tr></thead>
+              <tbody id="vault-body"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Tax Auditor Portal Invites (TPAP1) &amp; Exports</h2>
+            <form id="form-invite">
+              <div class="form-grid">
+                <div class="field"><label for="inv-name">Auditor Name</label><input id="inv-name" required placeholder="Elena Vance (Big-4 TP)"></div>
+                <div class="field"><label for="inv-firm">Firm / Authority</label><input id="inv-firm" value="Deloitte Global TP"></div>
+                <div class="field"><label for="inv-pin">Access PIN (&ge;6 chars)</label><input id="inv-pin" value="AUDIT-2026" required></div>
+              </div>
+              <button type="submit" class="btn">Create Scoped Auditor Invite</button>
+            </form>
+            <div class="action-row">
+              <a class="btn btn-secondary btn-sm" id="link-csv-tx" href="/api/exports/transactions.csv" target="_blank">Transactions CSV</a>
+              <a class="btn btn-secondary btn-sm" id="link-csv-elim" href="/api/exports/eliminations.csv" target="_blank">Eliminations CSV</a>
+              <a class="btn btn-secondary btn-sm" id="link-csv-cbcr" href="/api/exports/cbcr.csv" target="_blank">CbCR CSV</a>
+              <a class="btn btn-secondary btn-sm" id="link-html-lf" href="/api/exports/local-file.html" target="_blank">A4 Local File Pack</a>
+            </div>
+            <table>
+              <thead><tr><th>Invite ID</th><th>Auditor</th><th>Period</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="invites-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="audit-summary" class="kpi-sub"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

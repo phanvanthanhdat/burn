@@ -1,0 +1,33 @@
+{
+  "name": "nercforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted NERC CIP v5/v7/v8 & FERC Bulk Electric System (BES) Cyber Asset Compliance Studio, CIP-002 Bright-Line Impact Classifier, CIP-007 35-Day Patch SLA, CIP-004 24h Access Revocation, CIP-010 Baseline Drift Gate & CIP-008 1-Hour E-ISAC Incident Studio",
+  "main": "src/server.js",
+  "bin": {
+    "nercforge": "./bin/nercforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/nercforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "nerc-cip",
+    "ferc",
+    "bes-cyber-asset",
+    "cip-002",
+    "cip-004",
+    "cip-007",
+    "cip-008",
+    "cip-010",
+    "cip-013",
+    "e-isac",
+    "rsaw",
+    "grid-cybersecurity",
+    "ot-security",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

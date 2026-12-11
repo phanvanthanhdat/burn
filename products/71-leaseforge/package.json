@@ -1,0 +1,28 @@
+{
+  "name": "leaseforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted ASC 842 & IFRS 16 Lease Accounting Engine, ROU Asset & Liability Amortization Ledger, Modification Remeasurement Studio & Zero-Leakage CPA Workpaper Portal",
+  "main": "src/server.js",
+  "bin": {
+    "leaseforge": "./bin/leaseforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/leaseforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "asc-842",
+    "ifrs-16",
+    "lease-accounting",
+    "rou-asset",
+    "amortization",
+    "journal-entries",
+    "cpa-audit",
+    "fintech",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

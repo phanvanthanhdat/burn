@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DMARCForge — Email Deliverability &amp; Anti-Spoofing Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>DMARCForge</h1>
+        <div class="sub">Email Deliverability, RUA/RUF &amp; SPF Flattening Studio</div>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-view="overview">1. Executive Overview</button>
+        <button class="nav-btn" data-view="domains">2. Domains &amp; Enforcement</button>
+        <button class="nav-btn" data-view="rua">3. RUA / RUF Forensics</button>
+        <button class="nav-btn" data-view="spf">4. SPF 10-Lookup Flattener</button>
+        <button class="nav-btn" data-view="dkim">5. DKIM Rotation &amp; BIMI/MTA-STS</button>
+        <button class="nav-btn" data-view="vault">6. Forensic Vault &amp; Portals</button>
+        <button class="nav-btn" data-view="audit">7. Audit, Webhooks &amp; Exports</button>
+      </nav>
+      <div class="auth-box">
+        <label for="api-key-input">API Key (RBAC)</label>
+        <input id="api-key-input" type="password" value="dm_adm_demo_admin_key_2026_dmarcforge" />
+        <label for="actor-email-input">Actor Email (SoD)</label>
+        <input id="actor-email-input" type="email" value="ciso@acmecloud.io" />
+        <button class="btn" id="btn-connect">Refresh Studio</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <h2 id="view-heading">Executive Deliverability Overview</h2>
+        <div class="sse-pill" id="sse-status">SSE: Connecting...</div>
+      </div>
+
+      <!-- View 1: Overview -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="card">
+          <h3>Managed Domains Posture &amp; Google/Yahoo 2024+ Bulk-Sender Readiness</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Domain / Client</th>
+                <th>Score</th>
+                <th>DMARC</th>
+                <th>SPF Lookups</th>
+                <th>RUA Pass %</th>
+                <th>Spoofing</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="overview-domains-body"></tbody>
+          </table>
+          <div class="btn-row">
+            <button class="btn" id="btn-run-sweep">Run 24h Deliverability Sweep</button>
+            <button class="btn btn-secondary" id="btn-issue-posture-cert">Issue Ed25519 Posture Cert (DMPS1)</button>
+          </div>
+          <pre class="code-block hidden" id="overview-output"></pre>
+        </div>
+      </section>
+
+      <!-- View 2: Domains & Safe DMARC Policy Enforcement -->
+      <section class="view" id="view-domains">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register Managed Domain</h3>
+            <div class="form-row"><label>Domain</label><input id="dom-domain" placeholder="brand.example.com" /></div>
+            <div class="form-row"><label>Client / Workspace Name</label><input id="dom-client" placeholder="Acme Client Corp" /></div>
+            <div class="form-row"><label>SPF Record</label><input id="dom-spf" value="v=spf1 include:_spf.google.com ~all" /></div>
+            <div class="form-row"><label>DMARC Record</label><input id="dom-dmarc" value="v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@brand.example.com;" /></div>
+            <button class="btn" id="btn-create-domain">Add Domain</button>
+          </div>
+          <div class="card">
+            <h3>Safe DMARC Policy Promotion Gate</h3>
+            <div class="form-row"><label>Select Domain</label><select id="promote-domain-select"></select></div>
+            <div class="form-row">
+              <label>Target Policy</label>
+              <select id="promote-policy-select">
+                <option value="quarantine">p=quarantine</option>
+                <option value="reject">p=reject</option>
+                <option value="none">p=none (rollback)</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Enforcement Percentage (pct)</label><input id="promote-pct" type="number" min="1" max="100" value="100" /></div>
+            <div class="form-row"><label>Break-Glass Override Reason (Admin Only, Optional)</label><input id="promote-override" placeholder="Leave blank for normal safe gate" /></div>
+            <button class="btn" id="btn-promote-dmarc">Promote DMARC Policy</button>
+            <pre class="code-block hidden" id="promote-output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: RUA / RUF Forensics -->
+      <section class="view" id="view-rua">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ingest RFC 7489 DMARC RUA XML / Base64 Gzip</h3>
+            <div class="form-row"><label>Raw XML or Base64 Gzip/Zip Payload</label><textarea id="rua-xml-input" placeholder="<feedback>...</feedback>"></textarea></div>
+            <button class="btn" id="btn-ingest-rua">Ingest RUA Report</button>
+            <pre class="code-block hidden" id="rua-ingest-output"></pre>
+          </div>
+          <div class="card">
+            <h3>Ingest RUF Forensic Failure Sample</h3>
+            <div class="form-row"><label>Domain</label><select id="ruf-domain-select"></select></div>
+            <div class="form-row"><label>Source IP</label><input id="ruf-ip" value="198.51.100.44" /></div>
+            <div class="form-row"><label>Header From</label><input id="ruf-from" value="billing@growthrocket.co" /></div>
+            <div class="form-row"><label>Subject (Stored as SHA-256 Hash)</label><input id="ruf-subject" value="Urgent Invoice Past Due" /></div>
+            <button class="btn" id="btn-ingest-ruf">Record RUF Sample</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ingested RUA Aggregate Reports</h3>
+          <table>
+            <thead>
+              <tr><th>Domain</th><th>Reporter</th><th>Report ID</th><th>Encoding</th><th>Total Msgs</th><th>Aligned %</th><th>Spoofed</th></tr>
+            </thead>
+            <tbody id="rua-reports-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: SPF 10-Lookup Flattener -->
+      <section class="view" id="view-spf">
+        <div class="card">
+          <h3>RFC 7208 SPF Recursive 10-Lookup Analyzer &amp; Automated Flattening Guard</h3>
+          <div class="grid-2">
+            <div class="form-row"><label>Domain</label><select id="spf-domain-select"></select></div>
+            <div class="form-row">
+              <label>Target Qualifier</label>
+              <select id="spf-qualifier-select">
+                <option value="-">-all (Hardfail)</option>
+                <option value="~">~all (Softfail)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-spf-analyze">Analyze Recursive Tree</button>
+            <button class="btn" id="btn-spf-flatten-preview">Preview Flattened SPF</button>
+            <button class="btn" id="btn-spf-flatten-apply">Flatten &amp; Apply + Issue DMSP1 Cert</button>
+          </div>
+          <pre class="code-block hidden" id="spf-output"></pre>
+        </div>
+      </section>
+
+      <!-- View 5: DKIM Rotation & BIMI/MTA-STS -->
+      <section class="view" id="view-dkim">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Request Dual-Control DKIM Key Rotation</h3>
+            <div class="form-row"><label>Domain</label><select id="dkim-domain-select"></select></div>
+            <div class="form-row"><label>Old Selector to Retire (Optional)</label><input id="dkim-old-selector" placeholder="legacy2024" /></div>
+            <div class="form-row"><label>New Selector</label><input id="dkim-new-selector" value="rot202612" /></div>
+            <div class="form-row"><label>Key Algorithm</label><select id="dkim-keytype"><option value="rsa">RSA-2048</option><option value="ed25519">Ed25519</option></select></div>
+            <button class="btn" id="btn-request-dkim">Generate &amp; Request Rotation</button>
+          </div>
+          <div class="card">
+            <h3>Pending &amp; Completed DKIM Rotations (SoD Enforced)</h3>
+            <table>
+              <thead><tr><th>Domain</th><th>Old -&gt; New</th><th>Requested By</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="dkim-rotations-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Active DKIM Key Inventory</h3>
+          <table>
+            <thead><tr><th>Domain</th><th>Selector</th><th>Provider</th><th>Algorithm / Bits</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody id="dkim-keys-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: Forensic Vault & Zero-Leakage Client Portals -->
+      <section class="view" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h3>AES-256-GCM Encrypted Forensic Vault</h3>
+            <div class="form-row"><label>Title</label><input id="vault-title" placeholder="RUF Header Evidence / VMC Cert" /></div>
+            <div class="form-row"><label>Domain</label><select id="vault-domain-select"></select></div>
+            <div class="form-row"><label>Content</label><textarea id="vault-content" placeholder="Sensitive forensic headers or VMC PEM"></textarea></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-vault-store">Encrypt &amp; Store</button>
+              <button class="btn btn-secondary" id="btn-vault-rotate-kek">Rotate Vault KEK (Zero-Downtime)</button>
+            </div>
+            <table>
+              <thead><tr><th>Title</th><th>Domain</th><th>Key ID</th><th>Action</th></tr></thead>
+              <tbody id="vault-docs-body"></tbody>
+            </table>
+            <pre class="code-block hidden" id="vault-output"></pre>
+          </div>
+          <div class="card">
+            <h3>Zero-Leakage Client Deliverability Portals (DMCP1)</h3>
+            <div class="form-row"><label>Domain</label><select id="portal-domain-select"></select></div>
+            <div class="form-row"><label>Recipient Email</label><input id="portal-email" value="client-it@growthrocket.co" /></div>
+            <div class="form-row"><label>Portal PIN</label><input id="portal-pin" value="559922" /></div>
+            <button class="btn" id="btn-create-portal">Create PIN-Gated Client Portal</button>
+            <pre class="code-block hidden" id="portal-created-output"></pre>
+            <table>
+              <thead><tr><th>Domain</th><th>Recipient</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="portals-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 7: Audit, Webhooks & Exports -->
+      <section class="view" id="view-audit">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Compliance Exports &amp; Cryptographic Controls</h3>
+            <div class="btn-row">
+              <button class="btn" id="btn-export-domains-csv">Download Domains CSV</button>
+              <button class="btn btn-secondary" id="btn-export-senders-csv">Download RUA Senders CSV</button>
+              <button class="btn btn-secondary" id="btn-export-pack-html">Open A4 Executive Pack</button>
+              <button class="btn btn-secondary" id="btn-verify-audit">Verify SHA-256 Audit Chain</button>
+              <button class="btn btn-secondary" id="btn-rotate-jwks">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre class="code-block hidden" id="audit-output"></pre>
+          </div>
+          <div class="card">
+            <h3>SSRF-Guarded HMAC Webhooks</h3>
+            <div class="form-row"><label>Webhook Name</label><input id="wh-name" value="SIEM Alert Sink" /></div>
+            <div class="form-row"><label>HTTPS Target URL</label><input id="wh-url" placeholder="https://hooks.example.com/dmarc" /></div>
+            <button class="btn" id="btn-register-wh">Register Webhook</button>
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Status</th></tr></thead>
+              <tbody id="webhooks-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Ledger (Recent)</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="audit-log-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

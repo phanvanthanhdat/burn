@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SubseaSecForge — Zero-Leakage Regulator &amp; Maritime Authority Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SF</div>
+      <div>
+        <h1>SubseaSecForge Regulator Portal</h1>
+        <p class="subtitle">Zero-Leakage Read-Only Compliance &amp; Offline Ed25519 Certificate Verification View</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>Authenticate with SSPA1 Access Token</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <label>SSPA1 Portal Token <input id="tokenInput" name="token" placeholder="SSPA1.eyJ..." required></label>
+        <label>Optional Regulator PIN <input id="pinInput" name="pin" type="password" placeholder="Optional PIN"></label>
+        <button class="btn btn-primary" type="submit">Load Zero-Leakage Compliance View</button>
+      </form>
+      <div id="portalError" class="banner hidden"></div>
+    </div>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid">
+        <div class="card kpi"><span class="kpi-label">Recipient Authority</span><strong class="kpi-val mono-sm" id="pRecipient">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Compliance Score</span><strong class="kpi-val" id="pScore">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Regression Gate</span><strong class="kpi-val" id="pGate">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Audit Chain / Vault</span><strong class="kpi-val mono-sm" id="pCrypto">--</strong></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Scoped Subsea Cable Systems</h2>
+          <div class="table-wrap">
+            <table id="pCablesTable">
+              <thead>
+                <tr><th>ICPC ID</th><th>System</th><th>Route</th><th>Tier</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Issued Ed25519 Certificates</h2>
+          <div class="table-wrap">
+            <table id="pCertsTable">
+              <thead>
+                <tr><th>Prefix</th><th>JTI</th><th>Subject</th><th>Issued At</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

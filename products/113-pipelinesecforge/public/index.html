@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipeSecForge — TSA SD Pipeline-2021-02E &amp; API 1164 SCADA Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PSF</div>
+      <div>
+        <h1>PipeSecForge Command Studio</h1>
+        <small>TSA SD Pipeline-2021-02E / 49 CFR Part 1586 &amp; API 1164 Pipeline SCADA Cybersecurity</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="psf_ciso_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="116401" placeholder="e-Sig PIN" />
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal" class="nav-btn">External TSA Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav">
+      <button class="nav-btn active" data-view="overview" type="button">1. Fleet Overview &amp; Exposure</button>
+      <button class="nav-btn" data-view="corridors" type="button">2. Corridors &amp; TSA Controls</button>
+      <button class="nav-btn" data-view="ccs" type="button">3. CCS &amp; API 1164 Zones</button>
+      <button class="nav-btn" data-view="assessments" type="button">4. CAP 1/3 &amp; CCRP Drills</button>
+      <button class="nav-btn" data-view="incidents" type="button">5. OT Access, Patches &amp; 24h CISA</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 10-Yr SSI Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Webhooks, Audit &amp; Keys</button>
+    </nav>
+
+    <main class="content">
+      <div id="toastBar" class="toast hidden"></div>
+
+      <section id="view-overview" class="view-section">
+        <div class="toolbar">
+          <button id="runRadarBtn" type="button">Run Corridor Posture Radar (PSPR1)</button>
+          <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Pipeline Corridor TSA Gate Matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Corridor</th>
+                <th>PHMSA OPID</th>
+                <th>API 1164 Zone</th>
+                <th>TSA Region</th>
+                <th>Controls</th>
+                <th>Decision</th>
+                <th>Exposure (BigInt USD)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-corridors" class="view-section hidden">
+        <div class="card">
+          <h2>Register New Pipeline Corridor</h2>
+          <form id="corridorForm" class="form-grid">
+            <input id="corName" placeholder="Corridor Name" required />
+            <input id="corOperator" placeholder="Operator Name" required />
+            <input id="corOpid" placeholder="PHMSA OPID (e.g. 55109)" required />
+            <input id="corZone" placeholder="API 1164 Zone (e.g. US-LNG-Z2-TERM09)" required />
+            <select id="corDomain">
+              <option value="CRUDE_REFINED_LIQUID_TRUNKLINE">Hazardous Liquid Trunkline (49 CFR 195)</option>
+              <option value="INTERSTATE_NATURAL_GAS_TRANSMISSION">Interstate Natural Gas (49 CFR 192)</option>
+              <option value="LNG_LIQUEFACTION_EXPORT_TERMINAL">LNG Export Terminal (49 CFR 193)</option>
+              <option value="COMPRESSOR_PUMP_STATION_OT">Compressor / Pump Station OT</option>
+              <option value="MIDSTREAM_GATHERING_PROCESSING">Midstream Gathering &amp; Processing</option>
+              <option value="DISTRIBUTION_CITYGATE_LDC">Citygate LDC SCADA</option>
+            </select>
+            <select id="corRegion">
+              <option value="TSA_REGION_SOUTH">TSA_REGION_SOUTH</option>
+              <option value="TSA_REGION_MIDWEST">TSA_REGION_MIDWEST</option>
+              <option value="TSA_REGION_WEST">TSA_REGION_WEST</option>
+              <option value="TSA_REGION_NORTHEAST">TSA_REGION_NORTHEAST</option>
+              <option value="PHMSA_FEDERAL">PHMSA_FEDERAL</option>
+              <option value="CER_CANADA">CER_CANADA</option>
+            </select>
+            <button type="submit">Register Corridor</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>TSA SD Pipeline-2021-02E &amp; API 1164 Controls</h2>
+          <table>
+            <thead>
+              <tr><th>Corridor</th><th>Code</th><th>Pillar</th><th>Control</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="controlsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-ccs" class="view-section hidden">
+        <div class="card">
+          <h2>Critical Cyber Systems (CCS) &amp; API 1164 Segmentation Matrix</h2>
+          <div class="toolbar">
+            <button id="exportCcsCsvBtn" class="secondary" type="button">Export CCS CSV (BOM + Formula-Safe)</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>CCS Asset</th><th>Corridor</th><th>Zone / Purdue</th><th>DMZ / MFA / Diode / IDS</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="ccsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-assessments" class="view-section hidden">
+        <div class="card">
+          <h2>Rolling CAP 1/3 Annual Audits &amp; CCRP Island-Mode Drills</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Stage</th><th>Annual CAP %</th><th>Disconnect (min)</th><th>Findings</th><th>Status</th></tr>
+            </thead>
+            <tbody id="assessmentsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>SCADA / OT Vendors &amp; TSA Alternative Measures</h2>
+          <table>
+            <thead>
+              <tr><th>Vendor / Waiver</th><th>Scope</th><th>Type</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vendorsWaiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view-section hidden">
+        <div class="card">
+          <h2>24-Hour CISA &amp; TSA Cybersecurity Coordinator Incident Studio</h2>
+          <div class="toolbar">
+            <button id="exportIncidentsCsvBtn" class="secondary" type="button">Export Incidents CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Corridor</th><th>Severity</th><th>24h CISA Clock</th><th>Island Fallback</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Vendor SCADA Remote Sessions &amp; Pipeline OT Patch SLAs</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Kind</th><th>Corridor</th><th>CVE / Vendor</th><th>Status</th></tr>
+            </thead>
+            <tbody id="accessBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-section hidden">
+        <div class="card">
+          <h2>10-Year AES-256-GCM TSA/PHMSA SSI Evidence Vault</h2>
+          <div class="toolbar">
+            <button id="rotateKekBtn" type="button">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Type</th><th>Retention</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Scoped External TSA Inspector / SCADA Vendor Portal Invites</h2>
+          <table>
+            <thead>
+              <tr><th>Invite Code</th><th>Role</th><th>Organization</th><th>Corridor</th><th>Status</th></tr>
+            </thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-section hidden">
+        <div class="card">
+          <h2>Ed25519 JWKS Keys, Webhooks &amp; Tamper-Evident Audit Chain</h2>
+          <div class="toolbar">
+            <button id="rotateEd25519Btn" type="button">Rotate Ed25519 JWKS Key</button>
+            <button id="verifyAuditBtn" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+          <p id="auditStatusText"></p>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

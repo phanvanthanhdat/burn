@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BillingForge — Self-Hosted SaaS Billing, Proration, Dunning &amp; ASC 606 Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>BillingForge</h1>
+        <span>Integer-Cent Billing &amp; ASC 606 Engine</span>
+      </div>
+      <nav class="nav" id="nav-tabs">
+        <button data-view="overview" class="active">1. Executive &amp; MRR Waterfall</button>
+        <button data-view="catalog">2. Plans, Coupons &amp; Proration</button>
+        <button data-view="subscriptions">3. Customers &amp; Subscriptions</button>
+        <button data-view="invoices">4. Invoices, Payments &amp; Credits</button>
+        <button data-view="dunning">5. Smart Dunning Recovery</button>
+        <button data-view="revrec">6. ASC 606 RevRec &amp; Ledger</button>
+        <button data-view="security">7. Security, Keys &amp; Exports</button>
+      </nav>
+      <div class="token-box">
+        <label for="api-token-input">API Bearer Token</label>
+        <input id="api-token-input" type="password" value="bf_adm_demo_admin_token_2026" />
+        <button class="btn sm" id="btn-connect">Connect &amp; Refresh</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Executive Overview &amp; MRR Waterfall</h2>
+        </div>
+        <div class="actions">
+          <span class="pill" id="health-pill">Connecting...</span>
+          <span class="pill info" id="sse-pill">SSE Live</span>
+          <button class="btn secondary sm" id="btn-refresh-all">Refresh Data</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpi-overview"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>MRR Movement Waterfall &amp; Retention</h3>
+            <div id="waterfall-table"></div>
+          </div>
+          <div class="card">
+            <h3>Live Billing Event Stream (SSE)</h3>
+            <div class="event-feed" id="live-events"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Accounts Receivable Aging &amp; ASC 606 Monthly Recognition Forecast</h3>
+          <div id="forecast-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PLANS, COUPONS & PRORATION -->
+      <section id="view-catalog" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Create Pricing Plan</h3>
+            <div class="form-row">
+              <input id="plan-name" placeholder="Plan Name (e.g. Scale Tier)" />
+              <select id="plan-model">
+                <option value="flat">Flat Recurring</option>
+                <option value="per_seat">Per-Seat</option>
+                <option value="hybrid">Hybrid (Base + Seats/Metered)</option>
+                <option value="graduated">Graduated Tiers</option>
+                <option value="volume">Volume Tiers</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <select id="plan-interval">
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="annual">Annual</option>
+              </select>
+              <input id="plan-cents" type="number" placeholder="Unit Amount (cents, e.g. 4900)" value="4900" />
+              <input id="plan-currency" placeholder="Currency" value="USD" />
+            </div>
+            <button class="btn" id="btn-create-plan">Create Plan</button>
+          </div>
+          <div class="card">
+            <h3>Create Coupon</h3>
+            <div class="form-row">
+              <input id="cpn-code" placeholder="Code (e.g. SAVE25)" />
+              <select id="cpn-type">
+                <option value="percent">Percent Off (bps)</option>
+                <option value="amount">Fixed Amount (cents)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <input id="cpn-value" type="number" placeholder="2500 = 25% or $25.00" value="2500" />
+              <select id="cpn-duration">
+                <option value="once">Once</option>
+                <option value="repeating">Repeating (3 mo)</option>
+                <option value="forever">Forever</option>
+              </select>
+            </div>
+            <button class="btn" id="btn-create-coupon">Create Coupon</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Active Plans Catalog</h3>
+          <div id="plans-table"></div>
+        </div>
+        <div class="card">
+          <h3>Coupons</h3>
+          <div id="coupons-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CUSTOMERS & SUBSCRIPTIONS -->
+      <section id="view-subscriptions" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Create Customer</h3>
+            <div class="form-row">
+              <input id="cus-company" placeholder="Company Name" />
+              <input id="cus-name" placeholder="Contact Name" />
+            </div>
+            <div class="form-row">
+              <input id="cus-email" placeholder="billing@company.com" />
+              <input id="cus-tax-bps" type="number" placeholder="Tax bps (e.g. 800 = 8%)" value="0" />
+            </div>
+            <button class="btn" id="btn-create-customer">Create Customer</button>
+          </div>
+          <div class="card">
+            <h3>Create Subscription</h3>
+            <div class="form-row">
+              <select id="sub-customer"></select>
+              <select id="sub-plan"></select>
+            </div>
+            <div class="form-row">
+              <input id="sub-qty" type="number" value="1" min="1" placeholder="Quantity / Seats" />
+              <input id="sub-coupon" placeholder="Coupon Code (optional)" />
+            </div>
+            <div class="actions">
+              <button class="btn" id="btn-create-sub">Create Subscription</button>
+              <button class="btn secondary" id="btn-billing-tick">Run Billing Renewal Tick</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Interactive Mid-Cycle Proration Simulator &amp; Executor</h3>
+          <div class="form-row">
+            <select id="pro-sub"></select>
+            <select id="pro-plan"></select>
+            <input id="pro-qty" type="number" value="5" min="1" placeholder="New Qty" />
+          </div>
+          <div class="actions" style="margin-bottom:10px">
+            <button class="btn secondary" id="btn-pro-preview">Preview Exact Cent Proration</button>
+            <button class="btn" id="btn-pro-apply">Apply Plan/Seat Change</button>
+          </div>
+          <pre id="pro-output" class="mono" style="margin:0;white-space:pre-wrap;color:var(--accent)"></pre>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Customers &amp; Zero-Leakage Billing Portal Links</h3>
+          <div id="customers-table"></div>
+        </div>
+        <div class="card">
+          <h3>Subscriptions</h3>
+          <div id="subs-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: INVOICES, PAYMENTS & CREDIT NOTES -->
+      <section id="view-invoices" class="view">
+        <div class="card" style="margin-bottom:16px">
+          <h3>Record Metered Usage Event</h3>
+          <div class="form-row">
+            <select id="usg-sub"></select>
+            <input id="usg-metric" value="ai_tokens_1k" placeholder="Metric Key" />
+            <input id="usg-qty" type="number" value="50" placeholder="Quantity" />
+            <button class="btn" id="btn-record-usage">Record Usage</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Invoices (Ed25519 Signed Receipts)</h3>
+          <div id="invoices-table"></div>
+        </div>
+        <div class="card">
+          <h3>Credit Notes</h3>
+          <div id="credits-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SMART DUNNING RECOVERY -->
+      <section id="view-dunning" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Dunning Retry Policy</h3>
+            <div class="form-row">
+              <input id="dun-schedule" value="1,3,7,14" placeholder="Retry Days (CSV)" />
+              <input id="dun-grace" type="number" value="14" placeholder="Grace Days" />
+            </div>
+            <div class="form-row">
+              <select id="dun-action">
+                <option value="mark_unpaid">Mark Unpaid</option>
+                <option value="pause_subscription">Pause Subscription</option>
+                <option value="cancel_subscription">Cancel Subscription</option>
+              </select>
+              <button class="btn" id="btn-save-dunning">Save Policy</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Run Smart Dunning Tick</h3>
+            <div class="form-row">
+              <select id="dun-sim-outcome">
+                <option value="recover">Simulate Auto-Retry Recovery</option>
+                <option value="fail">Simulate Soft Decline Failure</option>
+              </select>
+              <input id="dun-sim-days" type="number" value="5" placeholder="Advance Clock (days)" />
+            </div>
+            <button class="btn" id="btn-run-dunning-tick">Execute Dunning Tick</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Dunning Campaigns</h3>
+          <div id="dunning-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ASC 606 REVENUE RECOGNITION & GL -->
+      <section id="view-revrec" class="view">
+        <div class="card" style="margin-bottom:16px">
+          <h3>ASC 606 Recognition Control &amp; Zero-Drift Trial Balance</h3>
+          <div class="form-row">
+            <input id="revrec-asof" type="date" />
+            <button class="btn" id="btn-run-revrec">Recognize Revenue Up To Date</button>
+            <button class="btn secondary" id="btn-export-gl">Download GL CSV (UTF-8 BOM)</button>
+            <button class="btn secondary" id="btn-export-asc606-html">Open Printable A4 Report</button>
+          </div>
+          <div id="trial-balance-box" style="margin-top:12px"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Deferred-to-Recognized Schedules</h3>
+          <div id="schedules-table"></div>
+        </div>
+        <div class="card">
+          <h3>Double-Entry Journal Entries (Recent)</h3>
+          <div id="je-table"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, KEYS, WEBHOOKS & EXPORTS -->
+      <section id="view-security" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ed25519 Signing Keys (Zero-Downtime Rotation)</h3>
+            <div id="keys-table" style="margin-bottom:10px"></div>
+            <button class="btn" id="btn-rotate-key">Rotate Ed25519 Keypair</button>
+          </div>
+          <div class="card">
+            <h3>Create Scoped RBAC API Token</h3>
+            <div class="form-row">
+              <input id="tok-name" placeholder="Token Label" />
+              <select id="tok-role">
+                <option value="finance">finance (bf_fin_)</option>
+                <option value="billing_app">billing_app (bf_eng_)</option>
+                <option value="observer">observer (bf_obs_)</option>
+                <option value="admin">admin (bf_adm_)</option>
+              </select>
+            </div>
+            <button class="btn" id="btn-create-token">Generate Token</button>
+            <pre id="tok-output" class="mono" style="margin-top:8px;color:var(--green)"></pre>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Outbound HMAC-SHA256 Webhooks (SSRF Guarded)</h3>
+            <div class="form-row">
+              <input id="wh-name" placeholder="Endpoint Name" />
+              <input id="wh-url" placeholder="https://example.com/webhooks/billing" />
+            </div>
+            <div class="actions" style="margin-bottom:10px">
+              <button class="btn" id="btn-create-wh">Add Webhook</button>
+              <button class="btn secondary" id="btn-test-wh">Send Test Ping</button>
+            </div>
+            <div id="webhooks-table"></div>
+          </div>
+          <div class="card">
+            <h3>Financial Audit Chain &amp; Compliance Exports</h3>
+            <div id="audit-summary" style="margin-bottom:10px"></div>
+            <div class="actions">
+              <button class="btn secondary sm" id="btn-export-inv-csv">Invoices CSV</button>
+              <button class="btn secondary sm" id="btn-export-forensic">Forensic JSON Bundle</button>
+              <button class="btn secondary sm" id="btn-open-metrics">Prometheus /metrics</button>
+              <button class="btn secondary sm" id="btn-open-jwks">Ed25519 JWKS</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Active API Tokens</h3>
+          <div id="tokens-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

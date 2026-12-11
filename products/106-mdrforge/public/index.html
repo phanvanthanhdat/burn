@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDRForge — EU MDR &amp; FDA 510(k)/QMSR Medical Device Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <h1>MDRForge</h1>
+          <p>EU MDR &amp; FDA QMSR Studio</p>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <label for="apiKeySelect">Active RBAC Role</label>
+        <select id="apiKeySelect">
+          <option value="mdr_adm_demo_001">ADMIN (All Regions)</option>
+          <option value="mdr_prrc_demo_002">PRRC Regulatory Lead (Art. 15)</option>
+          <option value="mdr_qms_demo_003">QMS Quality Director</option>
+          <option value="mdr_eng_demo_004">RA/QA Engineer</option>
+          <option value="mdr_eu_demo_005">EU Market Liaison (EU_EMEA)</option>
+          <option value="mdr_aud_demo_006">Internal Auditor (Read-Only)</option>
+        </select>
+        <label for="esigPinInput">E-Sign PIN (21 CFR §11.200)</label>
+        <input id="esigPinInput" type="password" value="222222" autocomplete="off" />
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Posture Radar</button>
+        <button class="nav-btn" data-view="devices" type="button">2. Devices &amp; GSPR Matrix</button>
+        <button class="nav-btn" data-view="risks" type="button">3. ISO 14971 Risk &amp; FMEA</button>
+        <button class="nav-btn" data-view="software" type="button">4. IEC 62304 &amp; SOUP/SBOM</button>
+        <button class="nav-btn" data-view="vigilance" type="button">5. Vigilance, PSUR &amp; CER</button>
+        <button class="nav-btn" data-view="vault" type="button">6. 15-Yr Vault &amp; NB Portal</button>
+        <button class="nav-btn" data-view="audit" type="button">7. Webhooks &amp; Audit Chain</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="portal-link" href="/portal" target="_blank" rel="noopener noreferrer">Open NB / FDA Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Regulatory Command Overview</h2>
+          <p id="actorBadge" class="muted">Connecting...</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn secondary" type="button">Refresh</button>
+          <button id="runRadarBtn" class="btn primary" type="button">Run 24h Posture Radar</button>
+          <button id="toggleFreezeBtn" class="btn danger" type="button">Toggle Inspection Freeze</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status"></div>
+
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Device Release Gate Matrix</h3>
+            <div class="btn-row">
+              <button id="exportDevicesCsvBtn" class="btn secondary" type="button">Export Devices CSV</button>
+              <button id="rotateJwksBtn" class="btn secondary" type="button">Rotate Ed25519 JWKS</button>
+            </div>
+          </div>
+          <div id="overviewDeviceTable"></div>
+        </div>
+      </section>
+
+      <section id="view-devices" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <h3>Register Medical Device / SaMD</h3>
+            <form id="createDeviceForm" class="form-grid">
+              <input name="name" placeholder="Device Trade Name (e.g. PulmoTrack AI)" required />
+              <input name="version" placeholder="Version (e.g. 2.1.0)" value="1.0.0" required />
+              <select name="region">
+                <option value="EU_EMEA">EU_EMEA</option>
+                <option value="US_FDA">US_FDA</option>
+              </select>
+              <input name="udiDi" placeholder="GS1 GTIN-14 UDI-DI (14 digits)" required />
+              <input name="basicUdiDi" placeholder="Basic UDI-DI (GMN)" required />
+              <input name="eudamedSrn" placeholder="EUDAMED SRN (e.g. DE-MF-000018472)" required />
+              <input name="fdaSubmissionId" placeholder="FDA ID (K###### / DEN###### / P######)" required />
+              <label class="checkbox-row"><input type="checkbox" name="isSamd" checked /> SaMD (Rule 11)</label>
+              <label class="checkbox-row"><input type="checkbox" name="isImplantable" /> Implantable (15-Yr Retention)</label>
+              <label class="checkbox-row"><input type="checkbox" name="seriousDeteriorationRisk" checked /> Serious Deterioration Risk</label>
+              <button class="btn primary" type="submit">Register Device &amp; Seed 24 Controls</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>GSPR / FDA QMSR 24-Control Matrix</h3>
+              <select id="controlDeviceSelect"></select>
+            </div>
+            <div id="controlsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-risks" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <h3>Log ISO 14971 Hazard / FMEA</h3>
+            <form id="createRiskForm" class="form-grid">
+              <select id="riskDeviceSelect" name="deviceId"></select>
+              <input name="hazardCode" placeholder="Hazard Code (e.g. HZ-09)" required />
+              <input name="hazardTitle" placeholder="Hazard Title" required />
+              <input name="preSeverity" type="number" min="1" max="5" value="4" placeholder="Pre Severity (1-5)" />
+              <input name="preProbability" type="number" min="1" max="5" value="3" placeholder="Pre Prob (1-5)" />
+              <input name="postSeverity" type="number" min="1" max="5" value="2" placeholder="Post Severity (1-5)" />
+              <input name="postProbability" type="number" min="1" max="5" value="1" placeholder="Post Prob (1-5)" />
+              <input name="riskControlMeasure" placeholder="Mitigation / Risk Control Measure" />
+              <label class="checkbox-row"><input type="checkbox" name="mitigationVerified" checked /> Mitigation Verified</label>
+              <button class="btn primary" type="submit">Create ISO 14971 Hazard</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>ISO 14971 Risk Management File</h3>
+              <button id="exportRisksCsvBtn" class="btn secondary" type="button">Export Risks CSV</button>
+            </div>
+            <div id="risksList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-software" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <h3>Create IEC 62304 Software Release</h3>
+            <form id="createSoftwareForm" class="form-grid">
+              <select id="softwareDeviceSelect" name="deviceId"></select>
+              <input name="version" placeholder="Release Version (e.g. 3.3.0)" required />
+              <input name="srsRef" placeholder="SRS Reference" value="SRS-2026-v1" />
+              <input name="soupName" placeholder="SOUP Library Name (e.g. openssl-fips)" value="openssl-fips" />
+              <input name="soupVersion" placeholder="SOUP Version" value="3.0.14" />
+              <button class="btn primary" type="submit">Create Software Release</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>IEC 62304 Releases &amp; FDA §524B SOUP Ledger</h3>
+            <div id="softwareList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-vigilance" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <h3>Open EU MDR Art. 87 / FDA 21 CFR 803 Vigilance</h3>
+            <form id="createVigilanceForm" class="form-grid">
+              <select id="vigilanceDeviceSelect" name="deviceId"></select>
+              <select name="category">
+                <option value="SERIOUS_PUBLIC_HEALTH_THREAT">Public Health Threat (2d EU / 5d FDA)</option>
+                <option value="DEATH_OR_UNANTICIPATED_SERIOUS_DETERIORATION">Death / Serious Deterioration (10d EU / 5d FDA)</option>
+                <option value="OTHER_SERIOUS_INCIDENT">Other Serious Incident (15d EU / 30d FDA)</option>
+              </select>
+              <input name="summary" placeholder="Non-PHI Incident Summary" required />
+              <label class="checkbox-row"><input type="checkbox" name="fscaRequired" /> FSCA Field Safety Action Required</label>
+              <button class="btn primary" type="submit">Log Vigilance Report</button>
+            </form>
+            <div class="divider"></div>
+            <h3>PSUR (Art. 86) &amp; Clinical Evaluation (Art. 61)</h3>
+            <div id="psurCerSummary"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Active Vigilance &amp; FSCA Tracker</h3>
+              <button id="exportVigilanceCsvBtn" class="btn secondary" type="button">Export Vigilance CSV</button>
+            </div>
+            <div id="vigilanceList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-header">
+              <h3>10/15-Yr AES-256-GCM Technical Vault</h3>
+              <button id="rotateKekBtn" class="btn secondary" type="button">Rotate Vault KEK</button>
+            </div>
+            <form id="storeVaultForm" class="form-grid">
+              <select id="vaultDeviceSelect" name="deviceId"></select>
+              <input name="title" placeholder="Artifact Title" required />
+              <input name="artifactType" value="ANNEX_II_TECH_FILE" placeholder="Artifact Type" />
+              <textarea name="content" rows="3" placeholder="Evidence Content (Zero Patient PHI)" required></textarea>
+              <button class="btn primary" type="submit">Encrypt &amp; Store in Vault</button>
+            </form>
+            <div id="vaultList" class="mt-sm"></div>
+          </div>
+          <div class="card">
+            <h3>Zero-Leakage Notified Body / FDA Portal Invites</h3>
+            <form id="createInviteForm" class="form-grid">
+              <select id="inviteDeviceSelect" name="deviceId"></select>
+              <input name="organization" placeholder="Notified Body / Agency Name" required />
+              <input name="reviewerName" placeholder="Assessor Name" required />
+              <select name="reviewerRole">
+                <option value="NOTIFIED_BODY_AUDITOR">NOTIFIED_BODY_AUDITOR</option>
+                <option value="FDA_CDRH_REVIEWER">FDA_CDRH_REVIEWER</option>
+                <option value="EU_AUTHORIZED_REP">EU_AUTHORIZED_REP</option>
+              </select>
+              <input name="pin" placeholder="Access PIN (min 4 chars)" value="NB-2026" required />
+              <button class="btn primary" type="submit">Issue Scoped Portal Invite</button>
+            </form>
+            <div id="invitesList" class="mt-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <h3>Dual-Secret HMAC Webhooks</h3>
+            <form id="createWebhookForm" class="form-grid">
+              <input name="name" placeholder="Webhook Name" required />
+              <input name="url" placeholder="https://qms.example.com/mdr-hook" required />
+              <button class="btn primary" type="submit">Register Webhook</button>
+            </form>
+            <div id="webhooksList" class="mt-sm"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>SHA-256 Tamper-Evident Audit Chain</h3>
+              <span id="auditChainStatus" class="badge pass">VERIFIED</span>
+            </div>
+            <div id="auditList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

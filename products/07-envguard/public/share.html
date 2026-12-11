@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnvGuard — Ephemeral Burn-After-Read Secret Drop</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="share-shell">
+    <div class="share-card">
+      <div class="row" style="justify-content:space-between; margin-bottom:18px;">
+        <div class="brand">
+          <div class="brand-icon">EG</div>
+          <span>EnvGuard Drop</span>
+        </div>
+        <span id="dropStatusBadge" class="badge badge-muted">Loading...</span>
+      </div>
+
+      <h1 id="dropTitle" style="margin:0 0 6px; font-size:20px;">Inspecting Secret Drop...</h1>
+      <p id="dropNote" style="margin:0 0 16px; color:var(--muted); font-size:13.5px;"></p>
+
+      <div id="metaBox" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12.5px; color:var(--muted); margin-bottom:16px;"></div>
+
+      <div id="claimPanel" style="display:none;">
+        <div id="passphraseField" class="field" style="display:none; margin-bottom:12px;">
+          <label>Enter Passphrase to Unlock</label>
+          <input id="passphraseInput" type="password" placeholder="Required passphrase">
+        </div>
+        <button class="btn btn-primary" id="btnClaimSecret" style="width:100%; padding:11px;">
+          Decrypt & Reveal Secret (Counts as 1 View)
+        </button>
+      </div>
+
+      <div id="revealedPanel" style="display:none;">
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+          <span id="burnBanner" class="badge badge-warn">Decrypted</span>
+          <button class="btn btn-sm btn-primary" id="btnCopySecret">Copy Secret</button>
+        </div>
+        <pre id="secretOutput" class="code-box" style="color:#34d399; max-height:360px;"></pre>
+      </div>
+
+      <div id="errorBox" style="display:none; padding:12px; border-radius:8px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fecaca; font-size:13px;"></div>
+
+      <div style="margin-top:20px; padding-top:12px; border-top:1px solid var(--border); font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between;">
+        <span>AES-256-GCM Envelope + Optional Browser #zk Zero-Knowledge</span>
+        <a href="/">EnvGuard Studio</a>
+      </div>
+    </div>
+  </div>
+  <script src="/share.js"></script>
+</body>
+</html>

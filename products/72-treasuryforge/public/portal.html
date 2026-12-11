@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TreasuryForge — Zero-Leakage Board &amp; Lender Covenant Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">TreasuryForge</span>
+      <span class="brand-badge">Zero-Leakage Board &amp; Lender Portal</span>
+    </div>
+    <a href="/" class="btn btn-secondary">Back to Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <section id="loginCard" class="card">
+      <h1 class="card-title">Authenticate External Board / Lender Session</h1>
+      <form id="portalAuthForm" class="form-grid">
+        <div class="field"><label for="pInviteId">Invite ID</label><input id="pInviteId" value="inv_lender_demo" required></div>
+        <div class="field"><label for="pPin">6-Digit PIN</label><input id="pPin" type="password" value="842910" required></div>
+        <button class="btn" type="submit">Unlock Covenant Room</button>
+      </form>
+      <p id="portalErr" class="kpi-sub"></p>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <h2 class="card-title">Bank Counterparty &amp; FDIC/SIPC Concentration</h2>
+        <table>
+          <thead><tr><th>Institution</th><th>Rating</th><th>Total USD</th><th>Insured</th><th>Uninsured</th><th>Share</th><th>Status</th></tr></thead>
+          <tbody id="portalExpRows"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Debt Covenant Compliance Matrix</h2>
+        <table>
+          <thead><tr><th>Covenant</th><th>Metric</th><th>Threshold</th><th>Actual</th><th>Status</th></tr></thead>
+          <tbody id="portalCovRows"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Lender / Board Q&amp;A Thread</h2>
+        <form id="portalCommentForm" class="form-grid">
+          <div class="field"><label for="pMsg">Question / Note to CFO</label><input id="pMsg" placeholder="Confirm sweep timeline for Q4 covenant check..." required></div>
+          <button class="btn" type="submit">Post Note</button>
+        </form>
+        <table>
+          <thead><tr><th>Author</th><th>Org</th><th>Message</th><th>Timestamp</th></tr></thead>
+          <tbody id="portalCommentsRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

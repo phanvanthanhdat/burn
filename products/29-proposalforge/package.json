@@ -1,0 +1,29 @@
+{
+  "name": "proposalforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Interactive Sales Proposal, CPQ Quote Builder, Multi-Tier Pricing Tables, Buyer Engagement Telemetry & 1-Click Deal Room",
+  "main": "src/server.js",
+  "bin": {
+    "proposalforge": "bin/proposalforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/proposalforge.test.js"
+  },
+  "keywords": [
+    "proposals",
+    "cpq",
+    "sales-quotes",
+    "deal-room",
+    "interactive-pricing",
+    "buyer-telemetry",
+    "ed25519",
+    "b2b-saas",
+    "agency",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

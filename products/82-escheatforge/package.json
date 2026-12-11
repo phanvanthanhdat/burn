@@ -1,0 +1,29 @@
+{
+  "name": "escheatforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Unclaimed Property (Escheatment) Dormancy Ledger, Texas v. New Jersey Jurisdiction Resolver, Statutory Due-Diligence Radar, NAUPA II Filing Compiler & Zero-Leakage Owner Reactivation Portal",
+  "main": "src/server.js",
+  "bin": {
+    "escheatforge": "./bin/escheatforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/escheatforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "unclaimed-property",
+    "escheatment",
+    "ruupa",
+    "naupa-ii",
+    "texas-v-new-jersey",
+    "due-diligence",
+    "dormancy-ledger",
+    "fintech-compliance",
+    "delaware-escheat",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

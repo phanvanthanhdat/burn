@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCUSSecForge — EPA Class VI, 45Q MRV &amp; CO2 OT Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">CO2</div>
+        <div>
+          <h1>CCUSSecForge</h1>
+          <p class="subtitle">EPA UIC Class VI &bull; IRS 45Q / EU ETS MRV &bull; Supercritical CO2 OT &amp; Microseismic TLP Studio</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="apiKeyInput" type="password" placeholder="Admin API Key" value="ccus-dev-admin-key-2026" aria-label="API Key">
+        <button id="refreshBtn" class="btn primary">Refresh Studio</button>
+        <a class="btn ghost" href="/portal" target="_blank" rel="noopener">Regulator Portal</a>
+        <a class="btn ghost" href="/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+      </div>
+    </header>
+
+    <section id="freezeBanner" class="banner hidden">
+      GLOBAL EMERGENCY INJECTION &amp; FIRMWARE FREEZE ACTIVE (HTTP 451) — All wellhead/SIS OTA deployments are halted.
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <article class="kpi-card"><span class="label">Storage Hubs</span><strong id="kpiFacilities">--</strong></article>
+      <article class="kpi-card"><span class="label">Avg Readiness</span><strong id="kpiReadiness">--</strong></article>
+      <article class="kpi-card"><span class="label">Net Sequestered</span><strong id="kpiTonnes">--</strong></article>
+      <article class="kpi-card"><span class="label">IRS 45Q Valuation</span><strong id="kpi45q">--</strong></article>
+      <article class="kpi-card"><span class="label">20-Yr Sealed Vault</span><strong id="kpiVault">--</strong></article>
+      <article class="kpi-card"><span class="label">Audit Chain</span><strong id="kpiAudit">--</strong></article>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Registered CCUS Sequestration Hubs &amp; Class VI Wells</h2>
+          <div class="actions">
+            <button id="exportFacilitiesBtn" class="btn small">CSV Export</button>
+            <button id="openDossierBtn" class="btn small">A4 Dossier</button>
+          </div>
+        </div>
+        <div id="facilitiesList" class="list-stack"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>5-Hard-Block Safety-PLC &amp; Wellhead Gate (HB-CC-01..05)</h2>
+        </div>
+        <form id="safetyGateForm" class="form-grid">
+          <label>Facility ID <input name="facilityId" value="fac_gulf_vi_01" required></label>
+          <label>Fracture Pressure (bar) <input name="fracturePressureBar" type="number" value="240" required></label>
+          <label>Max Injection MIP (bar) <input name="maxInjectionPressureBar" type="number" value="195" required></label>
+          <label>Annulus Pressure (bar) <input name="annulusPressureBar" type="number" value="215" required></label>
+          <label>Tubing Pressure (bar) <input name="tubingPressureBar" type="number" value="195" required></label>
+          <label>Moisture (ppmv, max 50) <input name="moisturePpmv" type="number" value="22" required></label>
+          <label>Safety-PLC Key-Switch
+            <select name="safetyPlcKeySwitch">
+              <option value="RUN">RUN (Locked)</option>
+              <option value="REMOTE">REMOTE (Unsafe)</option>
+              <option value="PROGRAM">PROGRAM (Unsafe)</option>
+            </select>
+          </label>
+          <label>Microseismic TLP Red (ML) <input name="tlpRedHaltMl" type="number" step="0.1" value="2.0" required></label>
+          <button type="submit" class="btn primary full-span">Run 5-Hard-Block Safety-PLC Gate</button>
+        </form>
+        <pre id="safetyGateOutput" class="console-box">Awaiting evaluation...</pre>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Subpart RR / IRS 45Q / EU ETS MRV Telemetry Integrity</h2>
+          <button id="exportMrvBtn" class="btn small">MRV CSV</button>
+        </div>
+        <div id="mrvList" class="list-stack"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Domain Identifier Validator (API Well / GHGRP / Class VI / EU ETS)</h2>
+        </div>
+        <form id="validatorForm" class="form-grid">
+          <label>US API 14-Digit Well <input name="apiWellNumber" value="17-019-24810-00-00"></label>
+          <label>EPA GHGRP ID <input name="epaGhgrpId" value="1014829"></label>
+          <label>EPA Class VI Permit <input name="epaClassViPermit" value="LA-UIC-VI-0142"></label>
+          <label>EU ETS Installation <input name="euEtsInstallationId" value="NO-ETS-048219"></label>
+          <button type="submit" class="btn primary full-span">Validate Regulatory IDs</button>
+        </form>
+        <pre id="validatorOutput" class="console-box">Ready to validate.</pre>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eIDASForge — Zero-Leakage External Supervisory &amp; CAB Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>eIDASForge External Inspection Portal</h1>
+      <small>Zero-Leakage EU eIDAS 2.0 (EU 2024/1183) Supervisory Body, CAB &amp; Relying-Party Verification Room</small>
+    </div>
+    <div class="controls">
+      <a href="/" class="secondary">Back to Command Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate with Invite ID &amp; Salted-Scrypt PIN</h2>
+      <form id="portalAuthForm">
+        <label for="inviteIdInput">Invite ID</label>
+        <input id="inviteIdInput" placeholder="inv_..." required>
+        <label for="pinInput">Access PIN</label>
+        <input id="pinInput" type="password" required>
+        <button type="submit" class="primary">Unlock Scoped Workspace</button>
+      </form>
+      <div id="portalAuthError" class="output-box hidden"></div>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalHeaderTitle">Scoped Relying Party</h2>
+        <div id="portalSummary" class="output-box"></div>
+      </div>
+      <div class="card">
+        <h3>Linked EU LOTL QTSPs</h3>
+        <table>
+          <thead><tr><th>QTSP</th><th>MS</th><th>Service</th><th>Status</th><th>Compliant</th></tr></thead>
+          <tbody id="portalQtspsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>EUDI Wallet Verification Receipts (EDVP1)</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Format</th><th>Valid</th><th>LoA</th><th>Disclosed Claims</th></tr></thead>
+          <tbody id="portalVerifsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Supervisory / CAB RFI Notes</h3>
+        <form id="portalNoteForm">
+          <label for="portalNoteInput">Add Inspection Note</label>
+          <textarea id="portalNoteInput" required></textarea>
+          <button type="submit" class="primary">Post RFI Note</button>
+        </form>
+        <ul id="portalNotesList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

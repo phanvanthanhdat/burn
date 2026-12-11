@@ -1,0 +1,29 @@
+{
+  "name": "dpaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Data Processing Agreement (DPA), Subprocessor Change-Notice Radar, Cross-Border SCC/UK-IDTA Annex Generator & Zero-Leakage Customer Privacy Counter-Sign Portal",
+  "main": "src/server.js",
+  "bin": {
+    "dpaforge": "bin/dpaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dpaforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "dpa",
+    "gdpr",
+    "scc",
+    "uk-idta",
+    "ccpa",
+    "pdpd",
+    "subprocessors",
+    "privacy",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

@@ -1,0 +1,716 @@
+{
+  "workspace": {
+    "id": "ws_default",
+    "name": "Default Production Workspace",
+    "plan": "PRO_SELF_HOSTED",
+    "created_at": "2026-12-04T03:11:03.601Z"
+  },
+  "api_keys": [
+    {
+      "id": "key_default_live",
+      "name": "Default Live Key",
+      "key": "ag_test_key_0123456789",
+      "role": "admin",
+      "active": true,
+      "created_at": "2026-12-04T03:11:03.601Z"
+    }
+  ],
+  "policies": [
+    {
+      "id": "pol_block_destructive_sql",
+      "name": "Block Destructive Production SQL",
+      "description": "Automatically reject any DROP/TRUNCATE SQL statement in production.",
+      "enabled": true,
+      "priority": 100,
+      "decision": "AUTO_REJECT",
+      "sla_minutes": 0,
+      "conditions": [
+        {
+          "field": "environment",
+          "op": "eq",
+          "value": "production"
+        },
+        {
+          "field": "payload.query",
+          "op": "regex",
+          "value": "(drop\\s+table|truncate\\s+table|delete\\s+from\\s+users\\s*;?$)"
+        }
+      ],
+      "created_at": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": "pol_high_value_refund",
+      "name": "Require CFO/Ops Approval for Refunds >= $100",
+      "description": "Human review required before AI support agents issue Stripe refunds of $100 or more.",
+      "enabled": true,
+      "priority": 90,
+      "decision": "REQUIRE_APPROVAL",
+      "sla_minutes": 30,
+      "conditions": [
+        {
+          "field": "tool_name",
+          "op": "contains",
+          "value": "refund"
+        },
+        {
+          "field": "estimated_cost_usd",
+          "op": "gte",
+          "value": 100
+        }
+      ],
+      "created_at": "2026-12-01T08:05:00.000Z"
+    },
+    {
+      "id": "pol_bulk_email",
+      "name": "Review Bulk Customer Communications",
+      "description": "Require marketing lead sign-off before AI sends email to > 50 recipients.",
+      "enabled": true,
+      "priority": 85,
+      "decision": "REQUIRE_APPROVAL",
+      "sla_minutes": 60,
+      "conditions": [
+        {
+          "field": "tool_name",
+          "op": "contains",
+          "value": "email"
+        },
+        {
+          "field": "payload.recipient_count",
+          "op": "gt",
+          "value": 50
+        }
+      ],
+      "created_at": "2026-12-01T08:10:00.000Z"
+    },
+    {
+      "id": "pol_low_value_refund_auto",
+      "name": "Auto-Approve Small Goodwill Refunds (< $25)",
+      "description": "Speed up customer resolution for verified small refunds under $25.",
+      "enabled": true,
+      "priority": 70,
+      "decision": "AUTO_APPROVE",
+      "sla_minutes": 0,
+      "conditions": [
+        {
+          "field": "tool_name",
+          "op": "eq",
+          "value": "stripe_issue_refund"
+        },
+        {
+          "field": "estimated_cost_usd",
+          "op": "lt",
+          "value": 25
+        }
+      ],
+      "created_at": "2026-12-01T08:15:00.000Z"
+    },
+    {
+      "id": "pol_readonly_auto",
+      "name": "Auto-Approve Read-Only Lookup Tools",
+      "description": "Allow read-only CRM and knowledge base lookups without human friction.",
+      "enabled": true,
+      "priority": 60,
+      "decision": "AUTO_APPROVE",
+      "sla_minutes": 0,
+      "conditions": [
+        {
+          "field": "tool_name",
+          "op": "regex",
+          "value": "^(get_|read_|list_|search_)"
+        }
+      ],
+      "created_at": "2026-12-01T08:20:00.000Z"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_69a6bd842998",
+      "agent_id": "crm-agent",
+      "tool_name": "bulk_delete_contacts",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Delete 120 inactive leads",
+      "reasoning": "",
+      "payload": {
+        "count": 120
+      },
+      "callback_url": null,
+      "risk_score": 75,
+      "status": "APPROVED",
+      "decision_source": "HUMAN_REVIEW",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:12:27.173Z",
+      "expires_at": "2026-12-04T03:42:27.173Z",
+      "reviewed_at": "2026-12-04T03:12:27.302Z",
+      "reviewer": "ops-admin",
+      "review_note": "Approved via test",
+      "review_latency_ms": 129,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_890bddb04f95",
+      "agent_id": "billing-agent",
+      "tool_name": "stripe_refund",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Refund $450 for duplicate charge",
+      "reasoning": "",
+      "payload": {
+        "amount": 450,
+        "currency": "USD",
+        "customer": "cus_999"
+      },
+      "callback_url": "http://127.0.0.1:52181/hook",
+      "risk_score": 75,
+      "status": "APPROVED",
+      "decision_source": "HUMAN_REVIEW",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:12:27.150Z",
+      "expires_at": "2026-12-04T03:42:27.150Z",
+      "reviewed_at": "2026-12-04T03:12:27.156Z",
+      "reviewer": "finance-lead",
+      "review_note": "Verified duplicate invoice",
+      "review_latency_ms": 6,
+      "webhook_deliveries": [
+        {
+          "attempted": true,
+          "ok": true,
+          "status": 200,
+          "delivered_at": "2026-12-04T03:12:27.162Z"
+        }
+      ]
+    },
+    {
+      "id": "act_f2cd9675424d",
+      "agent_id": "crm-agent",
+      "tool_name": "bulk_delete_contacts",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Delete 120 inactive leads",
+      "reasoning": "",
+      "payload": {
+        "count": 120
+      },
+      "callback_url": null,
+      "risk_score": 75,
+      "status": "APPROVED",
+      "decision_source": "HUMAN_REVIEW",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:37.682Z",
+      "expires_at": "2026-12-04T03:41:37.682Z",
+      "reviewed_at": "2026-12-04T03:11:37.813Z",
+      "reviewer": "ops-admin",
+      "review_note": "Approved via test",
+      "review_latency_ms": 131,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_f3494f496ca8",
+      "agent_id": "billing-agent",
+      "tool_name": "stripe_refund",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Refund $450 for duplicate charge",
+      "reasoning": "",
+      "payload": {
+        "amount": 450,
+        "currency": "USD",
+        "customer": "cus_999"
+      },
+      "callback_url": "http://127.0.0.1:52148/hook",
+      "risk_score": 75,
+      "status": "APPROVED",
+      "decision_source": "HUMAN_REVIEW",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:37.660Z",
+      "expires_at": "2026-12-04T03:41:37.660Z",
+      "reviewed_at": "2026-12-04T03:11:37.666Z",
+      "reviewer": "finance-lead",
+      "review_note": "Verified duplicate invoice",
+      "review_latency_ms": 6,
+      "webhook_deliveries": [
+        {
+          "attempted": true,
+          "ok": true,
+          "status": 200,
+          "delivered_at": "2026-12-04T03:11:37.672Z"
+        }
+      ]
+    },
+    {
+      "id": "act_14873338ce99",
+      "agent_id": "crm-agent",
+      "tool_name": "bulk_delete_contacts",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Delete 120 inactive leads",
+      "reasoning": "",
+      "payload": {
+        "count": 120
+      },
+      "callback_url": null,
+      "risk_score": 75,
+      "status": "PENDING_REVIEW",
+      "decision_source": "POLICY_QUEUE",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:03.686Z",
+      "expires_at": "2026-12-04T03:41:03.686Z",
+      "reviewed_at": null,
+      "reviewer": null,
+      "review_note": null,
+      "review_latency_ms": null,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_3a1db5f72748",
+      "agent_id": "billing-agent",
+      "tool_name": "stripe_refund",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Refund $450 for duplicate charge",
+      "reasoning": "",
+      "payload": {
+        "amount": 450,
+        "currency": "USD",
+        "customer": "cus_999"
+      },
+      "callback_url": "http://127.0.0.1:52136/hook",
+      "risk_score": 75,
+      "status": "PENDING_REVIEW",
+      "decision_source": "POLICY_QUEUE",
+      "matched_policy_id": null,
+      "matched_policy_name": "Default Safety Fallback",
+      "policy_reason": "Risk score 75 requires human-in-the-loop review",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:03.679Z",
+      "expires_at": "2026-12-04T03:41:03.679Z",
+      "reviewed_at": null,
+      "reviewer": null,
+      "review_note": null,
+      "review_latency_ms": null,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_5d2869322339",
+      "agent_id": "support-agent-v3",
+      "tool_name": "stripe_issue_refund",
+      "environment": "production",
+      "estimated_cost_usd": 19,
+      "summary": "Issue $19.00 goodwill refund for delayed webhook delivery",
+      "reasoning": "Customer experienced 12-minute delay on Pro tier; within automated goodwill policy.",
+      "payload": {
+        "customer_id": "cus_K2p11WzA",
+        "invoice_id": "INV-2026-1044",
+        "amount_usd": 19,
+        "currency": "USD",
+        "reason": "sla_goodwill"
+      },
+      "callback_url": null,
+      "risk_score": 75,
+      "status": "AUTO_APPROVED",
+      "decision_source": "POLICY_AUTO",
+      "matched_policy_id": "pol_low_value_refund_auto",
+      "matched_policy_name": "Auto-Approve Small Goodwill Refunds (< $25)",
+      "policy_reason": "Speed up customer resolution for verified small refunds under $25.",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:03.609Z",
+      "expires_at": null,
+      "reviewed_at": "2026-12-04T03:11:03.609Z",
+      "reviewer": "policy-engine",
+      "review_note": "Speed up customer resolution for verified small refunds under $25.",
+      "review_latency_ms": 0,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_f402dbf93681",
+      "agent_id": "devops-triage-agent",
+      "tool_name": "postgres_sql_exec",
+      "environment": "production",
+      "estimated_cost_usd": 0,
+      "summary": "Attempted cleanup of staging_sessions table in production DB",
+      "reasoning": "Disk usage reached 84%; agent proposed dropping orphaned session table.",
+      "payload": {
+        "database": "prod_core_db",
+        "query": "DROP TABLE staging_sessions;"
+      },
+      "callback_url": null,
+      "risk_score": 75,
+      "status": "AUTO_REJECTED",
+      "decision_source": "POLICY_AUTO",
+      "matched_policy_id": "pol_block_destructive_sql",
+      "matched_policy_name": "Block Destructive Production SQL",
+      "policy_reason": "Automatically reject any DROP/TRUNCATE SQL statement in production.",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:03.608Z",
+      "expires_at": null,
+      "reviewed_at": "2026-12-04T03:11:03.608Z",
+      "reviewer": "policy-engine",
+      "review_note": "Automatically reject any DROP/TRUNCATE SQL statement in production.",
+      "review_latency_ms": 0,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_8f304628f763",
+      "agent_id": "revops-crm-bot",
+      "tool_name": "hubspot_bulk_email_campaign",
+      "environment": "production",
+      "estimated_cost_usd": 120,
+      "summary": "Send Q4 renewal discount email to 1,420 enterprise contacts",
+      "reasoning": "Automated renewal sequence triggered 30 days before contract expiration with 15% early-bird coupon.",
+      "payload": {
+        "segment": "enterprise_q4_renewals",
+        "recipient_count": 1420,
+        "subject": "Lock in 15% off your 2027 annual plan",
+        "coupon_code": "RENEW15"
+      },
+      "callback_url": null,
+      "risk_score": 45,
+      "status": "PENDING_REVIEW",
+      "decision_source": "POLICY_QUEUE",
+      "matched_policy_id": "pol_bulk_email",
+      "matched_policy_name": "Review Bulk Customer Communications",
+      "policy_reason": "Require marketing lead sign-off before AI sends email to > 50 recipients.",
+      "sla_minutes": 60,
+      "created_at": "2026-12-04T03:11:03.605Z",
+      "expires_at": "2026-12-04T04:11:03.605Z",
+      "reviewed_at": null,
+      "reviewer": null,
+      "review_note": null,
+      "review_latency_ms": null,
+      "webhook_deliveries": []
+    },
+    {
+      "id": "act_419f75a54dfd",
+      "agent_id": "support-agent-v3",
+      "tool_name": "stripe_issue_refund",
+      "environment": "production",
+      "estimated_cost_usd": 485,
+      "summary": "Issue $485.00 refund to Acme Logistics for duplicate annual seat billing",
+      "reasoning": "Customer ticket #88412 provided matching invoice #INV-2026-991 and bank statement screenshot showing double charge.",
+      "payload": {
+        "customer_id": "cus_Q9x82LmN",
+        "invoice_id": "INV-2026-991",
+        "amount_usd": 485,
+        "currency": "USD",
+        "reason": "duplicate_charge"
+      },
+      "callback_url": null,
+      "risk_score": 95,
+      "status": "PENDING_REVIEW",
+      "decision_source": "POLICY_QUEUE",
+      "matched_policy_id": "pol_high_value_refund",
+      "matched_policy_name": "Require CFO/Ops Approval for Refunds >= $100",
+      "policy_reason": "Human review required before AI support agents issue Stripe refunds of $100 or more.",
+      "sla_minutes": 30,
+      "created_at": "2026-12-04T03:11:03.603Z",
+      "expires_at": "2026-12-04T03:41:03.603Z",
+      "reviewed_at": null,
+      "reviewer": null,
+      "review_note": null,
+      "review_latency_ms": null,
+      "webhook_deliveries": []
+    }
+  ],
+  "audit_log": [
+    {
+      "id": "aud_73351825b502",
+      "index": 0,
+      "timestamp": "2026-12-04T03:11:03.603Z",
+      "event_type": "WORKSPACE_INITIALIZED",
+      "actor": "system",
+      "target_id": "ws_default",
+      "details": {
+        "policies_loaded": 5
+      },
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "65a0891d42220baedbafbac62c14a32f29597d73774529d3bf96705ff963a512"
+    },
+    {
+      "id": "aud_91b998ebf77b",
+      "index": 1,
+      "timestamp": "2026-12-04T03:11:03.603Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "demo-seeder",
+      "target_id": "act_419f75a54dfd",
+      "details": {
+        "agent_id": "support-agent-v3",
+        "tool_name": "stripe_issue_refund",
+        "status": "PENDING_REVIEW",
+        "risk_score": 95,
+        "estimated_cost_usd": 485,
+        "matched_policy_id": "pol_high_value_refund"
+      },
+      "prev_hash": "65a0891d42220baedbafbac62c14a32f29597d73774529d3bf96705ff963a512",
+      "hash": "e19f45e120a6ae576393cd660255b9c48ccf4d0150c0a007763c718d7f1ace56"
+    },
+    {
+      "id": "aud_c7707ffdd21a",
+      "index": 2,
+      "timestamp": "2026-12-04T03:11:03.606Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "demo-seeder",
+      "target_id": "act_8f304628f763",
+      "details": {
+        "agent_id": "revops-crm-bot",
+        "tool_name": "hubspot_bulk_email_campaign",
+        "status": "PENDING_REVIEW",
+        "risk_score": 45,
+        "estimated_cost_usd": 120,
+        "matched_policy_id": "pol_bulk_email"
+      },
+      "prev_hash": "e19f45e120a6ae576393cd660255b9c48ccf4d0150c0a007763c718d7f1ace56",
+      "hash": "e737d54475c1b355294d02abd6763afb6e42ea1f2dd46814933050a8b53ac5f7"
+    },
+    {
+      "id": "aud_282cc00f5ccf",
+      "index": 3,
+      "timestamp": "2026-12-04T03:11:03.608Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "demo-seeder",
+      "target_id": "act_f402dbf93681",
+      "details": {
+        "agent_id": "devops-triage-agent",
+        "tool_name": "postgres_sql_exec",
+        "status": "AUTO_REJECTED",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": "pol_block_destructive_sql"
+      },
+      "prev_hash": "e737d54475c1b355294d02abd6763afb6e42ea1f2dd46814933050a8b53ac5f7",
+      "hash": "a14d40679f7b982587c3004bfa4812856503694157583ec2ad515ee0b218f966"
+    },
+    {
+      "id": "aud_42d9ab74aca6",
+      "index": 4,
+      "timestamp": "2026-12-04T03:11:03.610Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "demo-seeder",
+      "target_id": "act_5d2869322339",
+      "details": {
+        "agent_id": "support-agent-v3",
+        "tool_name": "stripe_issue_refund",
+        "status": "AUTO_APPROVED",
+        "risk_score": 75,
+        "estimated_cost_usd": 19,
+        "matched_policy_id": "pol_low_value_refund_auto"
+      },
+      "prev_hash": "a14d40679f7b982587c3004bfa4812856503694157583ec2ad515ee0b218f966",
+      "hash": "b052f25d67b4e14b954d43589a7491fb31408008590604492330d342ba267466"
+    },
+    {
+      "id": "aud_c6a0fee35d9b",
+      "index": 5,
+      "timestamp": "2026-12-04T03:11:03.680Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_3a1db5f72748",
+      "details": {
+        "agent_id": "billing-agent",
+        "tool_name": "stripe_refund",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "b052f25d67b4e14b954d43589a7491fb31408008590604492330d342ba267466",
+      "hash": "79a2077585ebcc80d47dae09004551a60c08258737379907e213ef914d74d70c"
+    },
+    {
+      "id": "aud_083d93112b63",
+      "index": 6,
+      "timestamp": "2026-12-04T03:11:03.686Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_14873338ce99",
+      "details": {
+        "agent_id": "crm-agent",
+        "tool_name": "bulk_delete_contacts",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "79a2077585ebcc80d47dae09004551a60c08258737379907e213ef914d74d70c",
+      "hash": "bd2fc6c3ee6e603a4bce7337807326b5152b180268d2702ef143ca434cbc2729"
+    },
+    {
+      "id": "aud_a61d58627a1c",
+      "index": 7,
+      "timestamp": "2026-12-04T03:11:37.660Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_f3494f496ca8",
+      "details": {
+        "agent_id": "billing-agent",
+        "tool_name": "stripe_refund",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "bd2fc6c3ee6e603a4bce7337807326b5152b180268d2702ef143ca434cbc2729",
+      "hash": "ef18d7a01a93013f8dd2ffdc8fcbd3b2b4166fb98832396f9e1ff572b050ec0b"
+    },
+    {
+      "id": "aud_2fd85c920470",
+      "index": 8,
+      "timestamp": "2026-12-04T03:11:37.666Z",
+      "event_type": "ACTION_APPROVED",
+      "actor": "finance-lead",
+      "target_id": "act_f3494f496ca8",
+      "details": {
+        "tool_name": "stripe_refund",
+        "estimated_cost_usd": 0,
+        "review_note": "Verified duplicate invoice",
+        "review_latency_ms": 6
+      },
+      "prev_hash": "ef18d7a01a93013f8dd2ffdc8fcbd3b2b4166fb98832396f9e1ff572b050ec0b",
+      "hash": "f00faff182b6f071b9c0690cb6e15c2a53ae045f014885568ecb3e5a1ba8c1b2"
+    },
+    {
+      "id": "aud_31b3a7da9b81",
+      "index": 9,
+      "timestamp": "2026-12-04T03:11:37.672Z",
+      "event_type": "WEBHOOK_DISPATCHED",
+      "actor": "system",
+      "target_id": "act_f3494f496ca8",
+      "details": {
+        "ok": true,
+        "status": 200
+      },
+      "prev_hash": "f00faff182b6f071b9c0690cb6e15c2a53ae045f014885568ecb3e5a1ba8c1b2",
+      "hash": "f07d31a31d66663ddd220b525a70d78b81138d1afd8baadab7faec47ff8dcc23"
+    },
+    {
+      "id": "aud_a23e996f09c9",
+      "index": 10,
+      "timestamp": "2026-12-04T03:11:37.682Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_f2cd9675424d",
+      "details": {
+        "agent_id": "crm-agent",
+        "tool_name": "bulk_delete_contacts",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "f07d31a31d66663ddd220b525a70d78b81138d1afd8baadab7faec47ff8dcc23",
+      "hash": "daf734d94728af36f65ef018fac1e17ca01f2dd2814b2910811dc0d032f3698a"
+    },
+    {
+      "id": "aud_c02227564d23",
+      "index": 11,
+      "timestamp": "2026-12-04T03:11:37.813Z",
+      "event_type": "ACTION_APPROVED",
+      "actor": "ops-admin",
+      "target_id": "act_f2cd9675424d",
+      "details": {
+        "tool_name": "bulk_delete_contacts",
+        "estimated_cost_usd": 0,
+        "review_note": "Approved via test",
+        "review_latency_ms": 131
+      },
+      "prev_hash": "daf734d94728af36f65ef018fac1e17ca01f2dd2814b2910811dc0d032f3698a",
+      "hash": "ec92ab989a85bc402fb1139297902700960d575fe5c72af87b980b4951dd98a3"
+    },
+    {
+      "id": "aud_98119a1b96b3",
+      "index": 12,
+      "timestamp": "2026-12-04T03:12:27.150Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_890bddb04f95",
+      "details": {
+        "agent_id": "billing-agent",
+        "tool_name": "stripe_refund",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "ec92ab989a85bc402fb1139297902700960d575fe5c72af87b980b4951dd98a3",
+      "hash": "221bdf30f0f16e93214a212b19528f8a782b523ea877b0df2280bb863ab9f2b7"
+    },
+    {
+      "id": "aud_e9c39572904c",
+      "index": 13,
+      "timestamp": "2026-12-04T03:12:27.156Z",
+      "event_type": "ACTION_APPROVED",
+      "actor": "finance-lead",
+      "target_id": "act_890bddb04f95",
+      "details": {
+        "tool_name": "stripe_refund",
+        "estimated_cost_usd": 0,
+        "review_note": "Verified duplicate invoice",
+        "review_latency_ms": 6
+      },
+      "prev_hash": "221bdf30f0f16e93214a212b19528f8a782b523ea877b0df2280bb863ab9f2b7",
+      "hash": "e2d4ddbe17ac72effdcaabc3ae016ef85c8e2d9f3c1a61e5ba3ae18623b86221"
+    },
+    {
+      "id": "aud_ebfaa77d1f31",
+      "index": 14,
+      "timestamp": "2026-12-04T03:12:27.162Z",
+      "event_type": "WEBHOOK_DISPATCHED",
+      "actor": "system",
+      "target_id": "act_890bddb04f95",
+      "details": {
+        "ok": true,
+        "status": 200
+      },
+      "prev_hash": "e2d4ddbe17ac72effdcaabc3ae016ef85c8e2d9f3c1a61e5ba3ae18623b86221",
+      "hash": "0ed3217b34544c4687d95256a00a6338f268216549d24fe9d6181e1524df2915"
+    },
+    {
+      "id": "aud_5396d7524d28",
+      "index": 15,
+      "timestamp": "2026-12-04T03:12:27.173Z",
+      "event_type": "ACTION_SUBMITTED",
+      "actor": "Default Live Key",
+      "target_id": "act_69a6bd842998",
+      "details": {
+        "agent_id": "crm-agent",
+        "tool_name": "bulk_delete_contacts",
+        "status": "PENDING_REVIEW",
+        "risk_score": 75,
+        "estimated_cost_usd": 0,
+        "matched_policy_id": null
+      },
+      "prev_hash": "0ed3217b34544c4687d95256a00a6338f268216549d24fe9d6181e1524df2915",
+      "hash": "5f70d92699323bb1721b110eaca8fac67bd4f70959dd976d9a26af637405d82c"
+    },
+    {
+      "id": "aud_76aa3a447873",
+      "index": 16,
+      "timestamp": "2026-12-04T03:12:27.302Z",
+      "event_type": "ACTION_APPROVED",
+      "actor": "ops-admin",
+      "target_id": "act_69a6bd842998",
+      "details": {
+        "tool_name": "bulk_delete_contacts",
+        "estimated_cost_usd": 0,
+        "review_note": "Approved via test",
+        "review_latency_ms": 129
+      },
+      "prev_hash": "5f70d92699323bb1721b110eaca8fac67bd4f70959dd976d9a26af637405d82c",
+      "hash": "02d8b2e2c96c31f0f4efe5b250942688b8a00fdd97cc9d5ba300494f15109b65"
+    }
+  ]
+}

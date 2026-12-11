@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITARForge — US ITAR (22 CFR 120-130) &amp; EAR (15 CFR 730-774) Defense Technical Data Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ITARForge Command Studio</h1>
+      <p>US ITAR 22 CFR 120-130 • EAR 15 CFR 730-774 • 22 CFR §126.1 Embargo Guard • Technology Control Plan &amp; DDTC 5-Day VSD</p>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="itf_eo_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="332201" placeholder="e-Sig PIN" />
+      <button id="btnRefreshAll" type="button">Sync Studio</button>
+      <button id="btnRunRadar" type="button" class="secondary">Run Export Radar</button>
+      <a href="/portal" class="mono portal-link">DDTC / Prime Portal ↗</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-view="overview" class="active">1. Programs Overview</button>
+    <button type="button" data-view="enclaves">2. US Sovereign Enclaves</button>
+    <button type="button" data-view="audits">3. TCP Annual Audits</button>
+    <button type="button" data-view="deemed">4. Deemed-Export / TAA</button>
+    <button type="button" data-view="incidents">5. DDTC 5d / 60d VSD</button>
+    <button type="button" data-view="vendors">6. Sub-Tier Vendors &amp; Portal</button>
+    <button type="button" data-view="vault">7. 10-Yr Vault &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Ready — authenticate with an Empowered Official or Export Director API key.</div>
+
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>ITAR / EAR Defense Programs &amp; Technical Data Gate</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Program / USML-ECCN / DDTC / CAGE</th>
+              <th>Tier &amp; Division</th>
+              <th>Controls</th>
+              <th>Gate Decision</th>
+              <th>Statutory Exposure</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="programsTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Register Export-Controlled Program (DDTC M/K/B + USML/ECCN + DLA CAGE)</h3>
+        <div class="form-grid">
+          <input id="prgName" placeholder="Program Name" />
+          <input id="prgContractor" placeholder="Contractor Name" />
+          <input id="prgDdtc" placeholder="DDTC Code (e.g. M-48219)" />
+          <input id="prgClass" placeholder="USML-IV(a)(1) or ECCN 3E001" />
+          <input id="prgCage" placeholder="DLA CAGE (e.g. 1VGD9)" />
+          <select id="prgDivision">
+            <option value="US_DEFENSE_AEROSPACE">US_DEFENSE_AEROSPACE</option>
+            <option value="US_SPACE_LAUNCH_SAT">US_SPACE_LAUNCH_SAT</option>
+            <option value="US_SEMICONDUCTOR_DUALUSE">US_SEMICONDUCTOR_DUALUSE</option>
+            <option value="US_NAVAL_AUTONOMOUS">US_NAVAL_AUTONOMOUS</option>
+            <option value="NATO_AUKUS_TAA">NATO_AUKUS_TAA</option>
+            <option value="COMMERCIAL_EAR_GLOBAL">COMMERCIAL_EAR_GLOBAL</option>
+          </select>
+        </div>
+        <button id="btnCreateProgram" type="button">Register Export Program</button>
+      </div>
+    </section>
+
+    <section id="view-enclaves" class="view">
+      <div class="card">
+        <h2>US-Sovereign Technical Data Enclaves (22 CFR §120.54)</h2>
+        <div class="actions-row">
+          <button id="btnExportEnclavesCsv" type="button" class="secondary">Download Enclaves CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Enclave</th><th>Platform</th><th>US Sysadmins</th><th>FIPS 140-3</th><th>§126.1 Guard</th><th>Status</th></tr>
+          </thead>
+          <tbody id="enclavesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-audits" class="view">
+      <div class="card">
+        <h2>Technology Control Plan (TCP) &amp; Empowered Official Audits</h2>
+        <table>
+          <thead>
+            <tr><th>Title</th><th>EO &amp; Matrix</th><th>Segregation</th><th>Days Since Audit</th><th>§126.1 Findings</th><th>Status</th></tr>
+          </thead>
+          <tbody id="auditsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-deemed" class="view">
+      <div class="card">
+        <h2>Deemed-Export Foreign-Person &amp; TAA / DSP-5 Access Clearances</h2>
+        <table>
+          <thead>
+            <tr><th>Person</th><th>Nationality</th><th>US Person</th><th>License / TAA Ref</th><th>Status</th></tr>
+          </thead>
+          <tbody id="deemedTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-incidents" class="view">
+      <div class="card">
+        <h2>DDTC 5-Day Initial Notice &amp; 60-Day Full Voluntary Self-Disclosure (VSD)</h2>
+        <div class="actions-row">
+          <button id="btnExportIncidentsCsv" type="button" class="secondary">Download VSD Incidents CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Category &amp; Title</th><th>Severity</th><th>5-Day DDTC</th><th>60-Day VSD</th><th>Contained</th><th>Status</th></tr>
+          </thead>
+          <tbody id="incidentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vendors" class="view">
+      <div class="card">
+        <h2>Sub-Tier Defense Suppliers (22 CFR §123.9 Flow-Down)</h2>
+        <table>
+          <thead><tr><th>Vendor</th><th>DDTC / CAGE</th><th>DDTC Verified</th><th>Status</th></tr></thead>
+          <tbody id="vendorsTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>External DDTC / Prime-Contractor Portal Invites</h2>
+        <table>
+          <thead><tr><th>Invite Code</th><th>Role</th><th>Organization</th><th>Program</th><th>Status</th></tr></thead>
+          <tbody id="invitesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view">
+      <div class="card">
+        <h2>10-Year AES-256-GCM ITAR Technical Data Vault</h2>
+        <div class="actions-row">
+          <button id="btnRotateKek" type="button" class="secondary">Rotate Vault KEK</button>
+          <button id="btnRotateJwks" type="button" class="secondary">Rotate Ed25519 JWKS</button>
+        </div>
+        <table>
+          <thead><tr><th>Title &amp; Type</th><th>Program</th><th>SHA-256</th><th>Retention / Hold</th><th>Status</th></tr></thead>
+          <tbody id="vaultTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+        <div id="auditChainSummary" class="mono"></div>
+        <table>
+          <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Summary</th></tr></thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

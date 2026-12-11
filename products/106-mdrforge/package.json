@@ -1,0 +1,34 @@
+{
+  "name": "mdrforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU MDR (EU 2017/745) & FDA 510(k)/QMSR (21 CFR Part 820) Medical Device & SaMD Technical File Studio, IEC 62304 Software Lifecycle & ISO 14971 Risk-Management Engine, UDI-DI/EUDAMED Compiler & Zero-Leakage Notified-Body / FDA Reviewer Portal",
+  "main": "src/server.js",
+  "bin": {
+    "mdrforge": "./bin/mdrforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/mdrforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-mdr",
+    "fda-510k",
+    "qmsr",
+    "21-cfr-820",
+    "iso-13485",
+    "iso-14971",
+    "iec-62304",
+    "samd",
+    "udi-di",
+    "eudamed",
+    "medtech",
+    "psur",
+    "vigilance",
+    "gspr",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

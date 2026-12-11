@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinOpsForge — Cloud &amp; AI FinOps Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">FinOpsForge</div>
+        <div class="brand-sub">FOCUS 1.0 • AI COGS • Kill-Switch</div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-btn active" data-view="overview">1. Executive Overview</button>
+        <button type="button" class="nav-btn" data-view="costs">2. FOCUS / CUR &amp; AI Spend</button>
+        <button type="button" class="nav-btn" data-view="allocation">3. Allocation &amp; Shared Split</button>
+        <button type="button" class="nav-btn" data-view="margins">4. Tenant Unit Economics</button>
+        <button type="button" class="nav-btn" data-view="anomalies">5. Anomalies &amp; Kill-Switches</button>
+        <button type="button" class="nav-btn" data-view="savings">6. Savings &amp; EDP Vault</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Showback, Webhooks &amp; Audit</button>
+      </nav>
+
+      <div class="auth-box">
+        <label class="auth-label" for="api-key-input">Workspace API Key</label>
+        <input id="api-key-input" class="input" type="password" value="ff_adm_demo_admin_key_nimbus_2026" />
+        <label class="auth-label" for="actor-email-input">Actor Email (SoD Audit)</label>
+        <input id="actor-email-input" class="input" type="email" value="cfo@nimbusai.io" />
+        <button type="button" id="connect-btn" class="btn btn-sm">Connect &amp; Refresh</button>
+        <div id="sse-status" class="kpi-meta">Live Stream: Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="workspace-title">FinOpsForge Command Studio</h1>
+          <p class="page-subtitle">Exact Integer Micro-Dollar Cloud &amp; AI Cost Ledger • Ed25519 Signed Governance</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="btn-run-sweep" class="btn btn-secondary">Run Governance Sweep</button>
+          <button type="button" id="btn-export-board" class="btn">CFO A4 Board Pack</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: Executive Overview -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Fully-Loaded Cost Center Allocation</h2>
+              <span class="badge badge-ok" id="drift-badge">Drift: 0 micros</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cost Center</th><th class="num">Direct</th><th class="num">Shared Split</th><th class="num">Fully-Loaded</th><th class="num">Share</th></tr></thead>
+                <tbody id="overview-cc-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Live FinOps Telemetry Feed (SSE)</h2>
+            </div>
+            <ul class="feed-list" id="sse-feed"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FOCUS / CUR & AI Spend Explorer -->
+      <section class="view-panel" id="view-costs">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Meter AI LLM / GPU Usage</h2></div>
+            <form id="ai-meter-form">
+              <div class="form-grid">
+                <div class="field"><label for="ai-model">Model</label><select id="ai-model" class="select"></select></div>
+                <div class="field"><label for="ai-tenant">Tenant ID</label><input id="ai-tenant" class="input" value="tnt_acme_ent" /></div>
+                <div class="field"><label for="ai-cc">Cost Center</label><input id="ai-cc" class="input" value="ai-platform" /></div>
+                <div class="field"><label for="ai-in-tokens">Input Tokens</label><input id="ai-in-tokens" class="input" type="number" value="2500000" /></div>
+                <div class="field"><label for="ai-out-tokens">Output Tokens</label><input id="ai-out-tokens" class="input" type="number" value="800000" /></div>
+                <div class="field"><label for="ai-feature">Feature</label><input id="ai-feature" class="input" value="copilot-chat" /></div>
+              </div>
+              <button type="submit" class="btn">Ingest AI Usage</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Ingest FOCUS 1.0 or AWS CUR CSV</h2></div>
+            <form id="csv-ingest-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="csv-format">Format</label>
+                  <select id="csv-format" class="select">
+                    <option value="focus-1.0">FOCUS 1.0 CSV</option>
+                    <option value="aws-cur">AWS CUR CSV</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="csv-payload">CSV Rows</label>
+                <textarea id="csv-payload" class="textarea" placeholder="ChargePeriodStart,ProviderName,ServiceName,ResourceId,RegionName,BilledCost,EffectiveCost,Tags"></textarea>
+              </div>
+              <button type="submit" class="btn">Ingest Billing CSV</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Normalized FOCUS 1.0 Cost Ledger</h2>
+            <div class="toolbar">
+              <select id="cost-filter-kind" class="select">
+                <option value="">All Workloads</option>
+                <option value="cloud">Cloud Infrastructure</option>
+                <option value="ai">AI / LLM / GPU</option>
+              </select>
+              <button type="button" id="btn-export-focus" class="btn btn-secondary btn-sm">Download BOM CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Provider / Service</th><th>Kind</th><th>Cost Center</th><th>Tenant</th><th class="num">Effective Cost</th></tr></thead>
+              <tbody id="costs-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Allocation & Shared-Cost Split -->
+      <section class="view-panel" id="view-allocation">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Shared-Cost Reallocation Strategy</h2></div>
+            <form id="shared-policy-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="shared-strategy">Strategy</label>
+                  <select id="shared-strategy" class="select">
+                    <option value="proportional_direct_spend">Proportional Direct Spend (Hamilton Exact)</option>
+                    <option value="even_split">Even Split Across Active Cost Centers</option>
+                    <option value="fixed_weights">Fixed Weight Percentages</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn">Apply Reallocation Policy</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Add Zero-Eval Allocation Rule</h2></div>
+            <form id="alloc-rule-form">
+              <div class="form-grid">
+                <div class="field"><label for="rule-name">Rule Name</label><input id="rule-name" class="input" placeholder="Map Sandbox EC2" required /></div>
+                <div class="field"><label for="rule-prefix">Resource Prefix</label><input id="rule-prefix" class="input" placeholder="i-0orphan" /></div>
+                <div class="field"><label for="rule-cc">Assign Cost Center</label><input id="rule-cc" class="input" value="engineering" required /></div>
+              </div>
+              <button type="submit" class="btn">Save Rule</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Untagged &amp; Unallocated Offenders</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Provider</th><th>Resource</th><th>Missing Tags</th><th class="num">Spend</th></tr></thead>
+              <tbody id="untagged-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Per-Tenant Unit Economics & Gross Margin -->
+      <section class="view-panel" id="view-margins">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Per-Tenant Cloud + AI COGS &amp; Gross Margin Ledger</h2>
+            <button type="button" id="btn-export-margins" class="btn btn-secondary btn-sm">Download Margins CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tenant</th><th>Tier</th><th class="num">MRR</th><th class="num">Cloud COGS</th><th class="num">AI COGS</th><th class="num">Shared COGS</th><th class="num">Gross Margin</th><th>Status</th></tr></thead>
+              <tbody id="margins-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Cost Anomalies & Budget Kill-Switches -->
+      <section class="view-panel" id="view-anomalies">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Statistical Spend Anomalies (Z-Score &amp; IQR)</h2>
+            <button type="button" id="btn-scan-anomalies" class="btn btn-sm">Run Anomaly Scan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Scope</th><th class="num">Actual</th><th class="num">Baseline Mean</th><th class="num">Spike</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="anomalies-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Budgets &amp; Kill-Switch Guardrails</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Budget</th><th>Scope</th><th class="num">Actual / Limit</th><th class="num">Utilization</th><th class="num">Forecast</th><th>Kill-Switch</th><th>Override</th></tr></thead>
+              <tbody id="budgets-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Savings & AES-256-GCM Commitment Vault -->
+      <section class="view-panel" id="view-savings">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Rightsizing &amp; Ed25519 Verified Savings Ledger (FFSV1)</h2>
+            <div class="toolbar">
+              <button type="button" id="btn-discover-savings" class="btn btn-sm">Auto-Discover Waste</button>
+              <button type="button" id="btn-export-savings" class="btn btn-secondary btn-sm">Download Savings CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Initiative</th><th>Category</th><th class="num">Est. Annual</th><th class="num">Verified Annual</th><th>Status</th><th>Ed25519 Cert</th><th>Action</th></tr></thead>
+              <tbody id="savings-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">AES-256-GCM Encrypted EDP &amp; Rate Card Vault</h2>
+            <button type="button" id="btn-rotate-kek" class="btn btn-secondary btn-sm">Rotate Vault KEK</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Type</th><th>Provider</th><th>KEK Key ID</th><th>SHA-256</th><th>Action</th></tr></thead>
+              <tbody id="vault-body"></tbody>
+            </table>
+          </div>
+          <pre id="vault-reveal-box" class="code-box hidden"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Showback Portals, Webhooks & Governance -->
+      <section class="view-panel" id="view-governance">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Create Zero-Leakage Showback Portal (FFSP1)</h2></div>
+            <form id="portal-create-form">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="portal-scope-type">Scope Type</label>
+                  <select id="portal-scope-type" class="select">
+                    <option value="tenant">Tenant</option>
+                    <option value="cost_center">Cost Center</option>
+                  </select>
+                </div>
+                <div class="field"><label for="portal-scope-key">Scope Key</label><input id="portal-scope-key" class="input" value="tnt_acme_ent" required /></div>
+                <div class="field"><label for="portal-pin">Optional PIN</label><input id="portal-pin" class="input" value="7744" /></div>
+              </div>
+              <div class="toolbar">
+                <button type="submit" class="btn">Generate Portal Link</button>
+                <button type="button" id="btn-certify-showback" class="btn btn-secondary">Certify FFSH1 Statement</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Label</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="portals-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Cryptographic Governance &amp; Audit Chain</h2>
+              <div class="toolbar">
+                <button type="button" id="btn-rotate-jwks" class="btn btn-secondary btn-sm">Rotate Ed25519 JWKS</button>
+                <button type="button" id="btn-verify-audit" class="btn btn-sm">Verify Audit Chain</button>
+              </div>
+            </div>
+            <div id="audit-status-box" class="code-box">Click "Verify Audit Chain" to inspect SHA-256 chain integrity.</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Time</th></tr></thead>
+                <tbody id="audit-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

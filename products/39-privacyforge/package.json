@@ -1,0 +1,31 @@
+{
+  "name": "privacyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted GDPR Art. 30 RoPA (Record of Processing Activities), DPIA Risk Assessment Studio, Data Retention Purge Ledger & Cross-Border Transfer Impact Vault",
+  "main": "src/server.js",
+  "bin": {
+    "privacyforge": "bin/privacyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/privacyforge.test.js"
+  },
+  "keywords": [
+    "gdpr",
+    "ropa",
+    "dpia",
+    "privacy-automation",
+    "data-retention",
+    "tia",
+    "scc",
+    "pdpd",
+    "ccpa",
+    "dpo",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

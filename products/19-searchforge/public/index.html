@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SearchForge — Commercial BM25F Search &amp; Merchandising Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Search<span>Forge</span></div>
+      <div class="subtitle">BM25F Search, Autocomplete &amp; Merchandising</div>
+
+      <button class="nav-btn active" data-view="overview">1. Overview &amp; Live Stream</button>
+      <button class="nav-btn" data-view="playground">2. Search Playground</button>
+      <button class="nav-btn" data-view="indices">3. Indices &amp; Documents</button>
+      <button class="nav-btn" data-view="merchandising">4. Synonyms &amp; Rules</button>
+      <button class="nav-btn" data-view="analytics">5. Analytics &amp; Gaps</button>
+      <button class="nav-btn" data-view="security">6. Keys, Tenant &amp; Widget</button>
+      <button class="nav-btn" data-view="webhooks">7. Webhooks &amp; Audit</button>
+
+      <div class="auth-box">
+        <label for="admin-token">Admin / API Key</label>
+        <input id="admin-token" type="password" value="sf_adm_demo_admin_token_2026" />
+        <button id="btn-reconnect" class="btn btn-sm" style="margin-top:8px;width:100%;">Connect &amp; Refresh</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1 id="view-title">Overview &amp; Live Telemetry</h1>
+        <div class="row" style="margin:0;">
+          <span id="health-pill" class="status-pill">Connecting...</span>
+          <a href="/metrics" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none;">Prometheus /metrics</a>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-label">Active Indices</div><div id="kpi-indices" class="kpi-val">-</div><div class="kpi-sub">Multi-index isolation</div></div>
+          <div class="card"><div class="kpi-label">Indexed Documents</div><div id="kpi-docs" class="kpi-val">-</div><div class="kpi-sub">In-memory BM25F inverted index</div></div>
+          <div class="card"><div class="kpi-label">Queries / Zero-Result</div><div id="kpi-queries" class="kpi-val">-</div><div id="kpi-zero-rate" class="kpi-sub">-</div></div>
+          <div class="card"><div class="kpi-label">Search CTR / p95</div><div id="kpi-ctr" class="kpi-val">-</div><div id="kpi-latency" class="kpi-sub">-</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Indices Health Snapshot</h3>
+            <table>
+              <thead><tr><th>Index</th><th>Docs</th><th>Vocab</th><th>Syns</th><th>Rules</th></tr></thead>
+              <tbody id="overview-indices-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Live SSE Search Telemetry</h3>
+            <div id="sse-stream" class="stream-log"><div class="stream-item" style="color:var(--muted);">Waiting for live search events...</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SEARCH PLAYGROUND -->
+      <section id="view-playground" class="view">
+        <div class="card">
+          <div class="row">
+            <select id="pg-index"></select>
+            <input id="pg-query" type="text" placeholder="Search with typo tolerance (e.g. 'macbok', 'dien thoai', 'pricing')..." style="flex:1;min-width:220px;" />
+            <input id="pg-filter" type="text" placeholder='Filter e.g. price <= 1700 AND inStock = true' style="flex:1;min-width:200px;" />
+            <select id="pg-sort">
+              <option value="">Sort: BM25F Relevance</option>
+              <option value="price:asc">Price: Low to High</option>
+              <option value="price:desc">Price: High to Low</option>
+              <option value="rating:desc">Rating: Highest</option>
+              <option value="popularity:desc">Popularity</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:4px;"><input id="pg-explain" type="checkbox" checked /> Explain</label>
+            <button id="btn-pg-search" class="btn">Search</button>
+          </div>
+          <div id="pg-suggestions" class="row" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="playground-grid">
+          <div class="card">
+            <h3 style="margin-top:0;">Dynamic Facets</h3>
+            <div id="pg-facets" style="font-size:12px;color:var(--muted);">Run a search to inspect facet counts &amp; numeric ranges.</div>
+          </div>
+          <div>
+            <div id="pg-meta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+            <div id="pg-banners"></div>
+            <div id="pg-hits"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: INDICES & DOCUMENTS -->
+      <section id="view-indices" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Create Search Index</h3>
+            <div class="col">
+              <label>Index Name (lowercase slug)</label>
+              <input id="idx-new-name" placeholder="e.g. knowledge_base" />
+              <label>Description</label>
+              <input id="idx-new-desc" placeholder="Product docs &amp; troubleshooting articles" />
+              <label>Unretrievable Attributes (comma-separated, never leaked)</label>
+              <input id="idx-new-unret" placeholder="internalCostCents, supplierSecretNotes" />
+              <button id="btn-create-index" class="btn">Create Index</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Upsert Documents (JSON Array or Object)</h3>
+            <div class="col">
+              <label>Target Index</label>
+              <select id="doc-target-index"></select>
+              <label>Documents JSON</label>
+              <textarea id="doc-upsert-json">[{"objectID":"prod-dock-tb4","title":"CalDigit TS4 Thunderbolt 4 Dock","brand":"CalDigit","category":"Accessories","tags":["dock","thunderbolt","usb-c"],"price":399,"rating":4.9,"inStock":true,"marginTier":"high"}]</textarea>
+              <div class="row">
+                <button id="btn-upsert-docs" class="btn">Index Documents</button>
+                <button id="btn-export-index-csv" class="btn btn-secondary">Export Index CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3 style="margin:0;">Indexed Documents Browser</h3>
+            <button id="btn-refresh-docs" class="btn btn-secondary btn-sm">Reload Documents</button>
+          </div>
+          <table>
+            <thead><tr><th>objectID</th><th>Title / Name</th><th>Category / Section</th><th>Extra Fields</th><th>Action</th></tr></thead>
+            <tbody id="docs-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SYNONYMS & MERCHANDISING RULES -->
+      <section id="view-merchandising" class="view">
+        <div class="row">
+          <label>Active Index:</label>
+          <select id="merch-index"></select>
+          <button id="btn-refresh-merch" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Add Synonym</h3>
+            <div class="col">
+              <label>Type</label>
+              <select id="syn-type">
+                <option value="twoway">Two-Way (Symmetric)</option>
+                <option value="oneway">One-Way (Input -> Targets)</option>
+              </select>
+              <label>Input Term (for One-Way only)</label>
+              <input id="syn-input" placeholder="e.g. mbp" />
+              <label>Synonym Terms (comma-separated)</label>
+              <input id="syn-terms" placeholder="laptop, notebook, ultrabook" />
+              <button id="btn-save-synonym" class="btn">Save Synonym</button>
+            </div>
+            <table>
+              <thead><tr><th>Type</th><th>Terms</th><th>Action</th></tr></thead>
+              <tbody id="synonyms-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">Add Merchandising Query Rule</h3>
+            <div class="col">
+              <label>Rule Name</label>
+              <input id="rule-name" placeholder="Pin Mechanical Keyboard on 'keyboard'" />
+              <div class="row">
+                <select id="rule-anchoring">
+                  <option value="contains">Contains</option>
+                  <option value="exact">Exact Match</option>
+                  <option value="starts_with">Starts With</option>
+                  <option value="always">Always</option>
+                </select>
+                <input id="rule-pattern" placeholder="Query pattern (e.g. keyboard)" style="flex:1;" />
+              </div>
+              <input id="rule-pin" placeholder="Pin objectID at pos 0 (optional)" />
+              <input id="rule-hide" placeholder="Hide objectIDs comma-separated (optional)" />
+              <input id="rule-boost-filter" placeholder='Boost filter e.g. marginTier = "high" (optional)' />
+              <input id="rule-banner-title" placeholder="Promo Banner Title (optional)" />
+              <input id="rule-redirect" placeholder="Redirect URL e.g. /pricing (optional)" />
+              <button id="btn-save-rule" class="btn">Save Query Rule</button>
+            </div>
+            <table>
+              <thead><tr><th>Rule</th><th>Condition</th><th>Consequences</th><th>Action</th></tr></thead>
+              <tbody id="rules-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ANALYTICS & ZERO-RESULT GAPS -->
+      <section id="view-analytics" class="view">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Search Relevance Analytics &amp; Zero-Result Intelligence</h3>
+          <div class="row" style="margin:0;">
+            <button id="btn-dl-analytics-csv" class="btn btn-secondary btn-sm">Download BOM CSV</button>
+            <button id="btn-open-report-html" class="btn btn-secondary btn-sm">Printable A4 HTML Report</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card">
+            <h3 style="margin-top:0;">Top Queries</h3>
+            <table>
+              <thead><tr><th>Query</th><th>Count</th><th>Avg Hits</th><th>Avg Latency</th></tr></thead>
+              <tbody id="top-queries-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Actionable Zero-Result Queries</h3>
+            <table>
+              <thead><tr><th>Query</th><th>Index</th><th>Count</th><th>Recommendation</th></tr></thead>
+              <tbody id="zero-queries-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: API KEYS, MULTI-TENANT PORTAL & WIDGET -->
+      <section id="view-security" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Create Scoped API Key</h3>
+            <div class="col">
+              <label>Label</label>
+              <input id="key-label" placeholder="Frontend Public Search Key" />
+              <div class="row">
+                <select id="key-role">
+                  <option value="public">public (sf_pub_ search-only)</option>
+                  <option value="indexer">indexer (sf_idx_ read+write)</option>
+                  <option value="observer">observer (sf_obs_ analytics)</option>
+                  <option value="admin">admin (sf_adm_ full)</option>
+                </select>
+                <input id="key-indices" placeholder="Indices comma-sep (e.g. catalog)" style="flex:1;" />
+              </div>
+              <input id="key-filter" placeholder='Optional locked restrictFilter (e.g. tenantId = "tenant_acme")' />
+              <button id="btn-create-key" class="btn">Generate API Key</button>
+              <div id="key-created-box" class="code-block" style="display:none;"></div>
+            </div>
+            <table>
+              <thead><tr><th>Label</th><th>Role</th><th>Indices</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="keys-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">Zero-Leakage Multi-Tenant Secured Portal Token</h3>
+            <div class="col">
+              <input id="portal-tenant" placeholder="tenantId (e.g. tenant_acme)" value="tenant_acme" />
+              <input id="portal-indices" placeholder="Allowed indices (e.g. docs)" value="docs" />
+              <input id="portal-filter" placeholder='Locked server filter (e.g. tenantId = "tenant_acme")' value='tenantId = "tenant_acme"' />
+              <button id="btn-issue-portal" class="btn">Issue Signed Portal Link</button>
+              <div id="portal-output" class="code-block" style="display:none;"></div>
+            </div>
+            <h3 style="margin-top:18px;">1-Line Embeddable Search Widget</h3>
+            <div id="widget-snippet" class="code-block"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS & AUDIT CHAIN -->
+      <section id="view-webhooks" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">SSRF-Guarded Dual-Secret HMAC Webhooks</h3>
+            <div class="col">
+              <input id="wh-label" placeholder="Slack / Indexing Webhook" />
+              <input id="wh-url" placeholder="https://hooks.example.com/searchforge" />
+              <input id="wh-events" placeholder="Events comma-sep (*, index.updated, rule.updated)" value="*" />
+              <button id="btn-create-wh" class="btn">Register Webhook</button>
+              <div id="wh-secret-box" class="code-block" style="display:none;"></div>
+            </div>
+            <table>
+              <thead><tr><th>Label</th><th>URL</th><th>Dual Secret</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <h3 style="margin:0;">SHA-256 Tamper-Evident Audit Chain</h3>
+              <button id="btn-dl-forensic" class="btn btn-secondary btn-sm">Forensic Bundle JSON</button>
+            </div>
+            <div id="audit-status" style="margin:10px 0;"></div>
+            <table>
+              <thead><tr><th>Seq</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

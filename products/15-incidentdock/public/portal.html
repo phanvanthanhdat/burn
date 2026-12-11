@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IncidentDock — Scoped Responder Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="portal-body">
+  <div class="portal-shell">
+    <header class="portal-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">IncidentDock</div>
+          <div class="brand-sub">Zero-Leakage Scoped Responder Portal</div>
+        </div>
+      </div>
+      <div id="portalScopeBadge" class="pill pill-muted">Verifying token...</div>
+    </header>
+
+    <main id="portalContent" class="portal-card">
+      <div class="empty-state">Loading scoped incident details...</div>
+    </main>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

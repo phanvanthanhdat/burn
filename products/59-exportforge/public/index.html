@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExportForge — White-Label Reporting &amp; PII Masking Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">ExportForge Command Studio</div>
+      <div class="brand-sub">Scheduled Data Export · White-Label Customer Reporting · Role-Based PII Masking · Ed25519 EXPR1</div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="Paste API Key (ef_adm_...)" aria-label="API Key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <button id="refreshAllBtn" class="btn btn-secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" type="button" data-view="overview">1. Overview &amp; Posture</button>
+      <button class="nav-btn" type="button" data-view="blueprints">2. Blueprints &amp; Masking</button>
+      <button class="nav-btn" type="button" data-view="exports">3. Export Runs &amp; Links</button>
+      <button class="nav-btn" type="button" data-view="schedules">4. Scheduled Reports</button>
+      <button class="nav-btn" type="button" data-view="waivers">5. PII Waivers &amp; Gate</button>
+      <button class="nav-btn" type="button" data-view="vault">6. Vault &amp; Portals</button>
+      <button class="nav-btn" type="button" data-view="governance">7. Webhooks, Keys &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <!-- View 1: Overview & Posture -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2 class="section-title">Workspace Controls &amp; Governance Radar</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Governance Radar Sweep</button>
+            <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Workspace Freeze</button>
+            <button id="rotateSigningKeyBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS Key</button>
+            <button id="rotateVaultKeyBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <pre id="radarOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Active Governance Alerts</h2>
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Title</th><th>Created At</th></tr>
+            </thead>
+            <tbody id="alertsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Blueprints & PII Masking -->
+      <section id="view-blueprints" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Create Declarative Report Blueprint</h2>
+          <div class="form-grid">
+            <div class="field"><label for="bpName">Blueprint Name</label><input id="bpName" type="text" placeholder="Customer Revenue Statement"></div>
+            <div class="field"><label for="bpDataset">Dataset Key</label><input id="bpDataset" type="text" value="billing_invoices"></div>
+            <div class="field"><label for="bpMaxRows">Max Rows Cap</label><input id="bpMaxRows" type="number" value="5000"></div>
+            <div class="field"><label for="bpBrand">White-Label Company</label><input id="bpBrand" type="text" value="CloudScale SaaS"></div>
+          </div>
+          <div class="field">
+            <label for="bpColumnsJson">Columns &amp; PII Masking JSON</label>
+            <textarea id="bpColumnsJson" class="mono">[{"key":"invoiceId","label":"Invoice ID","type":"string","piiClass":"none","maskStrategy":"none"},{"key":"customerEmail","label":"Email","type":"string","piiClass":"email","maskStrategy":"partial_email"},{"key":"amountUsd","label":"Amount","type":"currency","piiClass":"none","maskStrategy":"none"}]</textarea>
+          </div>
+          <div class="btn-row">
+            <button id="lintBlueprintBtn" class="btn btn-secondary" type="button">Static Lint Blueprint</button>
+            <button id="createBlueprintBtn" class="btn" type="button">Save Blueprint</button>
+          </div>
+          <pre id="lintOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Registered Report Blueprints</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Version</th><th>Dataset</th><th>PII Cols</th><th>Formats</th><th>Max Rows</th></tr>
+            </thead>
+            <tbody id="blueprintsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Export Runs & Download Links -->
+      <section id="view-exports" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Run White-Label Data Export</h2>
+          <div class="form-grid">
+            <div class="field"><label for="runBlueprintId">Blueprint ID</label><input id="runBlueprintId" type="text" value="bp-tenant-billing-ledger"></div>
+            <div class="field"><label for="runTenantId">Tenant ID</label><input id="runTenantId" type="text" value="acme-corp"></div>
+            <div class="field">
+              <label for="runFormat">Format</label>
+              <select id="runFormat">
+                <option value="csv">CSV (UTF-8 BOM)</option>
+                <option value="html">White-Label A4 HTML</option>
+                <option value="json">JSON Envelope</option>
+                <option value="ndjson">NDJSON</option>
+              </select>
+            </div>
+            <div class="field"><label for="runRecipient">Recipient Email</label><input id="runRecipient" type="email" placeholder="finance@acme.io"></div>
+          </div>
+          <div class="btn-row">
+            <button id="runExportBtn" class="btn" type="button">Execute Export &amp; Issue Expiring Link</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Completed Export Runs (Ed25519 EXPR1 Sealed)</h2>
+          <table>
+            <thead>
+              <tr><th>Export #</th><th>Blueprint</th><th>Tenant</th><th>Format</th><th>Rows</th><th>PII Masking</th><th>Cert ID</th></tr>
+            </thead>
+            <tbody id="runsTbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Expiring Burn-After-N Download Links</h2>
+          <table>
+            <thead>
+              <tr><th>Link ID</th><th>Export #</th><th>Tenant</th><th>Status</th><th>Uses</th><th>Watermark</th><th>Expires At</th><th>Action</th></tr>
+            </thead>
+            <tbody id="linksTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Scheduled Reports -->
+      <section id="view-schedules" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Create Scheduled Export</h2>
+          <div class="form-grid">
+            <div class="field"><label for="schName">Schedule Name</label><input id="schName" type="text" placeholder="Weekly Billing Digest"></div>
+            <div class="field"><label for="schBlueprintId">Blueprint ID</label><input id="schBlueprintId" type="text" value="bp-tenant-billing-ledger"></div>
+            <div class="field"><label for="schTenantId">Tenant ID</label><input id="schTenantId" type="text" value="acme-corp"></div>
+            <div class="field">
+              <label for="schCadence">Cadence</label>
+              <select id="schCadence">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="hourly">Hourly</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="createScheduleBtn" class="btn" type="button">Create Schedule</button>
+            <button id="tickSchedulesBtn" class="btn btn-secondary" type="button">Run Due Schedules Tick</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Active &amp; Paused Schedules</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Tenant</th><th>Cadence</th><th>Status</th><th>Runs</th><th>Next Run</th><th>Action</th></tr>
+            </thead>
+            <tbody id="schedulesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: PII Waivers & Compliance Gate -->
+      <section id="view-waivers" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Request Dual-Control SoD Exception Waiver (EXWA1)</h2>
+          <div class="form-grid">
+            <div class="field"><label for="wvrBlueprintId">Blueprint ID</label><input id="wvrBlueprintId" type="text" value="bp-tenant-billing-ledger"></div>
+            <div class="field"><label for="wvrTenantId">Tenant ID</label><input id="wvrTenantId" type="text" value="acme-corp"></div>
+            <div class="field">
+              <label for="wvrKind">Waiver Type</label>
+              <select id="wvrKind">
+                <option value="unmasked_pii">Unmasked PII Export</option>
+                <option value="row_limit_override">Row Limit Override</option>
+              </select>
+            </div>
+            <div class="field"><label for="wvrReason">Business Justification</label><input id="wvrReason" type="text" placeholder="Statutory audit extract requested by CFO"></div>
+          </div>
+          <div class="btn-row">
+            <button id="requestWaiverBtn" class="btn" type="button">Request Waiver</button>
+            <button id="evaluateGateBtn" class="btn btn-secondary" type="button">Evaluate Compliance Gate</button>
+          </div>
+          <pre id="gateOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">PII &amp; Volume Exception Waivers</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Blueprint</th><th>Tenant</th><th>Kind</th><th>Status</th><th>Requested By</th><th>Expires</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="waiversTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: Encrypted Vault & Customer Portals -->
+      <section id="view-vault" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Create Zero-Leakage Customer Download Portal</h2>
+          <div class="form-grid">
+            <div class="field"><label for="prtSlug">Portal Slug</label><input id="prtSlug" type="text" placeholder="globex-reports"></div>
+            <div class="field"><label for="prtTenant">Tenant ID</label><input id="prtTenant" type="text" value="globex-inc"></div>
+            <div class="field"><label for="prtTitle">Portal Title</label><input id="prtTitle" type="text" placeholder="Globex Executive Reports"></div>
+            <div class="field"><label for="prtPin">Access PIN</label><input id="prtPin" type="password" placeholder="4+ characters"></div>
+          </div>
+          <div class="btn-row">
+            <button id="createPortalBtn" class="btn" type="button">Provision Customer Portal</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Provisioned Customer Portals</h2>
+          <table>
+            <thead>
+              <tr><th>Slug</th><th>Tenant</th><th>Title</th><th>Self-Serve</th><th>URL</th></tr>
+            </thead>
+            <tbody id="portalsTbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="section-title">AES-256-GCM AAD Encrypted Artifact Vault</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Kind</th><th>Tenant</th><th>KEK</th><th>Size</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Keys, Audit & Governance Exports -->
+      <section id="view-governance" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Governance Exports &amp; Compliance Bundles</h2>
+          <div class="btn-row">
+            <button id="dlRunsCsvBtn" class="btn btn-secondary" type="button">Download Runs CSV (BOM)</button>
+            <button id="dlLinksCsvBtn" class="btn btn-secondary" type="button">Download Links CSV (BOM)</button>
+            <button id="dlAuditCsvBtn" class="btn btn-secondary" type="button">Download Audit CSV (BOM)</button>
+            <button id="dlGovHtmlBtn" class="btn" type="button">Open A4 Governance Pack HTML</button>
+            <button id="dlForensicBtn" class="btn btn-secondary" type="button">Download Forensic JSON</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Register SSRF-Guarded HMAC Webhook</h2>
+          <div class="form-grid">
+            <div class="field"><label for="whName">Webhook Name</label><input id="whName" type="text" placeholder="ERP Notification Hook"></div>
+            <div class="field"><label for="whUrl">Target URL</label><input id="whUrl" type="url" placeholder="https://hooks.example.com/exportforge"></div>
+            <div class="field">
+              <label for="whFormat">Payload Format</label>
+              <select id="whFormat">
+                <option value="json">JSON</option>
+                <option value="slack">Slack</option>
+                <option value="discord">Discord</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="registerWebhookBtn" class="btn" type="button">Register Webhook</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>URL</th><th>Format</th><th>Created</th></tr>
+            </thead>
+            <tbody id="webhooksTbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Scoped 6-Role RBAC API Keys</h2>
+          <div class="form-grid">
+            <div class="field"><label for="keyName">Key Name</label><input id="keyName" type="text" placeholder="Acme Runtime Key"></div>
+            <div class="field">
+              <label for="keyRole">Role</label>
+              <select id="keyRole">
+                <option value="admin">admin</option>
+                <option value="data_steward">data_steward</option>
+                <option value="analyst">analyst</option>
+                <option value="publisher">publisher</option>
+                <option value="app_runtime">app_runtime</option>
+                <option value="observer">observer</option>
+              </select>
+            </div>
+            <div class="field"><label for="keyTenant">Tenant Scope (Optional)</label><input id="keyTenant" type="text" placeholder="acme-corp"></div>
+          </div>
+          <div class="btn-row">
+            <button id="createKeyBtn" class="btn" type="button">Issue API Key</button>
+          </div>
+          <pre id="newKeyOutput" class="mono"></pre>
+          <table>
+            <thead>
+              <tr><th>Prefix</th><th>Name</th><th>Role</th><th>Tenant Scope</th><th>Status</th></tr>
+            </thead>
+            <tbody id="keysTbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Tamper-Evident SHA-256 Audit Chain</h2>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EscrowForge — SaaS Source-Code &amp; Data Escrow Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">EscrowForge Command Studio</div>
+      <div class="brand-sub">Split-Custody Shamir Vault · Automated Deposit Verification (L1–L3) · Statutory Release Governance · Ed25519 ESDP1/ESVR1/ESRL1</div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="Paste API Key (es_adm_...)" aria-label="API Key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <button id="refreshAllBtn" class="btn btn-secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" type="button" data-view="overview">1. Overview &amp; Continuity Radar</button>
+      <button class="nav-btn" type="button" data-view="agreements">2. Agreements &amp; Beneficiaries</button>
+      <button class="nav-btn" type="button" data-view="deposits">3. Release Deposits &amp; Vault</button>
+      <button class="nav-btn" type="button" data-view="verifications">4. L1–L3 Verification Studio</button>
+      <button class="nav-btn" type="button" data-view="releases">5. Release Triggers &amp; Disputes</button>
+      <button class="nav-btn" type="button" data-view="portals">6. Waivers, Gate &amp; Portals</button>
+      <button class="nav-btn" type="button" data-view="governance">7. Webhooks, Keys &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Enter an EscrowForge API key and click Connect to load live workspace data.</div>
+
+      <!-- View 1: Overview & Continuity Radar -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2 class="section-title">Continuity Controls &amp; Cryptographic Rotation</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Continuity Radar Sweep</button>
+            <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Workspace Freeze</button>
+            <button id="rotateSigningKeyBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS Key</button>
+            <button id="rotateVaultKeyBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <pre id="radarOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Active Continuity Radar Alerts</h2>
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Alert</th><th>Created At</th></tr>
+            </thead>
+            <tbody id="alertsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Agreements & Beneficiaries -->
+      <section id="view-agreements" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Create Tech Escrow Agreement</h2>
+          <div class="form-grid">
+            <div class="field"><label for="agrName">Agreement Name</label><input id="agrName" type="text" placeholder="Core Payments Master Escrow"></div>
+            <div class="field"><label for="agrDepositor">Depositor Company</label><input id="agrDepositor" type="text" placeholder="Acme Cloud Inc."></div>
+            <div class="field"><label for="agrApp">Application Name</label><input id="agrApp" type="text" placeholder="Core Payments API"></div>
+            <div class="field">
+              <label for="agrTier">Required Verification Tier</label>
+              <select id="agrTier">
+                <option value="L1_MANIFEST">L1_MANIFEST (SHA-256 &amp; Completeness)</option>
+                <option value="L2_BUILD_REPRO">L2_BUILD_REPRO (Clean-Room Build)</option>
+                <option value="L3_FULL_USABILITY">L3_FULL_USABILITY (RTO &amp; Smoke Tests)</option>
+              </select>
+            </div>
+            <div class="field"><label for="agrCadence">Deposit Cadence (Days)</label><input id="agrCadence" type="number" value="30"></div>
+            <div class="field"><label for="agrDisputeWindow">Dispute Window (Days)</label><input id="agrDisputeWindow" type="number" value="10"></div>
+            <div class="field">
+              <label for="agrSplit">Split-Custody Shamir (2-of-3)</label>
+              <select id="agrSplit">
+                <option value="true">Enabled (2-of-3 Custodian Quorum)</option>
+                <option value="false">Standard AES-256-GCM KEK</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="lintAgreementBtn" class="btn btn-secondary" type="button">Static Lint Policy</button>
+            <button id="createAgreementBtn" class="btn" type="button">Create Escrow Agreement</button>
+          </div>
+          <pre id="agreementLintOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Escrow Agreements</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Agreement</th><th>Depositor</th><th>Tier</th><th>Cadence</th><th>Custody</th><th>Legal Hold</th></tr>
+            </thead>
+            <tbody id="agreementsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Enroll Enterprise Beneficiary</h2>
+          <div class="form-grid">
+            <div class="field"><label for="benAgreementId">Agreement ID</label><input id="benAgreementId" type="text" value="agr-finledger-banking-master"></div>
+            <div class="field"><label for="benOrg">Beneficiary Organization</label><input id="benOrg" type="text" placeholder="Global Trust Bank"></div>
+            <div class="field"><label for="benEmail">Contact Email</label><input id="benEmail" type="email" placeholder="legal@globaltrust.example"></div>
+            <div class="field"><label for="benArrCents">ARR Covered (Cents)</label><input id="benArrCents" type="number" value="15000000"></div>
+          </div>
+          <div class="btn-row">
+            <button id="enrollBeneficiaryBtn" class="btn" type="button">Enroll Beneficiary</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Agreement</th><th>Organization</th><th>Contact</th><th>Tier</th><th>Status</th></tr>
+            </thead>
+            <tbody id="beneficiariesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Release Deposits & Split-Custody Vault -->
+      <section id="view-deposits" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Submit Sealed Release Deposit (ESDP1 + AES-256-GCM Vault)</h2>
+          <div class="form-grid">
+            <div class="field"><label for="depAgreementId">Agreement ID</label><input id="depAgreementId" type="text" value="agr-finledger-banking-master"></div>
+            <div class="field"><label for="depTag">Release Tag</label><input id="depTag" type="text" value="v4.13.0"></div>
+            <div class="field"><label for="depSha">Git Commit SHA</label><input id="depSha" type="text" value="abcdef1234567890abcdef1234567890abcdef12"></div>
+            <div class="field"><label for="depBuildCmd">Build Instructions</label><input id="depBuildCmd" type="text" value="npm ci && npm run build:repro"></div>
+          </div>
+          <div class="field">
+            <label for="depFilesJson">Manifest Files JSON</label>
+            <textarea id="depFilesJson" class="mono">[{"path":"src/index.js","artifactKind":"source_archive","content":"export const release = 'v4.13.0';\n"},{"path":"package-lock.json","artifactKind":"build_manifest","content":"{\"lockfileVersion\":3}\n"},{"path":"db/schema.sql","artifactKind":"db_schema","content":"CREATE TABLE accounts(id TEXT);\n"},{"path":"ops/deploy-runbook.md","artifactKind":"deploy_runbook","content":"# Recovery Runbook\n"}]</textarea>
+          </div>
+          <div class="btn-row">
+            <button id="submitDepositBtn" class="btn" type="button">Seal Release Deposit</button>
+          </div>
+          <pre id="depositOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Sealed Release Deposits</h2>
+          <table>
+            <thead>
+              <tr><th>Deposit #</th><th>Agreement</th><th>Tag</th><th>Verification</th><th>Files</th><th>Custody</th><th>Cert ID</th></tr>
+            </thead>
+            <tbody id="depositsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">AES-256-GCM AAD Escrow Vault Artifacts</h2>
+          <table>
+            <thead>
+              <tr><th>Artifact ID</th><th>Title</th><th>Agreement</th><th>KEK</th><th>Split Custody</th><th>Size</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: L1-L3 Independent Verification Studio -->
+      <section id="view-verifications" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Run Independent Deposit Verification (Enforces Dual-Control SoD)</h2>
+          <div class="form-grid">
+            <div class="field"><label for="verDepositId">Deposit ID</label><input id="verDepositId" type="text" placeholder="dep_..."></div>
+            <div class="field">
+              <label for="verLevel">Verification Level</label>
+              <select id="verLevel">
+                <option value="L1_MANIFEST">L1_MANIFEST</option>
+                <option value="L2_BUILD_REPRO">L2_BUILD_REPRO</option>
+                <option value="L3_FULL_USABILITY">L3_FULL_USABILITY</option>
+              </select>
+            </div>
+            <div class="field"><label for="verBuildSha">Reproducible Build SHA-256 (L2/L3)</label><input id="verBuildSha" type="text" placeholder="64-hex build digest"></div>
+            <div class="field"><label for="verRto">Observed RTO Minutes (L3)</label><input id="verRto" type="number" value="45"></div>
+          </div>
+          <div class="btn-row">
+            <button id="runVerificationBtn" class="btn" type="button">Execute Verification &amp; Seal ESVR1</button>
+          </div>
+          <pre id="verificationOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Verification Ledger (Ed25519 ESVR1 Sealed)</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Deposit #</th><th>Level</th><th>Status</th><th>Score</th><th>Verifier</th><th>Cert ID</th></tr>
+            </thead>
+            <tbody id="verificationsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Release Triggers & Statutory Dispute Governance -->
+      <section id="view-releases" class="view-section">
+        <div class="card">
+          <h2 class="section-title">File Beneficiary Release Trigger Notice</h2>
+          <div class="form-grid">
+            <div class="field"><label for="relAgreementId">Agreement ID</label><input id="relAgreementId" type="text" value="agr-finledger-banking-master"></div>
+            <div class="field"><label for="relBeneficiaryId">Beneficiary ID</label><input id="relBeneficiaryId" type="text" value="ben-apex-global-bank"></div>
+            <div class="field">
+              <label for="relTrigger">Contractual Trigger</label>
+              <select id="relTrigger">
+                <option value="bankruptcy_insolvency">bankruptcy_insolvency</option>
+                <option value="cessation_of_business">cessation_of_business</option>
+                <option value="sla_material_breach">sla_material_breach</option>
+                <option value="failure_to_support">failure_to_support</option>
+                <option value="mutual_written_consent">mutual_written_consent</option>
+              </select>
+            </div>
+            <div class="field"><label for="relEvidence">Sworn Evidence Summary</label><input id="relEvidence" type="text" placeholder="Court filing reference or SLA breach dossier"></div>
+          </div>
+          <div class="btn-row">
+            <button id="createReleaseBtn" class="btn" type="button">Open Release Request &amp; Activate Legal Hold</button>
+          </div>
+          <pre id="releaseOutput" class="mono"></pre>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Release Trigger Requests &amp; Dispute Windows</h2>
+          <table>
+            <thead>
+              <tr><th>Release #</th><th>Agreement</th><th>Beneficiary</th><th>Trigger</th><th>Status</th><th>Notice Deadline</th><th>Cert ID</th></tr>
+            </thead>
+            <tbody id="releasesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: Waivers, CI/CD Gate & Beneficiary Portals -->
+      <section id="view-portals" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Procurement &amp; CI/CD Continuity Readiness Gate</h2>
+          <div class="form-grid">
+            <div class="field"><label for="gateAgreementId">Agreement ID (blank for workspace)</label><input id="gateAgreementId" type="text" value="agr-finledger-banking-master"></div>
+          </div>
+          <div class="btn-row">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Continuity Gate</button>
+          </div>
+          <pre id="gateOutput" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Zero-Leakage Beneficiary Continuity Portals (ESBP1)</h2>
+          <div class="form-grid">
+            <div class="field"><label for="prtSlug">Portal Slug</label><input id="prtSlug" type="text" placeholder="meridian-continuity"></div>
+            <div class="field"><label for="prtAgreementId">Agreement ID</label><input id="prtAgreementId" type="text" value="agr-finledger-banking-master"></div>
+            <div class="field"><label for="prtBeneficiaryId">Beneficiary ID</label><input id="prtBeneficiaryId" type="text" value="ben-meridian-clearing"></div>
+            <div class="field"><label for="prtPin">Access PIN</label><input id="prtPin" type="text" placeholder="884422"></div>
+          </div>
+          <div class="btn-row">
+            <button id="createPortalBtn" class="btn" type="button">Provision Beneficiary Portal</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Slug</th><th>Title</th><th>Agreement</th><th>Beneficiary</th><th>URL</th></tr>
+            </thead>
+            <tbody id="portalsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Dual-Control SoD Waivers (ESWA1)</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Agreement</th><th>Type</th><th>Duration</th><th>Status</th><th>Requested By</th><th>Expires At</th></tr>
+            </thead>
+            <tbody id="waiversTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Keys, JWKS & Audit Ledger -->
+      <section id="view-governance" class="view-section">
+        <div class="card">
+          <h2 class="section-title">Register SSRF-Guarded HMAC Webhook</h2>
+          <div class="form-grid">
+            <div class="field"><label for="whName">Name</label><input id="whName" type="text" placeholder="Procurement SIEM"></div>
+            <div class="field"><label for="whUrl">Webhook HTTPS URL</label><input id="whUrl" type="url" placeholder="https://hooks.example.com/escrow"></div>
+            <div class="field">
+              <label for="whFormat">Payload Format</label>
+              <select id="whFormat">
+                <option value="json">Standard JSON</option>
+                <option value="slack">Slack Block</option>
+                <option value="discord">Discord Embed</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="createWebhookBtn" class="btn" type="button">Register Webhook</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>URL</th><th>Format</th><th>Created</th></tr>
+            </thead>
+            <tbody id="webhooksTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Scoped RBAC API Keys</h2>
+          <div class="form-grid">
+            <div class="field"><label for="keyName">Key Name</label><input id="keyName" type="text" placeholder="CI/CD Depositor Bot"></div>
+            <div class="field">
+              <label for="keyRole">Role</label>
+              <select id="keyRole">
+                <option value="depositor">depositor (es_dep_)</option>
+                <option value="verifier">verifier (es_ver_)</option>
+                <option value="escrow_agent">escrow_agent (es_agt_)</option>
+                <option value="legal">legal (es_leg_)</option>
+                <option value="observer">observer (es_obs_)</option>
+                <option value="admin">admin (es_adm_)</option>
+              </select>
+            </div>
+            <div class="field"><label for="keyScope">Agreement Scope (optional)</label><input id="keyScope" type="text" placeholder="agr-..."></div>
+          </div>
+          <div class="btn-row">
+            <button id="createKeyBtn" class="btn" type="button">Issue API Key</button>
+          </div>
+          <pre id="newKeyOutput" class="mono"></pre>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Role</th><th>Scope</th><th>Prefix</th><th>Status</th></tr>
+            </thead>
+            <tbody id="keysTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Tamper-Evident SHA-256 Audit Chain</h2>
+          <div class="btn-row">
+            <button id="verifyAuditBtn" class="btn btn-secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+          <pre id="auditVerifyOutput" class="mono"></pre>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Timestamp</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

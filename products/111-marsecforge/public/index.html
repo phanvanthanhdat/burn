@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarSecForge — IACS UR E26 / UR E27 Maritime OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MS</div>
+      <div>
+        <h1>MarSecForge</h1>
+        <small>IACS UR E26 / UR E27 &amp; IMO MSC-FAL.1/Circ.3 Maritime Cyber Resilience Studio</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <span id="sseStatus" class="pill pill-info">SSE: Standby</span>
+      <input id="apiKeyInput" type="password" value="msf_cso_demo_key_2026" placeholder="X-API-Key" />
+      <button id="btnRefresh">Sync Fleet</button>
+      <button id="btnRunRadar" class="secondary">Run Radar (MSPR1)</button>
+      <a href="/portal" style="color:#7dd3fc;font-size:13px;text-decoration:none;font-weight:600;">Class Portal &rarr;</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" data-view="overview">1. Fleet Command &amp; Exposure</button>
+      <button class="nav-btn" data-view="vessels">2. Vessels &amp; E26 Controls</button>
+      <button class="nav-btn" data-view="cbs">3. UR E27 CBS Registry</button>
+      <button class="nav-btn" data-view="trials">4. Shipyard FAT &amp; Sea Trials</button>
+      <button class="nav-btn" data-view="remotes">5. OEM Remote &amp; OT Patches</button>
+      <button class="nav-btn" data-view="incidents">6. 24h Flag/USCG Incidents</button>
+      <button class="nav-btn" data-view="vault">7. 15-Yr Class Vault &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="toast" class="status-banner" style="display:none;"></div>
+
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h3>Fleet Sailing &amp; Delivery Readiness Gates (IACS UR E26 / UR E27)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Vessel</th>
+                <th>IMO / MMSI</th>
+                <th>Class / Flag</th>
+                <th>Compliance Tier</th>
+                <th>Gate</th>
+                <th>Controls</th>
+                <th>BigInt Exposure</th>
+                <th>Survey Pack</th>
+              </tr>
+            </thead>
+            <tbody id="fleetGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vessels" class="view">
+        <div class="card">
+          <h3>Register New Vessel (IMO Mod-10 &amp; MMSI Validated)</h3>
+          <form id="vesselForm">
+            <div class="form-grid">
+              <input name="name" placeholder="Vessel Name (e.g. MV Borealis LNG)" required />
+              <input name="imoNumber" placeholder="IMO 9321483" required />
+              <input name="mmsi" placeholder="MMSI 257441100" required />
+              <select name="vesselType">
+                <option value="LNG_CARRIER">LNG Carrier</option>
+                <option value="CONTAINER_SHIP">Container Ship</option>
+                <option value="FPSO_OFFSHORE">FPSO Offshore</option>
+                <option value="DP3_OSV">DP3 Offshore Support</option>
+                <option value="CHEMICAL_TANKER">Chemical Tanker</option>
+                <option value="BULK_CARRIER">Bulk Carrier</option>
+              </select>
+              <select name="classSociety">
+                <option value="DNV">DNV</option>
+                <option value="LR">Lloyd's Register (LR)</option>
+                <option value="ABS">ABS</option>
+                <option value="CLASSNK">ClassNK</option>
+                <option value="BV">Bureau Veritas</option>
+              </select>
+              <input name="contractDate" value="2025-02-10" placeholder="YYYY-MM-DD" />
+              <input name="grossTonnage" type="number" value="95000" placeholder="Gross Tonnage" />
+              <input name="shipyard" placeholder="Shipyard" value="Samsung Heavy Industries" />
+            </div>
+            <button type="submit">Register Vessel &amp; Generate 12 E26 Controls</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>IACS UR E26 5-Function Shipboard Controls</h3>
+          <table>
+            <thead><tr><th>Vessel</th><th>Code</th><th>Function</th><th>Control</th><th>Status</th></tr></thead>
+            <tbody id="controlsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-cbs" class="view">
+        <div class="card">
+          <h3>IACS UR E27 Computer-Based Systems (CBS) Equipment Registry</h3>
+          <table>
+            <thead><tr><th>System</th><th>Vessel</th><th>OEM</th><th>Untrusted WAN</th><th>UR E27 Caps</th><th>USB Hardened</th><th>Status</th></tr></thead>
+            <tbody id="cbsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-trials" class="view">
+        <div class="card">
+          <h3>Shipyard Commissioning Gates (Design / FAT / HAT / Sea Trial)</h3>
+          <table>
+            <thead><tr><th>Stage</th><th>Title</th><th>Critical Findings</th><th>Manual Fallback</th><th>Golden Backup</th><th>Status</th></tr></thead>
+            <tbody id="trialsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-remotes" class="view">
+        <div class="card">
+          <h3>OEM Satellite Remote Maintenance Kill-Switch &amp; Shipboard OT Patch SLAs</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Kind</th><th>Vessel</th><th>OEM / CVE</th><th>Master Auth / SLA</th><th>Status</th></tr></thead>
+            <tbody id="remotesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="card">
+          <h3>24-Hour Flag-State / USCG NRC (33 CFR 101.650) &amp; 72-Hour Class Incident Studio</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Vessel</th><th>Category</th><th>Severity</th><th>24h Flag Clock</th><th>Manual Fallback</th><th>Status</th></tr></thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h3>15-Year AES-256-GCM Class-Survey Evidence Vault</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Vessel</th><th>Class</th><th>Artifact</th><th>Retention Until</th><th>Legal Hold</th></tr></thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Hash-Chained Audit Ledger</h3>
+          <div id="auditSummary" class="mono" style="margin-bottom:10px;color:#34d399;"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Scope</th><th>Summary</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "126-robosecforge",
+  "name": "RoboSecForge",
+  "version": "1.2.0",
+  "status": "COMPLETED",
+  "verified": true,
+  "tests_passed": 125,
+  "score": 9.8,
+  "summary": "Self-Hosted EU Machinery Regulation (EU 2023/1230 — Mandatory Jan 2027), ISO 10218-1/2:2025 & ISO/TS 15066 Industrial Robotics, Cobot & Warehouse AMR Safety-PLC Cybersecurity Compliance Studio (v1.2.0). Completed full independent security audit & v1.2.0 enterprise hardening delivery increment fixing all 3 P1, 10 P2, and key P3 findings: RBAC API key privilege-escalation & region-scope enforcement (canManageApiKey), pinned-IP webhook delivery eliminating DNS-rebinding TOCTOU + RFC 8215/6666/5180 IPv6 SSRF blocks + secret redaction on GET /api/webhooks + transactional delivery persistence, 2FA e-Signed statutory shred override guard (ANNEX_IV_STATUTORY_SHRED_OVERRIDE) + true calendar 10-year (>=3,652-day) EU 2023/1230 Art. 10(3) retention + live-metadata recomputed AES-256-GCM AAD binding (id|cellId|robotRegion|artifactType), cross-region isolation across vault/invites/audit-log, strict non-coercing numeric/boolean validation, audit regression gate blocking (LATEST_SAFETY_AUDIT_FAILED), finalization immutability (409 ALREADY_FINALIZED) + expired waiver guard, ISO/TS 15066 Table A.2 head/neck transient-contact prohibition & strict PFHd validation, SHA-256 CSP style hash on printable A4 HTML dossier (zero unsafe-inline), whitespace/newline CSV formula neutralization, SSE-only ?apiKey= restriction, path.relative static containment, and OpenAPI Host sanitization. Verified 125/125 automated subtests PASS (exit 0) and zero-error node --check across all server/UI/CLI modules.",
+  "commercial_model": "$49-$169/mo Flat Plant/OEM SaaS + $289 Self-Hosted Pro License (Zero Per-Robot/AMR/Safety-PLC Tax; ~$0-$5/mo OpEx replacing $40k-$220k+/yr machinery safety & OT GRC suites)",
+  "verified_at": "2026-12-07T03:20:00Z"
+}

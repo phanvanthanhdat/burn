@@ -1,0 +1,28 @@
+{
+  "name": "importforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Customer CSV/JSON Data Importer, Fuzzy Column Auto-Mapper, Row-Level Validation & Quarantine Engine, Atomic Rollback Ledger & Zero-Leakage Customer Import Portal",
+  "main": "src/server.js",
+  "bin": {
+    "importforge": "bin/importforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/importforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "csv-importer",
+    "data-onboarding",
+    "fuzzy-mapping",
+    "data-validation",
+    "quarantine",
+    "rollback",
+    "b2b-saas",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

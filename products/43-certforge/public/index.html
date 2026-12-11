@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertForge — Enterprise PKI &amp; Certificate Expiry Radar Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CF</div>
+        <div>
+          <div class="brand-title">CertForge</div>
+          <div class="brand-sub">PKI &amp; TLS Expiry Radar</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="radar">1. Expiry Radar</button>
+        <button class="nav-btn" data-view="inventory">2. X.509 Inventory</button>
+        <button class="nav-btn" data-view="blast">3. Blast-Radius Map</button>
+        <button class="nav-btn" data-view="rotations">4. Rotation Studio</button>
+        <button class="nav-btn" data-view="vault">5. CSR/Chain Vault</button>
+        <button class="nav-btn" data-view="compliance">6. Compliance &amp; Portals</button>
+        <button class="nav-btn" data-view="security">7. Webhooks &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="field-label" for="apiKeyInput">Active API Key</label>
+        <input id="apiKeyInput" type="password" class="input-sm" value="cf_adm_dev_admin_key_certforge_2026" autocomplete="off">
+        <label class="field-label" for="actorEmailInput">Actor Email (SoD)</label>
+        <input id="actorEmailInput" type="email" class="input-sm" value="pki-lead@cloudpay.io">
+        <button id="connectBtn" class="btn btn-primary btn-full">Apply &amp; Refresh</button>
+        <div class="sse-pill" id="sseStatus">SSE: Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="workspaceTitle">CertForge PKI Command Studio</h1>
+          <div class="subtitle" id="workspaceSub">Native X.509 Inspection • Outage Blast-Radius • Dual-Control CFRC1 Attestation</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="runSweepBtn" class="btn btn-accent">Run Radar Sweep</button>
+          <button id="openAuditPackBtn" class="btn btn-ghost">Printable A4 Audit Pack</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden"></div>
+
+      <!-- VIEW 1: EXPIRY RADAR -->
+      <section class="view active" id="view-radar">
+        <div class="kpi-grid" id="radarKpis"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Priority Rotation Queue (Blast-Radius &times; Urgency)</h2>
+              <span class="badge badge-info">Auto-Ranked</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Certificate</th>
+                    <th>Tier</th>
+                    <th>Days Left</th>
+                    <th>Blast Score</th>
+                    <th>Outage $/hr</th>
+                    <th>Priority</th>
+                  </tr>
+                </thead>
+                <tbody id="priorityQueueBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Live PKI Telemetry Feed</h2>
+              <span class="badge badge-ok">SSE Real-Time</span>
+            </div>
+            <ul class="event-feed" id="liveEventFeed"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: X.509 INVENTORY & INSPECTOR -->
+      <section class="view" id="view-inventory">
+        <div class="card">
+          <div class="card-header">
+            <h2>Certificate Inventory</h2>
+            <div class="inline-controls">
+              <select id="filterCategory" class="input-sm">
+                <option value="">All Categories</option>
+                <option value="TLS_PUBLIC">TLS_PUBLIC</option>
+                <option value="MTLS_INTERNAL">MTLS_INTERNAL</option>
+                <option value="SAML_IDP">SAML_IDP</option>
+                <option value="CODE_SIGNING">CODE_SIGNING</option>
+                <option value="API_CLIENT">API_CLIENT</option>
+              </select>
+              <select id="filterTier" class="input-sm">
+                <option value="">All Expiry Tiers</option>
+                <option value="EXPIRED">EXPIRED</option>
+                <option value="CRITICAL_7D">CRITICAL_7D</option>
+                <option value="URGENT_14D">URGENT_14D</option>
+                <option value="WARNING_30D">WARNING_30D</option>
+                <option value="UPCOMING_60D">UPCOMING_60D</option>
+                <option value="HEALTHY">HEALTHY</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Common Name / ID</th>
+                  <th>Category</th>
+                  <th>Expiry Radar</th>
+                  <th>Crypto</th>
+                  <th>Risk Grade</th>
+                  <th>Owner</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="certTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Native X.509 PEM &amp; Chain Inspector</h2></div>
+            <textarea id="inspectPemInput" class="textarea" rows="5" placeholder="Paste -----BEGIN CERTIFICATE----- PEM or full chain..."></textarea>
+            <div class="form-row">
+              <input id="inspectHostInput" class="input" placeholder="Optional hostname check (e.g. api.cloudpay.io)">
+              <button id="inspectPemBtn" class="btn btn-primary">Inspect X.509</button>
+            </div>
+            <pre id="inspectResultBox" class="code-box">Paste a PEM certificate bundle to inspect SANs, key bits, ASN.1 signature OID, and chain validity.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Register Managed X.509 Certificate</h2></div>
+            <div class="form-stack">
+              <input id="regCnInput" class="input" placeholder="Common Name (e.g. payments-v2.cloudpay.io)">
+              <div class="form-row">
+                <select id="regCatInput" class="input">
+                  <option value="TLS_PUBLIC">TLS_PUBLIC</option>
+                  <option value="MTLS_INTERNAL">MTLS_INTERNAL</option>
+                  <option value="SAML_IDP">SAML_IDP</option>
+                  <option value="CODE_SIGNING">CODE_SIGNING</option>
+                  <option value="API_CLIENT">API_CLIENT</option>
+                </select>
+                <select id="regKeyTypeInput" class="input">
+                  <option value="ec-p256">ECDSA P-256</option>
+                  <option value="rsa-2048">RSA 2048</option>
+                  <option value="ed25519">Ed25519</option>
+                </select>
+                <input id="regDaysInput" type="number" class="input" value="90" min="1" max="825">
+              </div>
+              <input id="regOwnerInput" class="input" placeholder="Owner Email (e.g. sre@cloudpay.io)">
+              <button id="regCertBtn" class="btn btn-accent">Mint &amp; Register X.509</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BLAST-RADIUS MAP -->
+      <section class="view" id="view-blast">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Production Service Topology</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Tier</th>
+                    <th>Dependencies</th>
+                    <th>Outage $/hr</th>
+                    <th>Customers</th>
+                  </tr>
+                </thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Add Service &amp; Bind Certificate</h2></div>
+            <div class="form-stack">
+              <input id="svcNameInput" class="input" placeholder="Service Name (e.g. Webhook Dispatcher)">
+              <div class="form-row">
+                <select id="svcTierInput" class="input">
+                  <option value="TIER_0_CRITICAL">TIER_0_CRITICAL</option>
+                  <option value="TIER_1_HIGH">TIER_1_HIGH</option>
+                  <option value="TIER_2_STANDARD">TIER_2_STANDARD</option>
+                </select>
+                <input id="svcImpactInput" type="number" class="input" placeholder="Hourly $ Impact" value="12000">
+              </div>
+              <input id="svcCertIdInput" class="input" placeholder="Bound Cert ID (e.g. cert_mtls_ledger)">
+              <input id="svcDepIdInput" class="input" placeholder="Depends On Service ID (e.g. svc_core_ledger)">
+              <button id="addServiceBtn" class="btn btn-primary">Register Service Node</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ROTATION STUDIO -->
+      <section class="view" id="view-rotations">
+        <div class="card">
+          <div class="card-header">
+            <h2>Dual-Control Rotation Runbooks (Ed25519 CFRC1)</h2>
+            <div class="inline-controls">
+              <input id="initRotCertId" class="input-sm" placeholder="Cert ID (e.g. cert_saml_idp)">
+              <button id="initRotBtn" class="btn btn-primary">Initiate Runbook</button>
+            </div>
+          </div>
+          <div id="rotationsContainer" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ENCRYPTED VAULT -->
+      <section class="view" id="view-vault">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>AES-256-GCM AAD-Bound CSR &amp; Chain Vault</h2>
+              <div class="inline-controls">
+                <button id="rotateVaultBtn" class="btn btn-accent">Rotate Vault KEK</button>
+                <button id="rotateEdBtn" class="btn btn-ghost">Rotate Ed25519 JWKS</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Artifact</th>
+                    <th>Cert ID</th>
+                    <th>Type</th>
+                    <th>KEK ID</th>
+                    <th>Decrypts</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="vaultTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Encrypt New CSR / Chain / SAML Metadata</h2></div>
+            <div class="form-stack">
+              <input id="vltCertIdInput" class="input" placeholder="Cert ID (e.g. cert_saml_idp)">
+              <div class="form-row">
+                <select id="vltTypeInput" class="input">
+                  <option value="CSR_PEM">CSR_PEM</option>
+                  <option value="CA_CHAIN_PEM">CA_CHAIN_PEM</option>
+                  <option value="SAML_METADATA_XML">SAML_METADATA_XML</option>
+                  <option value="RUNBOOK_EVIDENCE">RUNBOOK_EVIDENCE</option>
+                </select>
+                <input id="vltLabelInput" class="input" placeholder="Artifact Label">
+              </div>
+              <textarea id="vltContentInput" class="textarea" rows="4" placeholder="Paste CSR, full PEM chain, or SAML XML..."></textarea>
+              <button id="storeVaultBtn" class="btn btn-primary">Encrypt &amp; Store</button>
+              <pre id="vaultDecryptBox" class="code-box">Audited decryptions appear here.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: COMPLIANCE, WAIVERS & PARTNER PORTALS -->
+      <section class="view" id="view-compliance">
+        <div class="card">
+          <div class="card-header">
+            <h2>SOC2 CC6.7 / PCI-DSS 4.0 / ISO 27001 A.8.24 Matrix</h2>
+            <div class="inline-controls">
+              <button id="snapshotBtn" class="btn btn-accent">Sign CFPS1 Snapshot</button>
+              <button id="exportCertsCsvBtn" class="btn btn-ghost">Certs CSV</button>
+              <button id="exportBlastCsvBtn" class="btn btn-ghost">Blast CSV</button>
+              <button id="exportRotCsvBtn" class="btn btn-ghost">Rotations CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Control ID</th>
+                  <th>Framework</th>
+                  <th>Requirement</th>
+                  <th>Status</th>
+                  <th>Evidence</th>
+                </tr>
+              </thead>
+              <tbody id="complianceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Zero-Leakage Partner Rotation Portals (CFPP1)</h2></div>
+            <div class="form-row">
+              <input id="portalCertIdInput" class="input" placeholder="Cert ID">
+              <input id="portalPartnerInput" class="input" placeholder="Partner Name">
+              <input id="portalPinInput" class="input" placeholder="PIN (e.g. 4343)">
+              <button id="mintPortalBtn" class="btn btn-primary">Mint Portal</button>
+            </div>
+            <pre id="portalMintBox" class="code-box hidden"></pre>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Partner</th><th>Cert</th><th>Status</th><th>Submissions</th><th>Action</th></tr></thead>
+                <tbody id="portalsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Crypto Policy Exception Waivers (CFEX1)</h2></div>
+            <div class="form-row">
+              <input id="waiverCertIdInput" class="input" placeholder="Cert ID (e.g. cert_legacy_portal)">
+              <input id="waiverJustInput" class="input" placeholder="Migration justification">
+              <button id="reqWaiverBtn" class="btn btn-primary">Request Waiver</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cert</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead>
+                <tbody id="waiversTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS & AUDIT CHAIN -->
+      <section class="view" id="view-security">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>SSRF-Guarded HMAC Webhooks</h2></div>
+            <div class="form-row">
+              <input id="whUrlInput" class="input" placeholder="https://alerts.example.com/certforge">
+              <button id="addWhBtn" class="btn btn-primary">Register Webhook</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>URL</th><th>Events</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="webhooksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>SHA-256 Tamper-Evident Audit Ledger</h2>
+              <button id="verifyAuditBtn" class="btn btn-accent">Verify Chain</button>
+            </div>
+            <div id="auditStatusBox" class="status-banner">Checking audit chain...</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+                <tbody id="auditTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

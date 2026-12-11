@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBoard — Customer Feedback, Roadmap &amp; Changelog Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-container">
+    <header class="portal-header">
+      <div class="brand">
+        <div class="brand-mark" id="portalBrandMark">PB</div>
+        <div>
+          <h1 id="portalBrandName">Customer Feedback Portal</h1>
+          <span id="portalSubtitle">Vote on features, track our roadmap, and explore latest releases</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="voterEmailInput" type="email" placeholder="Your email to vote/subscribe" style="width:220px" />
+        <a id="portalRssLink" class="btn btn-secondary btn-sm" href="#" target="_blank">RSS Feed</a>
+      </div>
+    </header>
+
+    <!-- Optional PIN Gate -->
+    <div id="pinGateCard" class="card" style="display:none;max-width:420px;margin:40px auto">
+      <h3>Workspace Access PIN Required</h3>
+      <p style="color:var(--muted)">This customer portal is PIN-protected. Enter the PIN provided by your account team.</p>
+      <form id="pinUnlockForm">
+        <input id="portalPinInput" type="password" required placeholder="Enter PIN" style="margin-bottom:10px" />
+        <button class="btn" type="submit">Unlock Portal</button>
+      </form>
+    </div>
+
+    <div id="portalBody">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="voting">Feature Voting</button>
+        <button class="tab-btn" data-tab="roadmap">Public Roadmap</button>
+        <button class="tab-btn" data-tab="changelog">What's New <span id="unreadBadge" class="badge badge-new" style="display:none;margin-left:4px"></span></button>
+      </div>
+
+      <!-- TAB 1: VOTING -->
+      <section id="tab-voting" class="view-section active">
+        <div class="card">
+          <h3>Suggest a Feature</h3>
+          <form id="portalSubmitForm">
+            <div class="form-row">
+              <div><label class="field-label">Board</label><select id="portalBoardSelect"></select></div>
+              <div><label class="field-label">Your Name</label><input id="portalAuthorName" placeholder="Jane Doe" /></div>
+            </div>
+            <div style="margin-bottom:10px">
+              <label class="field-label">Idea Title</label>
+              <input id="portalPostTitle" required placeholder="What would make your workflow faster?" />
+            </div>
+            <div id="portalDuplicateBox" style="margin-bottom:10px"></div>
+            <div style="margin-bottom:10px">
+              <label class="field-label">Details</label>
+              <textarea id="portalPostDesc" rows="2" placeholder="Tell us your use case..."></textarea>
+            </div>
+            <button class="btn" type="submit">Submit Idea</button>
+          </form>
+        </div>
+        <div id="portalPostsList"></div>
+      </section>
+
+      <!-- TAB 2: PUBLIC ROADMAP -->
+      <section id="tab-roadmap" class="view-section">
+        <div class="kanban" id="portalRoadmapKanban"></div>
+      </section>
+
+      <!-- TAB 3: CHANGELOG -->
+      <section id="tab-changelog" class="view-section">
+        <div id="portalChangelogsList"></div>
+      </section>
+    </div>
+  </div>
+  <div class="toast-stack" id="toastStack"></div>
+  <script type="module" src="/portal.js"></script>
+</body>
+</html>

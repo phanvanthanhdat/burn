@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebhookVault — Enterprise Webhook Reliability Console</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#wv-grad)" fill-opacity="0.2" stroke="url(#wv-grad)" stroke-width="1.6"/>
+            <path d="M9.5 14C9.5 11.5147 11.5147 9.5 14 9.5C16.4853 9.5 18.5 11.5147 18.5 14" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M14 9.5V15.5M14 15.5L11.25 13M14 15.5L16.75 13" stroke="#A5B4FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9.5" cy="18.25" r="1.75" fill="#10B981"/>
+            <circle cx="18.5" cy="18.25" r="1.75" fill="#6366F1"/>
+            <defs>
+              <linearGradient id="wv-grad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8"/>
+                <stop offset="1" stop-color="#818CF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-name">WebhookVault</div>
+          <div class="brand-sub">Reliability &amp; Audit Studio</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-label">Observability</div>
+        <button type="button" class="nav-item active" data-view="overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 10.5L8 5.5L11.5 9L17 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="nav-label">Overview &amp; Telemetry</span>
+          <kbd class="nav-kbd">1</kbd>
+        </button>
+        <button type="button" class="nav-item" data-view="endpoints">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="5" cy="10" r="2.25" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="5.5" r="2.25" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="14.5" r="2.25" stroke="currentColor" stroke-width="1.6"/><path d="M7.1 9.05L12.9 6.45M7.1 10.95L12.9 13.55" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <span class="nav-label">Endpoints &amp; Circuits</span>
+          <span class="nav-badge badge-danger hidden" id="nav-badge-circuits">0</span>
+        </button>
+
+        <div class="nav-group-label">Operations</div>
+        <button type="button" class="nav-item" data-view="publish">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 10L17 3.5L13.5 17L10 11.5L3 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="nav-label">Publish Event Studio</span>
+          <kbd class="nav-kbd">3</kbd>
+        </button>
+        <button type="button" class="nav-item" data-view="deliveries">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5H16M4 10H16M4 14.5H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="nav-label">Delivery Logs &amp; Traces</span>
+          <kbd class="nav-kbd">4</kbd>
+        </button>
+        <button type="button" class="nav-item" data-view="dlq">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5L17 15.5H3L10 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8V11.2M10 13.5H10.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span class="nav-label">Dead-Letter Queue</span>
+          <span class="nav-badge badge-warning hidden" id="nav-badge-dlq">0</span>
+        </button>
+
+        <div class="nav-group-label">Verification</div>
+        <button type="button" class="nav-item" data-view="sandbox">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.75L16.25 5.5V10C16.25 13.6 13.6 16.4 10 17.5C6.4 16.4 3.75 13.6 3.75 10V5.5L10 2.75Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 10.2L9.2 11.9L12.75 8.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="nav-label">Sandbox, HMAC &amp; Audit</span>
+          <kbd class="nav-kbd">6</kbd>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill-row">
+          <span class="pulse-dot" id="api-status-dot"></span>
+          <span class="status-text" id="api-status-text">Connecting...</span>
+        </div>
+        <div class="sidebar-audit-chip" id="sidebar-audit-chip">
+          <span class="mono-xs">SHA-256 Chain</span>
+          <span class="badge badge-neutral" id="sidebar-audit-badge">—</span>
+        </div>
+        <div class="sidebar-meta-line">
+          <span>Updated <span id="last-synced-time" class="mono-xs">—</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-shell">
+      <!-- Top Control Bar -->
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 class="page-title" id="page-title">Overview &amp; Telemetry</h1>
+          <p class="page-subtitle" id="page-subtitle">Real-time webhook delivery health, circuit breakers, latency &amp; forensic exports</p>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="api-key-box" title="Sent as X-API-Key header on all /api/* requests">
+            <span class="api-key-label">X-API-Key</span>
+            <input
+              type="password"
+              id="api-key-input"
+              class="api-key-input mono"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="API Key"
+            />
+            <button type="button" class="icon-btn" id="toggle-api-key-btn" title="Show/Hide API Key" aria-label="Toggle API Key visibility">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M2.5 10C4.2 6.8 6.9 5.2 10 5.2C13.1 5.2 15.8 6.8 17.5 10C15.8 13.2 13.1 14.8 10 14.8C6.9 14.8 4.2 13.2 2.5 10Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.25" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+          </div>
+
+          <label class="toggle-chip" title="Automatically refresh current view every 10 seconds">
+            <input type="checkbox" id="auto-refresh-toggle" />
+            <span>Auto 10s</span>
+          </label>
+
+          <button type="button" class="btn btn-secondary" id="btn-global-refresh" title="Refresh active view (shortcut: R)">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M16 10A6 6 0 1 1 14.2 5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 3.2V6.2H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Refresh</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="btn-worker-tick" title="Trigger POST /api/worker/tick immediately">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M11.2 2.8L4.8 11H10L8.8 17.2L15.2 9H10L11.2 2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>Process Queue Tick</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW & TELEMETRY -->
+        <section class="view active" id="view-overview" aria-labelledby="page-title">
+          <div class="action-strip">
+            <div class="action-strip-left">
+              <div class="integrity-pill" id="overview-audit-pill">
+                <span class="integrity-dot"></span>
+                <span>Audit Integrity: <strong id="overview-audit-status">Checking...</strong></span>
+                <span class="mono-xs text-muted" id="overview-audit-meta"></span>
+              </div>
+            </div>
+            <div class="action-strip-right">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-open-metrics">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M4 15V10M8 15V6M12 15V8M16 15V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <span>Prometheus Metrics</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9M4 15.5H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Deliveries CSV</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-bundle">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M5 4.5H15L16.5 7.5V15.5H3.5V7.5L5 4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 7.5H16.5M8 10.5H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Forensic Incident Bundle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 KPI Cards -->
+          <div class="kpi-grid" id="overview-kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-label">Delivery Success Rate</div>
+              <div class="kpi-value mono" id="kpi-success-rate">—</div>
+              <div class="kpi-sub" id="kpi-success-sub">Loading telemetry...</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">DLQ Backlog</div>
+              <div class="kpi-value mono" id="kpi-dlq-count">—</div>
+              <div class="kpi-sub" id="kpi-dlq-sub">Awaiting replay or inspection</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Open Circuits</div>
+              <div class="kpi-value mono" id="kpi-open-circuits">—</div>
+              <div class="kpi-sub" id="kpi-circuits-sub">Half-open probes: —</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Latency (Avg / P95)</div>
+              <div class="kpi-value mono" id="kpi-latency">—</div>
+              <div class="kpi-sub" id="kpi-latency-sub">End-to-end HTTP round-trip</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Total Deliveries</div>
+              <div class="kpi-value mono" id="kpi-total-deliveries">—</div>
+              <div class="kpi-sub" id="kpi-totals-sub">Apps: — · Endpoints: — · Events: —</div>
+            </article>
+          </div>
+
+          <!-- Status Breakdown -->
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Delivery Status Breakdown</h2>
+                <p class="panel-desc">Click any status tile to jump directly into filtered delivery traces</p>
+              </div>
+              <span class="mono-xs text-muted" id="breakdown-total-label">0 total</span>
+            </div>
+            <div class="breakdown-bar" id="status-breakdown-bar" role="img" aria-label="Delivery status distribution"></div>
+            <div class="breakdown-legend" id="status-breakdown-legend"></div>
+          </section>
+
+          <!-- Endpoint Health Matrix -->
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Endpoint Health Matrix</h2>
+                <p class="panel-desc">Live circuit breaker state, failure streaks, delivery throughput &amp; quick recovery</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-jump-view="endpoints">Manage All Endpoints &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th>Circuit Breaker</th>
+                    <th class="num">Delivered</th>
+                    <th class="num">In-Flight</th>
+                    <th class="num">DLQ</th>
+                    <th>Success Rate</th>
+                    <th class="num">Avg Latency</th>
+                    <th class="actions-col">Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-health-tbody">
+                  <tr><td colspan="9" class="empty-cell">Loading endpoint telemetry...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: ENDPOINTS & CIRCUITS -->
+        <section class="view" id="view-endpoints" aria-label="Endpoints and Circuits">
+          <div class="toolbar-row">
+            <div class="toolbar-filters">
+              <div class="field-inline">
+                <label for="endpoints-app-filter">Application</label>
+                <select id="endpoints-app-filter" class="input-select">
+                  <option value="">All Applications</option>
+                </select>
+              </div>
+              <div class="field-inline">
+                <label for="endpoints-search">Search</label>
+                <input type="search" id="endpoints-search" class="input-text" placeholder="Filter name, URL, or event glob..." />
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-new-app">+ New Application</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-register-endpoint">+ Register Endpoint</button>
+            </div>
+          </div>
+
+          <!-- Applications Summary Strip -->
+          <div class="apps-strip" id="apps-summary-strip"></div>
+
+          <!-- Collapsible Register Endpoint Panel -->
+          <section class="panel hidden" id="register-endpoint-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Register Webhook Endpoint</h2>
+                <p class="panel-desc">Generates a fresh HMAC-SHA256 signing secret (displayed once upon creation)</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-close-register-endpoint">Close</button>
+            </div>
+
+            <form id="register-endpoint-form" class="form-grid">
+              <div class="form-field">
+                <label for="ep-app-id">Application *</label>
+                <select id="ep-app-id" class="input-select" required></select>
+              </div>
+              <div class="form-field">
+                <label for="ep-name">Endpoint Name *</label>
+                <input type="text" id="ep-name" class="input-text" placeholder="e.g. Billing ERP Listener" required />
+              </div>
+              <div class="form-field form-field-span2">
+                <label for="ep-url">Target URL *</label>
+                <div class="input-with-chips">
+                  <input type="url" id="ep-url" class="input-text mono" placeholder="http://127.0.0.1:4040/sandbox/sink-healthy" required />
+                  <div class="quick-fill-row" id="sandbox-url-quickfills"></div>
+                </div>
+              </div>
+              <div class="form-field form-field-span2">
+                <label for="ep-description">Description</label>
+                <input type="text" id="ep-description" class="input-text" placeholder="Production invoice & payment reconciliation receiver" />
+              </div>
+              <div class="form-field form-field-span2">
+                <label for="ep-event-types">Event Type Globs (comma-separated) *</label>
+                <input type="text" id="ep-event-types" class="input-text mono" value="invoice.*, payment.failed, order.shipped" required />
+              </div>
+
+              <div class="form-field">
+                <label for="ep-transform-mode">Payload Transform Mode</label>
+                <select id="ep-transform-mode" class="input-select">
+                  <option value="STANDARD">STANDARD (Default Envelope)</option>
+                  <option value="PASSTHROUGH">PASSTHROUGH (Raw Payload)</option>
+                  <option value="MINIMAL">MINIMAL (Compact Summary)</option>
+                  <option value="SLACK">SLACK (Webhook Text Card)</option>
+                  <option value="CLOUD_EVENTS">CLOUD_EVENTS (CNCF Spec)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="ep-rate-limit">Rate Limit (req/sec)</label>
+                <input type="number" id="ep-rate-limit" class="input-text mono" value="25" min="1" max="10000" />
+              </div>
+              <div class="form-field">
+                <label for="ep-timeout-ms">HTTP Timeout (ms)</label>
+                <input type="number" id="ep-timeout-ms" class="input-text mono" value="5000" min="250" max="60000" />
+              </div>
+              <div class="form-field">
+                <label for="ep-max-attempts">Max Retry Attempts</label>
+                <input type="number" id="ep-max-attempts" class="input-text mono" value="5" min="1" max="20" />
+              </div>
+              <div class="form-field">
+                <label for="ep-base-delay">Base Backoff Delay (ms)</label>
+                <input type="number" id="ep-base-delay" class="input-text mono" value="1000" min="100" max="300000" />
+              </div>
+              <div class="form-field">
+                <label for="ep-backoff-factor">Backoff Multiplier</label>
+                <input type="number" id="ep-backoff-factor" class="input-text mono" value="2" min="1" max="10" step="0.5" />
+              </div>
+              <div class="form-field">
+                <label for="ep-cb-threshold">Circuit Failure Threshold</label>
+                <input type="number" id="ep-cb-threshold" class="input-text mono" value="3" min="1" max="50" />
+              </div>
+              <div class="form-field">
+                <label for="ep-cb-cooldown">Circuit Cooldown (ms)</label>
+                <input type="number" id="ep-cb-cooldown" class="input-text mono" value="30000" min="1000" max="600000" />
+              </div>
+
+              <div class="form-actions form-field-span2">
+                <button type="button" class="btn btn-ghost" id="btn-cancel-register-endpoint">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-endpoint">Create Endpoint &amp; Generate Secret</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Endpoints List -->
+          <div class="endpoints-list" id="endpoints-list">
+            <div class="empty-state">Loading endpoints...</div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PUBLISH EVENT STUDIO -->
+        <section class="view" id="view-publish" aria-label="Publish Event Studio">
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Publish Event</h2>
+                  <p class="panel-desc">Fan-out signed webhook events with idempotency protection</p>
+                </div>
+              </div>
+
+              <form id="publish-event-form" class="stack-form">
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="pub-app-id">Application *</label>
+                    <select id="pub-app-id" class="input-select" required></select>
+                  </div>
+                  <div class="form-field">
+                    <label for="pub-event-type">Event Type *</label>
+                    <input type="text" id="pub-event-type" class="input-text mono" value="invoice.paid" required />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label>Quick-Fill Event Templates</label>
+                  <div class="template-chips">
+                    <button type="button" class="chip-btn" data-event-template="invoice.paid">invoice.paid</button>
+                    <button type="button" class="chip-btn" data-event-template="payment.failed">payment.failed</button>
+                    <button type="button" class="chip-btn" data-event-template="order.shipped">order.shipped</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="pub-idempotency-key">Idempotency Key</label>
+                  <div class="input-group">
+                    <input type="text" id="pub-idempotency-key" class="input-text mono" placeholder="Optional — prevents duplicate event fan-out" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-gen-idempotency">Generate</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <div class="label-row">
+                    <label for="pub-payload">JSON Payload *</label>
+                    <div class="label-tools">
+                      <span class="json-status valid" id="pub-json-status">Valid JSON</span>
+                      <button type="button" class="btn-link" id="btn-format-json">Format JSON</button>
+                    </div>
+                  </div>
+                  <textarea id="pub-payload" class="code-textarea mono" rows="12" spellcheck="false" required></textarea>
+                </div>
+
+                <div class="form-footer-bar">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="pub-sync-dispatch" checked />
+                    <span>Dispatch Now <span class="mono-xs text-muted">(syncDispatch: true)</span></span>
+                  </label>
+                  <button type="submit" class="btn btn-primary" id="btn-publish-event">Publish &amp; Fan-Out Event</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Live Dispatch Response</h2>
+                  <p class="panel-desc">Fan-out deliveries, deduplication result &amp; instant trace access</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-clear-publish-result">Clear</button>
+              </div>
+              <div id="publish-response-panel" class="publish-response-empty">
+                <div class="empty-state">
+                  <div class="empty-title">No event dispatched yet</div>
+                  <div class="empty-desc">Choose an application, pick a template or author a JSON payload, then click <strong>Publish &amp; Fan-Out Event</strong> to inspect real-time deliveries.</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DELIVERY LOGS & TRACE INSPECTOR -->
+        <section class="view" id="view-deliveries" aria-label="Delivery Logs and Trace Inspector">
+          <div class="toolbar-row">
+            <div class="status-pill-tabs" id="delivery-status-tabs" role="tablist" aria-label="Filter deliveries by status">
+              <button type="button" class="tab-pill active" data-delivery-status="">ALL</button>
+              <button type="button" class="tab-pill" data-delivery-status="DELIVERED">DELIVERED</button>
+              <button type="button" class="tab-pill" data-delivery-status="RETRYING">RETRYING</button>
+              <button type="button" class="tab-pill" data-delivery-status="DLQ">DLQ</button>
+              <button type="button" class="tab-pill" data-delivery-status="FILTERED">FILTERED</button>
+              <button type="button" class="tab-pill" data-delivery-status="PENDING">PENDING</button>
+            </div>
+            <div class="toolbar-filters">
+              <select id="deliveries-endpoint-filter" class="input-select">
+                <option value="">All Endpoints</option>
+              </select>
+              <input type="text" id="deliveries-event-filter" class="input-text mono" placeholder="Event type..." />
+              <select id="deliveries-limit-filter" class="input-select input-select-sm" title="Result limit">
+                <option value="50">50 rows</option>
+                <option value="100" selected>100 rows</option>
+                <option value="250">250 rows</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-delivery-filters">Apply</button>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Delivery Log Stream</h2>
+                <p class="panel-desc">Click any delivery row to open the full attempt-by-attempt Trace Inspector</p>
+              </div>
+              <span class="mono-xs text-muted" id="deliveries-count-label">0 deliveries</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table interactive-rows">
+                <thead>
+                  <tr>
+                    <th>Message / Delivery ID</th>
+                    <th>Event Type</th>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th class="num">Attempts</th>
+                    <th class="num">HTTP</th>
+                    <th class="num">Latency</th>
+                    <th>Updated</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveries-tbody">
+                  <tr><td colspan="9" class="empty-cell">Loading deliveries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 5: DEAD-LETTER QUEUE (DLQ) -->
+        <section class="view" id="view-dlq" aria-label="Dead-Letter Queue">
+          <section class="panel dlq-control-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Dead-Letter Queue Recovery</h2>
+                <p class="panel-desc">Preview blast radius with Dry-Run before executing bulk replay across failed deliveries</p>
+              </div>
+              <span class="badge badge-danger" id="dlq-total-badge">0 in DLQ</span>
+            </div>
+
+            <div class="toolbar-row dlq-toolbar">
+              <div class="toolbar-filters">
+                <select id="dlq-endpoint-filter" class="input-select">
+                  <option value="">All Endpoints</option>
+                </select>
+                <input type="text" id="dlq-event-filter" class="input-text mono" placeholder="Event type filter..." />
+                <div class="field-inline">
+                  <label for="dlq-replay-limit">Batch Limit</label>
+                  <input type="number" id="dlq-replay-limit" class="input-text input-num mono" value="50" min="1" max="500" />
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-dlq-filter">Filter</button>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-dlq-dry-run">Dry-Run Preview</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-dlq-bulk-replay">Bulk Replay Matching DLQ</button>
+              </div>
+            </div>
+
+            <div class="callout-banner hidden" id="dlq-result-banner"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Dead-Lettered Deliveries</h2>
+                <p class="panel-desc">Exhausted deliveries retained for forensic inspection and one-click replay</p>
+              </div>
+              <span class="mono-xs text-muted" id="dlq-showing-label">0 matching</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table interactive-rows">
+                <thead>
+                  <tr>
+                    <th>Message / Delivery ID</th>
+                    <th>Event Type</th>
+                    <th>Endpoint</th>
+                    <th class="num">Attempts</th>
+                    <th class="num">Last HTTP</th>
+                    <th>Last Error</th>
+                    <th>Updated</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dlq-tbody">
+                  <tr><td colspan="8" class="empty-cell">Loading DLQ...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 6: SANDBOX, DEBUGGER & AUDIT -->
+        <section class="view" id="view-sandbox" aria-label="Sandbox, HMAC Debugger and Audit Ledger">
+          <div class="subtab-bar" id="sandbox-subtabs" role="tablist">
+            <button type="button" class="tab-pill active" data-sandbox-tab="sinks">Built-in Sandbox Sinks</button>
+            <button type="button" class="tab-pill" data-sandbox-tab="hmac">HMAC Signature Verifier</button>
+            <button type="button" class="tab-pill" data-sandbox-tab="audit">Tamper-Evident Audit Ledger</button>
+          </div>
+
+          <!-- Sub-panel A: Sandbox Sinks -->
+          <div class="sandbox-subpanel active" id="subpanel-sinks">
+            <div class="sandbox-meta-bar">
+              <span>Built-in Receiver Base URL: <code class="mono-code" id="sandbox-base-url">—</code></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-sinks">Refresh Sinks</button>
+            </div>
+            <div class="sinks-grid" id="sandbox-sinks-grid">
+              <div class="empty-state">Loading built-in sandbox sinks...</div>
+            </div>
+          </div>
+
+          <!-- Sub-panel B: Interactive HMAC Verifier -->
+          <div class="sandbox-subpanel" id="subpanel-hmac">
+            <div class="split-layout">
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Interactive HMAC-SHA256 Verifier</h2>
+                    <p class="panel-desc">Validate Standard Webhooks signatures (`v1,...`) with replay-tolerance window</p>
+                  </div>
+                </div>
+                <form id="hmac-verify-form" class="stack-form">
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="hmac-msg-id">Message ID (webhook-id) *</label>
+                      <input type="text" id="hmac-msg-id" class="input-text mono" placeholder="msg_..." required />
+                    </div>
+                    <div class="form-field">
+                      <label for="hmac-timestamp">Timestamp (webhook-timestamp) *</label>
+                      <input type="text" id="hmac-timestamp" class="input-text mono" placeholder="1712345678" required />
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="hmac-signature">Signature Header (webhook-signature) *</label>
+                    <input type="text" id="hmac-signature" class="input-text mono" placeholder="v1,base64hmac..." required />
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="hmac-secret">Endpoint Signing Secret *</label>
+                      <input type="text" id="hmac-secret" class="input-text mono" placeholder="whsec_..." required />
+                    </div>
+                    <div class="form-field">
+                      <label for="hmac-tolerance">Tolerance (seconds)</label>
+                      <input type="number" id="hmac-tolerance" class="input-text mono" value="300" min="0" max="86400" />
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="hmac-payload">Raw Signed Payload *</label>
+                    <textarea id="hmac-payload" class="code-textarea mono" rows="8" placeholder='{"id":"evt_..."}' spellcheck="false" required></textarea>
+                  </div>
+                  <div class="form-footer-bar">
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-hmac">Clear Form</button>
+                    <button type="submit" class="btn btn-primary">Verify Signature Live</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Verification Verdict</h2>
+                    <p class="panel-desc">Constant-time digest evaluation &amp; key version match diagnostics</p>
+                  </div>
+                </div>
+                <div id="hmac-result-panel">
+                  <div class="empty-state">
+                    <div class="empty-title">Ready to verify</div>
+                    <div class="empty-desc">Paste signed webhook fields manually, or click <strong>Verify in HMAC Debugger</strong> on any Sandbox captured request or Delivery Trace attempt.</div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Sub-panel C: Tamper-Evident Audit Ledger -->
+          <div class="sandbox-subpanel" id="subpanel-audit">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Tamper-Evident SHA-256 Audit Ledger</h2>
+                  <p class="panel-desc">Append-only hash-chained ledger covering endpoint mutations, secret rotations, circuit resets &amp; replays</p>
+                </div>
+                <div class="audit-integrity-summary" id="audit-ledger-banner">
+                  <span class="badge badge-neutral">Verifying chain...</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="num">Seq</th>
+                      <th>Timestamp</th>
+                      <th>Action</th>
+                      <th>Actor</th>
+                      <th>Target</th>
+                      <th>Details</th>
+                      <th>Hash Chain (Prev &rarr; Curr)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-tbody">
+                    <tr><td colspan="7" class="empty-cell">Loading audit ledger...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer (Trace Inspector & Prometheus Metrics) -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer hidden" id="side-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="drawer-title">Inspector</h2>
+        <div class="drawer-subtitle mono-xs" id="drawer-subtitle"></div>
+      </div>
+      <div class="drawer-header-actions" id="drawer-header-actions"></div>
+      <button type="button" class="icon-btn" id="btn-close-drawer" aria-label="Close drawer">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Modal Dialog (Secrets, New App, Confirmations) -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" aria-hidden="true"></div>
+  <div class="modal hidden" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Dialog</h2>
+      <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close modal">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

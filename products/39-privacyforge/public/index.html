@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrivacyForge — GDPR Art. 30 RoPA, DPIA &amp; Retention Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>PrivacyForge</h1>
+        <p id="org-subtitle">GDPR Art. 30 &amp; DPO Studio</p>
+      </div>
+      <nav class="nav" id="studio-nav">
+        <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Readiness</button>
+        <button type="button" class="nav-btn" data-view="ropa">2. Art. 30 RoPA Register</button>
+        <button type="button" class="nav-btn" data-view="dpias">3. DPIA Risk Studio</button>
+        <button type="button" class="nav-btn" data-view="transfers">4. Cross-Border TIA/SCC</button>
+        <button type="button" class="nav-btn" data-view="retention">5. Retention &amp; Purge Ledger</button>
+        <button type="button" class="nav-btn" data-view="vault">6. Evidence Vault &amp; Crypto</button>
+        <button type="button" class="nav-btn" data-view="ops">7. Portal, Webhooks &amp; Audit</button>
+      </nav>
+      <div class="key-box">
+        <label for="api-key-select">Active RBAC Role Key</label>
+        <select id="api-key-select"></select>
+        <div class="muted" id="sse-status">SSE: Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Privacy Governance Overview</h2>
+          <div class="muted" id="dpo-meta">Loading organization metadata...</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-sweep">Run Governance Sweep</button>
+          <button type="button" class="btn" id="btn-issue-cert">Issue PFRO1 Readiness Cert</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-html">A4 Regulator Pack</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Multi-Framework Control Posture</h3>
+            <table>
+              <thead><tr><th>Framework Control</th><th>Status</th></tr></thead>
+              <tbody id="controls-tbody"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3>Activity Privacy Launch Gates (CI/CD Ready)</h3>
+            <table>
+              <thead><tr><th>Code</th><th>Activity</th><th>Gate</th><th>Blockers</th></tr></thead>
+              <tbody id="gates-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Latest Ed25519 Readiness Attestation (PFRO1)</h3>
+          <div id="readiness-cert-box" class="code-block">No PFRO1 certificate issued yet. Click "Issue PFRO1 Readiness Cert".</div>
+        </div>
+      </section>
+
+      <section id="view-ropa" class="view">
+        <div class="panel">
+          <h3>Register New GDPR Art. 30 Processing Activity</h3>
+          <form id="ropa-form">
+            <div class="form-grid">
+              <input name="name" placeholder="Processing activity name" required>
+              <input name="department" placeholder="Department (e.g. Engineering)" required>
+              <input name="ownerEmail" type="email" placeholder="owner@company.io" required>
+              <select name="lawfulBasis">
+                <option value="contract">Art. 6(1)(b) Contract</option>
+                <option value="consent">Art. 6(1)(a) Consent</option>
+                <option value="legal_obligation">Art. 6(1)(c) Legal Obligation</option>
+                <option value="legitimate_interests">Art. 6(1)(f) Legitimate Interests</option>
+                <option value="vital_interests">Art. 6(1)(d) Vital Interests</option>
+                <option value="public_task">Art. 6(1)(e) Public Task</option>
+              </select>
+              <input name="retentionDays" type="number" value="365" min="1" placeholder="Retention days">
+              <input name="estimatedSubjects" type="number" value="10000" min="0" placeholder="Estimated subjects">
+            </div>
+            <div class="form-grid">
+              <input name="purposes" placeholder="Purposes (comma-separated)" value="Core SaaS delivery, Security logging">
+              <input name="personalDataCategories" placeholder="Data categories (comma-separated)" value="Name, Work Email, IP Address">
+              <input name="securityMeasures" placeholder="Security TOMs (comma-separated)" value="TLS 1.3, AES-256, MFA">
+              <input name="jurisdictions" placeholder="Jurisdictions (GDPR,UK_GDPR,VN_PDPD)" value="GDPR,VN_PDPD">
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="systematic_profiling"> Systematic Profiling</label>
+              <label><input type="checkbox" name="innovative_tech"> Innovative / AI Tech</label>
+              <label><input type="checkbox" name="large_scale_monitoring"> Large-Scale Monitoring</label>
+              <label><input type="checkbox" name="specialCategoryData"> Special Category (Art. 9)</label>
+            </div>
+            <button type="submit" class="btn">Create RoPA Record</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>GDPR Art. 30 Record of Processing Activities</h3>
+          <table>
+            <thead><tr><th>Code</th><th>Activity</th><th>Dept</th><th>Lawful Basis</th><th>Retention</th><th>DPIA Trigger</th><th>Launch Gate</th></tr></thead>
+            <tbody id="ropa-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-dpias" class="view">
+        <div class="panel">
+          <h3>Create DPIA Risk Assessment (GDPR Art. 35)</h3>
+          <form id="dpia-form">
+            <div class="form-grid">
+              <select name="activityId" id="dpia-activity-select" required></select>
+              <input name="title" placeholder="DPIA title" required>
+              <input name="submittedBy" type="email" placeholder="Submitter email (owner@company.io)" required>
+              <input name="mitigationTitle" placeholder="Primary technical mitigation" value="AES-256-GCM encryption + pseudonymization">
+            </div>
+            <button type="submit" class="btn">Create DPIA</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>DPIA Assessments &amp; DPO Sign-Off Queue</h3>
+          <table>
+            <thead><tr><th>RoPA</th><th>Title</th><th>Inherent</th><th>Residual</th><th>Status</th><th>PFDP1 Cert</th><th>Action</th></tr></thead>
+            <tbody id="dpias-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-transfers" class="view">
+        <div class="panel">
+          <h3>Register Cross-Border Transfer (GDPR Ch. V / Schrems II / VN PDPD)</h3>
+          <form id="transfer-form">
+            <div class="form-grid">
+              <select name="activityId" id="transfer-activity-select" required></select>
+              <input name="importerName" placeholder="Data importer name" required>
+              <input name="destinationCountry" placeholder="ISO Country (e.g. US, SG, GB)" maxlength="2" required>
+              <select name="transferMechanism">
+                <option value="EU_SCC_2021">EU SCC 2021/914</option>
+                <option value="ADEQUACY">Adequacy Decision</option>
+                <option value="EU_US_DPF">EU-US Data Privacy Framework</option>
+                <option value="UK_IDTA">UK IDTA</option>
+                <option value="VN_PDPD_DOSSIER">VN PDPD Art. 25 Dossier</option>
+                <option value="NONE">None (Unprotected)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn">Register Transfer</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Cross-Border Transfer Impact Vault</h3>
+          <table>
+            <thead><tr><th>RoPA</th><th>Importer</th><th>Country</th><th>Mechanism</th><th>Risk</th><th>VN PDPD</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="transfers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-retention" class="view">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Add Data Retention Schedule</h3>
+            <form id="schedule-form">
+              <div class="form-grid">
+                <select name="activityId" id="schedule-activity-select" required></select>
+                <input name="name" placeholder="Schedule name" required>
+                <input name="targetSystem" placeholder="Target DB / System" value="postgres-eu-prod">
+                <input name="retentionDays" type="number" value="180" min="1">
+              </div>
+              <button type="submit" class="btn">Create Schedule</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Place Litigation / Regulatory Legal Hold</h3>
+            <form id="hold-form">
+              <div class="form-grid">
+                <select name="scheduleId" id="hold-schedule-select" required></select>
+                <input name="caseReference" placeholder="Case Ref (e.g. LIT-2026-042)" required>
+                <input name="reason" placeholder="Preservation reason" required>
+              </div>
+              <button type="submit" class="btn btn-danger">Place Legal Hold</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Retention Schedules &amp; Live SLA</h3>
+          <table>
+            <thead><tr><th>RoPA</th><th>Schedule</th><th>System</th><th>Retention</th><th>Next Purge</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="schedules-tbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Certified Purge Execution Ledger (PFRP1)</h3>
+          <table>
+            <thead><tr><th>RoPA</th><th>System</th><th>Purged / Eval</th><th>Method</th><th>Status</th><th>PFRP1 Cert</th><th>Action</th></tr></thead>
+            <tbody id="purges-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Encrypt &amp; Store Privacy Evidence (AES-256-GCM AAD)</h3>
+            <form id="vault-form">
+              <div class="form-grid">
+                <input name="title" placeholder="Document title (e.g. AWS Signed DPA)" required>
+                <select name="category">
+                  <option value="dpa_scc_annex">DPA / SCC Annex</option>
+                  <option value="purge_sql_proof">Purge SQL Proof</option>
+                  <option value="regulator_filing">Regulator Filing</option>
+                </select>
+              </div>
+              <textarea name="content" placeholder="Sensitive evidence text / SQL receipt / signed addendum..." required></textarea>
+              <div class="inline-row">
+                <button type="submit" class="btn">Encrypt &amp; Store</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Zero-Downtime Key Rotation &amp; Cert Verifier</h3>
+            <div class="inline-row">
+              <button type="button" class="btn btn-secondary" id="btn-rotate-signing">Rotate Ed25519 Signing Key</button>
+              <button type="button" class="btn btn-secondary" id="btn-rotate-vault">Rotate Vault KEK (Re-Wrap)</button>
+            </div>
+            <p class="muted" id="crypto-status"></p>
+            <textarea id="verify-cert-input" placeholder="Paste PFDP1 / PFRP1 / PFTR1 / PFRO1 certificate string to verify..."></textarea>
+            <button type="button" class="btn btn-sm" id="btn-verify-cert">Verify Certificate</button>
+            <div id="verify-cert-output" class="code-block hidden"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Encrypted Privacy Evidence Vault</h3>
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>KEK ID</th><th>Size</th><th>Uploaded By</th><th>Action</th></tr></thead>
+            <tbody id="vault-tbody"></tbody>
+          </table>
+          <div id="decrypted-box" class="code-block hidden"></div>
+        </div>
+      </section>
+
+      <section id="view-ops" class="view">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Issue Zero-Leakage Department Owner Portal Link</h3>
+            <form id="portal-link-form">
+              <div class="form-grid">
+                <input name="department" placeholder="Department (e.g. Engineering)" value="Engineering" required>
+                <input name="ownerEmail" type="email" placeholder="vp.eng@cloudpulse.io" value="vp.eng@cloudpulse.io" required>
+                <input name="pin" placeholder="Access PIN (min 4 chars)" value="4829" required>
+              </div>
+              <button type="submit" class="btn">Generate Signed PFOP1 Link</button>
+            </form>
+            <div id="portal-link-output" class="code-block hidden"></div>
+          </div>
+          <div class="panel">
+            <h3>Register Signed Outbound Webhook (SSRF-Guarded)</h3>
+            <form id="webhook-form">
+              <div class="form-grid">
+                <input name="url" placeholder="https://hooks.example.com/privacy" required>
+                <input name="events" placeholder="Events (* or comma-separated)" value="*">
+              </div>
+              <button type="submit" class="btn">Add Webhook</button>
+            </form>
+            <div class="inline-row">
+              <button type="button" class="btn btn-secondary btn-sm" data-csv="ropa">Export RoPA CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-csv="dpias">Export DPIAs CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-csv="purges">Export Purges CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-forensic">Forensic JSON</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <div class="inline-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-verify-audit">Verify Audit Chain</button>
+            <span class="muted" id="audit-verify-status"></span>
+          </div>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

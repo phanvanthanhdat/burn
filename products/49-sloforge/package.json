@@ -1,0 +1,31 @@
+{
+  "name": "sloforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted SRE SLI/SLO Error Budget Engine, Google SRE Multi-Window Multi-Burn-Rate (MWMBR) Alerting, Release Freeze Gate, SLA Credit Exposure Calculator & Zero-Leakage Enterprise Customer SLA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "sloforge": "bin/sloforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/sloforge.test.js"
+  },
+  "keywords": [
+    "slo",
+    "sli",
+    "sla",
+    "sre",
+    "error-budget",
+    "burn-rate",
+    "mwmbr",
+    "openslo",
+    "prometheus",
+    "release-gate",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

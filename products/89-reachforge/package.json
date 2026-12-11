@@ -1,0 +1,29 @@
+{
+  "name": "reachforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU REACH SVHC, RoHS 3 (2015/863), ECHA SCIP & US TSCA/PFAS Chemical Substance Compliance Studio, Homogeneous-Material PPM Engine, IPC-1752A FMD Ledger & Zero-Leakage Supplier Chemical Portal",
+  "main": "src/server.js",
+  "bin": {
+    "reachforge": "./bin/reachforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/reachforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-reach",
+    "svhc",
+    "rohs3",
+    "echa-scip",
+    "tsca",
+    "pfas",
+    "ipc-1752a",
+    "chemical-compliance",
+    "product-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

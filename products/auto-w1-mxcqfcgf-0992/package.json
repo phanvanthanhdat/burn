@@ -1,0 +1,29 @@
+{
+  "name": "solarsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Utility-Scale Solar PV, IBR & DER Aggregator Inverter/SCADA OT Cybersecurity Compliance Studio — IEEE 1547-2018 / 1547.3-2023, IEEE 2030.5 CSIP PKI, UL 2941, NERC CIP-003-9 / IBR Category 2 & EU NCCS (EU 2024/1366) Compliance Engine, Rogue Cellular-Modem & Mass-Trip Blast-Radius Gate, Signed Firmware OTA Gate, 1h/4h/24h Grid Incident Studio & Zero-Leakage Utility/TSO/OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "solarsecforge": "./bin/solarsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/solarsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "solar-pv-cybersecurity",
+    "ieee-1547-3",
+    "ieee-2030-5-csip",
+    "ul-2941",
+    "nerc-cip-ibr",
+    "eu-nccs-2024-1366",
+    "sunspec-modbus",
+    "der-aggregator-security",
+    "inverter-ot-security",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

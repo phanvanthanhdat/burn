@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineSecForge — Zero-Leakage Engineer-of-Record & MSHA Regulator Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>MineSecForge External Portal</h1>
+        <p class="subtitle">Zero-Leakage Salted-Scrypt PIN-Gated EoR, ITRB & MSHA Regulator Room (MSXP1)</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="portalBanner" class="banner hidden"></div>
+
+    <section id="portalLoginSection" class="card">
+      <h2>Authenticate External Conformance Session</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="portalLinkId" placeholder="Portal Link ID (e.g. plink_nv_eor)" value="plink_nv_eor" required>
+        <input id="portalPin" type="password" placeholder="6-Digit Portal PIN" required>
+        <button type="submit" class="btn-primary">Unlock Single-Site Room</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden cards-stack">
+      <div class="card">
+        <div class="section-header">
+          <h2 id="portalSiteTitle">Mine Site Posture</h2>
+          <div class="btn-row">
+            <button id="downloadDossierBtn" type="button" class="btn-accent">Download Signed Dossier (MSPR1)</button>
+            <button id="revokeSessionBtn" type="button" class="btn-danger">Revoke Session</button>
+          </div>
+        </div>
+        <div id="portalSiteSummary"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit External EoR / AHS OEM Attestation</h3>
+        <form id="portalVendorForm" class="form-grid">
+          <input name="vendorName" placeholder="Contractor / OEM Legal Name" required>
+          <select name="roleType">
+            <option value="ENGINEER_OF_RECORD">Engineer of Record (EoR)</option>
+            <option value="AHS_OEM">Autonomous Haulage OEM</option>
+            <option value="PIEZOMETER_TELEMETRY">Geotechnical Telemetry Vendor</option>
+          </select>
+          <button type="submit" class="btn-primary">Submit for Dual-Control Clearance</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Signed Dossier Preview</h3>
+        <pre id="portalDossierOutput" class="code-box"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

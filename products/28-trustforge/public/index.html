@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustForge — Security Trust Center Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>TrustForge</h1>
+        <p>Enterprise Security Trust Center</p>
+      </div>
+      <button class="nav-btn active" data-view="overview">1. Executive Overview</button>
+      <button class="nav-btn" data-view="compliance">2. Frameworks &amp; Controls</button>
+      <button class="nav-btn" data-view="vault">3. Evidence Vault &amp; NDA</button>
+      <button class="nav-btn" data-view="access">4. Buyer Access &amp; Receipts</button>
+      <button class="nav-btn" data-view="questionnaires">5. Questionnaire Auto-Fill</button>
+      <button class="nav-btn" data-view="subprocessors">6. Subprocessors &amp; Notices</button>
+      <button class="nav-btn" data-view="integrations">7. Keys, Webhooks &amp; Exports</button>
+      <div class="sidebar-footer">
+        <div><a id="openPortalLink" href="/portal?slug=cloudpulse" target="_blank">Open Public Buyer Portal ↗</a></div>
+        <div style="margin-top:6px;">Ed25519 JWKS: <a href="/.well-known/trustforge-keys.json" target="_blank">/.well-known</a></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <strong id="wsHeading">CloudPulse Enterprise Trust Center</strong>
+          <div style="font-size:12px;color:#94a3b8;" id="wsMeta">Loading workspace telemetry...</div>
+        </div>
+        <div class="topbar-controls">
+          <select id="workspaceSelect" title="Workspace"></select>
+          <input id="apiKeyInput" type="password" value="tfg_adm_demo_master_key_2026_trustforge" placeholder="API Key" style="width:270px;">
+          <button class="btn btn-secondary" id="connectBtn">Connect</button>
+          <button class="btn" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="grid-4" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Compliance Readiness Breakdown</h2>
+            <table>
+              <thead><tr><th>Framework</th><th>Status</th><th>Controls</th><th>Readiness</th><th>Expiry</th></tr></thead>
+              <tbody id="overviewFrameworksBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Live Security &amp; Buyer Telemetry (SSE)</h2>
+            <div style="margin-bottom:10px;display:flex;gap:8px;">
+              <button class="btn btn-sm" id="runSweepBtn">Run Freshness &amp; Expiry Sweep</button>
+              <button class="btn btn-sm btn-secondary" id="verifyAuditQuickBtn">Verify SHA-256 Audit Chain</button>
+            </div>
+            <div class="event-feed" id="liveEventFeed">
+              <div class="event-item">Waiting for live TrustForge SSE events...</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Top Downloaded Evidence Documents</h2>
+          <table>
+            <thead><tr><th>Document</th><th>Access Tier</th><th>Downloads</th></tr></thead>
+            <tbody id="topDocsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FRAMEWORKS & CONTROLS -->
+      <section id="view-compliance" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Compliance Framework</h2>
+            <form id="frameworkForm">
+              <div class="form-grid">
+                <input name="code" placeholder="Code (e.g. PCI_DSS)" required>
+                <input name="name" placeholder="Framework Name" required>
+                <select name="status">
+                  <option value="certified">Certified</option>
+                  <option value="audited">Audited</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="planned">Planned</option>
+                </select>
+                <input name="auditor" placeholder="Auditor Firm">
+                <input name="certificateId" placeholder="Certificate ID">
+                <input name="expiresAt" type="date" title="Expires At">
+              </div>
+              <button class="btn" type="submit">Add Framework</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Add Security Control</h2>
+            <form id="controlForm">
+              <div class="form-grid">
+                <input name="code" placeholder="Code (e.g. NET-02)" required>
+                <input name="title" placeholder="Control Title" required>
+                <input name="category" placeholder="Category" value="Access Control">
+                <select name="status">
+                  <option value="passing">Passing</option>
+                  <option value="monitoring">Monitoring</option>
+                  <option value="remediating">Remediating</option>
+                  <option value="exception">Exception</option>
+                </select>
+                <input name="frameworkCodes" placeholder="Frameworks (SOC2_TYPE_II,ISO_27001)">
+                <input name="reviewCycleDays" type="number" value="90" placeholder="Review Cycle Days">
+              </div>
+              <textarea name="description" placeholder="Public buyer-facing control description"></textarea>
+              <button class="btn" type="submit" style="margin-top:8px;">Add Control</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Frameworks Registry</h2>
+          <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Auditor</th><th>Expires</th><th>Action</th></tr></thead>
+            <tbody id="frameworksTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Live Security Control Matrix</h2>
+          <table>
+            <thead><tr><th>Code</th><th>Control</th><th>Category</th><th>Frameworks</th><th>Status</th><th>Freshness</th><th>Action</th></tr></thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EVIDENCE VAULT & NDA -->
+      <section id="view-vault" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Upload Encrypted Evidence Document (AES-256-GCM)</h2>
+            <form id="documentForm">
+              <div class="form-grid">
+                <input name="title" placeholder="Document Title" required>
+                <select name="category">
+                  <option value="audit_report">Audit Report</option>
+                  <option value="penetration_test">Penetration Test</option>
+                  <option value="security_policy">Security Policy</option>
+                  <option value="architecture">Architecture</option>
+                  <option value="privacy_dpa">Privacy / DPA</option>
+                  <option value="certificate">Certificate</option>
+                </select>
+                <select name="accessLevel">
+                  <option value="nda_required">NDA Required</option>
+                  <option value="restricted">Restricted (Officer Approval)</option>
+                  <option value="public">Public</option>
+                </select>
+                <input name="frameworkCodes" placeholder="Frameworks (SOC2_TYPE_II)">
+              </div>
+              <textarea name="content" placeholder="Confidential evidence report text (encrypted with AES-256-GCM AAD at rest)" required></textarea>
+              <div style="margin-top:8px;display:flex;gap:8px;">
+                <button class="btn" type="submit">Encrypt &amp; Upload</button>
+                <button class="btn btn-secondary" type="button" id="rotateVaultKeyBtn">Rotate AES-256-GCM Vault Key</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>NDA Policy &amp; Domain Auto-Approve Rules</h2>
+            <form id="ndaPolicyForm">
+              <div class="form-grid">
+                <input id="ndaVersionInput" placeholder="NDA Version (e.g. 1.0)">
+                <input id="grantDaysInput" type="number" placeholder="Default Grant TTL Days" value="14">
+                <input id="allowDomainsInput" placeholder="Auto-Approve Domains (csv)">
+                <input id="blockDomainsInput" placeholder="Blocked Domains (csv)">
+              </div>
+              <textarea id="ndaTextInput" placeholder="Clickwrap NDA legal text"></textarea>
+              <div style="margin-top:8px;display:flex;gap:8px;">
+                <button class="btn" type="submit">Save NDA &amp; Domain Policy</button>
+                <button class="btn btn-secondary" type="button" id="rotateEdKeyBtn">Rotate Ed25519 Signing Key</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Evidence Vault Inventory</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Tier</th><th>Encryption</th><th>Downloads</th><th>Actions</th></tr></thead>
+            <tbody id="documentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BUYER ACCESS & NDA RECEIPTS -->
+      <section id="view-access" class="view">
+        <div class="card">
+          <h2>Buyer NDA Access Requests &amp; Active Grants</h2>
+          <table>
+            <thead><tr><th>Buyer</th><th>Company</th><th>Policy / Status</th><th>NDA Receipt</th><th>Deal ARR</th><th>Actions</th></tr></thead>
+            <tbody id="accessRequestsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Verify Ed25519 Clickwrap NDA Receipt (TFN1)</h2>
+            <textarea id="ndaVerifyInput" placeholder="Paste TFN1 Ed25519 receipt string to verify signature & claims..."></textarea>
+            <button class="btn" id="ndaVerifyBtn" style="margin-top:8px;">Verify Ed25519 Receipt</button>
+            <pre id="ndaVerifyOutput" class="mono" style="margin-top:10px;white-space:pre-wrap;color:#94a3b8;"></pre>
+          </div>
+          <div class="card">
+            <h2>Recent Forensic Watermark Downloads</h2>
+            <table>
+              <thead><tr><th>Document</th><th>Buyer</th><th>Watermark ID</th><th>Time</th></tr></thead>
+              <tbody id="downloadsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: QUESTIONNAIRE ANSWER BANK & BM25 AUTO-FILL -->
+      <section id="view-questionnaires" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Curated Answer Bank Entry</h2>
+            <form id="answerBankForm">
+              <div class="form-grid">
+                <input name="category" placeholder="Category (e.g. Encryption)" required>
+                <input name="shortAnswer" placeholder="Short Answer (e.g. Yes)" value="Yes">
+                <input name="tags" placeholder="Tags (csv)">
+                <input name="linkedControlCodes" placeholder="Controls (ENC-01)">
+              </div>
+              <input name="question" placeholder="Canonical Security Question" style="width:100%;margin-bottom:8px;" required>
+              <textarea name="answer" placeholder="Verified SME answer" required></textarea>
+              <button class="btn" type="submit" style="margin-top:8px;">Save to Answer Bank</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Import Buyer Security Questionnaire (CSV / Auto-Fill)</h2>
+            <form id="questionnaireForm">
+              <div class="form-grid">
+                <input name="title" placeholder="Project Title (e.g. GlobalBank CAIQ)" required>
+                <input name="buyerCompany" placeholder="Buyer Company" required>
+                <input name="framework" placeholder="Framework (SIG Lite / CAIQ v4)" value="SIG Lite">
+                <input name="dealValueCents" type="number" placeholder="Deal Value (cents)" value="12000000">
+              </div>
+              <textarea name="csv" placeholder="refCode,section,question&#10;Q-1,Encryption,How is data encrypted at rest?&#10;Q-2,IAM,Do you support SAML SSO and MFA?" required></textarea>
+              <button class="btn" type="submit" style="margin-top:8px;">Create &amp; Run BM25 Auto-Fill</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active Questionnaire Projects</h2>
+          <table>
+            <thead><tr><th>Project</th><th>Buyer</th><th>Coverage</th><th>Hours Saved</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="questionnairesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Curated Answer Bank (<span id="answerBankCount">0</span>)</h2>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="bankSearchInput" placeholder="Test BM25 semantic query (e.g. encryption AES backups RPO)..." style="flex:1;">
+            <button class="btn btn-secondary" id="bankSearchBtn">Test BM25 Match</button>
+          </div>
+          <div id="bankSearchResult" class="mono" style="margin-bottom:10px;color:#38bdf8;"></div>
+          <table>
+            <thead><tr><th>Category</th><th>Question</th><th>Short Answer</th><th>Controls</th><th>Uses</th></tr></thead>
+            <tbody id="answerBankTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SUBPROCESSORS & SUBSCRIBERS -->
+      <section id="view-subprocessors" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Subprocessor</h2>
+            <form id="subprocessorForm">
+              <div class="form-grid">
+                <input name="name" placeholder="Vendor Name" required>
+                <input name="purpose" placeholder="Processing Purpose" required>
+                <input name="regions" placeholder="Regions (US-East, EU-Central)" value="US-East">
+                <select name="status">
+                  <option value="active">Active</option>
+                  <option value="upcoming">Upcoming (30-Day Notice)</option>
+                  <option value="deprecated">Deprecated</option>
+                </select>
+                <input name="transferMechanism" placeholder="Transfer Mechanism" value="EU SCC 2021 + DPF">
+                <input name="effectiveDate" type="date">
+              </div>
+              <button class="btn" type="submit">Add Subprocessor</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Publish 30-Day Subprocessor Change Notice</h2>
+            <form id="noticeForm">
+              <div class="form-grid">
+                <input name="title" placeholder="Notice Title" required>
+                <input name="effectiveDate" type="date" required>
+                <select name="changeType">
+                  <option value="addition">Subprocessor Addition</option>
+                  <option value="region_change">Region / Residency Update</option>
+                  <option value="removal">Subprocessor Removal</option>
+                </select>
+              </div>
+              <textarea name="summary" placeholder="GDPR Art. 28 notice summary sent to all Trust Center subscribers" required></textarea>
+              <button class="btn" type="submit" style="margin-top:8px;">Publish &amp; Notify Subscribers</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Subprocessor Registry</h2>
+          <table>
+            <thead><tr><th>Vendor</th><th>Purpose</th><th>Regions</th><th>Transfer</th><th>Status</th></tr></thead>
+            <tbody id="subprocessorsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Published Change Notices</h2>
+            <table>
+              <thead><tr><th>Title</th><th>Effective Date</th><th>Notified</th></tr></thead>
+              <tbody id="noticesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Trust Update Subscribers</h2>
+            <table>
+              <thead><tr><th>Email</th><th>Company</th><th>Status</th></tr></thead>
+              <tbody id="subscribersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: INTEGRATIONS, KEYS, WEBHOOKS & EXPORTS -->
+      <section id="view-integrations" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Issue Scoped RBAC API Key</h2>
+            <form id="apiKeyForm">
+              <div class="form-grid">
+                <input name="name" placeholder="Key Label" required>
+                <select name="role">
+                  <option value="security_officer">Security Officer (tfg_sec_)</option>
+                  <option value="observer">Observer Read-Only (tfg_obs_)</option>
+                  <option value="public_portal">Public Portal (tfg_pub_)</option>
+                  <option value="admin">Workspace Admin (tfg_adm_)</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Generate Scoped Key</button>
+            </form>
+            <div id="newKeyOutput" class="mono" style="margin-top:10px;color:#34d399;"></div>
+            <table style="margin-top:12px;">
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="apiKeysTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>SSRF-Guarded Signed Webhooks (HMAC-SHA256)</h2>
+            <form id="webhookForm">
+              <div class="form-grid">
+                <input name="url" placeholder="https://hooks.company.com/trustforge" required>
+                <select name="format">
+                  <option value="json">JSON</option>
+                  <option value="slack">Slack Blocks</option>
+                  <option value="discord">Discord Embed</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Register Webhook</button>
+            </form>
+            <table style="margin-top:12px;">
+              <thead><tr><th>URL</th><th>Format</th><th>Secret</th><th>Action</th></tr></thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Compliance Exports &amp; 1-Line Embeddable Trust Badge</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-secondary" data-export-pack="executive">Open Executive A4 Security Pack</button>
+            <button class="btn btn-secondary" data-export-pack="buyer">Open Buyer-Safe A4 Security Pack</button>
+            <button class="btn btn-secondary" data-export-csv="controls">Download Controls CSV (BOM)</button>
+            <button class="btn btn-secondary" data-export-csv="access_requests">Download Access Requests CSV</button>
+            <button class="btn btn-secondary" data-export-csv="subprocessors">Download Subprocessors CSV</button>
+            <button class="btn btn-secondary" id="downloadForensicBtn">Download Forensic Compliance Bundle JSON</button>
+          </div>
+          <div class="mono" id="widgetSnippetBox" style="background:#020617;padding:10px;border-radius:6px;border:1px solid var(--border);"></div>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditStatusBanner" style="margin-bottom:10px;"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Actor</th><th>Action</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

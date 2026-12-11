@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustForge — Security Trust Center</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="portal-hero">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:flex-start;">
+        <div>
+          <span class="badge badge-certified" id="portalGradeBadge">Verified Trust Center</span>
+          <h1 id="portalTitle">Loading Security Trust Center...</h1>
+          <p id="portalTagline" style="margin:0;color:#cbd5e1;"></p>
+          <div id="portalMeta" style="margin-top:8px;font-size:12px;color:#94a3b8;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="buyerPackLink" class="btn btn-secondary" target="_blank" href="/api/portal/security-pack?slug=cloudpulse">Printable Security Pack (A4)</a>
+          <a href="#request-access-section" class="btn">Request NDA Document Access</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" id="portalKpis"></div>
+
+    <!-- AUTHENTICATED BUYER ROOM (SHOWN WHEN TOKEN PRESENT) -->
+    <section class="card" id="buyerRoomSection" style="display:none;border-color:#0ea5e9;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>Authorized Buyer Evidence Room</h2>
+        <span class="badge badge-approved" id="roomStatusBadge">ACTIVE GRANT</span>
+      </div>
+      <div id="pinGateBox" style="display:none;margin-bottom:12px;">
+        <p style="margin:0 0 8px;color:#fbbf24;">This confidential room requires your access PIN:</p>
+        <div style="display:flex;gap:8px;">
+          <input id="portalPinInput" type="password" placeholder="Enter PIN">
+          <button class="btn" id="unlockPinBtn">Unlock Room</button>
+        </div>
+      </div>
+      <div id="buyerRoomBody"></div>
+    </section>
+
+    <div class="card">
+      <h2>Compliance Certifications &amp; Attestations</h2>
+      <table>
+        <thead><tr><th>Framework</th><th>Status</th><th>Auditor</th><th>Certificate</th><th>Valid Until</th></tr></thead>
+        <tbody id="portalFrameworksBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Evidence &amp; Security Documentation</h2>
+      <table>
+        <thead><tr><th>Document</th><th>Category</th><th>Access</th><th>Version</th><th>Action</th></tr></thead>
+        <tbody id="portalDocsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Live Security Control Status</h2>
+      <table>
+        <thead><tr><th>Code</th><th>Control</th><th>Category</th><th>Frameworks</th><th>Status</th></tr></thead>
+        <tbody id="portalControlsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" id="request-access-section">
+        <h2>Request Access to NDA-Gated Reports</h2>
+        <div class="nda-box" id="portalNdaText">Loading NDA...</div>
+        <form id="accessRequestForm">
+          <div class="form-grid">
+            <input name="buyerName" placeholder="Full Name" required>
+            <input name="buyerEmail" type="email" placeholder="Work Email" required>
+            <input name="buyerCompany" placeholder="Company Name" required>
+            <input name="buyerTitle" placeholder="Role / Title">
+          </div>
+          <input name="reason" placeholder="Evaluation Purpose (e.g. Vendor Security Review)" style="width:100%;margin-bottom:10px;">
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px;">
+            <input type="checkbox" name="ndaAccepted" required>
+            <span>I accept the Mutual Non-Disclosure Agreement above and acknowledge forensic watermarking.</span>
+          </label>
+          <button class="btn" type="submit">Execute Clickwrap NDA &amp; Request Access</button>
+        </form>
+        <div id="accessRequestResult" style="margin-top:12px;font-size:13px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Authorized Subprocessors &amp; Change Notifications</h2>
+        <table>
+          <thead><tr><th>Vendor</th><th>Purpose</th><th>Regions</th><th>Status</th></tr></thead>
+          <tbody id="portalSubprocessorsBody"></tbody>
+        </table>
+        <h3 style="margin-top:16px;">Subscribe to Subprocessor &amp; Compliance Updates</h3>
+        <form id="subscribeForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input name="email" type="email" placeholder="security@yourcompany.com" required style="flex:1;">
+          <input name="company" placeholder="Company">
+          <button class="btn btn-secondary" type="submit">Subscribe</button>
+        </form>
+        <div id="subscribeResult" style="margin-top:8px;font-size:12px;color:#34d399;"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

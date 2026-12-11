@@ -1,0 +1,29 @@
+{
+  "name": "lienforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Construction & Commercial Mechanics Lien Waiver, Statutory Notice-to-Owner (NTO) Deadline Radar, AIA G702/G703 Progress-Billing Retainage Ledger & Zero-Leakage Subcontractor Waiver Exchange Portal",
+  "main": "src/server.js",
+  "bin": {
+    "lienforge": "./bin/lienforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/lienforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mechanics-lien",
+    "lien-waiver",
+    "construction-finance",
+    "aia-g702",
+    "retainage",
+    "notice-to-owner",
+    "preliminary-notice",
+    "lender-draw",
+    "sworn-statement",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

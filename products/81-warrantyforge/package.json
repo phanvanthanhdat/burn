@@ -1,0 +1,29 @@
+{
+  "name": "warrantyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Product Warranty, RMA Claim Adjudication, Serial-Number Fraud Guard, ASC 460 Warranty Reserve Actuarial Ledger & Zero-Leakage Customer RMA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "warrantyforge": "./bin/warrantyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/warrantyforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "warranty-management",
+    "rma-adjudication",
+    "serial-fraud-guard",
+    "asc-460",
+    "ias-37",
+    "warranty-reserve",
+    "vendor-recovery",
+    "magnuson-moss",
+    "customer-rma-portal",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

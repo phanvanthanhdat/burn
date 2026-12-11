@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIPAAForge — Zero-Leakage HHS OCR &amp; Covered-Entity Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">HHS OCR / CE PORTAL</span>
+      <div>
+        <h1>HIPAAForge Scoped Investigator &amp; Partner Portal</h1>
+        <small>Zero-Leakage Salted-Scrypt PIN Authentication (HPXP1) — Scoped Entity Evidence Only</small>
+      </div>
+    </div>
+    <a href="/" class="btn secondary">Back to Studio</a>
+  </header>
+
+  <main class="portal-wrap">
+    <div id="portalBanner" class="banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate HHS OCR / Covered Entity / Auditor Session</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Invite ID<input id="portalInviteId" value="pinv_ocr_001" required></label>
+          <label>Access PIN<input id="portalPin" type="password" value="OCR-2026" required></label>
+        </div>
+        <button type="submit">Open Scoped HIPAA Audit Room</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div id="portalSummaryCard" class="card"></div>
+
+      <div class="card">
+        <h3>Scoped SRA Risk Register</h3>
+        <table>
+          <thead><tr><th>ID</th><th>CFR Control</th><th>Asset</th><th>Title</th><th>Severity</th><th>Status</th></tr></thead>
+          <tbody id="portalRisksBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Scoped Business Associate Agreements (45 CFR §164.504(e))</h3>
+        <table>
+          <thead><tr><th>Counterparty</th><th>Role</th><th>Notice SLA</th><th>Clauses</th><th>Status</th></tr></thead>
+          <tbody id="portalBaasBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Scoped HITECH Breach &amp; LoProCo Register</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Incident</th><th>Affected</th><th>Determination</th><th>Status</th></tr></thead>
+          <tbody id="portalBreachesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Scoped HHS OCR / Covered-Entity RFI</h3>
+        <form id="portalRfiForm">
+          <div class="form-grid">
+            <label>CFR Citation<input id="rfiCitation" placeholder="164.308(a)(1)(ii)(A)"></label>
+            <label>Subject<input id="rfiSubject" placeholder="Confirm annual ePHI asset map scope" required></label>
+            <label>Question<input id="rfiQuestion" placeholder="Provide latest immutable backup restore timestamp" required></label>
+          </div>
+          <button type="submit">Submit Scoped RFI</button>
+        </form>
+        <table>
+          <thead><tr><th>RFI ID</th><th>CFR</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody id="portalRfisBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

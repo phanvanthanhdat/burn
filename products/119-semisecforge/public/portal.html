@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SemiSecForge — Zero-Leakage Foundry Customer &amp; Tool-OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SemiSecForge External Portal</h1>
+      <span>Zero-Leakage Scoped SEMI E187 / E188 Foundry &amp; Tool-OEM Acceptance Room</span>
+    </div>
+    <a href="/"><button class="secondary" type="button">Back to Studio</button></a>
+  </header>
+
+  <main>
+    <div id="portalBanner" class="status-banner">Sign in with your scoped invite code and salted-scrypt PIN.</div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Partner Authentication (SMXP1)</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input name="inviteCode" value="SEMI-OEM-2026" placeholder="Invite Code" required>
+        <input name="pin" type="password" value="187188" placeholder="Access PIN" required>
+        <button type="submit">Unlock Scoped Dossier</button>
+      </form>
+    </div>
+
+    <div id="dossierSection" class="card" style="display:none; margin-bottom:16px">
+      <h2>Scoped Semiconductor Fab Dossier</h2>
+      <pre id="portalDossierOut" class="codebox"></pre>
+    </div>
+
+    <div id="submitSection" class="card" style="display:none">
+      <h2>Submit Tool OEM SEMI E187 / E188 Attestation</h2>
+      <form id="oemSubmitForm" class="form-grid">
+        <input name="vendorName" placeholder="OEM Company Name" required>
+        <select name="vendorRole">
+          <option value="LITHOGRAPHY_OEM">LITHOGRAPHY_OEM</option>
+          <option value="ETCH_CVD_OEM">ETCH_CVD_OEM</option>
+          <option value="METROLOGY_OEM">METROLOGY_OEM</option>
+          <option value="AMHS_ROBOTICS_OEM">AMHS_ROBOTICS_OEM</option>
+        </select>
+        <button type="submit">Submit Attestation</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

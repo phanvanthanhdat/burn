@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChaosForge — External DORA / SOC 2 Auditor Evidence Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CHAOSFORGE PORTAL</div>
+      <div>
+        <h1 id="portal-header-title">External Resilience Auditor Portal</h1>
+        <p>Zero-Leakage Scoped Access · EU DORA Art. 24–26 · Ed25519 Cryptographic Seals</p>
+      </div>
+    </div>
+    <span class="status-pill warn" id="portal-status-pill">PIN LOCKED</span>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portal-banner" class="banner" role="status"></div>
+
+    <section id="pin-gate-section" class="panel">
+      <h3>Salted-Scrypt PIN Verification Required</h3>
+      <p class="muted-text" id="pin-gate-meta">Enter the 6-digit PIN provided by the workspace SRE or Security Lead to inspect scoped resilience evidence.</p>
+      <form id="pin-unlock-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="portal-token-input">Portal Token (CFEP1)</label>
+            <input id="portal-token-input" type="text" required placeholder="Auto-filled from ?token=...">
+          </div>
+          <div class="field">
+            <label for="portal-pin-input">Portal Access PIN</label>
+            <input id="portal-pin-input" type="password" required placeholder="Enter access PIN (e.g. 405199)">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn">Unlock Scoped Auditor Portal</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portal-content-section" class="hidden">
+      <div class="panel">
+        <div class="view-header">
+          <h2 id="portal-service-title">Scoped Service Evidence</h2>
+          <button type="button" class="btn secondary" id="open-report-btn">Open Printable A4 GameDay Report</button>
+        </div>
+        <div id="portal-meta-block" class="code-block"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Executed &amp; Scheduled Resilience GameDays</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Title</th>
+                <th>Fault</th>
+                <th>Status</th>
+                <th>MTTD / MTTR</th>
+                <th>Ed25519 Seal</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="portal-gamedays-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Dual-Control Waivers &amp; Open Findings</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>ID</th>
+                <th>Status / Severity</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="portal-governance-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Record Formal Auditor Observation</h3>
+        <form id="portal-observation-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="obs-gameday-select">Target GameDay</label>
+              <select id="obs-gameday-select"></select>
+            </div>
+            <div class="field">
+              <label for="obs-severity-select">Severity</label>
+              <select id="obs-severity-select">
+                <option value="info">Info</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="obs-note-input">Auditor Observation Note</label>
+              <input id="obs-note-input" required placeholder="Verified MTTD/MTTR and Ed25519 CFGD1 seal against DORA Art. 26.">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn success">Submit Auditor Observation</button>
+          </div>
+        </form>
+        <div id="portal-observations-list" class="code-block"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

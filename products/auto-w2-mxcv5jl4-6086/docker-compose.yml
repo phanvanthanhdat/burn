@@ -1,0 +1,17 @@
+services:
+  dronesecforge:
+    build: .
+    container_name: dronesecforge
+    restart: unless-stopped
+    ports:
+      - "4186:4186"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4186"
+      DSF_STORE_PATH: "/app/data/dronesecforge-state.json"
+      DSF_API_KEY: "${DSF_API_KEY:-dsf-demo-key-2026}"
+    volumes:
+      - dronesecforge_data:/app/data
+
+volumes:
+  dronesecforge_data:

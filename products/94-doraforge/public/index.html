@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DORAForge — EU 2022/2554 Operational Resilience Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>DORAForge</h1>
+        <p>EU 2022/2554 (DORA) RoI, Art. 19 Incidents &amp; TLPT Studio</p>
+      </div>
+      <div class="role-box">
+        <label for="roleSelect">Active RBAC Role</label>
+        <select id="roleSelect">
+          <option value="ADMIN">ADMIN (Global)</option>
+          <option value="DORA_CRO">DORA_CRO</option>
+          <option value="ICT_RISK_LEAD">ICT_RISK_LEAD</option>
+          <option value="INCIDENT_COMMANDER">INCIDENT_COMMANDER</option>
+          <option value="DE_ENTITY_MGR">DE_ENTITY_MGR (DE Only)</option>
+          <option value="AUDITOR">AUDITOR (Read-Only)</option>
+        </select>
+        <label for="actorIdInput">Actor ID (SoD)</label>
+        <input id="actorIdInput" type="text" value="cro_lead_01" />
+      </div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="overview">1. Overview &amp; HHI Radar</button>
+        <button class="nav-btn" data-view="entities">2. Entities &amp; Functions</button>
+        <button class="nav-btn" data-view="contracts">3. ICT Providers &amp; Art. 30</button>
+        <button class="nav-btn" data-view="roi">4. ESA RoI Filing Studio</button>
+        <button class="nav-btn" data-view="incidents">5. Art. 19 Major Incidents</button>
+        <button class="nav-btn" data-view="tlpt">6. TLPT &amp; Resilience Gate</button>
+        <button class="nav-btn" data-view="vault">7. Vault, Portal &amp; Webhooks</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="viewTitle">Overview &amp; Concentration Radar</h2>
+        <div class="actions-row">
+          <button class="btn btn-secondary" id="btnRefresh">Refresh Data</button>
+          <button class="btn" id="btnRunRadar">Run Posture Radar</button>
+          <a class="btn btn-secondary" href="/api/exports/roi.csv" target="_blank">Export RoI CSV</a>
+          <a class="btn btn-secondary" href="/api/exports/incidents.csv" target="_blank">Incidents CSV</a>
+          <a class="btn btn-secondary" href="/api/exports/audit-pack.html" target="_blank">NCA Dossier HTML</a>
+          <a class="btn btn-secondary" href="/portal" target="_blank">External Portal</a>
+        </div>
+      </header>
+
+      <div class="status-banner" id="statusBanner">Ready. Connected to DORAForge EU 2022/2554 Engine.</div>
+
+      <!-- View 1: Overview -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>ICT Concentration Risk (HHI &amp; 4th-Party Chain)</h3>
+            <div id="concentrationSummary"></div>
+          </div>
+          <div class="card">
+            <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+            <div id="auditSummary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Entities & Functions -->
+      <section class="view-panel" id="view-entities">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register EU Financial Entity (B_01.02)</h3>
+            <form id="formEntity">
+              <div class="form-grid">
+                <input name="name" placeholder="Entity Legal Name" required />
+                <input name="lei" placeholder="20-char ISO 17442 LEI" required />
+                <input name="memberState" placeholder="EU-27 MS (e.g. DE, FR, NL)" value="NL" required />
+                <select name="entityType">
+                  <option value="PAYMENT_INSTITUTION">PAYMENT_INSTITUTION (EBA)</option>
+                  <option value="CREDIT_INSTITUTION">CREDIT_INSTITUTION (EBA)</option>
+                  <option value="INVESTMENT_FIRM">INVESTMENT_FIRM (ESMA)</option>
+                  <option value="INSURANCE_UNDERTAKING">INSURANCE_UNDERTAKING (EIOPA)</option>
+                  <option value="CASP_CRYPTO">CASP_CRYPTO (ESMA)</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Register Entity</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Register Critical/Important Function (B_06.01)</h3>
+            <form id="formFunction">
+              <div class="form-grid">
+                <input name="entityId" placeholder="Entity ID" value="ent_seed_de_bank" required />
+                <input name="name" placeholder="Function Name" required />
+                <select name="criticality">
+                  <option value="CIF">CIF (Critical or Important)</option>
+                  <option value="NON_CIF">NON_CIF</option>
+                </select>
+                <input name="rtoMinutes" type="number" value="60" placeholder="RTO (min)" />
+              </div>
+              <button class="btn" type="submit">Register Function</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Registered EU Entities</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>ISO 17442 LEI</th><th>Type</th><th>ESA</th><th>MS</th></tr></thead>
+            <tbody id="entitiesTable"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Functions Registry</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Entity</th><th>Function</th><th>Criticality</th><th>RTO/RPO</th></tr></thead>
+            <tbody id="functionsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Providers & Art. 30 Contracts -->
+      <section class="view-panel" id="view-contracts">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register ICT Third-Party Provider (B_05.01)</h3>
+            <form id="formProvider">
+              <div class="form-grid">
+                <input name="name" placeholder="Provider Name" required />
+                <input name="lei" placeholder="20-char ISO 17442 LEI" required />
+                <input name="hqCountry" placeholder="HQ ISO-2 (e.g. DE, IE, US)" value="IE" required />
+                <select name="substitutability">
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="EASILY_SUBSTITUTABLE">EASILY_SUBSTITUTABLE</option>
+                  <option value="HIGH_COMPLEXITY">HIGH_COMPLEXITY</option>
+                  <option value="NOT_SUBSTITUTABLE">NOT_SUBSTITUTABLE</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Register Provider</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Register Art. 30 ICT Contract (B_02.01)</h3>
+            <form id="formContract">
+              <div class="form-grid">
+                <input name="contractRef" placeholder="Contract Ref" required />
+                <input name="entityId" placeholder="Entity ID" value="ent_seed_de_bank" required />
+                <input name="providerId" placeholder="Provider ID" value="prv_seed_eucloud" required />
+                <input name="annualSpendCents" placeholder="Annual Spend (cents)" value="30000000" required />
+                <select name="ictServiceType">
+                  <option value="S04">S04 - Cloud IaaS/PaaS</option>
+                  <option value="S06">S06 - Core Banking/Payment SaaS</option>
+                  <option value="S08">S08 - SOC / IAM</option>
+                  <option value="S18">S18 - Backup &amp; DR</option>
+                </select>
+                <select name="supportsCif">
+                  <option value="true">Supports CIF (Art. 30(3))</option>
+                  <option value="false">Non-CIF (Art. 30(2))</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Create Compliant Draft Contract</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h3>ICT Contracts &amp; Art. 30(2)/(3) Compliance</h3>
+          <table>
+            <thead><tr><th>Ref</th><th>Entity</th><th>Provider</th><th>CIF</th><th>Spend (EUR)</th><th>Art. 30</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="contractsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: ESA RoI Studio -->
+      <section class="view-panel" id="view-roi">
+        <div class="card">
+          <h3>Draft ESA ITS Register of Information (B_01–B_07)</h3>
+          <form id="formRoi">
+            <div class="form-grid">
+              <input name="reportingPeriod" placeholder="Period (e.g. 2026-Q2)" value="2026-Q2" required />
+              <input name="maintainingEntityId" placeholder="Maintaining Entity ID" value="ent_seed_de_bank" required />
+            </div>
+            <button class="btn" type="submit">Compile &amp; Draft ESA RoI</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>ESA RoI Filings Ledger</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Period</th><th>Entity LEI</th><th>ESA</th><th>Contracts</th><th>HHI</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="roiTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Art. 19 Major Incidents -->
+      <section class="view-panel" id="view-incidents">
+        <div class="card">
+          <h3>Classify &amp; Log Art. 19 Major ICT Incident</h3>
+          <form id="formIncident">
+            <div class="form-grid">
+              <input name="entityId" placeholder="Entity ID" value="ent_seed_de_bank" required />
+              <input name="title" placeholder="Incident Title" required />
+              <input name="clientsAffectedCount" type="number" value="150000" placeholder="Clients Affected" />
+              <input name="serviceDowntimeMinutes" type="number" value="180" placeholder="Downtime (min)" />
+              <input name="estimatedLossCents" value="15000000" placeholder="Loss (cents)" />
+              <select name="maliciousUnauthorizedAccess">
+                <option value="false">Operational Failure</option>
+                <option value="true">Malicious Unauthorized Access (Art. 8(2))</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">Classify &amp; Log Incident</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Art. 19 Major ICT Incidents &amp; 4h/72h/30d Clocks</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Class</th><th>4h Due</th><th>Loss (EUR)</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="incidentsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: TLPT & Governance Gate -->
+      <section class="view-panel" id="view-tlpt">
+        <div class="grid-2">
+          <div class="card">
+            <h3>DORA ICT Procurement &amp; Resilience Gate</h3>
+            <div class="form-grid">
+              <input id="gateEntityInput" placeholder="Entity ID" value="ent_seed_de_bank" />
+              <input id="gateContractInput" placeholder="Contract ID (optional)" />
+            </div>
+            <div class="actions-row">
+              <button class="btn" id="btnCheckGate">Evaluate Gate</button>
+              <button class="btn btn-danger" id="btnToggleFreeze">Toggle Supervisory Freeze</button>
+              <button class="btn btn-secondary" id="btnRotateKeys">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre class="mono-box" id="gateOutput">Click "Evaluate Gate" to inspect DORA clearance.</pre>
+          </div>
+          <div class="card">
+            <h3>Record TIBER-EU TLPT Exercise (Art. 26)</h3>
+            <form id="formTlpt">
+              <div class="form-grid">
+                <input name="entityId" value="ent_seed_de_bank" placeholder="Entity ID" required />
+                <input name="exerciseRef" placeholder="Ref (e.g. TIBER-DE-2026-002)" required />
+                <input name="testerName" value="Independent RedTeam AG" placeholder="Tester Firm" required />
+                <input name="testerLei" placeholder="Tester ISO 17442 LEI" required />
+                <input name="vaultDocId" placeholder="Vault Doc ID" />
+              </div>
+              <button class="btn" type="submit">Record TLPT</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h3>TIBER-EU TLPT Attestations</h3>
+          <table>
+            <thead><tr><th>Ref</th><th>Entity</th><th>Tester LEI</th><th>Critical Open</th><th>Next Due</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="tlptTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Vault, Portal & Webhooks -->
+      <section class="view-panel" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h3>5-Year AES-256-GCM Evidence Vault</h3>
+            <form id="formVault">
+              <div class="form-grid">
+                <input name="entityId" value="ent_seed_de_bank" placeholder="Entity ID" required />
+                <input name="title" placeholder="Document Title" required />
+                <input name="docType" value="ART30_CONTRACT_ADDENDUM" placeholder="Doc Type" />
+              </div>
+              <textarea name="content" rows="2" placeholder="Confidential DORA evidence payload..." required></textarea>
+              <div class="actions-row">
+                <button class="btn" type="submit">Encrypt &amp; Store</button>
+                <button class="btn btn-secondary" type="button" id="btnRotateKek">Rotate Vault KEK</button>
+              </div>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Title</th><th>MS</th><th>Hold</th><th>Status</th></tr></thead>
+              <tbody id="vaultTable"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>External Partner Portal Invites &amp; Webhooks</h3>
+            <form id="formPortalInvite">
+              <div class="form-grid">
+                <input name="partnerName" placeholder="Partner Name" required />
+                <select name="partnerRole">
+                  <option value="ICT_PROVIDER">ICT_PROVIDER</option>
+                  <option value="TLPT_TESTER">TLPT_TESTER</option>
+                  <option value="NCA_SUPERVISOR">NCA_SUPERVISOR</option>
+                </select>
+                <input name="providerId" value="prv_seed_eucloud" placeholder="Provider ID" />
+                <input name="pin" value="Dora2026!" placeholder="PIN (>=6 chars)" required />
+              </div>
+              <button class="btn" type="submit">Create Portal Invite</button>
+            </form>
+            <table>
+              <thead><tr><th>Invite ID</th><th>Partner</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="portalInvitesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

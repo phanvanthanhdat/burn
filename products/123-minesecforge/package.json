@@ -1,0 +1,29 @@
+{
+  "name": "minesecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted GISTM Tailings Storage Facility (TSF), MSHA 30 CFR & IEC 62443 Autonomous Haulage / Fleet OT Safety & Cybersecurity Compliance Studio, Autonomous Haul-Truck Override Air-Gap Gate, Piezometer Telemetry Integrity Ledger & Zero-Leakage Engineer-of-Record (EoR) / Regulator Portal",
+  "main": "src/server.js",
+  "bin": {
+    "minesecforge": "./bin/minesecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/minesecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "gistm-tailings",
+    "msha-30cfr",
+    "iec-62443-mining-ot",
+    "autonomous-haulage-ahs",
+    "iso-17757-astop",
+    "piezometer-telemetry-integrity",
+    "tarp-dam-safety",
+    "engineer-of-record-portal",
+    "ed25519-attestation",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

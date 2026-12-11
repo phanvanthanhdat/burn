@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCIForge — PCI-DSS v4.0.1 ROC/SAQ &amp; E-Skimming Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PCI 4.0.1</div>
+      <div>
+        <h1>PCIForge Command Studio</h1>
+        <p class="subtitle">PCI-DSS v4.0.1 (March 2025 Mandates) · Req. 6.4.3/11.6.1 Script Guard · Quarterly ASV · Req. 12.3.1 TRA · 7-Yr QSA Vault</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <label class="key-label" for="apiKeySelect">Active RBAC Role:</label>
+      <select id="apiKeySelect" class="input-select">
+        <option value="pci_adm_demo_001">ADMIN (All CDEs)</option>
+        <option value="pci_qsa_demo_002">ISA_QSA_LEAD (AOC/ASV/TRA Certifier)</option>
+        <option value="pci_sec_demo_003">PAYMENT_SECURITY_OFFICER (Script/TPSP)</option>
+        <option value="pci_eng_demo_004">CHECKOUT_ENGINEER (Author)</option>
+        <option value="pci_unit_demo_005">MERCHANT_UNIT_LIAISON (RETAIL_CHECKOUT)</option>
+        <option value="pci_aud_demo_006">AUDITOR (Read-Only)</option>
+      </select>
+      <a class="btn btn-secondary" href="/portal" target="_blank" rel="noopener">External QSA Portal</a>
+      <button id="refreshAllBtn" class="btn btn-primary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div id="freezeBanner" class="freeze-banner hidden">
+    <strong>ACQUIRER / CARD-BRAND PFI FORENSIC FREEZE ACTIVE:</strong> <span id="freezeReasonText"></span>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Primary Views">
+    <button class="tab-btn active" data-view="overview" type="button">1. Command Overview &amp; Gates</button>
+    <button class="tab-btn" data-view="controls" type="button">2. v4.0.1 Controls (24)</button>
+    <button class="tab-btn" data-view="pages" type="button">3. Req. 6.4.3 / 11.6.1 Script Guard</button>
+    <button class="tab-btn" data-view="scans" type="button">4. Quarterly ASV &amp; Pentests</button>
+    <button class="tab-btn" data-view="tras" type="button">5. Req. 12.3.1 TRA &amp; Waivers</button>
+    <button class="tab-btn" data-view="tpsps" type="button">6. Req. 12.8 TPSPs &amp; Vault</button>
+    <button class="tab-btn" data-view="governance" type="button">7. QSA Portal, Tools &amp; Audit</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusToast" class="toast hidden" role="status"></div>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="view-section active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Cardholder Data Environments (CDEs) &amp; PCI Release Gates</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn btn-secondary" type="button">Run 24h Posture Radar</button>
+            <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle PFI Freeze</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CDE Name</th>
+                <th>MID / BIN</th>
+                <th>Level &amp; Instrument</th>
+                <th>Readiness / Mar-2025</th>
+                <th>PCI Gate</th>
+                <th>AOC Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cdesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Register New Cardholder Data Environment (CDE)</h2>
+        <form id="createCdeForm" class="form-grid">
+          <input name="name" placeholder="CDE Name (e.g., EU Checkout Cluster)" required>
+          <input name="cdeScope" placeholder="Scope (PAYMENTS_CORE / RETAIL_CHECKOUT)" value="PAYMENTS_CORE" required>
+          <input name="mid" placeholder="Acquirer MID (e.g., MID5501928374)" value="MID5501928374" required>
+          <input name="acquirerBin" placeholder="Acquirer BIN (6 or 8 digits)" value="45329100" required>
+          <select name="entityRole">
+            <option value="MERCHANT">Merchant</option>
+            <option value="SERVICE_PROVIDER">Service Provider / PayFac</option>
+          </select>
+          <input name="annualTransactions" type="number" value="1200000" placeholder="Annual Transactions">
+          <select name="channel">
+            <option value="ECOMMERCE">E-Commerce</option>
+            <option value="CARD_PRESENT">Card Present</option>
+            <option value="VIRTUAL_TERMINAL">Virtual Terminal</option>
+          </select>
+          <label class="check-label"><input name="outsourcedIframeOnly" type="checkbox"> Outsourced Iframe Only (SAQ A)</label>
+          <button class="btn btn-primary" type="submit">Register CDE &amp; Provision 24 Controls</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CONTROLS -->
+    <section id="view-controls" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>PCI-DSS v4.0.1 24-Control Requirement Matrix (March 2025 Mandates)</h2>
+          <div class="btn-row">
+            <select id="controlCdeFilter" class="input-select"></select>
+            <button id="exportControlsCsvBtn" class="btn btn-secondary" type="button">Export Controls CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Req.</th>
+                <th>Principal Requirement</th>
+                <th>Description</th>
+                <th>Mandate</th>
+                <th>Approach</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PAYMENT-PAGE SCRIPT INTEGRITY -->
+    <section id="view-pages" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Req. 6.4.3 &amp; 11.6.1 Payment-Page Script Integrity &amp; E-Skimming Guard</h2>
+          <button id="exportPagesCsvBtn" class="btn btn-secondary" type="button">Export Pages CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment Page</th>
+                <th>URL</th>
+                <th>Scripts</th>
+                <th>Status</th>
+                <th>Alerts</th>
+                <th>Last Checked</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pagesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Register Monitored Payment Checkout Page</h2>
+        <form id="createPageForm" class="form-grid">
+          <select id="pageCdeSelect" name="cdeId" required></select>
+          <input name="pageName" placeholder="Page Name (e.g., Hosted Checkout v4)" required>
+          <input name="pageUrl" placeholder="https://checkout.example.com/pay" required>
+          <input name="scriptUrl" placeholder="Authorized Script URL" value="https://checkout.example.com/js/token.min.js" required>
+          <input name="sha384Integrity" placeholder="SRI Hash (sha384-...)" value="sha384-9k8LmN7pQ6rS5tU4vW3xY2zA1bC0dE9fG8hI7jK6lM5nO4pQ3rS2tU1vW0xY9zA8" required>
+          <input name="businessJustification" placeholder="Written Business Justification (>=10 chars)" value="First-party client-side PAN tokenization script" required>
+          <button class="btn btn-primary" type="submit">Register Payment Page</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: QUARTERLY ASV & PENTESTS -->
+    <section id="view-scans" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Req. 11.3.2 Quarterly ASV External Scans &amp; Req. 11.4 Pentests</h2>
+          <button id="exportScansCsvBtn" class="btn btn-secondary" type="button">Export Scans CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quarter</th>
+                <th>Scan Type</th>
+                <th>ASV / Pentest Vendor</th>
+                <th>Max CVSS</th>
+                <th>Blocking</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="scansTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Record Quarterly ASV Scan / Pentest Result</h2>
+        <form id="createScanForm" class="form-grid">
+          <select id="scanCdeSelect" name="cdeId" required></select>
+          <select name="scanType">
+            <option value="QUARTERLY_ASV_EXTERNAL">Quarterly ASV External (90d)</option>
+            <option value="QUARTERLY_INTERNAL_AUTH">Quarterly Authenticated Internal (90d)</option>
+            <option value="ANNUAL_PENTEST">Annual External/Internal Pentest (365d)</option>
+            <option value="SEGMENTATION_TEST_SP">Service Provider Segmentation Test (180d)</option>
+          </select>
+          <input name="quarter" value="2026-Q4" placeholder="Quarter (e.g., 2026-Q4)" required>
+          <input name="vendorName" value="Qualys PCI SSC ASV" placeholder="ASV / Pentest Vendor" required>
+          <input name="maxCvssFinding" type="number" step="0.1" min="0" max="10" value="2.1" placeholder="Highest Finding CVSS (0-10)">
+          <button class="btn btn-primary" type="submit">Record Scan</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 5: REQ. 12.3.1 TRA & WAIVERS -->
+    <section id="view-tras" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Req. 12.3.1 Targeted Risk Analyses (TRA) &amp; Card-Brand Fine Exposure</h2>
+          <button id="exportTrasCsvBtn" class="btn btn-secondary" type="button">Export TRAs CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Req.</th>
+                <th>Risk Tier</th>
+                <th>Cadence</th>
+                <th>Exposure (USD)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Create Targeted Risk Analysis (Req. 12.3.1)</h2>
+        <form id="createTraForm" class="form-grid">
+          <select id="traCdeSelect" name="cdeId" required></select>
+          <input name="title" placeholder="TRA Title" required>
+          <input name="targetRequirement" value="11.6.1" placeholder="PCI Requirement (e.g., 11.6.1)" required>
+          <input name="likelihood" type="number" min="1" max="5" value="2" placeholder="Likelihood (1-5)">
+          <input name="impact" type="number" min="1" max="5" value="3" placeholder="Impact (1-5)">
+          <input name="proposedCadenceDays" type="number" min="1" max="365" value="7" placeholder="Proposed Cadence (days)">
+          <input name="exposedCardCount" type="number" min="0" value="5000" placeholder="Exposed Cards Estimate">
+          <button class="btn btn-primary" type="submit">Score &amp; Create TRA</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Compensating Control Worksheets (CCW) / Waivers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Req.</th><th>Justification</th><th>Compensating Control</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: TPSPS & 7-YR VAULT -->
+    <section id="view-tpsps" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Req. 12.8 Third-Party Service Providers (TPSPs) &amp; AOC Expiry Radar</h2>
+          <button id="exportTpspsCsvBtn" class="btn btn-secondary" type="button">Export TPSPs CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TPSP Vendor</th>
+                <th>Category</th>
+                <th>AOC Expires</th>
+                <th>Req. 12.8.2 Ack</th>
+                <th>Req. 12.8.5 Matrix</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tpspsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>7-Year AES-256-GCM AAD QSA Evidence Vault (KEK v<span id="vaultKekVersion">1</span>)</h2>
+          <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Doc Type</th><th>SHA-256</th><th>Retain Until</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: PORTAL, TOOLS & AUDIT -->
+    <section id="view-governance" class="view-section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Req. 3.3 / 3.4 PAN Luhn &amp; Raw CHD/SAD Leak Scanner</h2>
+          <form id="panToolForm" class="stack-form">
+            <textarea name="text" rows="3" placeholder="Paste log/note snippet to scan for raw PAN, CVV, Track-1 or Track-2 magstripe data..."></textarea>
+            <button class="btn btn-primary" type="submit">Scan Text for Raw CHD / SAD</button>
+          </form>
+          <pre id="panToolResult" class="code-box">Ready.</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Cryptographic Signing Keys (JWKS)</h2>
+            <button id="rotateEd25519Btn" class="btn btn-secondary" type="button">Rotate Ed25519 Key</button>
+          </div>
+          <pre id="jwksBox" class="code-box">Loading JWKS...</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Chain (<span id="auditChainStatus">VERIFYING</span>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

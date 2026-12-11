@@ -1,0 +1,30 @@
+{
+  "name": "breachforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted 72-Hour GDPR Art. 33 / VN PDPD / SEC 4-Day Security Breach Assessment & Notification Countdown Studio, Regulator Dossier Generator & Forensics Chain-of-Custody Vault",
+  "main": "src/server.js",
+  "bin": {
+    "breachforge": "bin/breachforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/breachforge.test.js"
+  },
+  "keywords": [
+    "breach-response",
+    "gdpr-article-33",
+    "vn-pdpd",
+    "sec-8k-cyber",
+    "nis2",
+    "hipaa",
+    "incident-response",
+    "forensics-chain-of-custody",
+    "ed25519",
+    "dpo",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

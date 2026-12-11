@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriftForge — Environment Change &amp; Drift Audit Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h2 id="portal-heading">Environment Change &amp; Drift Audit Portal</h2>
+        <div class="muted" id="portal-sub">Zero-Leakage Scoped Verification View (Ed25519 Signed Attestations)</div>
+      </div>
+      <span class="badge badge-info">DFEP1 PIN-Gated</span>
+    </header>
+
+    <section class="card" id="portal-auth-card">
+      <h3>Unlock Scoped Environment Evidence</h3>
+      <div class="form-row">
+        <label for="portal-token-input">Portal Access Token (DFEP1)</label>
+        <input id="portal-token-input" placeholder="Paste portal token or open via ?token=...">
+      </div>
+      <div class="form-row">
+        <label for="portal-pin-input">Access PIN</label>
+        <input id="portal-pin-input" type="password" placeholder="Enter 6-digit PIN" autocomplete="off">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-portal-unlock">Verify &amp; Unlock</button>
+      </div>
+      <pre class="code-block mt-12" id="portal-status-msg">Enter your signed portal token and PIN.</pre>
+    </section>
+
+    <section class="hidden" id="portal-content">
+      <div class="kpi-grid" id="portal-kpis"></div>
+      <div class="card mt-12">
+        <h3>IaC Plans &amp; DFPA1 Pre-Apply Certificates</h3>
+        <table>
+          <thead><tr><th>Plan ID</th><th>Branch</th><th>Risk (Grade)</th><th>Status</th><th>DFPA1 Cert</th></tr></thead>
+          <tbody id="portal-plans-body"></tbody>
+        </table>
+      </div>
+      <div class="card mt-12">
+        <h3>Cloud Drift Scans &amp; DFDR1 Reconciliation Certificates</h3>
+        <table>
+          <thead><tr><th>Drift ID</th><th>Detected</th><th>Score</th><th>Status</th><th>DFDR1 Cert</th></tr></thead>
+          <tbody id="portal-drifts-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

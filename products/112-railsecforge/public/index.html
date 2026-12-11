@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailSecForge — CENELEC TS 50701 / IEC 62443 Railway OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RS</div>
+      <div>
+        <h1>RailSecForge</h1>
+        <small>CENELEC TS 50701 / EN 50701 &amp; IEC 62443-4-2 ETCS/CBTC Railway OT Cybersecurity Studio</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <span id="sseStatus" class="pill pill-info">SSE: Standby</span>
+      <input id="apiKeyInput" type="password" value="rsf_ciso_demo_key_2026" placeholder="X-API-Key" />
+      <button id="btnRefresh" type="button">Sync Corridors</button>
+      <button id="btnRunRadar" type="button" class="secondary">Run Radar (RSPR1)</button>
+      <a href="/portal" class="portal-link">ISA / NoBo Portal &rarr;</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" type="button" data-view="overview">1. Corridor Command &amp; Exposure</button>
+      <button class="nav-btn" type="button" data-view="sucs">2. SuCs &amp; TS 50701 Controls</button>
+      <button class="nav-btn" type="button" data-view="zones">3. Zone-Conduit SL-T/SL-A</button>
+      <button class="nav-btn" type="button" data-view="releases">4. ETCS/CBTC ISA Releases</button>
+      <button class="nav-btn" type="button" data-view="maintenance">5. Depot Remote &amp; OT Patches</button>
+      <button class="nav-btn" type="button" data-view="incidents">6. 24h ERA/NIS2 Incidents</button>
+      <button class="nav-btn" type="button" data-view="vault">7. 15-Yr ISA Vault &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="toast" class="status-banner hidden"></div>
+
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h3>Railway SuC Service-Release Gates (CENELEC TS 50701 / IEC 62443-4-2)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>System under Consideration (SuC)</th>
+                <th>UIC EVN / RINF Corridor</th>
+                <th>Assessor / NSA</th>
+                <th>SIL / SL-T</th>
+                <th>Gate</th>
+                <th>Controls</th>
+                <th>BigInt EUR Exposure</th>
+                <th>ISA Case</th>
+              </tr>
+            </thead>
+            <tbody id="corridorGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-sucs" class="view">
+        <div class="card">
+          <h3>Register New Railway SuC (UIC 12-Digit Luhn EVN &amp; ERA RINF Validated)</h3>
+          <form id="sucForm">
+            <div class="form-grid">
+              <input name="name" placeholder="SuC Name (e.g. Gotthard ETCS L2 Vectron)" required />
+              <input name="uicEvn" placeholder="91 80 6193 001-5" required />
+              <input name="rinfCorridorId" placeholder="DE-HSL-2650" required />
+              <select name="railDomain">
+                <option value="ETCS_L2_L3_SIGNALLING">ETCS L2/L3 Signalling</option>
+                <option value="CBTC_METRO_GOA4">CBTC Metro GoA4</option>
+                <option value="HIGH_SPEED_ROLLING_STOCK">High-Speed Rolling Stock</option>
+                <option value="WAYSIDE_INTERLOCKING_EULYNX">Wayside Interlocking / EULYNX</option>
+                <option value="OCC_SCADA_TRACTION_POWER">OCC &amp; Traction Power SCADA</option>
+                <option value="PASSENGER_INFO_TICKETING">Passenger PIS / Ticketing</option>
+              </select>
+              <select name="assessorBody">
+                <option value="TUV_SUD">TUV SUD Rail</option>
+                <option value="BUREAU_VERITAS">Bureau Veritas Rail</option>
+                <option value="CERTIFER">Certifer</option>
+                <option value="RICARDO_RAIL">Ricardo Rail</option>
+                <option value="RINA_RAIL">RINA Rail</option>
+              </select>
+              <select name="safetyIntegrityLevel">
+                <option value="SIL4">SIL 4 (Vital)</option>
+                <option value="SIL3">SIL 3</option>
+                <option value="SIL2">SIL 2</option>
+                <option value="SIL0">SIL 0 (Non-Vital)</option>
+              </select>
+              <input name="operatorName" placeholder="Rail Operator / IM" value="Trans-European Rail IM" />
+              <input name="dailyClosureEur" type="number" value="185000" placeholder="Daily Closure EUR" />
+            </div>
+            <button type="submit">Register SuC &amp; Generate 12 TS 50701 Controls</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>CENELEC TS 50701 / EN 50701 Mandatory Controls</h3>
+          <table>
+            <thead><tr><th>SuC</th><th>Code</th><th>Pillar</th><th>Control</th><th>Status</th></tr></thead>
+            <tbody id="controlsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-zones" class="view">
+        <div class="card">
+          <h3>IEC 62443-4-2 Zone &amp; Conduit Security Level Matrix (SL-T vs SL-A)</h3>
+          <table>
+            <thead><tr><th>Zone / Conduit</th><th>SuC</th><th>Supplier</th><th>SIL</th><th>SL-A / SL-T</th><th>FRs &amp; EN 50159</th><th>Status</th></tr></thead>
+            <tbody id="zonesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-releases" class="view">
+        <div class="card">
+          <h3>ETCS / CBTC V-Model ISA Release Gates</h3>
+          <table>
+            <thead><tr><th>Stage</th><th>Title</th><th>Version</th><th>Critical Findings</th><th>Safety-Cyber Indep</th><th>Status</th></tr></thead>
+            <tbody id="releasesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-maintenance" class="view">
+        <div class="card">
+          <h3>Depot/Wayside Remote Maintenance Interlocks &amp; Rail OT Patch SLAs</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Kind</th><th>SuC</th><th>Supplier / CVE</th><th>Interlock / SLA</th><th>Status</th></tr></thead>
+            <tbody id="maintenanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="card">
+          <h3>24-Hour NIS2 Rail CSIRT &amp; 72-Hour ERA/NSA Cyber Incident Studio</h3>
+          <table>
+            <thead><tr><th>ID</th><th>SuC</th><th>Category</th><th>Severity</th><th>24h CSIRT Clock</th><th>Degraded Fallback</th><th>Status</th></tr></thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h3>15-Year AES-256-GCM ISA Security Case Evidence Vault</h3>
+          <table>
+            <thead><tr><th>ID</th><th>SuC</th><th>Assessor</th><th>Artifact</th><th>Retention Until</th><th>Legal Hold</th></tr></thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Hash-Chained Audit Ledger</h3>
+          <div id="auditSummary" class="mono audit-summary"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Scope</th><th>Summary</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSMAForge — FDA FSMA §204 &amp; EU Reg. 178/2002 Food Traceability Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">FSMA §204</span>
+      <div>
+        <h1>FSMAForge Command Studio</h1>
+        <p class="subtitle">FDA 21 CFR Subpart S • EU Reg. 178/2002 • HACCP CCP • FSVP • 24h FDA Sortable Engine</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="roleKeySelect" aria-label="Active API Role">
+        <option value="fsma_adm_demo_001">Admin (ALL Regions)</option>
+        <option value="fsma_pcqi_demo_001">PCQI Food Safety Lead (ALL)</option>
+        <option value="fsma_fsqa_demo_001">FSQA Director (ALL)</option>
+        <option value="fsma_ops_demo_001">Traceability Ops (US_FDA)</option>
+        <option value="fsma_eu_demo_001">EU Export Liaison (EU_UK)</option>
+        <option value="fsma_aud_demo_001">External Auditor (Read-Only)</option>
+      </select>
+      <span id="sseBadge" class="pill pill-muted">SSE: Connecting</span>
+      <a class="btn btn-secondary" href="/portal">External FDA Portal</a>
+      <button id="refreshAllBtn" type="button" class="btn btn-primary">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button type="button" class="tab active" data-view="view-overview">1. Executive Overview</button>
+    <button type="button" class="tab" data-view="view-products">2. FTL Products &amp; Gate</button>
+    <button type="button" class="tab" data-view="view-cte">3. CTE/KDE &amp; Lot Trace</button>
+    <button type="button" class="tab" data-view="view-ccp">4. HACCP CCP &amp; Allergens</button>
+    <button type="button" class="tab" data-view="view-fsvp">5. FSVP, Recalls &amp; Drills</button>
+    <button type="button" class="tab" data-view="view-vault">6. 2-Yr Vault &amp; Exports</button>
+    <button type="button" class="tab" data-view="view-gov">7. Portal, Webhooks &amp; Audit</button>
+  </nav>
+
+  <main class="container">
+    <div id="globalToast" class="status-banner hidden"></div>
+
+    <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Facility &amp; FTL Product Release Gates</h2>
+            <p class="muted">Real-time FDA FSMA §204 / HACCP / FSVP / EU 178/2002 release readiness &amp; financial recall exposure.</p>
+          </div>
+          <div class="btn-group">
+            <button id="runRadarBtn" type="button" class="btn btn-primary">Run 24h Posture Radar</button>
+            <button id="downloadFdaCsvBtn" type="button" class="btn btn-secondary">Export 24h FDA Sortable CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Region</th>
+                <th>FTL Category</th>
+                <th>Gate</th>
+                <th>Readiness</th>
+                <th>Open CCPs</th>
+                <th>Open Recalls</th>
+                <th>Exposure (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FTL PRODUCTS & 12-CONTROL MATRIX -->
+    <section id="view-products" class="view">
+      <div class="card">
+        <h2>Registered FTL Food Products &amp; Facilities</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / SKU</th>
+                <th>Name</th>
+                <th>GTIN-14</th>
+                <th>Facility GLN-13</th>
+                <th>FDA FFRN</th>
+                <th>Scope</th>
+                <th>Gate</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>12-Control FSMA §204 / 21 CFR 117 / EU 178 Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Code</th>
+                <th>Framework</th>
+                <th>Section</th>
+                <th>Requirement</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CTE/KDE EVENTS & LOT GENEALOGY TRACER -->
+    <section id="view-cte" class="view">
+      <div class="card">
+        <h2>Interactive Bidirectional Lot Genealogy Tracer (24h FDA SLA)</h2>
+        <form id="traceLotForm" class="inline-form">
+          <input id="traceTlcInput" type="text" value="TLC-SALM-SMK-02" placeholder="Enter Traceability Lot Code (TLC)" required />
+          <button type="submit" class="btn btn-primary">Trace Backward &amp; Forward</button>
+        </form>
+        <pre id="traceOutput" class="code-box">Run a TLC trace to inspect upstream origins, downstream transformed lots, and affected customer GLNs.</pre>
+      </div>
+      <div class="card">
+        <h3>Critical Tracking Events (CTE / KDE Ledger)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CTE Type</th>
+                <th>TLC</th>
+                <th>Product</th>
+                <th>Date</th>
+                <th>Quantity</th>
+                <th>Location GLN</th>
+                <th>Temp (°C)</th>
+                <th>Ref Doc</th>
+              </tr>
+            </thead>
+            <tbody id="cteTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HACCP CCP & ALLERGEN SCANNER -->
+    <section id="view-ccp" class="view">
+      <div class="card">
+        <h2>Big-9 Allergen Label Guard (FALCPA &amp; FASTER Act Sesame)</h2>
+        <form id="allergenScanForm" class="form-grid">
+          <label class="full-span">
+            Ingredient Statement
+            <input id="allergenIngredients" type="text" value="Organic Chickpeas, Tahini, Lemon Juice, Olive Oil, Sea Salt" required />
+          </label>
+          <label>
+            Declared Allergens (comma-separated)
+            <input id="allergenDeclared" type="text" value="" placeholder="SESAME, FISH, MILK" />
+          </label>
+          <button type="submit" class="btn btn-primary">Scan for Undeclared Allergens</button>
+        </form>
+        <pre id="allergenScanOutput" class="code-box">Submit an ingredient statement to verify Big-9 allergen compliance.</pre>
+      </div>
+      <div class="card">
+        <h3>HACCP Critical Control Point (CCP) Monitoring &amp; Quarantine Ledger</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CCP Code</th>
+                <th>Type</th>
+                <th>TLC</th>
+                <th>Measured</th>
+                <th>Critical Limit</th>
+                <th>Status</th>
+                <th>Disposition</th>
+              </tr>
+            </thead>
+            <tbody id="ccpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FSVP, RECALLS & 24H MOCK DRILLS -->
+    <section id="view-fsvp" class="view">
+      <div class="card">
+        <h2>FSVP Foreign Suppliers (21 CFR Part 1, Subpart L)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Country</th>
+                <th>DUNS</th>
+                <th>FDA FFRN</th>
+                <th>GFSI Scheme</th>
+                <th>SAHCODHA</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="fsvpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Active &amp; Historical Recalls / 24h RFR &amp; RASFF Clocks</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recall ID</th>
+                <th>Class</th>
+                <th>TLC</th>
+                <th>Hazard</th>
+                <th>Affected Units</th>
+                <th>FDA 24h Deadline</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recallsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>24-Hour Mock Recall Drills</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Drill ID</th>
+                <th>TLC</th>
+                <th>Elapsed (Min)</th>
+                <th>Mass-Balance Recovery</th>
+                <th>GFSI &lt;=4h</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="drillsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: 2-YEAR AES-256-GCM VAULT & EXPORTS -->
+    <section id="view-vault" class="view">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>2-Year / 3-Year AES-256-GCM Food Safety Evidence Vault</h2>
+            <p class="muted">Envelope-encrypted records (21 CFR §1.1455 retention lock, FDA Legal Hold, KEK rotation).</p>
+          </div>
+          <div class="btn-group">
+            <button id="rotateKekBtn" type="button" class="btn btn-secondary">Rotate Vault KEK</button>
+            <button id="exportProductsCsvBtn" type="button" class="btn btn-secondary">Products CSV</button>
+            <button id="exportCcpCsvBtn" type="button" class="btn btn-secondary">CCP CSV</button>
+            <button id="exportRecallsCsvBtn" type="button" class="btn btn-secondary">Recalls CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Type</th>
+                <th>Title</th>
+                <th>Region</th>
+                <th>Retention</th>
+                <th>Legal Hold</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Region Inspection Freeze Controls</h3>
+        <div id="freezeControls" class="btn-group"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: PORTAL, WEBHOOKS & TAMPER-EVIDENT AUDIT CHAIN -->
+    <section id="view-gov" class="view">
+      <div class="card">
+        <h2>External FDA Investigator / Supply-Chain Portal Invites</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invite ID</th>
+                <th>Partner</th>
+                <th>Type</th>
+                <th>Region</th>
+                <th>Scoped Products</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="invitesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+        <p id="auditVerificationLine" class="muted"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Actor</th>
+                <th>Resource</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

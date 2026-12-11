@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DroneSecForge — Commercial UAS, BVLOS &amp; eVTOL OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DSF</div>
+        <div>
+          <h1>DroneSecForge <span class="ver">v1.1.0</span></h1>
+          <p class="subtitle">FAA Part 89/107/108/135 &bull; NDAA &sect;848 / ASDA &bull; EASA SORA 2.5 / U-Space &bull; DO-326A</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <label class="field-inline">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" value="dsf-demo-key-2026" autocomplete="off" />
+        </label>
+        <label class="field-inline">
+          <span>Role</span>
+          <select id="roleSelect">
+            <option value="ADMIN">ADMIN</option>
+            <option value="UAS_CISO">UAS_CISO</option>
+            <option value="CHIEF_PILOT">CHIEF_PILOT</option>
+            <option value="AVIONICS_ENGINEER">AVIONICS_ENGINEER</option>
+            <option value="COMPLIANCE_OFFICER">COMPLIANCE_OFFICER</option>
+            <option value="AUDITOR">AUDITOR</option>
+          </select>
+        </label>
+        <button id="refreshAllBtn" class="btn btn-primary" type="button">Sync Telemetry</button>
+        <a href="/portal" class="btn btn-ghost">Regulator Portal</a>
+      </div>
+    </header>
+
+    <div id="freezeBanner" class="freeze-banner hidden">
+      <strong>EMERGENCY FLEET GROUNDING &amp; OTA FREEZE ACTIVE (HTTP 451)</strong>
+      <span id="freezeBannerReason"></span>
+    </div>
+
+    <section class="kpi-strip" id="kpiStrip">
+      <article class="kpi-card"><span class="kpi-label">Compliance Score</span><strong id="kpiScore" class="kpi-value">--%</strong></article>
+      <article class="kpi-card"><span class="kpi-label">Active Fleets / Airframes</span><strong id="kpiFleets" class="kpi-value">--</strong></article>
+      <article class="kpi-card"><span class="kpi-label">Ed25519 Certificates</span><strong id="kpiCerts" class="kpi-value">--</strong></article>
+      <article class="kpi-card"><span class="kpi-label">10-Yr Vault Records</span><strong id="kpiVault" class="kpi-value">--</strong></article>
+      <article class="kpi-card"><span class="kpi-label">Open Incidents</span><strong id="kpiIncidents" class="kpi-value">--</strong></article>
+      <article class="kpi-card"><span class="kpi-label">Audit Chain</span><strong id="kpiAudit" class="kpi-value">--</strong></article>
+    </section>
+
+    <nav class="tab-nav" id="tabNav" aria-label="DroneSecForge Modules">
+      <button type="button" class="tab-btn active" data-tab="fleets">Fleets &amp; SORA 2.5</button>
+      <button type="button" class="tab-btn" data-tab="validators">ID Validators</button>
+      <button type="button" class="tab-btn" data-tab="gates">Pre-Flight &amp; NDAA Gate</button>
+      <button type="button" class="tab-btn" data-tab="firmware">Signed Firmware OTA</button>
+      <button type="button" class="tab-btn" data-tab="telemetry">GNSS Anti-Spoof</button>
+      <button type="button" class="tab-btn" data-tab="incidents">Incidents &amp; Clocks</button>
+      <button type="button" class="tab-btn" data-tab="controls">18 Controls &amp; Vault</button>
+      <button type="button" class="tab-btn" data-tab="exports">Certificates &amp; Exports</button>
+    </nav>
+
+    <main class="content-area">
+      <!-- TAB: FLEETS & SORA -->
+      <section class="panel active" id="tab-fleets">
+        <div class="panel-header">
+          <h2>Registered Commercial UAS Fleets &amp; SORA 2.5 Classification</h2>
+          <span class="pill pill-info">Zero Per-Airframe Tax</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fleet ID</th>
+                <th>Name</th>
+                <th>FAA / EASA ID</th>
+                <th>CTA-2063-A Serial</th>
+                <th>Ops / MTOW</th>
+                <th>SORA SAIL</th>
+                <th>NDAA/ASDA</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="fleetsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: VALIDATORS -->
+      <section class="panel" id="tab-validators">
+        <div class="panel-header">
+          <h2>Authentic Aviation &amp; UAS Identifier Validator</h2>
+          <span class="pill pill-info">ANSI/CTA-2063-A &bull; FAA &bull; EASA Mod-36 &bull; ICAO 24-bit &bull; FCC</span>
+        </div>
+        <form id="validatorForm" class="form-grid">
+          <label>ANSI/CTA-2063-A Serial<input name="cta2063_serial" value="SKYDBX10GRD9921A" /></label>
+          <label>FAA Registration (FA / N-Number)<input name="faa_registration" value="FA3X7K9M2P" /></label>
+          <label>EASA Operator ID<input name="easa_operator_id" id="valEasaInput" value="" placeholder="Auto-filled from EU fleet" /></label>
+          <label>ICAO 24-bit Mode-S Hex<input name="icao24_hex" value="A4B2C9" /></label>
+          <label>FCC Equipment ID<input name="fcc_id" value="2A9XY-C2TX900" /></label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Validate All Identifiers</button>
+          </div>
+        </form>
+        <pre id="validatorOutput" class="code-out">Run validation to inspect deterministic checksum &amp; format verification...</pre>
+      </section>
+
+      <!-- TAB: PRE-FLIGHT & NDAA GATE -->
+      <section class="panel" id="tab-gates">
+        <div class="panel-header">
+          <h2>5-Hard-Block Pre-Flight Cyber-Physical &amp; NDAA &sect;848 / ASDA Gate</h2>
+          <div class="btn-group">
+            <button type="button" id="simCleanMissionBtn" class="btn btn-success">Authorize Clean Corridor (UAFP1)</button>
+            <button type="button" id="simNfzMissionBtn" class="btn btn-danger">Simulate Airport NFZ Breach (423)</button>
+            <button type="button" id="runCleanGateBtn" class="btn btn-success">Simulate Clean BVLOS Dispatch</button>
+            <button type="button" id="runBannedGateBtn" class="btn btn-danger">Simulate Banned NDAA/C2 Block</button>
+          </div>
+        </div>
+        <pre id="gateOutput" class="code-out">Execute a Pre-Flight Gate simulation to inspect HB-UAS-01..HB-UAS-05 and UASG1 Ed25519 issuance...</pre>
+        <h3>Recent Gate Evaluations</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Gate ID</th><th>Fleet</th><th>Verdict</th><th>Hard Blocks</th><th>Evaluated At</th></tr></thead>
+            <tbody id="gatesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: FIRMWARE OTA -->
+      <section class="panel" id="tab-firmware">
+        <div class="panel-header">
+          <h2>Signed Avionics Firmware OTA &amp; Global Fleet Grounding Kill-Switch</h2>
+          <span class="pill pill-warn">Grounded-Disarmed Gate + HITL &le;250ms + &le;10% Canary</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Release ID</th><th>Fleet</th><th>Version</th><th>Algorithm</th><th>HITL ms</th><th>Canary %</th><th>Verdict</th></tr></thead>
+            <tbody id="firmwareTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: TELEMETRY ANTI-SPOOF -->
+      <section class="panel" id="tab-telemetry">
+        <div class="panel-header">
+          <h2>Exact BigInt Geodesic GNSS Anti-Spoofing &amp; C2 Hijack Simulator</h2>
+          <div class="btn-group">
+            <button type="button" id="simCleanTelBtn" class="btn btn-success">Analyze Nominal Flight Stream</button>
+            <button type="button" id="simSpoofTelBtn" class="btn btn-danger">Simulate GNSS Teleport + Replay Attack</button>
+          </div>
+        </div>
+        <pre id="telemetryOutput" class="code-out">Run a telemetry stream simulation to verify exact BigInt millimeter-per-second spoof detection and UATL1 signing...</pre>
+      </section>
+
+      <!-- TAB: INCIDENTS -->
+      <section class="panel" id="tab-incidents">
+        <div class="panel-header">
+          <h2>Flyaway, Airspace Incursion &amp; Cyber Incident Clocks (15m / 24h / 72h / 10d / 30d)</h2>
+          <span class="pill pill-info">Exact BigInt Statutory Penalty Exposure</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>ATC 15m</th><th>CISA/NIS2 24h</th><th>FAA 10d</th><th>Exposure</th></tr></thead>
+            <tbody id="incidentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: CONTROLS & VAULT -->
+      <section class="panel" id="tab-controls">
+        <div class="panel-header">
+          <h2>18-Control UAS Compliance Matrix (UAS-01..UAS-04 Non-Waivable)</h2>
+          <button type="button" id="rotateKekBtn" class="btn btn-primary">Rotate AES-256-GCM Vault KEK</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Domain</th><th>Title</th><th>Framework</th><th>Policy</th><th>Status</th></tr></thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+        <h3>10-Year (&ge;3,653-Day) AES-256-GCM Live-Metadata AAD Evidence Vault</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Vault ID</th><th>Title</th><th>Category</th><th>KEK v</th><th>Legal Hold</th><th>Retention Until</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: CERTIFICATES & EXPORTS -->
+      <section class="panel" id="tab-exports">
+        <div class="panel-header">
+          <h2>Ed25519 Certificates, Printable A4 Dossier &amp; OWASP CSV Exports</h2>
+          <div class="btn-group">
+            <button type="button" id="issueAuditPackBtn" class="btn btn-success">Certify UAPA1 Audit Pack</button>
+            <button type="button" id="openDossierBtn" class="btn btn-primary">Open A4 HTML Dossier</button>
+            <button type="button" id="exportFleetsCsvBtn" class="btn btn-ghost">Download Fleets CSV</button>
+            <button type="button" id="exportMissionsCsvBtn" class="btn btn-ghost">Download Missions CSV</button>
+            <button type="button" id="exportControlsCsvBtn" class="btn btn-ghost">Download Controls CSV</button>
+            <button type="button" id="exportCertsCsvBtn" class="btn btn-ghost">Download Certs CSV</button>
+          </div>
+        </div>
+        <pre id="exportsOutput" class="code-out">Issue an Audit Pack or verify offline JWKS at /.well-known/jwks.json...</pre>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Prefix</th><th>Key ID (kid)</th><th>JTI</th><th>Issued At</th></tr></thead>
+            <tbody id="certsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="sseStatus">SSE Stream: Connecting...</span>
+      <span>Zero-Dependency Node.js 18+ &bull; Ed25519 JWKS &bull; AES-256-GCM Live-AAD</span>
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

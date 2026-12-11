@@ -1,0 +1,30 @@
+{
+  "name": "conflictforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Conflict Minerals (3TG Dodd-Frank §1502 / SEC Form SD / EU 2017/821) & UFLPA Forced-Labor Supply-Chain Compliance Studio, RMI CMRT/EMRT Smelter Validation & Zero-Leakage Supplier Declaration Portal",
+  "main": "src/server.js",
+  "bin": {
+    "conflictforge": "./bin/conflictforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/conflictforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "conflict-minerals",
+    "3tg",
+    "dodd-frank-1502",
+    "sec-form-sd",
+    "eu-2017-821",
+    "uflpa",
+    "cmrt",
+    "emrt",
+    "rmap",
+    "supply-chain-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

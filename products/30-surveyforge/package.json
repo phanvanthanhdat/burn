@@ -1,0 +1,30 @@
+{
+  "name": "surveyforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS NPS, CSAT, CES & Churn-Exit Micro-Survey Engine, In-App Targeting & Fatigue Guard, ARR-Weighted Sentiment Analytics & Zero-Leakage Feedback Portal",
+  "main": "src/server.js",
+  "bin": {
+    "surveyforge": "bin/surveyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/surveyforge.test.js"
+  },
+  "keywords": [
+    "nps",
+    "csat",
+    "ces",
+    "churn-survey",
+    "micro-survey",
+    "in-app-survey",
+    "fatigue-guard",
+    "sentiment-analytics",
+    "ed25519",
+    "b2b-saas",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

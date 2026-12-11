@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormVault — Headless Form Backend, Anti-Spam Shield &amp; Encrypted Lead Vault</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">FV</div>
+        <div>
+          <div class="brand-title">FormVault</div>
+          <div class="brand-sub">Encrypted Lead Vault Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="active" data-view="overview">1. Overview &amp; Funnel</button>
+        <button data-view="forms">2. Forms &amp; Embeds</button>
+        <button data-view="leads">3. Lead Vault Inbox</button>
+        <button data-view="spam">4. Anti-Spam Shield</button>
+        <button data-view="workflows">5. Workflow Router</button>
+        <button data-view="security">6. Vault Keys, Portal &amp; Webhooks</button>
+        <button data-view="audit">7. Audit &amp; Compliance</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label for="apiKeyInput">Admin / Scoped API Key</label>
+        <input id="apiKeyInput" type="password" value="fv_dev_master_key_2026" />
+        <button class="btn btn-secondary btn-sm" id="btnApplyKey">Connect Studio</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1 id="viewTitle">Overview &amp; Conversion Funnel</h1>
+        <div class="btn-group">
+          <span class="sse-pill" id="sseBadge"><span class="sse-dot"></span><span>Live SSE</span></span>
+          <button class="btn btn-secondary btn-sm" id="btnRefreshAll">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>CRM Lead Funnel &amp; UTM Attribution</h2>
+            <div id="funnelBox"></div>
+            <h3 style="margin-top:16px">Top UTM Sources</h3>
+            <div id="utmBox"></div>
+          </div>
+          <div class="card">
+            <h2>Per-Form Conversion Breakdown</h2>
+            <table>
+              <thead><tr><th>Form</th><th>Client</th><th>Clean</th><th>Spam</th><th>Won</th></tr></thead>
+              <tbody id="perFormBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="topbar" style="margin-bottom:10px">
+            <h2 style="margin:0">Live Activity Stream &amp; Retention Maintenance</h2>
+            <button class="btn btn-secondary btn-sm" id="btnRunSweep">Run GDPR Retention Sweep</button>
+          </div>
+          <pre id="sseLog">Waiting for live submission events...</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FORMS & EMBEDS -->
+      <section class="view" id="view-forms">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create New Headless Form</h2>
+            <form id="createFormForm">
+              <div class="field-row">
+                <div><label>Form Name</label><input id="fName" required placeholder="Contact Sales" /></div>
+                <div><label>Client / Brand</label><input id="fClient" placeholder="Acme Agency Client" /></div>
+              </div>
+              <div class="field-row">
+                <div><label>Allowed Origins (comma-separated)</label><input id="fOrigins" value="*" /></div>
+                <div><label>PII Retention Days</label><input id="fRetention" type="number" value="180" /></div>
+              </div>
+              <div style="margin-bottom:12px">
+                <label>Fields Schema (JSON array)</label>
+                <textarea id="fFieldsJson" rows="6">[
+  {"name":"full_name","label":"Full Name","type":"text","required":true,"pii":true},
+  {"name":"email","label":"Work Email","type":"email","required":true,"pii":true},
+  {"name":"budget","label":"Budget (USD)","type":"currency","required":false,"pii":false},
+  {"name":"message","label":"Message","type":"textarea","required":false,"pii":false}
+]</textarea>
+              </div>
+              <button type="submit" class="btn">Create Form Endpoint</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>1-Line Embed Snippet &amp; Test Submission</h2>
+            <label>Select Form</label>
+            <select id="embedFormSelect" style="margin-bottom:10px"></select>
+            <label>Drop-In HTML Widget Snippet</label>
+            <pre id="embedSnippet"></pre>
+            <div style="margin-top:12px" class="btn-group">
+              <button class="btn btn-secondary btn-sm" id="btnTestSubmit">Send Clean Test Lead</button>
+              <button class="btn btn-danger btn-sm" id="btnTestSpam">Send Simulated Bot Spam</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Configured Forms</h2>
+          <table>
+            <thead><tr><th>Form</th><th>Client</th><th>Endpoint Key</th><th>Fields / PII</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="formsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LEAD VAULT INBOX -->
+      <section class="view" id="view-leads">
+        <div class="card">
+          <div class="field-row">
+            <div><label>Filter by Form</label><select id="leadFilterForm"><option value="">All Forms</option></select></div>
+            <div><label>CRM Status</label><select id="leadFilterStatus">
+              <option value="">All Statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="qualified">Qualified</option>
+              <option value="won">Won</option>
+              <option value="lost">Lost</option>
+              <option value="archived">Archived</option>
+            </select></div>
+            <div><label>Search</label><input id="leadFilterSearch" placeholder="Name, email, company, tag..." /></div>
+            <div style="display:flex;align-items:flex-end;gap:8px">
+              <button class="btn btn-sm" id="btnFilterLeads">Apply</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportLeadsCsv">Export BOM CSV</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Lead / Decrypted Vault Data</th><th>Form</th><th>Status &amp; Owner</th><th>Tags &amp; UTM</th><th>Actions</th></tr></thead>
+            <tbody id="leadsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ANTI-SPAM SHIELD -->
+      <section class="view" id="view-spam">
+        <div class="card">
+          <h2>Quarantined Spam Queue</h2>
+          <p style="color:var(--muted);margin-top:0">Submissions caught by Honeypot, Signed Timing Traps, Disposable Email Blocking, Link Density or Duplicate Fingerprinting. Rescue false positives in 1 click.</p>
+          <table>
+            <thead><tr><th>Submission</th><th>Form</th><th>Score &amp; Triggered Rules</th><th>Preview</th><th>Actions</th></tr></thead>
+            <tbody id="spamTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: WORKFLOW ROUTER -->
+      <section class="view" id="view-workflows">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create Conditional Routing Rule (Zero-Eval AST)</h2>
+            <form id="createWorkflowForm">
+              <div class="field-row">
+                <div><label>Rule Name</label><input id="wfName" required placeholder="High-Value Lead Escalation" /></div>
+                <div><label>Target Form</label><select id="wfFormId"><option value="">All Forms</option></select></div>
+              </div>
+              <div class="field-row">
+                <div><label>Field</label><input id="wfField" required value="budget" /></div>
+                <div><label>Operator</label><select id="wfOp">
+                  <option value="gte">&gt;= (gte)</option>
+                  <option value="gt">&gt; (gt)</option>
+                  <option value="eq">== (eq)</option>
+                  <option value="contains">contains</option>
+                  <option value="exists">exists</option>
+                </select></div>
+                <div><label>Value</label><input id="wfValue" value="15000" /></div>
+              </div>
+              <div class="field-row">
+                <div><label>Auto-Tag</label><input id="wfTag" placeholder="enterprise" /></div>
+                <div><label>Assign To</label><input id="wfAssignee" placeholder="sales@company.com" /></div>
+                <div><label>Set Status</label><select id="wfStatus">
+                  <option value="">Keep New</option>
+                  <option value="qualified">qualified</option>
+                  <option value="contacted">contacted</option>
+                </select></div>
+              </div>
+              <button type="submit" class="btn">Save Workflow Rule</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Dry-Run Rule Simulator</h2>
+            <label>Form</label>
+            <select id="simFormId" style="margin-bottom:8px"></select>
+            <label>Sample Payload JSON</label>
+            <textarea id="simPayload" rows="5">{"full_name":"Alex Rivera","email":"alex@enterprise.io","company":"CloudScale","budget":45000}</textarea>
+            <div style="margin-top:10px"><button class="btn btn-secondary btn-sm" id="btnSimulateWf">Run Dry-Run Simulation</button></div>
+            <pre id="simOutput">Click "Run Dry-Run Simulation" to preview matched rules &amp; actions.</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Active Workflow Rules</h2>
+          <table>
+            <thead><tr><th>Rule</th><th>Conditions</th><th>Actions</th><th>Hits</th><th>Control</th></tr></thead>
+            <tbody id="workflowsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VAULT KEYS, PORTAL & WEBHOOKS -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <div class="topbar" style="margin-bottom:10px">
+              <h2 style="margin:0">AES-256-GCM Vault Key Ring</h2>
+              <button class="btn btn-sm" id="btnRotateKey">Rotate Vault Key</button>
+            </div>
+            <table>
+              <thead><tr><th>Version</th><th>Key ID</th><th>Fingerprint</th><th>Status</th></tr></thead>
+              <tbody id="keysTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Zero-Leakage Client Lead Portal</h2>
+            <div class="field-row">
+              <div><label>Form</label><select id="portalFormSelect"></select></div>
+              <div><label>Client Label</label><input id="portalClientLabel" value="Client Marketing Team" /></div>
+              <div><label>Optional PIN (4+ chars)</label><input id="portalPin" placeholder="e.g. 2468" /></div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btnIssuePortalLink">Generate Signed Portal Link</button>
+            </div>
+            <pre id="portalLinkOut">Issued portal URL and JTI will appear here.</pre>
+            <div class="field-row" style="margin-top:12px">
+              <div><label>Revoke Portal JTI</label><input id="revokeJtiInput" placeholder="pjti_..." /></div>
+              <div style="display:flex;align-items:flex-end"><button class="btn btn-danger btn-sm" id="btnRevokePortal">Revoke JTI</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Scoped RBAC API Tokens</h2>
+            <div class="field-row">
+              <div><label>Token Name</label><input id="tokName" placeholder="Client A Agent" /></div>
+              <div><label>Role</label><select id="tokRole">
+                <option value="agent">agent</option>
+                <option value="observer">observer</option>
+                <option value="ingest">ingest</option>
+                <option value="admin">admin</option>
+              </select></div>
+              <div><label>Pin Form (optional)</label><select id="tokFormPin"><option value="">All Forms</option></select></div>
+            </div>
+            <button class="btn btn-sm" id="btnCreateToken">Issue Token</button>
+            <pre id="newTokenOut" style="display:none"></pre>
+            <table style="margin-top:12px">
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tokensTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>SSRF-Guarded Dual-Secret Webhooks</h2>
+            <div class="field-row">
+              <div><label>Name</label><input id="whName" placeholder="Sales Slack" /></div>
+              <div><label>Destination URL</label><input id="whUrl" placeholder="https://hooks.example.com/formvault" /></div>
+              <div><label>Format</label><select id="whFormat">
+                <option value="json">json</option>
+                <option value="slack">slack</option>
+                <option value="discord">discord</option>
+              </select></div>
+            </div>
+            <button class="btn btn-sm" id="btnCreateWebhook">Add Webhook</button>
+            <table style="margin-top:12px">
+              <thead><tr><th>Name</th><th>Format</th><th>URL</th><th>Actions</th></tr></thead>
+              <tbody id="webhooksTableBody"></tbody>
+            </table>
+            <h3 style="margin-top:14px">Recent Deliveries</h3>
+            <table>
+              <thead><tr><th>Event</th><th>Status</th><th>Latency</th><th>Replay</th></tr></thead>
+              <tbody id="deliveriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT & COMPLIANCE -->
+      <section class="view" id="view-audit">
+        <div class="card">
+          <div class="topbar" style="margin-bottom:12px">
+            <h2 style="margin:0">Tamper-Evident SHA-256 Audit Ledger &amp; Compliance Exports</h2>
+            <div class="btn-group">
+              <button class="btn btn-success btn-sm" id="btnVerifyAudit">Verify Hash Chain</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportAuditCsv">Audit BOM CSV</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportReportHtml">Printable A4 HTML</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportForensic">Forensic JSON</button>
+            </div>
+          </div>
+          <pre id="auditVerifyOut">Click "Verify Hash Chain" to run full cryptographic verification.</pre>
+          <table style="margin-top:14px">
+            <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast-area" id="toastArea"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

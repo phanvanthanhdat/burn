@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptGuard — AI Security Firewall & Governance Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PG</div>
+        <div>
+          <h1>PromptGuard</h1>
+          <span>LLM Firewall &amp; PII Vault</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button class="nav-btn active" data-view="overview">Command Center <span class="pill info" id="navTotal">0</span></button>
+        <button class="nav-btn" data-view="playground">Firewall Playground</button>
+        <button class="nav-btn" data-view="policies">Governance Policies</button>
+        <button class="nav-btn" data-view="routes">Upstream Routes</button>
+        <button class="nav-btn" data-view="schemas">Output Schemas</button>
+        <button class="nav-btn" data-view="vault">PII Vault &amp; Audit</button>
+        <button class="nav-btn" data-view="tenants">Tenants, Tokens &amp; Hooks</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">Admin / Scoped API Key</label>
+        <input id="apiKeyInput" type="password" value="pg-admin-dev-key" placeholder="pg-admin-dev-key" />
+        <button class="btn sm primary" id="connectBtn" style="width:100%;margin-top:8px;">Connect &amp; Sync</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Command Center</h2>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Self-Hosted LLM Injection Firewall, Reversible AES-256-GCM PII Vault &amp; OpenAI-Compatible Governance Proxy</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill info" id="sseStatus">SSE: Connecting</span>
+          <span class="pill ok" id="auditSeal">Chain: Checking</span>
+          <button class="btn sm" id="refreshAllBtn">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Threat &amp; Policy Category Breakdown</h3>
+            <div id="categoryBreakdown" class="mono" style="font-size:12.5px;color:var(--text-muted);">No threat triggers yet.</div>
+          </div>
+          <div class="card">
+            <h3>Quick Compliance Exports</h3>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;">Zero raw PII is ever written into logs, CSVs, or audit bundles. All audit records are SHA-256 hash-chained.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn sm" id="dlCsvBtn">Download BOM CSV</button>
+              <button class="btn sm" id="dlReportBtn">Open A4 Governance Report</button>
+              <button class="btn sm" id="dlForensicBtn">Download Forensic JSON</button>
+              <button class="btn sm" id="dlMetricsBtn">View Prometheus /metrics</button>
+            </div>
+            <pre class="pre-box" id="metricsPreview" style="margin-top:12px;display:none;"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Live Firewall &amp; Proxy Inspections <span class="pill info" id="liveCount">Live</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Tenant</th><th>Type</th><th>Decision</th><th>Risk</th><th>PII</th><th>Route / Model</th><th>Summary</th></tr>
+              </thead>
+              <tbody id="recentInspectionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FIREWALL & PROXY PLAYGROUND -->
+      <section class="view" id="view-playground">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Interactive Firewall, PII Vault Re-Hydration &amp; Proxy Tester</h3>
+          <div class="form-row">
+            <label class="field">Tenant
+              <select id="pgTenant"></select>
+            </label>
+            <label class="field">Policy Override
+              <select id="pgPolicy"></select>
+            </label>
+            <label class="field">Output JSON Schema (Optional)
+              <select id="pgSchema"></select>
+            </label>
+            <label class="field">Model
+              <input id="pgModel" value="pg-sandbox-llm-v1" />
+            </label>
+          </div>
+          <label class="field" style="margin-bottom:10px;">Prompt Input
+            <textarea id="pgPrompt">Please send the invoice confirmation to alice.chen@acmefintech.io and charge card 4532-0151-1283-0366 for order #9041.</textarea>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn primary" id="runProxyBtn">Run Full Proxy Pipeline</button>
+            <button class="btn" id="runScanBtn">Scan Injection Only</button>
+            <button class="btn" id="runScrubBtn">Scrub PII Only</button>
+            <button class="btn sm" id="presetInjectionBtn">Load Injection Attack</button>
+            <button class="btn sm" id="presetSecretBtn">Load Leaked API Key</button>
+            <button class="btn sm" id="presetPiiBtn">Load PII + Card Sample</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What Upstream LLM Saw (Scrubbed)</h3>
+            <pre class="pre-box" id="pgScrubbedOut">Run a test to inspect scrubbed prompt...</pre>
+          </div>
+          <div class="card">
+            <h3>Final Response &amp; Governance Verdict</h3>
+            <pre class="pre-box" id="pgResultOut">Run a test to inspect decision, risk score, and re-hydrated output...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GOVERNANCE POLICIES -->
+      <section class="view" id="view-policies">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Create Governance Policy</h3>
+          <div class="form-row">
+            <label class="field">Policy Name <input id="polName" placeholder="EU GDPR Strict Guard" /></label>
+            <label class="field">Enforcement Mode
+              <select id="polMode">
+                <option value="enforce">enforce</option>
+                <option value="strict">strict</option>
+                <option value="monitor">monitor</option>
+              </select>
+            </label>
+            <label class="field">Warn Threshold <input id="polWarn" type="number" value="35" /></label>
+            <label class="field">Block Threshold <input id="polBlock" type="number" value="60" /></label>
+            <label class="field">Vault TTL (sec) <input id="polTtl" type="number" value="900" /></label>
+          </div>
+          <div class="form-row">
+            <label class="field">Custom Deny Phrase (Optional) <input id="polCustomPhrase" placeholder="e.g. export customer database" /></label>
+            <label class="field">Allowed Models CSV (Blank = Any) <input id="polModels" placeholder="pg-sandbox-llm-v1, gpt-4o-mini" /></label>
+          </div>
+          <button class="btn primary" id="createPolicyBtn">Save Policy</button>
+        </div>
+        <div class="card">
+          <h3>Active Governance Policies</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Policy</th><th>Mode</th><th>Thresholds</th><th>PII / Re-Hydrate</th><th>Canaries</th><th>Custom Rules</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="policiesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: UPSTREAM ROUTES & CIRCUIT BREAKERS -->
+      <section class="view" id="view-routes">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Add Upstream LLM Route (Priority Failover)</h3>
+          <div class="form-row">
+            <label class="field">Route Name <input id="rteName" placeholder="Primary OpenAI / Local vLLM" /></label>
+            <label class="field">Provider
+              <select id="rteProvider">
+                <option value="openai-compatible">openai-compatible</option>
+                <option value="sandbox">sandbox</option>
+              </select>
+            </label>
+            <label class="field">Base URL <input id="rteUrl" placeholder="https://api.openai.com/v1/chat/completions" /></label>
+            <label class="field">Default Model <input id="rteModel" value="gpt-4o-mini" /></label>
+            <label class="field">Priority (Lower = First) <input id="rtePriority" type="number" value="20" /></label>
+          </div>
+          <button class="btn primary" id="createRouteBtn">Add Route</button>
+        </div>
+        <div class="card">
+          <h3>Configured LLM Routes &amp; Circuit Breakers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Priority</th><th>Route</th><th>Provider / Model</th><th>Circuit</th><th>Stats</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="routesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: OUTPUT SCHEMAS -->
+      <section class="view" id="view-schemas">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register Output JSON Schema</h3>
+            <label class="field" style="margin-bottom:8px;">Schema Name <input id="schName" placeholder="KYC Verification Output" /></label>
+            <label class="field" style="margin-bottom:8px;">JSON Schema Definition
+              <textarea id="schJson">{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "confidence"],
+  "properties": {
+    "status": { "type": "string", "enum": ["approved", "review", "rejected"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}</textarea>
+            </label>
+            <button class="btn primary" id="createSchemaBtn">Register Schema</button>
+          </div>
+          <div class="card">
+            <h3>Live Output Validator &amp; Canary / DLP Tester</h3>
+            <label class="field" style="margin-bottom:8px;">Schema
+              <select id="valSchemaSelect"></select>
+            </label>
+            <label class="field" style="margin-bottom:8px;">Sample Model Output
+              <textarea id="valOutputInput">```json
+{"category":"security","priority":"P1","summary":"Suspicious prompt attempt blocked","requiresHuman":true}
+```</textarea>
+            </label>
+            <button class="btn" id="runValidateOutputBtn">Validate Output</button>
+            <pre class="pre-box" id="valOutputResult" style="margin-top:10px;">Validation result appears here...</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Registered Output Schemas</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Required Fields</th><th>Actions</th></tr></thead>
+              <tbody id="schemasBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PII VAULT & AUDIT CHAIN -->
+      <section class="view" id="view-vault">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Active AES-256-GCM PII Vault Sessions <button class="btn sm" id="sweepVaultBtn">Sweep Expired</button></h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Session ID</th><th>Tenant</th><th>Status</th><th>Tokens</th><th>Entities</th><th>Re-Hydrates</th><th>Expires</th><th>Actions</th></tr></thead>
+              <tbody id="vaultBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Governance Audit Chain <button class="btn sm" id="verifyChainBtn">Verify Integrity</button></h3>
+          <div id="chainStatusBox" class="mono" style="margin-bottom:10px;color:var(--text-muted);"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Time</th><th>Tenant</th><th>Action</th><th>Decision</th><th>Summary</th><th>SHA-256 Hash</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TENANTS, RBAC TOKENS & WEBHOOKS -->
+      <section class="view" id="view-tenants">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Add Enterprise Tenant</h3>
+            <div class="form-row">
+              <label class="field">Tenant Name <input id="tenName" placeholder="NovaBank AI" /></label>
+              <label class="field">Plan <input id="tenPlan" value="Enterprise" /></label>
+              <label class="field">Daily Token Limit <input id="tenTokens" type="number" value="500000" /></label>
+              <label class="field">Daily Budget USD <input id="tenBudget" type="number" value="50" /></label>
+            </div>
+            <button class="btn primary" id="createTenantBtn">Create Tenant</button>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead><tr><th>Tenant</th><th>Usage Today</th><th>Portal</th></tr></thead>
+                <tbody id="tenantsBody"></tbody>
+              </table>
+            </div>
+            <pre class="pre-box" id="portalLinkOut" style="margin-top:10px;display:none;"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Scoped RBAC API Tokens</h3>
+            <div class="form-row">
+              <label class="field">Token Name <input id="tokName" placeholder="Backend Proxy Key" /></label>
+              <label class="field">Scope
+                <select id="tokScope">
+                  <option value="proxy">proxy</option>
+                  <option value="audit">audit</option>
+                  <option value="admin">admin</option>
+                </select>
+              </label>
+              <label class="field">Pin Tenant (Optional)
+                <select id="tokTenant"></select>
+              </label>
+            </div>
+            <button class="btn primary" id="createTokenBtn">Issue Token</button>
+            <pre class="pre-box" id="issuedTokenBox" style="margin-top:10px;display:none;"></pre>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="tokensBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>SSRF-Guarded HMAC-SHA256 Security Webhooks</h3>
+          <div class="form-row">
+            <label class="field">Name <input id="whName" placeholder="Slack / SIEM Alerts" /></label>
+            <label class="field">URL <input id="whUrl" placeholder="https://hooks.example.com/promptguard" /></label>
+            <label class="field">Events (CSV or *) <input id="whEvents" value="injection.blocked,pii.secret_blocked,canary.leaked" /></label>
+          </div>
+          <button class="btn primary" id="createWebhookBtn">Register Webhook</button>
+          <pre class="pre-box" id="webhookSecretBox" style="margin-top:10px;display:none;"></pre>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Events</th><th>Secret</th><th>Actions</th></tr></thead>
+              <tbody id="webhooksBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

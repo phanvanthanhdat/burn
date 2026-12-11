@@ -1,0 +1,44 @@
+{
+  "name": "consentvault",
+  "version": "1.0.0",
+  "description": "Self-Hosted GDPR/CCPA/PDPD Consent Registry, Cookie Banner Studio, DSAR Workflow & Cryptographic Proof-of-Consent Ledger",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "consentvault": "./bin/consentvault.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./policy": "./src/policy-engine.js",
+    "./consent": "./src/consent-engine.js",
+    "./dsar": "./src/dsar-engine.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "gdpr",
+    "ccpa",
+    "cpra",
+    "pdpd",
+    "decree-13",
+    "cookie-banner",
+    "consent-management",
+    "cmp",
+    "dsar",
+    "ed25519",
+    "gpc",
+    "google-consent-mode-v2",
+    "onetrust-alternative",
+    "cookiebot-alternative",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

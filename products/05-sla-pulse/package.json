@@ -1,0 +1,31 @@
+{
+  "name": "slapulse",
+  "version": "1.0.0",
+  "description": "White-Label API/SSL/Heartbeat Uptime Monitor, SLA Error Budget & Credit Calculator & Agency Client Status Pages",
+  "type": "module",
+  "main": "src/server.js",
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "uptime-monitor",
+    "status-page",
+    "white-label",
+    "sla-calculator",
+    "ssl-monitor",
+    "heartbeat",
+    "cron-monitor",
+    "agency-tools",
+    "prometheus",
+    "self-hosted"
+  ],
+  "license": "MIT"
+}

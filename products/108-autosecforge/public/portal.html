@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoSecForge — Zero-Leakage Type-Approval Technical Service Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PORTAL</span>
+      <div>
+        <h1>AutoSecForge External Technical Service &amp; Supplier Portal</h1>
+        <small>Zero-Leakage Salted-Scrypt PIN Session (ASXP1) — UNECE R155/R156 Type-Approval Verification</small>
+      </div>
+    </div>
+    <a href="/"><button class="secondary" type="button">Back to Command Studio</button></a>
+  </header>
+
+  <div class="portal-wrap">
+    <div id="portalStatus" class="status-banner">Enter your Technical Service Invite ID &amp; PIN (Demo: inv_tuv_001 / 214349).</div>
+
+    <div class="panel" id="loginPanel">
+      <h2>Authenticate Scoped Session</h2>
+      <div class="form-grid">
+        <input id="inviteIdInput" value="inv_tuv_001" placeholder="Invite ID" />
+        <input id="pinInput" type="password" value="214349" placeholder="Access PIN" />
+        <button id="portalLoginBtn" type="button">Unlock Scoped Dossier</button>
+      </div>
+    </div>
+
+    <div class="panel" id="sessionPanel" hidden>
+      <h2 id="partnerHeading">Authorized Vehicle Programs</h2>
+      <div class="auth-bar">
+        <button id="downloadTaraCsvBtn" class="secondary" type="button">Download Scoped TARA CSV</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Program</th><th>E-Mark / RXSWIN</th><th>CSMS Certified</th><th>Gate Decision</th><th>Bundle</th></tr>
+        </thead>
+        <tbody id="portalProgramsTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="inquiryPanel" hidden>
+      <h2>Submit Type-Approval Technical Query</h2>
+      <div class="form-grid">
+        <select id="inquiryProgramSelect"></select>
+        <input id="inquirySubject" placeholder="Subject" value="Request HSM Secure Boot Test Evidence" />
+        <input id="inquiryMessage" placeholder="Technical Question (Zero Driver PII)" value="Please confirm Cl. 11 fuzzing scope for DoIP interface." />
+        <button id="submitInquiryBtn" type="button">Submit Query</button>
+      </div>
+      <div id="inquiriesList"></div>
+    </div>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

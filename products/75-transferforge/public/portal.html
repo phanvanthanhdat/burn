@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TransferForge — External Tax Auditor &amp; Big-4 OECD Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="topbar">
+      <div>
+        <h1>TransferForge Tax Auditor Portal</h1>
+        <p class="brand-sub">Zero-Leakage Scoped OECD BEPS Action 13 Local File &amp; IDR Examination Room</p>
+      </div>
+      <a href="/" class="btn btn-secondary">Back to Studio</a>
+    </div>
+
+    <div id="portal-banner" class="status-banner hidden"></div>
+
+    <section class="panel" id="portal-login-panel">
+      <h2>Authenticate Scoped Auditor Invite (TPAP1)</h2>
+      <form id="form-portal-auth">
+        <div class="form-grid">
+          <div class="field"><label for="portal-invite-id">Invite ID</label><input id="portal-invite-id" required placeholder="inv_..."></div>
+          <div class="field"><label for="portal-pin">Auditor PIN</label><input id="portal-pin" type="password" required placeholder="Enter PIN"></div>
+        </div>
+        <button type="submit" class="btn">Unlock Scoped Local File</button>
+      </form>
+    </section>
+
+    <section id="portal-workspace" class="hidden">
+      <div class="panel">
+        <h2>Authorized Examination Scope &amp; Certification</h2>
+        <div id="portal-scope-meta" class="kpi-sub"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Scoped Intercompany Agreements &amp; IQR Benchmarks</h2>
+        <table>
+          <thead><tr><th>Benchmark</th><th>Method</th><th>IQR (Q1 / Med / Q3)</th><th>Status</th></tr></thead>
+          <tbody id="portal-benchmarks-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Scoped Elimination Journal Entries</h2>
+        <table>
+          <thead><tr><th>JE ID</th><th>Category</th><th>Debit Account</th><th>Credit Account</th><th>Debit</th><th>Credit</th></tr></thead>
+          <tbody id="portal-jes-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Submit Formal Information Document Request (IDR)</h2>
+        <form id="form-portal-idr">
+          <div class="form-grid">
+            <div class="field"><label for="idr-subject">IDR Subject</label><input id="idr-subject" required placeholder="DEMPE functional allocation confirmation"></div>
+            <div class="field"><label for="idr-question">Detailed Question</label><textarea id="idr-question" required></textarea></div>
+          </div>
+          <button type="submit" class="btn">Submit Formal IDR</button>
+        </form>
+        <h3>IDR Thread</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Subject</th><th>Question</th><th>Status</th><th>Response</th></tr></thead>
+          <tbody id="portal-idr-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

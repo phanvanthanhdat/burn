@@ -1,0 +1,25 @@
+services:
+  bessforge:
+    build: .
+    image: bessforge:1.1.0
+    container_name: bessforge-studio
+    restart: unless-stopped
+    ports:
+      - "4125:4125"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4125"
+      BESSFORGE_DATA_FILE: "/app/data/bessforge-state.json"
+      BESSFORGE_CORS_ORIGINS: "*"
+    volumes:
+      - bessforge_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  bessforge_data:

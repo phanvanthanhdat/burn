@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketForge — Shared Inbox, SLA Support Desk &amp; Macro Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">TF</div>
+        <div>
+          <div class="brand-name">TicketForge</div>
+          <div class="brand-sub" id="ws-name">Support Command Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav-tabs">
+        <button class="nav-btn active" data-view="inbox">Shared Inbox</button>
+        <button class="nav-btn" data-view="sla">SLA &amp; Business Hours</button>
+        <button class="nav-btn" data-view="triage">Triage &amp; Routing</button>
+        <button class="nav-btn" data-view="macros">Macros &amp; Help KB</button>
+        <button class="nav-btn" data-view="team">Team, Portal &amp; Widget</button>
+        <button class="nav-btn" data-view="analytics">Analytics, CSAT &amp; Exports</button>
+        <button class="nav-btn" data-view="security">Webhooks, Keys &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sse-pill" id="sse-status"><span class="dot"></span> Live SSE Connecting...</div>
+        <div class="key-box">
+          <label for="api-key-input">API Key</label>
+          <input id="api-key-input" type="password" placeholder="tf_adm_..." />
+          <button class="btn btn-sm" id="btn-apply-key">Connect</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="view-title">Shared Inbox</h1>
+          <span class="badge badge-indigo" id="role-badge">ADMIN</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-sla-tick">Run SLA Sweep</button>
+          <button class="btn btn-primary" id="btn-open-new-ticket">+ New Ticket</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- VIEW 1: SHARED INBOX -->
+      <section class="view active" id="view-inbox">
+        <div class="kpi-row" id="inbox-kpis"></div>
+        <div class="filter-bar">
+          <input id="filter-search" type="text" placeholder="Search #TF-1001, subject, email, tag..." />
+          <select id="filter-status">
+            <option value="all">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="pending">Pending</option>
+            <option value="on_hold">On Hold</option>
+            <option value="solved">Solved</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select id="filter-priority">
+            <option value="all">All Priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-sm" id="btn-refresh-inbox">Refresh</button>
+        </div>
+
+        <div class="inbox-split">
+          <div class="ticket-list" id="ticket-list"></div>
+          <div class="ticket-detail card" id="ticket-detail">
+            <div class="empty-state">Select a ticket from the shared inbox to view thread, SLA clocks, collision locks, and macros.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SLA & BUSINESS HOURS -->
+      <section class="view" id="view-sla">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Active SLA Policies</h3>
+            <div id="sla-policies-list"></div>
+          </div>
+          <div class="card">
+            <h3>Create SLA Policy</h3>
+            <form id="form-sla-policy" class="form-stack">
+              <label>Policy Name <input name="name" required placeholder="EU Business Hours SLA" /></label>
+              <label>Customer Tiers (comma separated) <input name="tiers" value="business" /></label>
+              <label>Calendar Mode
+                <select name="mode">
+                  <option value="business_hours">Business Hours (Mon-Fri 09:00-17:00)</option>
+                  <option value="24x7">24/7 Mission-Critical</option>
+                </select>
+              </label>
+              <label>IANA Timezone <input name="timeZone" value="America/New_York" /></label>
+              <div class="row-2">
+                <label>Urgent FRT (min) <input name="urgentFrt" type="number" value="15" /></label>
+                <label>Urgent Resolution (min) <input name="urgentRes" type="number" value="120" /></label>
+              </div>
+              <div class="row-2">
+                <label>Normal FRT (min) <input name="normalFrt" type="number" value="120" /></label>
+                <label>Normal Resolution (min) <input name="normalRes" type="number" value="960" /></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Create SLA Policy</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TRIAGE & ROUTING -->
+      <section class="view" id="view-triage">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Conditional Triage &amp; Auto-Routing Rules</h3>
+            <div id="triage-rules-list"></div>
+            <hr />
+            <h4>Add Rule</h4>
+            <form id="form-triage-rule" class="form-stack">
+              <label>Rule Name <input name="name" required placeholder="VIP Security -> Urgent + Maya" /></label>
+              <div class="row-2">
+                <label>Field
+                  <select name="field">
+                    <option value="subject">Subject</option>
+                    <option value="body">Body</option>
+                    <option value="customerEmail">Customer Email</option>
+                    <option value="customerTier">Customer Tier</option>
+                    <option value="channel">Channel</option>
+                  </select>
+                </label>
+                <label>Operator
+                  <select name="operator">
+                    <option value="contains">contains</option>
+                    <option value="eq">eq</option>
+                    <option value="domain_eq">domain_eq</option>
+                    <option value="regex">regex (ReDoS-guarded)</option>
+                  </select>
+                </label>
+              </div>
+              <label>Match Value <input name="value" required placeholder="security" /></label>
+              <div class="row-2">
+                <label>Set Priority
+                  <select name="setPriority">
+                    <option value="">(keep)</option>
+                    <option value="urgent">urgent</option>
+                    <option value="high">high</option>
+                    <option value="normal">normal</option>
+                    <option value="low">low</option>
+                  </select>
+                </label>
+                <label>Set Queue <input name="setQueue" placeholder="security" /></label>
+              </div>
+              <div class="row-2">
+                <label>Assign Strategy
+                  <select name="assignStrategy">
+                    <option value="">None</option>
+                    <option value="least_busy">Least Busy</option>
+                    <option value="round_robin">Round Robin</option>
+                  </select>
+                </label>
+                <label>Add Tags (comma) <input name="addTags" placeholder="security, auto" /></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Save Triage Rule</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Zero-Eval Triage Dry-Run Simulator</h3>
+            <form id="form-triage-sim" class="form-stack">
+              <label>Test Subject <input name="subject" value="Production 503 outage on checkout" /></label>
+              <label>Test Body <input name="body" value="Urgent help needed with billing and API 503" /></label>
+              <div class="row-2">
+                <label>Customer Email <input name="customerEmail" value="cto@enterprise.io" /></label>
+                <label>Customer Tier
+                  <select name="customerTier">
+                    <option value="enterprise">enterprise</option>
+                    <option value="standard">standard</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Simulate Routing</button>
+            </form>
+            <pre class="code-out" id="triage-sim-out">Run simulation to inspect rule trace &amp; assignments.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MACROS & KB -->
+      <section class="view" id="view-macros">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Canned Macro Studio</h3>
+            <div id="macros-list"></div>
+            <hr />
+            <h4>Create Macro</h4>
+            <form id="form-macro" class="form-stack">
+              <div class="row-2">
+                <label>Macro Name <input name="name" required placeholder="Status Update" /></label>
+                <label>Shortcut <input name="shortcut" placeholder="/status" /></label>
+              </div>
+              <div class="row-2">
+                <label>Visibility
+                  <select name="visibility">
+                    <option value="public">Public Reply</option>
+                    <option value="internal">Internal Whisper Note</option>
+                  </select>
+                </label>
+                <label>Set Status
+                  <select name="setStatus">
+                    <option value="">(unchanged)</option>
+                    <option value="pending">pending</option>
+                    <option value="solved">solved</option>
+                    <option value="open">open</option>
+                  </select>
+                </label>
+              </div>
+              <label>Template Body (supports <code>{{customer.name|there}}</code>, <code>{{ticket.number}}</code>, <code>{{agent.name}}</code>)
+                <textarea name="replyBody" rows="3" required>Hi {{customer.name|there}}, quick update on {{ticket.number}} from {{agent.name}}.</textarea>
+              </label>
+              <div class="row-2">
+                <button class="btn btn-ghost" type="button" id="btn-preview-macro">Preview Template</button>
+                <button class="btn btn-primary" type="submit">Save Macro</button>
+              </div>
+            </form>
+            <pre class="code-out" id="macro-preview-out"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Knowledge Base &amp; Deflection Tester</h3>
+            <div class="row-inline">
+              <input id="kb-search-input" placeholder="Test customer search deflection (e.g. saml sso, invoice, 429)..." />
+              <button class="btn btn-sm" id="btn-kb-search">Search KB</button>
+            </div>
+            <div id="kb-search-results"></div>
+            <hr />
+            <h4>Published Articles</h4>
+            <div id="kb-list"></div>
+            <hr />
+            <h4>Add KB Article</h4>
+            <form id="form-kb" class="form-stack">
+              <label>Title <input name="title" required placeholder="How to Rotate API Keys" /></label>
+              <div class="row-2">
+                <label>Category <input name="category" value="Security" /></label>
+                <label>Tags (comma) <input name="tags" placeholder="api, key, rotation" /></label>
+              </div>
+              <label>Body <textarea name="body" rows="3" required></textarea></label>
+              <button class="btn btn-primary" type="submit">Publish Article</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: TEAM, PORTAL & WIDGET -->
+      <section class="view" id="view-team">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Support Agents</h3>
+            <div id="agents-list"></div>
+            <hr />
+            <form id="form-agent" class="form-stack">
+              <div class="row-2">
+                <label>Name <input name="name" required placeholder="Noah Kim" /></label>
+                <label>Email <input name="email" type="email" required placeholder="noah@acmecloud.io" /></label>
+              </div>
+              <div class="row-2">
+                <label>Queues (comma) <input name="queues" value="general,technical" /></label>
+                <label>Weight <input name="weight" type="number" value="1" min="1" /></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Add Agent</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Zero-Leakage Customer Help Portal &amp; 1-Line Widget</h3>
+            <div class="pin-box">
+              <strong>Portal PIN Gate:</strong> <span id="portal-pin-state">Disabled</span>
+              <div class="row-inline" style="margin-top:8px">
+                <input id="portal-pin-input" placeholder="Set 4+ digit PIN (e.g. 4829)" />
+                <button class="btn btn-sm btn-primary" id="btn-enable-pin">Enable PIN</button>
+                <button class="btn btn-sm btn-ghost" id="btn-disable-pin">Disable</button>
+              </div>
+            </div>
+            <hr />
+            <h4>Issue Signed Customer Portal Link</h4>
+            <form id="form-portal-link" class="form-stack">
+              <label>Customer Email <input name="customerEmail" type="email" required value="elena@nordicpay.eu" /></label>
+              <button class="btn btn-primary" type="submit">Generate Zero-Leakage Link</button>
+            </form>
+            <div id="portal-links-list" style="margin-top:10px"></div>
+            <hr />
+            <h4>1-Line Shadow-DOM Help &amp; Deflection Widget</h4>
+            <pre class="code-out" id="widget-snippet"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ANALYTICS, CSAT & EXPORTS -->
+      <section class="view" id="view-analytics">
+        <div class="kpi-row" id="analytics-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Agent Leaderboard &amp; Load Fairness</h3>
+            <div id="analytics-agents"></div>
+          </div>
+          <div class="card">
+            <h3>Compliance &amp; Executive Exports</h3>
+            <p class="muted">Formula-safe UTF-8 BOM CSVs, XSS-safe Printable A4 SLA Report, Forensic JSON Bundle &amp; Prometheus Metrics.</p>
+            <div class="export-grid">
+              <button class="btn btn-primary" id="btn-export-tickets-csv">Download Tickets CSV (BOM)</button>
+              <button class="btn btn-ghost" id="btn-export-audit-csv">Download Audit CSV (BOM)</button>
+              <button class="btn btn-primary" id="btn-export-report-html">Open Printable A4 SLA Report</button>
+              <button class="btn btn-ghost" id="btn-export-forensic">Download Forensic Bundle JSON</button>
+              <a class="btn btn-ghost" href="/metrics" target="_blank">Open Prometheus /metrics</a>
+            </div>
+            <div id="analytics-csat" style="margin-top:16px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS, KEYS & AUDIT -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <h3>SSRF-Guarded Dual-Secret HMAC Webhooks</h3>
+            <form id="form-webhook" class="form-stack">
+              <label>Destination URL <input name="url" required placeholder="https://hooks.example.com/ticketforge" /></label>
+              <div class="row-2">
+                <label>Format
+                  <select name="format">
+                    <option value="json">JSON (Signed HMAC-SHA256)</option>
+                    <option value="slack">Slack Block Kit</option>
+                    <option value="discord">Discord Embed</option>
+                  </select>
+                </label>
+                <label>Events (comma) <input name="events" value="*" /></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Register Webhook</button>
+            </form>
+            <div id="webhooks-list" style="margin-top:12px"></div>
+            <h4>Recent Deliveries</h4>
+            <div id="deliveries-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Scoped RBAC API Keys</h3>
+            <form id="form-api-key" class="form-stack">
+              <div class="row-2">
+                <label>Key Name <input name="name" required placeholder="CI Support Bot" /></label>
+                <label>Role
+                  <select name="role">
+                    <option value="agent">agent (tf_agt_)</option>
+                    <option value="admin">admin (tf_adm_)</option>
+                    <option value="public">public widget (tf_pub_)</option>
+                    <option value="observer">observer read-only (tf_obs_)</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Generate Key</button>
+            </form>
+            <div id="new-key-banner" class="code-out hidden"></div>
+            <div id="api-keys-list" style="margin-top:10px"></div>
+
+            <hr />
+            <div class="row-between">
+              <h3>SHA-256 Tamper-Evident Audit Chain</h3>
+              <button class="btn btn-sm btn-primary" id="btn-verify-audit">Verify Chain</button>
+            </div>
+            <div id="audit-verify-out" class="muted"></div>
+            <div id="audit-list" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- NEW TICKET MODAL -->
+  <div id="modal-new-ticket" class="modal hidden">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3>Create Ticket (Auto-Triaged)</h3>
+        <button class="btn btn-sm btn-ghost" id="btn-close-modal">Close</button>
+      </div>
+      <form id="form-new-ticket" class="form-stack">
+        <label>Subject <input name="subject" required placeholder="API 503 outage in production" /></label>
+        <div class="row-2">
+          <label>Customer Name <input name="customerName" required placeholder="Alex Rivera" /></label>
+          <label>Customer Email <input name="customerEmail" type="email" required placeholder="alex@client.io" /></label>
+        </div>
+        <div class="row-2">
+          <label>Company <input name="customerCompany" placeholder="Client Corp" /></label>
+          <label>Tier
+            <select name="customerTier">
+              <option value="standard">standard</option>
+              <option value="enterprise">enterprise</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label>Priority
+            <select name="priority">
+              <option value="normal">normal</option>
+              <option value="high">high</option>
+              <option value="urgent">urgent</option>
+              <option value="low">low</option>
+            </select>
+          </label>
+          <label>Channel
+            <select name="channel">
+              <option value="email">email</option>
+              <option value="portal">portal</option>
+              <option value="widget">widget</option>
+              <option value="api">api</option>
+            </select>
+          </label>
+        </div>
+        <label>Message <textarea name="body" rows="4" required placeholder="Describe the issue..."></textarea></label>
+        <button class="btn btn-primary" type="submit">Create Ticket</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnForge — Zero-Leakage External Pentester Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 id="portal-title">External Pentester Collaboration Portal</h1>
+        <div class="topbar-sub" id="portal-sub">Zero-Leakage Scoped Engagement Room (VFPP1)</div>
+      </div>
+      <span class="pill pill-pass">PIN-Gated &bull; Zero Org Key Exposure</span>
+    </header>
+
+    <section class="card" id="pin-gate-card">
+      <h2>Authenticate Engagement Session</h2>
+      <form id="portal-auth-form" class="form-grid">
+        <div class="field"><label>Portal Token (VFPP1)</label><input id="portal-token" required></div>
+        <div class="field"><label>6-Digit Access PIN</label><input id="portal-pin" type="password" required placeholder="482910"></div>
+        <div class="field"><label>&nbsp;</label><button type="submit" class="btn btn-primary">Unlock Engagement Room</button></div>
+      </form>
+      <div id="portal-error" class="muted mt-8"></div>
+    </section>
+
+    <div id="portal-workspace" class="hidden">
+      <div class="grid-2">
+        <section class="card">
+          <h2>Submit Pentest Finding</h2>
+          <form id="portal-finding-form">
+            <div class="form-grid">
+              <div class="field"><label>In-Scope Asset</label><select id="pf-asset" required></select></div>
+              <div class="field"><label>Title</label><input id="pf-title" required placeholder="Broken Function Level Auth on /admin/export"></div>
+              <div class="field"><label>CVSS v3.1 Vector</label><input id="pf-cvss" value="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N"></div>
+              <div class="field"><label>CWE</label><input id="pf-cwe" placeholder="CWE-285"></div>
+            </div>
+            <div class="field"><label>Encrypted PoC Payload</label><textarea id="pf-poc" placeholder="HTTP reproduction steps..."></textarea></div>
+            <button type="submit" class="btn btn-primary">Submit Finding to Triage</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Perform Independent Retest Verification</h2>
+          <form id="portal-retest-form">
+            <div class="field"><label>Finding Ready for Retest</label><select id="pr-finding"></select></div>
+            <div class="field"><label>Outcome</label><select id="pr-outcome"><option value="pass">PASS (Issue VFRR1 Cert)</option><option value="fail">FAIL (Still Reproducible)</option></select></div>
+            <div class="field"><label>Verification Notes</label><textarea id="pr-notes" required placeholder="Replayed PoC against staging/prod fix commit..."></textarea></div>
+            <button type="submit" class="btn btn-primary">Submit Retest Verdict</button>
+          </form>
+          <div id="portal-cert-out" class="code-box mt-12">Verified retests automatically mint an offline-verifiable Ed25519 VFRR1 certificate.</div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Scoped Engagement Findings</h2>
+        <table>
+          <thead><tr><th>Ref</th><th>Title</th><th>Severity</th><th>Status</th><th>Fix Commit</th><th>SLA Due</th></tr></thead>
+          <tbody id="portal-findings-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

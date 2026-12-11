@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CMMCForge — DoD CMMC 2.0 &amp; NIST SP 800-171 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>CMMCFORGE</h1>
+        <p>DoD CMMC 2.0 (32 CFR 170) &amp; NIST 800-171 Studio</p>
+      </div>
+      <div class="role-box">
+        <label for="roleSelect">Active RBAC Operator</label>
+        <select id="roleSelect">
+          <option value="cmmc_adm_demo_001">ADMIN — Col. Vance (ALL)</option>
+          <option value="cmmc_fso_demo_002">FSO_CISO — Elena Vance (ALL)</option>
+          <option value="cmmc_aff_demo_003">AFFIRMING_OFFICIAL — Marcus Hale</option>
+          <option value="cmmc_issm_demo_004">ISSM_ENGINEER — Priya Nair</option>
+          <option value="cmmc_navy_demo_005">NAVY_PROGRAM_LIAISON — NAVY Only</option>
+          <option value="cmmc_aud_demo_006">AUDITOR — Read-Only Observer</option>
+        </select>
+      </div>
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; SPRS Radar</button>
+        <button type="button" class="nav-btn" data-view="enclaves">2. Enclaves &amp; OSCAL SSP</button>
+        <button type="button" class="nav-btn" data-view="controls">3. 110-Control SPRS Matrix</button>
+        <button type="button" class="nav-btn" data-view="poams">4. 180-Day POA&amp;M Studio</button>
+        <button type="button" class="nav-btn" data-view="incidents">5. DFARS 72h &amp; Subcontractors</button>
+        <button type="button" class="nav-btn" data-view="vault">6. CUI Vault &amp; C3PAO Portal</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Governance, Webhooks &amp; Audit</button>
+      </nav>
+      <div class="actions-row">
+        <a href="/portal" class="nav-btn">Open External C3PAO Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <h2 id="viewHeading">Overview &amp; SPRS Posture Radar</h2>
+        <div class="actions-row">
+          <button type="button" class="btn secondary" id="btnRefreshAll">Refresh</button>
+          <button type="button" class="btn" id="btnRunRadar">Run Posture Radar</button>
+        </div>
+      </header>
+
+      <div id="statusBanner" class="status-banner">Initializing CMMCForge Command Studio...</div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="panel">
+          <h3>DoD Contract Award Gate Matrix (32 CFR &sect;170.21)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Enclave</th>
+                <th>CAGE / UEI</th>
+                <th>Branch</th>
+                <th>Level</th>
+                <th>SPRS Score</th>
+                <th>CMMC Status</th>
+                <th>Award Gate</th>
+                <th>Blockers</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGateBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Executive Exports &amp; OSCAL Artifacts</h3>
+          <div class="actions-row">
+            <button type="button" class="btn secondary" data-export="enclaves">Enclaves CSV</button>
+            <button type="button" class="btn secondary" data-export="controls">110 Controls CSV</button>
+            <button type="button" class="btn secondary" data-export="poams">POA&amp;Ms CSV</button>
+            <button type="button" class="btn secondary" data-export="incidents">DFARS Incidents CSV</button>
+            <button type="button" class="btn secondary" data-export="subcontractors">Subcontractors CSV</button>
+            <button type="button" class="btn secondary" data-export="audit">Audit Chain CSV</button>
+            <button type="button" class="btn" id="btnOpenDossier">Open A4 Dossier HTML</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ENCLAVES & OSCAL SSP -->
+      <section id="view-enclaves" class="view-section">
+        <div class="panel">
+          <h3>Register New CUI Enclave / System Security Plan</h3>
+          <form id="formRegisterEnclave">
+            <div class="form-grid">
+              <div class="field"><label for="encName">Enclave Name</label><input id="encName" required placeholder="e.g., Raptor Radar CUI Enclave"></div>
+              <div class="field"><label for="encCage">DoD CAGE Code (5 chars)</label><input id="encCage" required maxlength="5" placeholder="3B4C5"></div>
+              <div class="field"><label for="encUei">SAM.gov UEI (12 chars)</label><input id="encUei" required maxlength="12" placeholder="A2B3C4D5E6F7"></div>
+              <div class="field"><label for="encBranch">DoD Contract Branch</label>
+                <select id="encBranch">
+                  <option value="ARMY">ARMY</option>
+                  <option value="NAVY">NAVY</option>
+                  <option value="AIR_FORCE">AIR_FORCE</option>
+                  <option value="SPACE_FORCE">SPACE_FORCE</option>
+                  <option value="DOD_JOINT">DOD_JOINT</option>
+                </select>
+              </div>
+              <div class="field"><label for="encLevel">Target CMMC Level</label>
+                <select id="encLevel">
+                  <option value="LEVEL_2_C3PAO">LEVEL_2_C3PAO</option>
+                  <option value="LEVEL_2_SELF">LEVEL_2_SELF</option>
+                  <option value="LEVEL_1">LEVEL_1</option>
+                  <option value="LEVEL_3_DIBCAC">LEVEL_3_DIBCAC</option>
+                </select>
+              </div>
+              <div class="field"><label for="encSspVer">SSP Version</label><input id="encSspVer" value="2026.1"></div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" class="btn">Register Enclave</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Registered CUI Enclaves &amp; Dual-Control SSP Certification (CMSP1)</h3>
+          <table>
+            <thead>
+              <tr><th>Enclave</th><th>CAGE / UEI</th><th>Branch</th><th>SSP Status</th><th>SPRS</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="enclavesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Compiled NIST OSCAL 1.1.2 SSP JSON Preview</h3>
+          <pre id="oscalOutput" class="json-out">Select "OSCAL SSP" on any enclave to compile NIST OSCAL 1.1.2 JSON.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: 110-CONTROL SPRS MATRIX -->
+      <section id="view-controls" class="view-section">
+        <div class="panel">
+          <h3>NIST SP 800-171 110-Control SPRS Scoring Matrix (-203 to +110)</h3>
+          <div class="form-grid">
+            <div class="field"><label for="ctrlEnclaveSelect">Select Enclave</label><select id="ctrlEnclaveSelect"></select></div>
+            <div class="field"><label for="ctrlFamilyFilter">Filter NIST Family</label><select id="ctrlFamilyFilter"><option value="ALL">All 14 Families (110 Controls)</option></select></div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn" id="btnRecordAssessment">Record SPRS Assessment</button>
+          </div>
+          <div id="ctrlScoreSummary" class="status-banner">Select an enclave to inspect live SPRS math.</div>
+          <table>
+            <thead>
+              <tr><th>CMMC Practice</th><th>Family</th><th>Wt</th><th>POA&amp;M?</th><th>Requirement</th><th>Status</th><th>Update</th></tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>SPRS Assessments &amp; 32 CFR &sect;170.22 Affirming Official Sign-Off (CMSR1)</h3>
+          <table>
+            <thead>
+              <tr><th>Assessment ID</th><th>Enclave</th><th>SPRS</th><th>MET</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="assessmentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: 180-DAY POA&M STUDIO -->
+      <section id="view-poams" class="view-section">
+        <div class="panel">
+          <h3>Create 180-Day Statutory POA&amp;M (32 CFR &sect;170.21)</h3>
+          <form id="formCreatePoam">
+            <div class="form-grid">
+              <div class="field"><label for="poamEnclave">Enclave</label><select id="poamEnclave"></select></div>
+              <div class="field"><label for="poamControl">Control ID (Eligible 1-pt / 3-pt)</label><input id="poamControl" placeholder="AT.L2-3.2.3" required></div>
+              <div class="field"><label for="poamCost">Estimated Cost (USD cents)</label><input id="poamCost" value="250000"></div>
+              <div class="field"><label for="poamWeakness">Weakness Description</label><input id="poamWeakness" required placeholder="Control gap summary"></div>
+              <div class="field"><label for="poamPlan">Remediation Plan</label><input id="poamPlan" required placeholder="Remediation steps & milestone"></div>
+            </div>
+            <button type="submit" class="btn">Create POA&amp;M</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Active &amp; Closed POA&amp;M Ledger (CMPO1 Dual-Control Closeout)</h3>
+          <table>
+            <thead>
+              <tr><th>POA&amp;M ID</th><th>Enclave</th><th>Control</th><th>Status</th><th>180-Day Due</th><th>Cost (Cents)</th><th>Action</th></tr>
+            </thead>
+            <tbody id="poamsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DFARS 72H INCIDENTS & SUBCONTRACTORS -->
+      <section id="view-incidents" class="view-section">
+        <div class="panel">
+          <h3>Report DFARS 252.204-7012 Cyber Incident (72h DIBNet Clock)</h3>
+          <form id="formReportIncident">
+            <div class="form-grid">
+              <div class="field"><label for="incEnclave">Enclave</label><select id="incEnclave"></select></div>
+              <div class="field"><label for="incContract">DoD Contract #</label><input id="incContract" value="W911NF-26-C-0088" required></div>
+              <div class="field"><label for="incSummary">Incident Summary</label><input id="incSummary" required placeholder="Describe affected CUI system"></div>
+            </div>
+            <button type="submit" class="btn">Log DFARS 72h Incident</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Incident ID</th><th>Contract</th><th>Status</th><th>72h Overdue</th><th>DIBNet Case</th><th>Action</th></tr>
+            </thead>
+            <tbody id="incidentsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>DFARS 252.204-7021 Subcontractor CMMC Flow-Down Registry (CMSC1)</h3>
+          <form id="formRegisterSub">
+            <div class="form-grid">
+              <div class="field"><label for="subEnclave">Prime Enclave</label><select id="subEnclave"></select></div>
+              <div class="field"><label for="subName">Subcontractor Name</label><input id="subName" required placeholder="Tier-1 Machining LLC"></div>
+              <div class="field"><label for="subCage">CAGE</label><input id="subCage" required maxlength="5" placeholder="6M7N8"></div>
+              <div class="field"><label for="subUei">SAM UEI</label><input id="subUei" required maxlength="12" placeholder="D4E5F6G7H8J9"></div>
+              <div class="field"><label for="subSprs">Declared SPRS</label><input id="subSprs" type="number" value="104"></div>
+            </div>
+            <button type="submit" class="btn">Register Subcontractor</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Subcontractor</th><th>CAGE / UEI</th><th>Level</th><th>SPRS</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="subsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: CUI VAULT & C3PAO PORTAL -->
+      <section id="view-vault" class="view-section">
+        <div class="panel">
+          <h3>7-Year AES-256-GCM AAD CUI Evidence Vault</h3>
+          <form id="formVaultUpload">
+            <div class="form-grid">
+              <div class="field"><label for="vltEnclave">Enclave</label><select id="vltEnclave"></select></div>
+              <div class="field"><label for="vltDocType">Doc Type</label><input id="vltDocType" value="POA_M_EVIDENCE"></div>
+              <div class="field"><label for="vltTitle">Title</label><input id="vltTitle" required placeholder="FIPS 140-3 Validation Certificate"></div>
+              <div class="field"><label for="vltContent">Artifact Content</label><input id="vltContent" required placeholder="Evidence JSON or log summary"></div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" class="btn">Encrypt &amp; Store in Vault</button>
+              <button type="button" class="btn secondary" id="btnRotateKek">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Vault ID</th><th>Enclave</th><th>CUI Marking</th><th>Title</th><th>Status</th><th>Hold</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Zero-Leakage External C3PAO / DIBCAC Portal Invites (CMXP1)</h3>
+          <form id="formPortalInvite">
+            <div class="form-grid">
+              <div class="field"><label for="pinvEnclave">Enclave</label><select id="pinvEnclave"></select></div>
+              <div class="field"><label for="pinvRole">Assessor Role</label>
+                <select id="pinvRole">
+                  <option value="C3PAO_LEAD_ASSESSOR">C3PAO_LEAD_ASSESSOR</option>
+                  <option value="DIBCAC_AUDITOR">DIBCAC_AUDITOR</option>
+                  <option value="PRIME_CONTRACTOR_FLOWDOWN">PRIME_CONTRACTOR_FLOWDOWN</option>
+                </select>
+              </div>
+              <div class="field"><label for="pinvOrg">Organization</label><input id="pinvOrg" required placeholder="Accredited C3PAO LLC"></div>
+              <div class="field"><label for="pinvPin">Access PIN (&ge;6 chars)</label><input id="pinvPin" required placeholder="C3PAO-9911"></div>
+            </div>
+            <button type="submit" class="btn">Create Portal Invite</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Invite ID</th><th>Enclave</th><th>Role</th><th>Org</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="portalInvitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, WEBHOOKS & AUDIT -->
+      <section id="view-governance" class="view-section">
+        <div class="panel">
+          <h3>DoD / DIBCAC Audit Freeze, Ed25519 Key Rotation &amp; Waivers (CMWA1)</h3>
+          <div class="actions-row">
+            <button type="button" class="btn danger" id="btnEnableFreeze">Enable DoD Audit Freeze</button>
+            <button type="button" class="btn secondary" id="btnReleaseFreeze">Release Freeze</button>
+            <button type="button" class="btn secondary" id="btnRotateKeys">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <form id="formRequestWaiver">
+            <div class="form-grid">
+              <div class="field"><label for="wavEnclave">Enclave</label><select id="wavEnclave"></select></div>
+              <div class="field"><label for="wavRule">Rule Code</label>
+                <select id="wavRule">
+                  <option value="SUBCONTRACTOR_GRACE">SUBCONTRACTOR_GRACE</option>
+                  <option value="ANNUAL_AFFIRMATION_EXTENSION">ANNUAL_AFFIRMATION_EXTENSION</option>
+                  <option value="ASSESSMENT_SCHEDULING_BUFFER">ASSESSMENT_SCHEDULING_BUFFER</option>
+                </select>
+              </div>
+              <div class="field"><label for="wavJust">Justification</label><input id="wavJust" required placeholder="Scheduled C3PAO review window"></div>
+            </div>
+            <button type="submit" class="btn">Request Operational Waiver</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Waiver ID</th><th>Enclave</th><th>Rule</th><th>Status</th><th>Expires</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>SSRF-Guarded Dual-Secret HMAC Webhooks</h3>
+          <form id="formRegisterWebhook">
+            <div class="form-grid">
+              <div class="field"><label for="whName">Endpoint Name</label><input id="whName" value="SIEM / GRC Listener"></div>
+              <div class="field"><label for="whUrl">HTTPS Webhook URL</label><input id="whUrl" required placeholder="https://siem.contractor.example/cmmc"></div>
+            </div>
+            <button type="submit" class="btn">Register Webhook</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Webhook ID</th><th>Name</th><th>URL</th><th>Status</th></tr>
+            </thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <div id="auditChainStatus" class="status-banner">Checking audit chain integrity...</div>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Role</th><th>Hash Prefix</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

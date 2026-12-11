@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioSecForge — CDC/USDA FSAP 42 CFR Part 73 &amp; HHS DNA Screening Command Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BSF</div>
+      <div>
+        <h1>BioSecForge Command Studio</h1>
+        <p>CDC/USDA FSAP 42 CFR Part 73 • HHS DNA Synthesis Screening • ISO 35001 &amp; BSL-3/4 Lab OT</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <label for="apiKeyInput">API Key</label>
+      <input id="apiKeyInput" type="password" value="bsf_ro_demo_key_2026" autocomplete="off" />
+      <button id="connectBtn" type="button" class="btn-primary">Connect</button>
+      <a href="/portal" class="btn-link">FSAP / OEM Portal</a>
+      <span id="actorBadge" class="badge">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button type="button" class="nav-btn active" data-view="overview">1. Biorisk &amp; Exposure</button>
+      <button type="button" class="nav-btn" data-view="facilities">2. Facilities &amp; Controls</button>
+      <button type="button" class="nav-btn" data-view="lab-ot">3. Bioreactor &amp; Lab OT</button>
+      <button type="button" class="nav-btn" data-view="audits">4. FSAP Audits &amp; DNA Gate</button>
+      <button type="button" class="nav-btn" data-view="incidents">5. FSAP Form 3 Incidents</button>
+      <button type="button" class="nav-btn" data-view="vault">6. 10-Yr Biorisk Vault &amp; Portal</button>
+      <button type="button" class="nav-btn" data-view="governance">7. Radar, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="banner" role="status">Ready to connect to BioSecForge.</div>
+
+      <section id="view-overview" class="view active">
+        <div class="section-header">
+          <h2>High-Containment Biorisk Posture &amp; Statutory Penalty Exposure</h2>
+          <div class="actions">
+            <button id="refreshAllBtn" type="button" class="btn-primary">Refresh Labs</button>
+            <button id="runRadarBtn" type="button" class="btn-secondary">Run Signed Radar (BSPR1)</button>
+          </div>
+        </div>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h3>Facility Operational Gates</h3>
+          <div id="overviewGatesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-facilities" class="view">
+        <div class="section-header">
+          <h2>BSL-3/4 Facilities &amp; 12 Mandatory FSAP / HHS / ISO 35001 Controls</h2>
+        </div>
+        <div class="card">
+          <h3>Register High-Containment Biosecurity Facility</h3>
+          <form id="createFacilityForm" class="form-grid">
+            <input name="name" placeholder="Facility Name (e.g. Zurich BSL-3 Vaccine Lab)" required />
+            <input name="fsapEntityId" placeholder="FSAP / EU ID (e.g. C2026-0099 or EU-BSL3-CH-0042)" required />
+            <input name="cliaIsoLabId" placeholder="CLIA / ISO ID (e.g. ISO35001-2026-0099)" required />
+            <input name="primaryPathogenTaxId" placeholder="NCBI TaxID (e.g. txid1392)" required />
+            <select name="bioRegion">
+              <option value="US_CDC_FSAP">US_CDC_FSAP</option>
+              <option value="US_USDA_APHIS">US_USDA_APHIS</option>
+              <option value="EU_ECDC_ISO35001">EU_ECDC_ISO35001</option>
+              <option value="APAC_WHO_BIORISK">APAC_WHO_BIORISK</option>
+            </select>
+            <select name="labDomain">
+              <option value="BSL4_MAXIMUM_CONTAINMENT">BSL4_MAXIMUM_CONTAINMENT</option>
+              <option value="BSL3_SELECT_AGENT_FACILITY">BSL3_SELECT_AGENT_FACILITY</option>
+              <option value="DNA_SYNTHESIS_FOUNDRY">DNA_SYNTHESIS_FOUNDRY</option>
+              <option value="BIOPHARMA_VACCINE_BIOREACTOR">BIOPHARMA_VACCINE_BIOREACTOR</option>
+            </select>
+            <button type="submit" class="btn-primary">Register Facility</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Registered Facilities</h3>
+          <div id="facilitiesList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Mandatory 42 CFR Part 73 &amp; ISO 35001 Controls</h3>
+          <div id="controlsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-lab-ot" class="view">
+        <div class="section-header">
+          <h2>Bioreactor SCADA, HVAC/HEPA BMS, Synthesizer &amp; Freezer PACS Matrix</h2>
+          <div class="actions">
+            <button id="exportLabOtCsvBtn" type="button" class="btn-secondary">Download Lab OT CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Register Lab OT / Containment Asset</h3>
+          <form id="createLabOtForm" class="form-grid">
+            <input name="facilityId" placeholder="Facility ID (e.g. fac_cdc_bsl4_atl_01)" required />
+            <input name="name" placeholder="Asset Name (e.g. BSL-4 Bioreactor PLC #02)" required />
+            <select name="assetClass">
+              <option value="BSL_BIOREACTOR_SCADA_PLC">BSL_BIOREACTOR_SCADA_PLC</option>
+              <option value="NEGATIVE_PRESSURE_HVAC_HEPA_BMS">NEGATIVE_PRESSURE_HVAC_HEPA_BMS</option>
+              <option value="DNA_OLIGO_SYNTHESIZER_OT">DNA_OLIGO_SYNTHESIZER_OT</option>
+              <option value="DUAL_CUSTODY_FREEZER_PACS">DUAL_CUSTODY_FREEZER_PACS</option>
+              <option value="AUTOCLAVE_EFFLUENT_DECON_PLC">AUTOCLAVE_EFFLUENT_DECON_PLC</option>
+            </select>
+            <input name="vendorName" placeholder="Bio-OEM Vendor" required />
+            <input name="firmwareSha256" placeholder="64-hex SHA-256 Golden Firmware Digest" required />
+            <button type="submit" class="btn-primary">Register Lab OT Asset</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Lab OT Asset Registry</h3>
+          <div id="labOtAssetsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-audits" class="view">
+        <div class="section-header">
+          <h2>FSAP Inspections, Vial Inventories &amp; HHS DNA Synthesis / KEV Patch Gate</h2>
+        </div>
+        <div class="card">
+          <h3>FSAP Inspections &amp; Containment Audits</h3>
+          <div id="auditsList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>HHS DNA Synthesis Screening Orders &amp; Lab OT CISA KEV Patches</h3>
+          <div id="dnaPatchesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="section-header">
+          <h2>Immediate FSAP Form 3 Theft/Loss/Release &amp; FBI WMD Incident Studio</h2>
+          <div class="actions">
+            <button id="exportIncCsvBtn" type="button" class="btn-secondary">Download Incidents CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Log Select-Agent / Biosecurity Incident</h3>
+          <form id="createIncidentForm" class="form-grid">
+            <input name="facilityId" placeholder="Facility ID" required />
+            <select name="notificationTier">
+              <option value="IMMEDIATE_FSAP_FORM3_THEFT_LOSS_RELEASE">IMMEDIATE_FSAP_FORM3_THEFT_LOSS_RELEASE</option>
+              <option value="HHS_DNA_REDFLAG_FBI_WMD_24H">HHS_DNA_REDFLAG_FBI_WMD_24H</option>
+              <option value="EU_NIS2_HEALTH_BIO_24H">EU_NIS2_HEALTH_BIO_24H</option>
+            </select>
+            <select name="severity">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+            <input name="summary" placeholder="Incident summary" required />
+            <button type="submit" class="btn-primary">Log Incident</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active &amp; Closed Biorisk Incidents</h3>
+          <div id="incidentsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="section-header">
+          <h2>10-Year AES-256-GCM Biorisk Vault (42 CFR §73.11) &amp; External Portal Invites</h2>
+          <div class="actions">
+            <button id="rotateKekBtn" type="button" class="btn-secondary">Rotate Vault KEK</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Store Encrypted Select-Agent Security Evidence</h3>
+          <form id="storeVaultForm" class="form-grid">
+            <input name="facilityId" placeholder="Facility ID" required />
+            <input name="title" placeholder="Document Title" required />
+            <input name="content" placeholder="Restricted FSAP Security Plan / Vial Ledger Content" required />
+            <button type="submit" class="btn-primary">Encrypt &amp; Store (10-Yr)</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Biorisk Vault Records</h3>
+          <div id="vaultList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>External CDC/USDA FSAP Inspector &amp; Bio-OEM Portal Invites</h3>
+          <div id="invitesList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view">
+        <div class="section-header">
+          <h2>FSAP Freezes, Webhooks, Bio-Suppliers, Waivers &amp; SHA-256 Audit Chain</h2>
+          <div class="actions">
+            <button id="rotateJwksBtn" type="button" class="btn-secondary">Rotate Ed25519 JWKS</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>DNA Synthesizer &amp; Bioreactor OEM Vendors</h3>
+          <div id="vendorsList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Compensating Waivers &amp; FSAP Containment Freezes</h3>
+          <div id="waiversList" class="list"></div>
+          <div id="freezesList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Webhooks &amp; Deliveries</h3>
+          <div id="webhooksList" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Log</h3>
+          <div id="auditLogList" class="list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

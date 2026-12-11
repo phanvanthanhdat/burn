@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunbookForge — Incident Runbook &amp; Break-Glass Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">RunbookForge</div>
+        <div class="brand-sub">Incident SOP &amp; Break-Glass Control</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn active" data-view="overview">1. Readiness Overview</button>
+        <button type="button" class="nav-btn" data-view="runbooks">2. Runbooks &amp; Safety Linter</button>
+        <button type="button" class="nav-btn" data-view="executions">3. Executions &amp; Dual-Control</button>
+        <button type="button" class="nav-btn" data-view="radar">4. Freshness Radar &amp; Coverage</button>
+        <button type="button" class="nav-btn" data-view="gate">5. CI/CD Gate &amp; Certificates</button>
+        <button type="button" class="nav-btn" data-view="vault">6. RCA Vault &amp; Auditor Portals</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Webhooks, RBAC &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="field">
+          <label for="apiKeyInput">Active API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="rf_adm_..." autocomplete="off">
+        </div>
+        <button type="button" id="applyApiKeyBtn" class="btn btn-secondary btn-sm">Apply Key &amp; Reload</button>
+        <div id="sseStatus" class="mono">Stream: connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="workspaceTitle">RunbookForge Command Studio</h1>
+          <div id="workspaceMeta" class="brand-sub">Loading workspace telemetry...</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="runSweepBtn" class="btn btn-secondary">Run Freshness Sweep</button>
+          <button type="button" id="toggleFreezeBtn" class="btn btn-danger">Enable Execution Freeze</button>
+          <a href="/api/exports/audit-pack.html" id="exportPackLink" target="_blank" rel="noopener" class="btn btn-secondary">A4 Audit Pack</a>
+        </div>
+      </header>
+
+      <div id="globalNotice" class="status-banner hidden" role="status"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-header">
+              <h2>Active &amp; Recent Runbook Executions</h2>
+              <button type="button" id="exportExecCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Incident</th><th>Runbook</th><th>Env</th><th>Status</th><th>Duration</th></tr>
+                </thead>
+                <tbody id="overviewExecutionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-header">
+              <h2>Pending Break-Glass Approvals</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Incident</th><th>Step</th><th>Requester</th><th>Blast</th><th>Action</th></tr>
+                </thead>
+                <tbody id="overviewApprovalsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RUNBOOKS & LINTER -->
+      <section id="view-runbooks" class="view-panel">
+        <div class="card">
+          <div class="section-header">
+            <h2>Version-Locked Runbook &amp; SOP Registry</h2>
+            <button type="button" id="exportRbCsvBtn" class="btn btn-secondary btn-sm">Export Runbooks CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Runbook</th><th>Service</th><th>Version &amp; Lock SHA</th><th>Safety</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="runbooksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Create New Runbook &amp; Static Safety Lint</h2>
+          </div>
+          <form id="createRunbookForm" class="form-grid">
+            <div class="field">
+              <label for="rbTitle">Title</label>
+              <input id="rbTitle" required placeholder="Kafka Consumer Lag Emergency Drain">
+            </div>
+            <div class="field">
+              <label for="rbService">Target Service</label>
+              <select id="rbService"></select>
+            </div>
+            <div class="field">
+              <label for="rbCategory">Category</label>
+              <select id="rbCategory">
+                <option value="incident_response">incident_response</option>
+                <option value="database_failover">database_failover</option>
+                <option value="security_containment">security_containment</option>
+                <option value="disaster_recovery">disaster_recovery</option>
+                <option value="deployment_rollback">deployment_rollback</option>
+                <option value="break_glass">break_glass</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rbStepCmd">Primary Command Template</label>
+              <input id="rbStepCmd" required value="svc-ctl drain --target {{target_node}}">
+            </div>
+            <div class="field">
+              <label for="rbExpected">Expected Output Verification</label>
+              <input id="rbExpected" required value="Drain confirmed; zero inflight errors">
+            </div>
+            <div class="field">
+              <label for="rbBlast">Blast Radius</label>
+              <select id="rbBlast">
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="critical">critical (auto dual-control)</option>
+                <option value="low">low</option>
+              </select>
+            </div>
+            <div class="action-row">
+              <button type="button" id="lintRunbookBtn" class="btn btn-secondary">Run Static Safety Lint</button>
+              <button type="submit" class="btn">Create &amp; Publish Runbook</button>
+            </div>
+          </form>
+          <pre id="lintOutput" class="code-block hidden"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EXECUTIONS & DUAL-CONTROL -->
+      <section id="view-executions" class="view-panel">
+        <div class="card">
+          <div class="section-header">
+            <h2>Start New Version-Locked Incident Execution</h2>
+          </div>
+          <form id="startExecForm" class="form-grid">
+            <div class="field">
+              <label for="execRunbook">Runbook</label>
+              <select id="execRunbook"></select>
+            </div>
+            <div class="field">
+              <label for="execIncidentId">Incident ID</label>
+              <input id="execIncidentId" value="INC-5102" required>
+            </div>
+            <div class="field">
+              <label for="execEnv">Environment</label>
+              <select id="execEnv">
+                <option value="prod">prod</option>
+                <option value="staging">staging</option>
+                <option value="dr">dr</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="execSeverity">Severity</label>
+              <select id="execSeverity">
+                <option value="sev1">sev1</option>
+                <option value="sev2">sev2</option>
+                <option value="sev3">sev3</option>
+              </select>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn">Launch Execution</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Execution Ledger &amp; Break-Glass Approvals</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Execution / Incident</th><th>Runbook Lock</th><th>Env / Sev</th><th>Status</th><th>Certificate</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="executionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: FRESHNESS RADAR & SERVICE COVERAGE -->
+      <section id="view-radar" class="view-panel">
+        <div class="card">
+          <div class="section-header">
+            <h2>Service Tier-0/Tier-1 Runbook Coverage Matrix</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Service</th><th>Tier</th><th>Team</th><th>RTO</th><th>Fresh / Total</th><th>Coverage Status</th></tr>
+              </thead>
+              <tbody id="coverageTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Runbook Freshness Radar</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Runbook</th><th>Service</th><th>Owner</th><th>Last Verified</th><th>Freshness</th><th>Action</th></tr>
+              </thead>
+              <tbody id="freshnessTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CI/CD GATE & CERTIFICATES -->
+      <section id="view-gate" class="view-panel">
+        <div class="card">
+          <div class="section-header">
+            <h2>CI/CD Production Change Readiness Gate</h2>
+            <button type="button" id="issuePostureBtn" class="btn btn-secondary btn-sm">Issue RFPS1 Posture Cert</button>
+          </div>
+          <form id="evalGateForm" class="form-grid">
+            <div class="field">
+              <label for="gateService">Service</label>
+              <select id="gateService"></select>
+            </div>
+            <div class="field">
+              <label for="gateEnv">Environment</label>
+              <select id="gateEnv">
+                <option value="prod">prod</option>
+                <option value="staging">staging</option>
+              </select>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn">Evaluate Readiness Gate</button>
+            </div>
+          </form>
+          <pre id="gateResultOutput" class="code-block hidden"></pre>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Signed Ed25519 Evidence Certificates (RFEX1 / RFAP1 / RFDR1 / RFPS1)</h2>
+            <button type="button" id="rotateJwksBtn" class="btn btn-secondary btn-sm">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Cert ID</th><th>Type</th><th>KID</th><th>Issued At</th><th>Payload SHA-256</th></tr>
+              </thead>
+              <tbody id="certificatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: RCA VAULT & AUDITOR PORTALS -->
+      <section id="view-vault" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-header">
+              <h2>AES-256-GCM AAD-Bound Post-Incident Vault</h2>
+              <button type="button" id="rotateKekBtn" class="btn btn-secondary btn-sm">Rotate Vault KEK</button>
+            </div>
+            <form id="vaultUploadForm" class="form-grid">
+              <div class="field">
+                <label for="vaultTitle">Artifact Title</label>
+                <input id="vaultTitle" required placeholder="INC-5102 Root Cause Analysis">
+              </div>
+              <div class="field">
+                <label for="vaultClass">Classification</label>
+                <select id="vaultClass">
+                  <option value="confidential">confidential</option>
+                  <option value="public_evidence">public_evidence</option>
+                  <option value="restricted_forensics">restricted_forensics</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="vaultContent">Content</label>
+                <textarea id="vaultContent" required placeholder="Sanitized RCA timeline and corrective actions..."></textarea>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn">Encrypt &amp; Store</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Title</th><th>Class</th><th>Ver</th><th>Key ID</th></tr>
+                </thead>
+                <tbody id="vaultTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <h2>Zero-Leakage PIN-Gated Auditor Portals</h2>
+            </div>
+            <form id="createPortalForm" class="form-grid">
+              <div class="field">
+                <label for="portalTitle">Portal Title</label>
+                <input id="portalTitle" required placeholder="Q4 Enterprise Customer Evidence">
+              </div>
+              <div class="field">
+                <label for="portalOrg">Recipient Org</label>
+                <input id="portalOrg" required placeholder="Enterprise Procurement">
+              </div>
+              <div class="field">
+                <label for="portalPin">Access PIN</label>
+                <input id="portalPin" required value="7741">
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn">Create Scoped Portal</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Slug</th><th>Recipient</th><th>Link</th></tr>
+                </thead>
+                <tbody id="portalsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS, RBAC KEYS & AUDIT LEDGER -->
+      <section id="view-governance" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-header">
+              <h2>SSRF-Guarded HMAC Webhooks</h2>
+            </div>
+            <form id="createWebhookForm" class="form-grid">
+              <div class="field">
+                <label for="whName">Name</label>
+                <input id="whName" required placeholder="PagerDuty / Slack SRE">
+              </div>
+              <div class="field">
+                <label for="whUrl">Webhook URL</label>
+                <input id="whUrl" required placeholder="https://hooks.example.com/runbookforge">
+              </div>
+              <div class="field">
+                <label for="whFormat">Format</label>
+                <select id="whFormat">
+                  <option value="json">json</option>
+                  <option value="slack">slack</option>
+                  <option value="discord">discord</option>
+                </select>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn">Register Webhook</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>URL</th><th>Format</th></tr>
+                </thead>
+                <tbody id="webhooksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <h2>RBAC API Keys</h2>
+            </div>
+            <form id="createKeyForm" class="form-grid">
+              <div class="field">
+                <label for="keyName">Key Name</label>
+                <input id="keyName" required placeholder="GitHub CI Readiness Gate">
+              </div>
+              <div class="field">
+                <label for="keyRole">Role</label>
+                <select id="keyRole">
+                  <option value="operator">operator</option>
+                  <option value="sre_lead">sre_lead</option>
+                  <option value="incident_commander">incident_commander</option>
+                  <option value="auditor">auditor</option>
+                  <option value="observer">observer</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn">Issue Scoped Key</button>
+              </div>
+            </form>
+            <pre id="newKeyOutput" class="code-block hidden"></pre>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th></tr>
+                </thead>
+                <tbody id="keysTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2>Tamper-Evident SHA-256 Hash-Chained Audit Ledger</h2>
+            <button type="button" id="verifyAuditBtn" class="btn btn-secondary btn-sm">Verify Chain Integrity</button>
+          </div>
+          <div id="auditChainSummary" class="mono"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash</th></tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

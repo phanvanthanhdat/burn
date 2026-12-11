@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NucSecForge — US NRC 10 CFR 73.54 / RG 5.71 &amp; IAEA NSS-17 Cyber Security Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>NucSecForge Command Studio</h1>
+      <p>US NRC 10 CFR 73.54 / RG 5.71 • NEI 08-09 5-Level DCSA • PMMD Dual-Kiosk • 10 CFR 73.77 1h/4h/8h • IAEA NSS-17 / IEC 62645</p>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="API Key" value="nsf_director_demo_key_2026" />
+      <input id="esigPinInput" type="password" placeholder="e-Sig PIN" value="735411" size="9" />
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal" class="muted">NRC Inspector Portal</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabBar">
+    <button type="button" class="active" data-view="overview">1. Fleet &amp; Gate</button>
+    <button type="button" data-view="facilities">2. Sites &amp; Controls</button>
+    <button type="button" data-view="cdas">3. CDAs &amp; DCSA</button>
+    <button type="button" data-view="audits">4. CSP Audits &amp; PMMD</button>
+    <button type="button" data-view="incidents">5. NRC 73.77 Events</button>
+    <button type="button" data-view="vendors">6. Class 1E &amp; Waivers</button>
+    <button type="button" data-view="vault">7. 20-Yr SGI Vault &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Connecting to NucSecForge Nuclear Cyber Studio...</div>
+
+    <!-- VIEW 1: FLEET OVERVIEW & GATE -->
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <div class="actions">
+          <button id="runRadarBtn" type="button">Run Fleet Posture Radar (NSPR1)</button>
+          <button id="rotateKeyBtn" type="button" class="secondary">Rotate Ed25519 JWKS</button>
+          <button id="exportCdasCsvBtn" type="button" class="secondary">Export CDAs CSV</button>
+          <button id="exportIncidentsCsvBtn" type="button" class="secondary">Export NRC 73.77 CSV</button>
+        </div>
+        <p id="radarSummary" class="muted"></p>
+      </div>
+      <div class="card">
+        <h2>Nuclear Power Plants, SMRs &amp; Fuel-Cycle Operational Gate Matrix</h2>
+        <div id="facilityGateList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: NUCLEAR SITES & 12 MANDATORY CONTROLS -->
+    <section id="view-facilities" class="view">
+      <div class="card">
+        <h2>Register Nuclear Facility / SMR / Fuel-Cycle Station</h2>
+        <form id="createFacilityForm">
+          <div class="form-grid">
+            <div class="form-row"><label>Facility Name</label><input name="name" required placeholder="Vogtle SMR Unit 5" /></div>
+            <div class="form-row"><label>Operator</label><input name="operatorName" required placeholder="Southern Nuclear Operating Co." /></div>
+            <div class="form-row"><label>NRC Docket (8-digit)</label><input name="nrcDocket" required placeholder="05200025" /></div>
+            <div class="form-row"><label>IAEA PRIS ID</label><input name="iaeaPrisId" required placeholder="US-0525" /></div>
+            <div class="form-row"><label>License ID</label><input name="licenseNumber" required placeholder="NPF-91" /></div>
+            <div class="form-row">
+              <label>Domain</label>
+              <select name="facilityDomain">
+                <option value="COMMERCIAL_LWR_NPP">Commercial LWR NPP (PWR/BWR)</option>
+                <option value="SMALL_MODULAR_REACTOR_SMR">Small Modular Reactor (SMR)</option>
+                <option value="NUCLEAR_FUEL_CYCLE_ENRICHMENT">Fuel Cycle / Enrichment</option>
+                <option value="SPENT_FUEL_ISFSI_STORAGE">Spent Fuel ISFSI</option>
+                <option value="MEDICAL_ISOTOPE_PRODUCTION">Medical Isotope Production</option>
+                <option value="RESEARCH_TEST_REACTOR">Research / Test Reactor</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Nuclear Region</label>
+              <select name="nuclearRegion">
+                <option value="US_NRC_REGION_I">US_NRC_REGION_I</option>
+                <option value="US_NRC_REGION_II">US_NRC_REGION_II</option>
+                <option value="US_NRC_REGION_III">US_NRC_REGION_III</option>
+                <option value="US_NRC_REGION_IV">US_NRC_REGION_IV</option>
+                <option value="EU_IAEA_EURATOM">EU_IAEA_EURATOM</option>
+                <option value="APAC_CNSC_NRA">APAC_CNSC_NRA</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Rated MWth</label><input name="ratedThermalMw" type="number" value="3411" /></div>
+          </div>
+          <button type="submit">Register Facility &amp; Provision 12 Controls</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>12 Mandatory NRC 10 CFR 73.54 / RG 5.71 &amp; IAEA NSS-17 Controls</h2>
+        <div class="actions">
+          <select id="controlFacilityFilter"></select>
+          <button id="reloadControlsBtn" type="button" class="secondary">Reload Controls</button>
+        </div>
+        <div id="controlsTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CRITICAL DIGITAL ASSETS (CDAS) & DCSA -->
+    <section id="view-cdas" class="view">
+      <div class="card">
+        <h2>Register Critical Digital Asset (CDA) — 5-Level DCSA Gate</h2>
+        <form id="createCdaForm">
+          <div class="form-grid">
+            <div class="form-row"><label>Facility</label><select name="facilityId" id="cdaFacilitySelect"></select></div>
+            <div class="form-row"><label>CDA Name</label><input name="name" required placeholder="Unit 2 ESFAS Safety Logic PLC" /></div>
+            <div class="form-row">
+              <label>DCSA Defensive Level</label>
+              <select name="dcsaLevel">
+                <option value="LEVEL_4_SAFETY_EP">LEVEL_4_SAFETY_EP</option>
+                <option value="LEVEL_3_IMPORTANT_TO_SAFETY">LEVEL_3_IMPORTANT_TO_SAFETY</option>
+                <option value="LEVEL_2_PLANT_OPS">LEVEL_2_PLANT_OPS</option>
+                <option value="LEVEL_1_CORPORATE_DMZ">LEVEL_1_CORPORATE_DMZ</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>SSEP Function</label>
+              <select name="ssepFunction">
+                <option value="SAFETY_CLASS_1E">SAFETY_CLASS_1E</option>
+                <option value="SECURITY_PHYSICAL_PROTECTION">SECURITY_PHYSICAL_PROTECTION</option>
+                <option value="EMERGENCY_PREPAREDNESS">EMERGENCY_PREPAREDNESS</option>
+                <option value="BALANCE_OF_PLANT">BALANCE_OF_PLANT</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Vendor</label><input name="vendorName" value="Westinghouse Common Q" /></div>
+            <div class="form-row"><label>Firmware SHA-256 (64-hex)</label><input name="firmwareSha256" required /></div>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="hardwareDataDiodeEnforced" checked /> Hardware Data Diode</label>
+            <label><input type="checkbox" name="zeroInboundConnectivity" checked /> Zero Inbound Traffic</label>
+            <label><input type="checkbox" name="physicalKeySwitchLocked" checked /> Class 1E Key-Switch Locked</label>
+            <label><input type="checkbox" name="usbPortsPhysicallyBlocked" checked /> USB Ports Blocked</label>
+            <label><input type="checkbox" name="pmmdDualKioskEnforced" checked /> PMMD Dual-Kiosk Enforced</label>
+          </div>
+          <button type="submit">Register CDA (PENDING_CSAT)</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Registered Critical Digital Assets (CDAs)</h2>
+        <div id="cdasTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CSP AUDITS & PMMD DUAL-KIOSK -->
+    <section id="view-audits" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit NRC / NEI 08-09 / IAEA CSP Inspection Audit</h2>
+          <form id="createAuditForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility</label><select name="facilityId" id="auditFacilitySelect"></select></div>
+              <div class="form-row">
+                <label>Stage</label>
+                <select name="stage">
+                  <option value="NRC_TRIENNIAL_CYBER_INSPECTION">NRC_TRIENNIAL_CYBER_INSPECTION</option>
+                  <option value="NEI_08_09_CSP_ANNUAL_REVIEW">NEI_08_09_CSP_ANNUAL_REVIEW</option>
+                  <option value="IAEA_IPPAS_CYBER_MISSION">IAEA_IPPAS_CYBER_MISSION</option>
+                  <option value="PMMD_KIOSK_PENETRATION_AUDIT">PMMD_KIOSK_PENETRATION_AUDIT</option>
+                  <option value="SSEP_MANUAL_FALLBACK_DRILL">SSEP_MANUAL_FALLBACK_DRILL</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="2026 NRC IP 71130.10 Audit" /></div>
+              <div class="form-row"><label>Level 4 Inbound Paths</label><input name="level4DirectInboundPaths" type="number" value="0" /></div>
+              <div class="form-row"><label>PMMD Kiosk Pass %</label><input name="pmmdDualKioskPassRatePct" type="number" value="100" /></div>
+              <div class="form-row"><label>Log Retention (Months)</label><input name="logRetentionMonths" type="number" value="36" /></div>
+              <div class="form-row"><label>Golden Backup SHA-256</label><input name="goldenBackupSha256" required /></div>
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="manualScramFallbackVerified" checked /> Manual SCRAM Fallback Verified</label>
+            </div>
+            <button type="submit">Submit CSP Audit</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Log PMMD Dual-Kiosk Transfer / CSIA Patch</h2>
+          <form id="createPmmdForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility</label><select name="facilityId" id="pmmdFacilitySelect"></select></div>
+              <div class="form-row">
+                <label>Kind</label>
+                <select name="kind">
+                  <option value="PMMD_MEDIA_TRANSFER">PMMD_MEDIA_TRANSFER</option>
+                  <option value="CDA_CSIA_PATCH">CDA_CSIA_PATCH</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="Unit 2 Calibration Transfer" /></div>
+              <div class="form-row"><label>Clean AV Engines</label><input name="cleanScanEnginesCount" type="number" value="3" /></div>
+              <div class="form-row"><label>Payload SHA-256</label><input name="transferPayloadSha256" /></div>
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="dualAvKioskScanned" checked /> Dual-Kiosk Scanned</label>
+              <label><input type="checkbox" name="mediaSanitizedPostUse" checked /> Sanitized Post-Use</label>
+              <label><input type="checkbox" name="csatAuthorized" checked /> CSAT Authorized</label>
+              <label><input type="checkbox" name="esigTicketApproved" checked /> 50.59/CSIA Approved</label>
+              <label><input type="checkbox" name="noWirelessBluetoothEnabled" checked /> Wireless Disabled</label>
+            </div>
+            <button type="submit">Log PMMD / CSIA Record</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <h2>CSP Inspection Audits</h2>
+        <div id="auditsTableWrap"></div>
+      </div>
+      <div class="card">
+        <h2>PMMD Dual-Kiosk Transfers &amp; CSIA Vulnerability Patches</h2>
+        <div id="pmmdTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: 10 CFR 73.77 CYBER ATTACK EVENTS -->
+    <section id="view-incidents" class="view">
+      <div class="card">
+        <h2>Log US NRC 10 CFR 73.77 Cyber Attack / Suspicious Activity Event (1h / 4h / 8h Clocks)</h2>
+        <form id="createIncidentForm">
+          <div class="form-grid">
+            <div class="form-row"><label>Facility</label><select name="facilityId" id="incFacilitySelect"></select></div>
+            <div class="form-row">
+              <label>Category</label>
+              <select name="category">
+                <option value="ACTIVE_CYBER_ATTACK_SSEP">ACTIVE_CYBER_ATTACK_SSEP</option>
+                <option value="ATTEMPTED_LEVEL4_INTRUSION">ATTEMPTED_LEVEL4_INTRUSION</option>
+                <option value="PMMD_MALWARE_KIOSK_DETECTION">PMMD_MALWARE_KIOSK_DETECTION</option>
+                <option value="DATA_DIODE_BYPASS_TAMPERING">DATA_DIODE_BYPASS_TAMPERING</option>
+                <option value="CLASS1E_FIRMWARE_ANOMALY">CLASS1E_FIRMWARE_ANOMALY</option>
+                <option value="SGI_SAFEGUARDS_INFO_EXPOSURE">SGI_SAFEGUARDS_INFO_EXPOSURE</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>10 CFR 73.77 Notification Tier</label>
+              <select name="notificationTier">
+                <option value="TIER_1H_ACTIVE_ATTACK">TIER_1H_ACTIVE_ATTACK (1-Hour)</option>
+                <option value="TIER_4H_ADVERSE_SSEP">TIER_4H_ADVERSE_SSEP (4-Hour)</option>
+                <option value="TIER_8H_TAMPERING_SUSPICIOUS">TIER_8H_TAMPERING_SUSPICIOUS (8-Hour)</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Summary</label><input name="summary" required placeholder="Describe cyber event and SSEP impact" /></div>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="ssepSafeShutdownVerified" checked /> SSEP Safe-Shutdown / Manual Trip Verified</label>
+          </div>
+          <button type="submit">Log NRC 73.77 Event</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Active &amp; Closed 10 CFR 73.77 Nuclear Cyber Incidents</h2>
+        <div id="incidentsTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: CLASS 1E VENDORS, WAIVERS & OUTAGE FREEZES -->
+    <section id="view-vendors" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register Class 1E / Digital I&amp;C Vendor (10 CFR Part 21)</h2>
+          <form id="createVendorForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility</label><select name="facilityId" id="vendorFacilitySelect"></select></div>
+              <div class="form-row"><label>Vendor Name</label><input name="vendorName" required placeholder="Framatome TELEPERM XS" /></div>
+              <div class="form-row"><label>Product Line</label><input name="productLine" required placeholder="Class 1E Safety I&C Platform" /></div>
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="suppliesClass1E" checked /> Supplies Class 1E</label>
+              <label><input type="checkbox" name="nrc10Cfr21Compliant" checked /> 10 CFR Part 21 Compliant</label>
+              <label><input type="checkbox" name="cfatCyberTested" checked /> CFAT Tested</label>
+              <label><input type="checkbox" name="signedFirmwareSbom" checked /> Signed Firmware SBOM</label>
+              <label><input type="checkbox" name="foreignControlCleared" checked /> FOCI Cleared</label>
+            </div>
+            <button type="submit">Register Vendor</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Compensating-Measure Waivers &amp; Reactor Outage Freezes</h2>
+          <form id="createFreezeForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility ID or ALL</label><input name="facilityId" value="fac_us_susquehanna_pwr_01" /></div>
+              <div class="form-row"><label>Freeze Reason</label><input name="reason" value="Unit 1 Refueling Outage & Startup Freeze" /></div>
+            </div>
+            <button type="submit" class="danger">Activate Cyber Change Freeze</button>
+          </form>
+          <div id="freezesTableWrap"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Class 1E Digital I&amp;C Vendors</h2>
+        <div id="vendorsTableWrap"></div>
+      </div>
+      <div class="card">
+        <h2>Compensating-Measure Waivers</h2>
+        <div id="waiversTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: 20-YEAR SGI VAULT, PORTAL INVITES & AUDIT CHAIN -->
+    <section id="view-vault" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>20-Year AES-256-GCM SGI Evidence Vault (10 CFR 73.21)</h2>
+          <form id="createVaultForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility</label><select name="facilityId" id="vaultFacilitySelect"></select></div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="DCSA Level 4 Optical Diode Wiring Diagram" /></div>
+              <div class="form-row"><label>Artifact Type</label><input name="artifactType" value="NRC_CSP_SGI_DOSSIER" /></div>
+            </div>
+            <div class="form-row"><label>SGI Content</label><textarea name="content" rows="2" required>Protected DCSA Level 4 diode evidence</textarea></div>
+            <div class="actions" style="margin-top:10px;">
+              <button type="submit">Encrypt &amp; Store (240-Mo Floor)</button>
+              <button id="rotateKekBtn" type="button" class="secondary">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <div id="vaultTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>NRC Resident Inspector / Class 1E Vendor Portal Invites</h2>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Facility</label><select name="facilityId" id="inviteFacilitySelect"></select></div>
+              <div class="form-row"><label>Organization</label><input name="organization" required placeholder="NRC Region I Inspector" /></div>
+              <div class="form-row"><label>Portal Role</label><input name="portalRole" value="NRC_RESIDENT_INSPECTOR" /></div>
+              <div class="form-row"><label>PIN</label><input name="pin" value="735499" required /></div>
+            </div>
+            <button type="submit">Create Scoped Invite</button>
+          </form>
+          <div id="invitesTableWrap"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+        <p id="auditChainStatus" class="muted"></p>
+        <div id="auditLogTableWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

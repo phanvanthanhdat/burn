@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ApprovalForge — Vendor PO &amp; Invoice Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">ApprovalForge Vendor Portal</div>
+      <div class="brand-sub">Zero-Leakage Purchase Order &amp; Invoice Submission Room</div>
+    </div>
+    <div id="portalSlugLabel" class="mono"></div>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalStatus" class="status-banner">Authenticate with your vendor access PIN to view issued Purchase Orders and submit invoices.</div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Vendor PIN Authentication</h2>
+      <div class="row">
+        <input id="portalPinInput" type="password" placeholder="Enter Vendor PIN">
+        <button id="portalLoginBtn" class="btn" type="button">Unlock Vendor Portal</button>
+      </div>
+    </section>
+
+    <section id="portalContent" class="view-section">
+      <div class="card">
+        <h2>Issued Purchase Orders</h2>
+        <div id="portalPosTable"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Invoice Against Open PO</h2>
+        <div class="row">
+          <input id="portalInvPo" placeholder="PO Number (e.g. PO-2026-1001)">
+          <input id="portalInvNum" placeholder="Your Invoice Number (e.g. INV-2026-88)">
+          <button id="portalSubmitInvBtn" class="btn" type="button">Submit Invoice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Submitted Invoices &amp; 3-Way Match Status</h2>
+        <div id="portalInvoicesTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

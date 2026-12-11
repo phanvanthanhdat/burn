@@ -1,0 +1,45 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+class AtomicStore {
+  constructor(filePath, initialStateFactory) {
+    this.filePath = filePath;
+    this.initialStateFactory = initialStateFactory;
+    this.state = null;
+    this.load();
+  }
+
+  load() {
+    if (this.filePath && fs.existsSync(this.filePath)) {
+      const raw = fs.readFileSync(this.filePath, 'utf8');
+      this.state = JSON.parse(raw);
+      return this.state;
+    }
+    this.state = this.initialStateFactory();
+    this.save();
+    return this.state;
+  }
+
+  getState() {
+    return this.state;
+  }
+
+  save() {
+    if (!this.filePath) return;
+    const dir = path.dirname(this.filePath);
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf8');
+    fs.renameSync(tmp, this.filePath);
+  }
+
+  mutate(fn) {
+    const result = fn(this.state);
+    this.save();
+    return result;
+  }
+}
+
+module.exports = { AtomicStore };

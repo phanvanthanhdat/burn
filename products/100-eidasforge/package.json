@@ -1,0 +1,32 @@
+{
+  "name": "eidasforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU eIDAS 2.0 (EU 2024/1183) EUDI Wallet Relying-Party Registry, SD-JWT VC / mdoc Selective-Disclosure Verifier, QTSP Trusted-List & QES/QSeal Validation Studio + Zero-Leakage Relying-Party / Supervisory Body Portal",
+  "main": "src/server.js",
+  "bin": {
+    "eidasforge": "./bin/eidasforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/eidasforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eidas2",
+    "eu-2024-1183",
+    "eudi-wallet",
+    "sd-jwt-vc",
+    "iso-18013-5",
+    "mdoc",
+    "relying-party",
+    "qtsp",
+    "qes",
+    "qseal",
+    "etsi-ts-119-612",
+    "selective-disclosure",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

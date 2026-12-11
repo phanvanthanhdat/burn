@@ -1,0 +1,33 @@
+{
+  "name": "marsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted IACS UR E26 / UR E27 & IMO MSC-FAL.1/Circ.3 Maritime Vessel & Shipboard OT Cybersecurity Compliance Studio, Computer-Based System (CBS) Cyber-Resilience Registry, Shipyard FAT & Sea-Trial Release Gate, 24h Flag-State/USCG Cyber Incident Studio & Zero-Leakage Classification Society (DNV/LR/ABS/ClassNK) Portal",
+  "main": "src/server.js",
+  "bin": {
+    "marsecforge": "./bin/marsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/marsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "iacs-ur-e26",
+    "iacs-ur-e27",
+    "imo-msc-fal-1-circ-3",
+    "maritime-cybersecurity",
+    "shipboard-ot",
+    "cbs-registry",
+    "dnv",
+    "lloyds-register",
+    "abs",
+    "classnk",
+    "uscg-33-cfr-101",
+    "sea-trial",
+    "fat-sat",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

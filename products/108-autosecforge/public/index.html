@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoSecForge — ISO/SAE 21434 &amp; UNECE R155/R156 CSMS/SUMS Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">R155 / R156</span>
+      <div>
+        <h1>AutoSecForge Command Studio</h1>
+        <small>ISO/SAE 21434 TARA, UNECE R155 CSMS &amp; R156 RXSWIN / OTA Type-Approval Gate</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <select id="rolePresetSelect" aria-label="Demo API Key Preset">
+        <option value="autosec_adm_demo_001">Admin (ALL)</option>
+        <option value="autosec_csms_demo_001">CSMS Officer (ALL)</option>
+        <option value="autosec_vsec_demo_001">Vehicle Security Lead (ALL)</option>
+        <option value="autosec_ota_demo_001">OTA Release Engineer (EU_UNECE)</option>
+        <option value="autosec_hom_demo_001">Homologation Mgr (US_NHTSA)</option>
+        <option value="autosec_aud_demo_001">TUV Auditor (Read-Only)</option>
+      </select>
+      <input id="apiKeyInput" type="password" value="autosec_adm_demo_001" placeholder="API Key" />
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal"><button class="secondary" type="button">Technical Service Portal</button></a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Views">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Gate</button>
+      <button class="nav-btn" data-view="tara" type="button">2. TARA &amp; Annex 5</button>
+      <button class="nav-btn" data-view="ota" type="button">3. RXSWIN &amp; OTA</button>
+      <button class="nav-btn" data-view="suppliers" type="button">4. Tier-1 CIA &amp; Pentests</button>
+      <button class="nav-btn" data-view="psirt" type="button">5. PSIRT &amp; Waivers</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 15-Yr Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="audit" type="button">7. Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Connecting to AutoSecForge...</div>
+
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h2>Vehicle Programs &amp; Type-Approval Release Gates</h2>
+          <div class="form-grid">
+            <input id="progName" placeholder="Program Name (e.g. HyperEV Gen4)" />
+            <input id="progOem" placeholder="OEM Name" value="EuroEV Mobility AG" />
+            <select id="progRegion">
+              <option value="EU_UNECE">EU_UNECE</option>
+              <option value="US_NHTSA">US_NHTSA</option>
+              <option value="APAC_UNECE">APAC_UNECE</option>
+            </select>
+            <input id="progVin" placeholder="ISO 3779 VIN" value="WBA3A5C57CF256987" />
+            <input id="progRxswin" placeholder="RXSWIN" value="R156-00-GEN4X-2026-V01.00" />
+            <input id="progEmark" placeholder="UNECE E-Mark" value="E1*155R00/00*0921*00" />
+            <button id="createProgBtn" type="button">Register Vehicle Program</button>
+            <button id="runRadarBtn" class="secondary" type="button">Run 24h Posture Radar</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Program</th><th>Region</th><th>VIN / E-Mark / RXSWIN</th><th>Controls</th><th>Exposure (EUR)</th><th>Gate</th><th>Exports</th></tr>
+            </thead>
+            <tbody id="programsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-tara" class="view">
+        <div class="panel">
+          <h2>ISO/SAE 21434 Clause 15 TARA &amp; UNECE R155 Annex 5 Matrix</h2>
+          <div class="form-grid">
+            <select id="taraProgramSelect"></select>
+            <input id="taraAsset" placeholder="ECU / Asset Name" value="EV Battery BMS Controller" />
+            <select id="taraR155Cat">
+              <option value="4.3.1">4.3.1 Backend Servers</option>
+              <option value="4.3.2">4.3.2 Comm Channels</option>
+              <option value="4.3.3">4.3.3 Update Procedures</option>
+              <option value="4.3.6">4.3.6 Vehicle Data/Code</option>
+              <option value="4.3.7">4.3.7 Vulnerabilities</option>
+            </select>
+            <select id="taraSafety">
+              <option value="SEVERE">Safety: SEVERE</option>
+              <option value="MAJOR">Safety: MAJOR</option>
+              <option value="MODERATE">Safety: MODERATE</option>
+              <option value="NEGLIGIBLE">Safety: NEGLIGIBLE</option>
+            </select>
+            <input id="taraDamage" placeholder="Damage Scenario" value="Thermal runaway inhibition via spoofed BMS setpoint" />
+            <button id="createTaraBtn" type="button">Add TARA Scenario</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Asset</th><th>Program</th><th>R155 Cat</th><th>CAL</th><th>Pre &rarr; Residual Risk</th><th>Treatment</th><th>Status</th></tr>
+            </thead>
+            <tbody id="taraTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-ota" class="view">
+        <div class="panel">
+          <h2>UNECE R156 RXSWIN &amp; OTA Software Update Integrity Gate</h2>
+          <div class="form-grid">
+            <select id="otaProgramSelect"></select>
+            <input id="otaEcu" placeholder="Target ECU" value="CENTRAL_GATEWAY_ECU" />
+            <input id="otaRxswin" placeholder="New RXSWIN" value="R156-00-SDVX9-2026-V03.05" />
+            <input id="otaPrevSec" type="number" value="15" placeholder="Prev Sec Ver" />
+            <input id="otaNewSec" type="number" value="16" placeholder="New Sec Ver" />
+            <input id="otaSoc" type="number" value="45" placeholder="Min SoC %" />
+            <button id="createOtaBtn" type="button">Submit OTA Package</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ECU Target</th><th>RXSWIN</th><th>Anti-Rollback</th><th>SoC / Safe-State</th><th>Integrity</th><th>Status</th></tr>
+            </thead>
+            <tbody id="otaTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-suppliers" class="view">
+        <div class="panel">
+          <h2>ISO/SAE 21434 Cl. 7 Tier-1 Supplier CIAs</h2>
+          <table>
+            <thead>
+              <tr><th>Supplier</th><th>Tier</th><th>ECU Supplied</th><th>TISAX</th><th>PSIRT SLA</th><th>Status</th></tr>
+            </thead>
+            <tbody id="suppliersTbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>ISO/SAE 21434 Cl. 11 Independent Penetration &amp; Fuzzing Tests</h2>
+          <table>
+            <thead>
+              <tr><th>Accredited Lab</th><th>Target CAL</th><th>Fuzzing Hours</th><th>Open Crit/High</th><th>Status</th></tr>
+            </thead>
+            <tbody id="pentestsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-psirt" class="view">
+        <div class="panel">
+          <h2>24/7 VSOC &amp; PSIRT Incidents (72h Type-Approval Notification Clock)</h2>
+          <table>
+            <thead>
+              <tr><th>CVE</th><th>ECU</th><th>Severity / CVSS</th><th>Fleet Patched</th><th>72h TAA Deadline</th><th>Status</th></tr>
+            </thead>
+            <tbody id="incidentsTbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Bounded Cybersecurity Risk Waivers (Non-Waivable Statutory Guard)</h2>
+          <table>
+            <thead>
+              <tr><th>Target Code</th><th>Program</th><th>Justification</th><th>Expires</th><th>Status</th></tr>
+            </thead>
+            <tbody id="waiversTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h2>15-Year AES-256-GCM Type-Approval Evidence Vault</h2>
+          <div class="form-grid">
+            <select id="vaultProgramSelect"></select>
+            <input id="vaultTitle" placeholder="Evidence Title" value="R155 Annex 5 Evidence Bundle" />
+            <input id="vaultContent" placeholder="Confidential Evidence JSON/Text" value="Signed HSM key provisioning report" />
+            <button id="storeVaultBtn" type="button">Encrypt &amp; Store (15-Yr Lock)</button>
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Program</th><th>Retention</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultTbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>External Type-Approval Technical Service &amp; Supplier Portal Invites</h2>
+          <table>
+            <thead>
+              <tr><th>Invite ID</th><th>Partner</th><th>Role</th><th>Scoped Programs</th><th>Status</th></tr>
+            </thead>
+            <tbody id="invitesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view">
+        <div class="panel">
+          <h2>Dual-Secret HMAC Webhooks &amp; Cryptographic Key Rotation</h2>
+          <div class="form-grid">
+            <input id="whName" placeholder="Webhook Name" value="VSOC SIEM Alert Sink" />
+            <input id="whUrl" placeholder="https://siem.example.com/hook" />
+            <button id="createWhBtn" type="button">Register Webhook</button>
+            <button id="rotateJwksBtn" class="secondary" type="button">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>URL</th><th>Events</th><th>Active</th></tr>
+            </thead>
+            <tbody id="webhooksTbody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditChainSummary" class="status-banner"></div>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Summary</th><th>Hash (Prefix)</th></tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

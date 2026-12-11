@@ -1,0 +1,17 @@
+services:
+  ccussecforge:
+    build: .
+    container_name: ccussecforge
+    ports:
+      - "4136:4136"
+    environment:
+      PORT: "4136"
+      HOST: "0.0.0.0"
+      CCUSSECFORGE_API_KEY: "${CCUSSECFORGE_API_KEY:-change-me-in-production}"
+      CCUSSECFORGE_DATA_FILE: "/app/data/ccussecforge-state.json"
+    volumes:
+      - ccussecforge_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ccussecforge_data:

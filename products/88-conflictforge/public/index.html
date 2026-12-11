@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConflictForge — 3TG, SEC Form SD, EU 2017/821 &amp; UFLPA Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>ConflictForge</h1>
+      <p>3TG Conflict Minerals (SEC Form SD / EU 2017/821), RMI CMRT/EMRT &amp; UFLPA Forced-Labor Studio</p>
+    </div>
+    <div class="auth-bar">
+      <select id="role-select" aria-label="API Role">
+        <option value="cf_admin_key">ADMIN (Global)</option>
+        <option value="cf_cfo_key">COMPLIANCE_CFO (Global)</option>
+        <option value="cf_mgr_key">SUPPLY_CHAIN_MGR (Global)</option>
+        <option value="cf_eng_key">SUPPLIER_QUALITY_ENG (Global)</option>
+        <option value="cf_eu_key">EU_COMPLIANCE_MGR (EU Scope)</option>
+        <option value="cf_aud_key">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="btn-refresh" class="primary" type="button">Refresh Studio</button>
+      <a href="/portal" class="nav-btn">Supplier Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Command Views">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; OECD Radar</button>
+      <button class="nav-btn" data-view="view-products" type="button">2. Products &amp; BOM Roll-Up</button>
+      <button class="nav-btn" data-view="view-smelters" type="button">3. RMI Smelters &amp; UFLPA</button>
+      <button class="nav-btn" data-view="view-declarations" type="button">4. CMRT/EMRT &amp; 90d CAPs</button>
+      <button class="nav-btn" data-view="view-formsd" type="button">5. SEC Form SD &amp; Release Gate</button>
+      <button class="nav-btn" data-view="view-vault" type="button">6. 7-Year Evidence Vault</button>
+      <button class="nav-btn" data-view="view-governance" type="button">7. Portal, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="content">
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card">
+          <h2>OECD 5-Step Readiness &amp; Proactive Posture Radar (CFPS1)</h2>
+          <div class="actions-row">
+            <button id="btn-run-radar" class="primary" type="button">Run Posture Radar Sweep</button>
+            <button id="btn-toggle-freeze" class="danger" type="button">Toggle Global Audit Freeze</button>
+          </div>
+          <pre id="overview-output" class="output-box">Loading ConflictForge telemetry...</pre>
+        </div>
+      </section>
+
+      <section id="view-products" class="view">
+        <div class="card">
+          <h2>Register In-Scope Product &amp; BOM</h2>
+          <form id="form-product">
+            <div class="form-grid">
+              <input id="prod-sku" placeholder="Product SKU (e.g. EV-CHG-22KW)" required>
+              <input id="prod-name" placeholder="Product Name" required>
+              <select id="prod-region">
+                <option value="US">US (SEC Form SD)</option>
+                <option value="EU">EU (EU 2017/821)</option>
+              </select>
+              <select id="prod-uflpa">
+                <option value="NONE">UFLPA Sector: NONE</option>
+                <option value="BATTERIES">BATTERIES</option>
+                <option value="POLYSILICON">POLYSILICON</option>
+                <option value="ALUMINUM">ALUMINUM</option>
+              </select>
+            </div>
+            <button class="primary" type="submit">Register Product</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Product BOM Compliance Matrix</h2>
+          <table id="tbl-products">
+            <thead>
+              <tr><th>SKU</th><th>Product</th><th>Region</th><th>Gate</th><th>Determination</th><th>Coverage</th><th>RMAP</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-smelters" class="view">
+        <div class="card">
+          <h2>Register RMI Smelter / Refiner (CID)</h2>
+          <form id="form-smelter">
+            <div class="form-grid">
+              <input id="sm-cid" placeholder="RMI CID (e.g. CID001234)" required>
+              <input id="sm-name" placeholder="Smelter Legal Name" required>
+              <select id="sm-mineral">
+                <option value="TIN">TIN (Sn)</option>
+                <option value="TANTALUM">TANTALUM (Ta)</option>
+                <option value="TUNGSTEN">TUNGSTEN (W)</option>
+                <option value="GOLD">GOLD (Au)</option>
+                <option value="COBALT">COBALT (Co)</option>
+                <option value="POLYSILICON">POLYSILICON (Si)</option>
+              </select>
+              <input id="sm-country" placeholder="ISO Country (e.g. DE, CD, CN-XJ)" required>
+              <select id="sm-status">
+                <option value="RMAP_CONFORMANT">RMAP_CONFORMANT</option>
+                <option value="RMAP_ACTIVE">RMAP_ACTIVE</option>
+                <option value="NON_CONFORMANT">NON_CONFORMANT</option>
+                <option value="UFLPA_ENTITY_LIST">UFLPA_ENTITY_LIST</option>
+                <option value="HIGH_RISK_SANCTIONED">HIGH_RISK_SANCTIONED</option>
+              </select>
+            </div>
+            <button class="primary" type="submit">Register Smelter</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>RMI Smelter &amp; UFLPA Screening Registry</h2>
+          <table id="tbl-smelters">
+            <thead>
+              <tr><th>CID</th><th>Name</th><th>Mineral</th><th>Country</th><th>RMAP Status</th><th>Verification</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-declarations" class="view">
+        <div class="card">
+          <h2>Supplier CMRT 6.4 / EMRT 1.3 Declarations</h2>
+          <table id="tbl-declarations">
+            <thead>
+              <tr><th>Supplier</th><th>Year</th><th>Template</th><th>Smelters</th><th>DRC</th><th>UFLPA</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>90-Day Smelter Removal Corrective Action Plans (CAPs)</h2>
+          <table id="tbl-caps">
+            <thead>
+              <tr><th>CAP ID</th><th>Supplier</th><th>Smelter CID</th><th>Due Date</th><th>Status</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-formsd" class="view">
+        <div class="card">
+          <h2>ERP / Shipment Release Gate &amp; SEC Form SD Dossier</h2>
+          <div class="actions-row">
+            <input id="gate-sku" value="MCU-IOT-US" aria-label="Product SKU for Gate">
+            <button id="btn-check-gate" class="primary" type="button">Evaluate Release Gate</button>
+            <button id="btn-load-dossier" class="secondary" type="button">Load SEC Form SD Text Dossier</button>
+            <a href="/api/reports/audit-pack.html" target="_blank" rel="noopener" class="nav-btn">Open A4 HTML Audit Pack</a>
+          </div>
+          <pre id="formsd-output" class="output-box">Select a product SKU to check supply-chain compliance clearance.</pre>
+        </div>
+        <div class="card">
+          <h2>Annual SEC Form SD Filings &amp; Waivers</h2>
+          <table id="tbl-filings">
+            <thead>
+              <tr><th>Year</th><th>Issuer</th><th>CIK</th><th>Passing</th><th>Blocked</th><th>Status</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>7-Year SEC / CBP AES-256-GCM Evidence Vault</h2>
+          <div class="actions-row">
+            <button id="btn-rotate-kek" class="secondary" type="button">Rotate Master KEK</button>
+            <button id="btn-rotate-jwks" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+          </div>
+          <table id="tbl-vault">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Type</th><th>Region</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view">
+        <div class="card">
+          <h2>Supplier Portal Invites, Webhooks &amp; SHA-256 Audit Chain</h2>
+          <div class="actions-row">
+            <button id="btn-export-smelters" class="secondary" type="button">Verify Smelters CSV</button>
+            <button id="btn-export-bom" class="secondary" type="button">Verify BOM Roll-Up CSV</button>
+          </div>
+          <pre id="governance-output" class="output-box">Loading audit ledger verification...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

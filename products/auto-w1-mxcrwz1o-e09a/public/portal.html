@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCUSSecForge — Zero-Leakage Regulator &amp; 45Q Auditor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">REG</div>
+        <div>
+          <h1>CCUSSecForge Regulator &amp; Auditor Portal</h1>
+          <p class="subtitle">Zero-Leakage PIN-Gated EPA UIC Class VI / IRS 45Q / EU CCS Competent Authority Read-Only Room</p>
+        </div>
+      </div>
+      <a class="btn ghost" href="/">Back to Studio</a>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Authenticate Regulator Session (CCPT1 Ed25519 Token)</h2>
+      </div>
+      <form id="portalAuthForm" class="form-grid">
+        <label>Session ID <input name="sessionId" required placeholder="prt_..."></label>
+        <label>Access PIN <input name="pin" type="password" required placeholder="6+ character PIN"></label>
+        <button type="submit" class="btn primary full-span">Unlock Read-Only Dossier View</button>
+      </form>
+      <pre id="portalViewOutput" class="console-box">Enter Session ID and PIN issued by the CCUS operator.</pre>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

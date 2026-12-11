@@ -1,0 +1,12 @@
+{
+  "id": "auto-w1-mxcpwx0f-1cec",
+  "name": "DCSecForge",
+  "version": "1.0.0",
+  "status": "COMPLETED",
+  "verified": true,
+  "tests_passed": 45,
+  "score": 9.7,
+  "summary": "Self-Hosted EU NIS2 Digital Infrastructure, EU EED (EU 2024/1364), EN 50600, ANSI/TIA-942 & IEC 62443 Hyperscale & Colocation AI Data Center BMS, EPMS, UPS/Generator ATS & Direct-to-Chip Liquid-Cooling CDU OT Cybersecurity Compliance Studio (v1.0.0). Delivered full zero-dependency Node.js 18+ backend, authentic domain validators (EU EED 2024/1364 weighted Mod-36 check-character Facility ID, PeeringDB PDB-FAC ID, ASHRAE 135 BACnet 22-bit 0..4194302 Device Instance, Zone Controller ID, Uptime Tier I-IV & EN 50600 Class 1-4), EU NIS2 Annex I Sector 8 & >=500 kW EU EED scope classifier, exact integer/BigInt PUE/WUE/REF/ERF sustainability engine with Germany EnEfG statutory ceiling validation, BMS/EPMS/Liquid-Cooling CDU/EPO Air-Gap & Safety-Interlock Gate (5 hard blocks: HB-DC-01..HB-DC-05), Signed Controller Firmware Change-Window Gate (Ed25519/RSA-PSS/ECDSA, CycloneDX/SPDX SBOM, lab thermal soak, <=10% canary blast radius, ambient heatwave envelope, Concurrent Dual-Feed A+B Maintenance Hard Block & global Emergency Change Freeze Kill-Switch), 1h Tenant P1 / 24h EU NIS2 / 72h CSIRT Incident Studio with exact BigInt exposure math, 18-control catalog with audit regression gate & 4 non-waivable safety invariants, 10-year (>=120-month, >=3,652-day) AES-256-GCM live-metadata AAD Evidence Vault with KEK rotation & 2FA e-Sig shred override, 8 offline JWKS-verifiable Ed25519 certificates (DCSC1/DCOT1/DCEE1/DCFW1/DCIN1/DCVN1/DCWV1/DCPA1), Zero-Leakage Tenant/Regulator Portal, SSRF-hardened HMAC-SHA256 webhooks with secret redaction & dual-secret rotation grace, printable A4 HTML dossier (SHA-256 CSP style hash, zero unsafe-inline), OWASP formula-neutralized CSV exporters, OpenAPI 3.1 with Host header sanitization, dark-mode Operator Studio UI, Shadow-DOM Trust Widget, TypeScript SDK, CLI, and Docker packaging. Verified 45/45 automated node:test subtests PASS (exit 0) and zero-error node --check across all server/UI/SDK/CLI modules.",
+  "commercial_model": "$49-$169/mo Flat Facility/Campus SaaS + $289 Self-Hosted Pro License (Zero Per-Rack/MW/CDU/BMS-Controller Tax; ~$0-$5/mo OpEx replacing $60k-$300k+/yr Claroty/Nozomi/Schneider/Archer data center OT GRC suites)",
+  "verified_at": "2026-12-07T03:45:00Z"
+}

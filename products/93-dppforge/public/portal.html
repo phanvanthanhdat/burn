@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DPPForge — Zero-Leakage External Partner &amp; Repairer Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DPPForge External Portal</h1>
+      <span>EU ESPR (EU 2024/1781) Zero-Leakage Supplier, Independent Repairer &amp; Market Surveillance Workspace</span>
+    </div>
+    <div class="controls">
+      <a class="btn secondary" href="/">Back to Studio</a>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalStatus" class="status-banner">Sign in with your Salted-Scrypt PIN invite (demo repairer: bench@berlin-repair.de / REPAIR2026).</div>
+
+    <section id="loginCard" class="card">
+      <h2>Partner Authentication</h2>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <label>Partner Email <input name="email" type="email" required value="bench@berlin-repair.de" /></label>
+          <label>Access PIN <input name="pin" type="password" required value="REPAIR2026" /></label>
+        </div>
+        <button type="submit">Unlock Scoped Workspace</button>
+      </form>
+    </section>
+
+    <section id="workspaceSection" class="card view">
+      <h2 id="workspaceTitle">Scoped ESPR Workspace</h2>
+      <pre id="workspaceJson" class="pre-output"></pre>
+
+      <h3>Log Lifecycle Repair Event (Independent Repairers)</h3>
+      <form id="portalRepairForm">
+        <div class="form-grid">
+          <label>Passport ID <input name="passportId" required value="dpp_seed_de_phone" /></label>
+          <label>Event Type <input name="eventType" value="REPAIR" /></label>
+          <label>Summary <input name="summary" required placeholder="Replaced modular USB-C port" /></label>
+        </div>
+        <button type="submit">Append Repair Event to Passport</button>
+      </form>
+
+      <h3>Submit Compliance Message / RFI Response</h3>
+      <form id="portalMessageForm">
+        <div class="form-grid">
+          <label>Subject <input name="subject" required placeholder="Spare parts availability update" /></label>
+          <label>Message <textarea name="body" required rows="2" placeholder="Details..."></textarea></label>
+        </div>
+        <button type="submit">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

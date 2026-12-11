@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecForge — FDA Section 524B &amp; EU MDR MDCG 2019-16 Medical Device / IoMT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MedSecForge Command Studio</h1>
+      <p>US FDA §524B (FD&amp;C Act) • EU MDR MDCG 2019-16 • Premarket eSTAR SBOM &amp; TPLC KEV Gate • Hospital IoMT Segmentation &amp; 24h MedWatch / H-ISAC</p>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="msf_pso_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="524101" placeholder="e-Sig PIN" />
+      <button id="btnRefreshAll" type="button">Sync Studio</button>
+      <button id="btnRunRadar" type="button" class="secondary">Run Clinical Radar</button>
+      <a href="/portal" class="mono portal-link">FDA / Hospital CISO Portal ↗</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-view="overview" class="active">1. Device Lines Overview</button>
+    <button type="button" data-view="nodes">2. Hospital IoMT Nodes</button>
+    <button type="button" data-view="sboms">3. eSTAR SBOM &amp; MDS2</button>
+    <button type="button" data-view="patches">4. TPLC KEV Patches</button>
+    <button type="button" data-view="incidents">5. MedWatch &amp; H-ISAC</button>
+    <button type="button" data-view="vendors">6. SOUP Vendors &amp; Portal</button>
+    <button type="button" data-view="vault">7. 10-Yr Vault &amp; Audit</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Ready — authenticate with a Product Security Officer or Hospital CISO API key.</div>
+
+    <section id="view-overview" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>Connected Medical Device Lines &amp; FDA §524B Clinical Gate</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Device Line / FDA ID / UDI-DI / MDS2</th>
+              <th>Class &amp; Care Domain</th>
+              <th>Controls</th>
+              <th>Gate Decision</th>
+              <th>Clinical &amp; Statutory Exposure</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="devicesTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Register Connected Medical Device Line (FDA 510(k)/PMA/De Novo + GS1/HIBCC UDI-DI + MDS2)</h3>
+        <div class="form-grid">
+          <input id="devName" placeholder="Device Line Name" />
+          <input id="devManufacturer" placeholder="Manufacturer / OEM" />
+          <input id="devFdaId" placeholder="FDA ID (e.g. K251990 or P240018)" />
+          <input id="devUdiDi" placeholder="UDI-DI (e.g. 00884838094567)" />
+          <input id="devMds2" placeholder="MDS2 ID (e.g. MDS2-2026-MEDOEM-0011)" />
+          <select id="devCareDomain">
+            <option value="ICU_INFUSION_THERAPY">ICU_INFUSION_THERAPY</option>
+            <option value="CARDIAC_IMPLANTABLE_CRM">CARDIAC_IMPLANTABLE_CRM</option>
+            <option value="DIAGNOSTIC_IMAGING_PACS">DIAGNOSTIC_IMAGING_PACS</option>
+            <option value="SURGICAL_ROBOTICS_OR">SURGICAL_ROBOTICS_OR</option>
+            <option value="PATIENT_MONITORING_TELEMETRY">PATIENT_MONITORING_TELEMETRY</option>
+            <option value="CLINICAL_LAB_IVD_SAMD">CLINICAL_LAB_IVD_SAMD</option>
+          </select>
+        </div>
+        <button id="btnCreateDevice" type="button">Register Medical Device Line</button>
+      </div>
+    </section>
+
+    <section id="view-nodes" class="view">
+      <div class="card">
+        <h2>Hospital IoMT Segmented Nodes (Infusion Pumps, Telemetry &amp; Imaging)</h2>
+        <div class="actions-row">
+          <button id="btnExportNodesCsv" type="button" class="secondary">Download IoMT Nodes CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>IoMT Node</th><th>VLAN Segment</th><th>VLAN Isolated</th><th>TLS 1.3</th><th>Secure Boot</th><th>Status</th></tr>
+          </thead>
+          <tbody id="nodesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-sboms" class="view">
+      <div class="card">
+        <h2>FDA §524B Premarket eSTAR Cyber SBOM &amp; MDS2 Packages</h2>
+        <table>
+          <thead>
+            <tr><th>Package Title</th><th>SBOM Format</th><th>Components</th><th>Zero KEV</th><th>PenTest Age</th><th>Status</th></tr>
+          </thead>
+          <tbody id="sbomsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-patches" class="view">
+      <div class="card">
+        <h2>TPLC Postmarket CISA KEV &amp; Vulnerability Patch Advisories</h2>
+        <table>
+          <thead>
+            <tr><th>CVE ID</th><th>Component</th><th>CVSS</th><th>CISA KEV</th><th>Remediation Days</th><th>Status</th></tr>
+          </thead>
+          <tbody id="patchesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-incidents" class="view">
+      <div class="card">
+        <h2>24h H-ISAC / Hospital CISO &amp; FDA 21 CFR Part 803 MedWatch Incidents</h2>
+        <div class="actions-row">
+          <button id="btnExportIncidentsCsv" type="button" class="secondary">Download Incidents CSV (UTF-8 BOM)</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Title</th><th>Severity</th><th>Contained</th><th>24h H-ISAC</th><th>5d FDA MDR</th><th>Status</th></tr>
+          </thead>
+          <tbody id="incidentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vendors" class="view">
+      <div class="card">
+        <h2>SOUP Component Vendors &amp; Zero-Leakage FDA / Hospital CISO Portal</h2>
+        <div class="form-grid">
+          <input id="invDeviceLineId" placeholder="Device Line ID (e.g. dev_icu_pump)" value="dev_icu_pump" />
+          <select id="invAudience">
+            <option value="FDA_CDRH_REVIEWER">FDA_CDRH_REVIEWER</option>
+            <option value="HOSPITAL_CISO_HDO">HOSPITAL_CISO_HDO</option>
+            <option value="NOTIFIED_BODY_AUDITOR">NOTIFIED_BODY_AUDITOR</option>
+            <option value="SOUP_COMPONENT_VENDOR">SOUP_COMPONENT_VENDOR</option>
+          </select>
+          <input id="invRecipient" placeholder="Recipient Name" value="FDA CDRH Cybersecurity Reviewer" />
+        </div>
+        <div class="actions-row">
+          <button id="btnCreateInvite" type="button">Issue Zero-Leakage Portal Invite</button>
+        </div>
+        <div id="inviteOutput" class="status-banner">No new invite issued in this session.</div>
+        <table>
+          <thead>
+            <tr><th>SOUP Vendor</th><th>Category</th><th>MDS2 Doc ID</th><th>SBOM Flow-Down</th><th>Status</th></tr>
+          </thead>
+          <tbody id="vendorsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-vault" class="view">
+      <div class="card">
+        <h2>10-Year AES-256-GCM FDA §524B / EU MDR Evidence Vault &amp; Audit Chain</h2>
+        <div class="actions-row">
+          <button id="btnRotateKek" type="button" class="secondary">Rotate Vault KEK</button>
+          <button id="btnVerifyAudit" type="button" class="secondary">Verify SHA-256 Audit Chain</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Vault ID</th><th>Title</th><th>Artifact Type</th><th>Retention Floor</th><th>Legal Hold</th><th>Status</th></tr>
+          </thead>
+          <tbody id="vaultTbody"></tbody>
+        </table>
+        <h3>Tamper-Evident Audit Log (Latest Entries)</h3>
+        <table>
+          <thead>
+            <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Summary</th><th>Hash Prefix</th></tr>
+          </thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChargebackForge — Payment Dispute, Visa CE 3.0 &amp; VAMP Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">ChargebackForge</h1>
+      <p class="brand-sub">Visa CE 3.0 Representment Studio, VAMP / Mastercard ECM Radar &amp; Zero-Leakage Acquirer Portal</p>
+    </div>
+    <div class="auth-controls">
+      <input id="apiKeyInput" type="password" placeholder="X-API-Key (cb_adm_...)" autocomplete="off">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+      <span id="actorBadge" class="badge badge-info">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Recovery</button>
+      <button class="nav-btn" data-view="disputes" type="button">2. Disputes &amp; Packs</button>
+      <button class="nav-btn" data-view="ce3" type="button">3. Visa CE 3.0 &amp; 3DS2</button>
+      <button class="nav-btn" data-view="vamp" type="button">4. VAMP &amp; RDR Radar</button>
+      <button class="nav-btn" data-view="vault" type="button">5. Evidence Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">6. Governance &amp; Portal</button>
+      <button class="nav-btn" data-view="audit" type="button">7. Audit, Exports &amp; Keys</button>
+    </nav>
+
+    <main class="content">
+      <div id="statusBanner" class="status-banner">Enter your ChargebackForge API key to load live dispute &amp; VAMP posture.</div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>MID VAMP &amp; ECM Snapshot</h2>
+            <table class="data-table">
+              <thead>
+                <tr><th>MID</th><th>Visa Net VAMP</th><th>Visa Zone</th><th>MC Net ECM</th><th>Status</th></tr>
+              </thead>
+              <tbody id="overviewVampBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Live SSE Event Stream</h2>
+            <div class="btn-row">
+              <button id="runSweepBtn" class="btn" type="button">Run Radar Sweep (CBPS1)</button>
+              <button id="evalGateBtn" class="btn btn-secondary" type="button">Evaluate MID Gate</button>
+            </div>
+            <pre id="sseFeedBox" class="code-box">Waiting for live events...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DISPUTES & REPRESENTMENT -->
+      <section id="view-disputes" class="view">
+        <div class="card">
+          <h2>Ingest New Payment Dispute</h2>
+          <form id="ingestDisputeForm">
+            <div class="form-grid">
+              <label>External Dispute ID<input name="externalDisputeId" required placeholder="dp_stripe_0099"></label>
+              <label>Merchant MID<input name="merchantId" required value="MID-SAAS-US-01"></label>
+              <label>Card Network
+                <select name="network">
+                  <option value="VISA">VISA</option>
+                  <option value="MASTERCARD">MASTERCARD</option>
+                  <option value="AMEX">AMEX</option>
+                  <option value="DISCOVER">DISCOVER</option>
+                </select>
+              </label>
+              <label>Reason Code<input name="reasonCode" required value="10.4"></label>
+              <label>Amount (Cents)<input name="disputedAmountCents" type="number" required value="49900"></label>
+              <label>Card Fingerprint<input name="cardFingerprint" value="fp_visa_acme_9911"></label>
+              <label>Account ID<input name="accountId" value="acct_acme_corp"></label>
+              <label>IP Address<input name="ipAddress" value="203.0.113.45"></label>
+              <label>Device ID<input name="deviceId" value="dev_mac_acme_01"></label>
+            </div>
+            <button class="btn" type="submit">Ingest &amp; Auto-Scan CE 3.0</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Active Disputes &amp; Representment Packs</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>External ID</th><th>MID</th><th>Reason</th><th>Amount</th><th>Status</th><th>CE3 / 3DS2</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="disputesTableBody"></tbody>
+          </table>
+          <pre id="disputeActionResult" class="code-box"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VISA CE 3.0 & 3DS2 LAB -->
+      <section id="view-ce3" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Record Historical Settled Transaction</h2>
+            <form id="histTxForm">
+              <div class="form-grid">
+                <label>External Tx ID<input name="externalTxId" required placeholder="ch_hist_901"></label>
+                <label>Merchant MID<input name="merchantId" required value="MID-SAAS-US-01"></label>
+                <label>Card Fingerprint<input name="cardFingerprint" required value="fp_visa_acme_9911"></label>
+                <label>Amount (Cents)<input name="amountCents" type="number" required value="49900"></label>
+                <label>Settled At (ISO)<input name="settledAt" required placeholder="2026-06-15T12:00:00Z"></label>
+                <label>Account ID<input name="accountId" value="acct_acme_corp"></label>
+                <label>IP Address<input name="ipAddress" value="203.0.113.45"></label>
+                <label>Device ID<input name="deviceId" value="dev_mac_acme_01"></label>
+              </div>
+              <button class="btn" type="submit">Store Settled Transaction</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Visa CE 3.0 &amp; 3DS2 Simulator</h2>
+            <form id="ce3EvalForm">
+              <div class="form-grid">
+                <label>Merchant MID<input name="merchantId" required value="MID-SAAS-US-01"></label>
+                <label>Card Fingerprint<input name="cardFingerprint" required value="fp_visa_acme_9911"></label>
+                <label>Account ID<input name="accountId" value="acct_acme_corp"></label>
+                <label>IP Address<input name="ipAddress" value="203.0.113.45"></label>
+                <label>Device ID<input name="deviceId" value="dev_mac_acme_01"></label>
+              </div>
+              <button class="btn" type="submit">Run CE 3.0 Matcher &amp; Seal CBCE1</button>
+            </form>
+            <pre id="ce3OutputBox" class="code-box"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Certified Visa CE 3.0 Matches (CBCE1)</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Match ID</th><th>MID</th><th>Cert ID</th><th>Qualifying Txns</th><th>Shared Elements</th><th>Evaluated</th></tr>
+            </thead>
+            <tbody id="ce3MatchesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VAMP & RDR RADAR -->
+      <section id="view-vamp" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Process Verifi RDR / Ethoca Pre-Dispute Alert</h2>
+            <form id="rdrAlertForm">
+              <div class="form-grid">
+                <label>External Alert ID<input name="externalAlertId" required placeholder="rdr_alert_102"></label>
+                <label>Merchant MID<input name="merchantId" required value="MID-SAAS-US-01"></label>
+                <label>Provider
+                  <select name="provider">
+                    <option value="VERIFI_RDR">VERIFI_RDR</option>
+                    <option value="ETHOCA">ETHOCA</option>
+                  </select>
+                </label>
+                <label>Network
+                  <select name="network">
+                    <option value="VISA">VISA</option>
+                    <option value="MASTERCARD">MASTERCARD</option>
+                  </select>
+                </label>
+                <label>Amount (Cents)<input name="amountCents" type="number" required value="3900"></label>
+              </div>
+              <button class="btn" type="submit">Evaluate Auto-Deflection</button>
+            </form>
+            <pre id="rdrOutputBox" class="code-box"></pre>
+          </div>
+          <div class="card">
+            <h2>Emergency Processing Freeze Control</h2>
+            <form id="freezeForm">
+              <div class="form-grid">
+                <label>Scope
+                  <select name="scope">
+                    <option value="MID">MID</option>
+                    <option value="GLOBAL">GLOBAL</option>
+                  </select>
+                </label>
+                <label>Merchant MID<input name="merchantId" value="MID-SUB-EU-02"></label>
+                <label>Action
+                  <select name="frozen">
+                    <option value="true">FREEZE (423)</option>
+                    <option value="false">UNFREEZE</option>
+                  </select>
+                </label>
+                <label>Reason<input name="reason" value="VAMP kill-switch containment"></label>
+              </div>
+              <button class="btn btn-danger" type="submit">Apply Freeze State</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h2>MID VAMP &amp; Mastercard ECM Threshold Matrix</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>MID</th><th>DBA</th><th>Settled</th><th>Gross VAMP</th><th>Net VAMP</th><th>Saved bps</th><th>Visa Zone</th><th>MC ECM</th><th>Frozen</th></tr>
+            </thead>
+            <tbody id="vampTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EVIDENCE VAULT -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>Store Encrypted Cardholder Evidence (AES-256-GCM AAD + PCI PAN Scrubber)</h2>
+          <form id="vaultStoreForm">
+            <div class="form-grid">
+              <label>Title<input name="title" required placeholder="Delivery POD & IP Access Logs"></label>
+              <label>Category<input name="category" value="digital_usage_log"></label>
+              <label>Dispute ID<input name="disputeId" value="GLOBAL"></label>
+              <label>Merchant MID<input name="merchantId" value="MID-SAAS-US-01"></label>
+              <label>Legal Hold (540d)
+                <select name="legalHold">
+                  <option value="true">Enabled</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </label>
+            </div>
+            <label>Evidence Plaintext<textarea name="plaintext" rows="3" required placeholder="Enter cardholder logs or signed order terms..."></textarea></label>
+            <div class="btn-row">
+              <button class="btn" type="submit">Encrypt &amp; Seal in Vault</button>
+              <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Vault Artifacts</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Category</th><th>KEK</th><th>PCI Scrubbed</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+          <pre id="vaultOutputBox" class="code-box"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: GOVERNANCE, WAIVERS, PORTAL & WEBHOOKS -->
+      <section id="view-governance" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Request Dual-Control VAMP Waiver (CBWA1)</h2>
+            <form id="waiverForm">
+              <div class="form-grid">
+                <label>Merchant MID<input name="merchantId" required value="MID-SUB-EU-02"></label>
+                <label>Waiver Type
+                  <select name="waiverType">
+                    <option value="VAMP_EXCESSIVE_OVERRIDE">VAMP_EXCESSIVE_OVERRIDE</option>
+                    <option value="DISPUTE_SLA_OVERRIDE">DISPUTE_SLA_OVERRIDE</option>
+                  </select>
+                </label>
+                <label>Justification<input name="reason" required placeholder="Acquirer remediation plan active"></label>
+              </div>
+              <button class="btn" type="submit">Request Waiver</button>
+            </form>
+            <table class="data-table">
+              <thead>
+                <tr><th>ID</th><th>MID</th><th>Type</th><th>Status</th><th>Requester</th><th>Action</th></tr>
+              </thead>
+              <tbody id="waiversTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Zero-Leakage Acquirer Portal Invite (CBAP1)</h2>
+            <form id="portalInviteForm">
+              <div class="form-grid">
+                <label>Merchant MID<input name="merchantId" required value="MID-SAAS-US-01"></label>
+                <label>Acquirer Name<input name="acquirerName" required value="Stripe Risk Review"></label>
+                <label>Acquirer PIN<input name="pin" type="password" required value="847291"></label>
+              </div>
+              <button class="btn" type="submit">Generate Portal Invite</button>
+            </form>
+            <div class="btn-row">
+              <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre id="governanceOutputBox" class="code-box"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>HMAC-SHA256 Webhooks</h2>
+          <form id="webhookForm">
+            <div class="form-grid">
+              <label>Endpoint URL<input name="url" required placeholder="https://ops.example.com/webhooks/chargeback"></label>
+              <label>Description<input name="description" value="Treasury Dispute Alerts"></label>
+            </div>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>URL</th><th>Events</th><th>Active</th><th>Rotated</th></tr>
+            </thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT, EXPORTS & API KEYS -->
+      <section id="view-audit" class="view">
+        <div class="card">
+          <h2>Compliance Exports &amp; Cryptographic Audit Chain</h2>
+          <div class="btn-row">
+            <button id="exportDisputesCsvBtn" class="btn" type="button">Download Disputes CSV (BOM)</button>
+            <button id="exportVampCsvBtn" class="btn btn-secondary" type="button">Download VAMP CSV (BOM)</button>
+            <button id="exportCe3CsvBtn" class="btn btn-secondary" type="button">Download CE 3.0 CSV (BOM)</button>
+            <button id="exportAuditPackBtn" class="btn btn-secondary" type="button">Open A4 Acquirer Dossier</button>
+            <button id="verifyAuditBtn" class="btn btn-secondary" type="button">Verify SHA-256 Chain</button>
+          </div>
+          <pre id="auditOutputBox" class="code-box"></pre>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Mint Scoped RBAC API Key</h2>
+            <form id="apiKeyForm">
+              <div class="form-grid">
+                <label>Name<input name="name" required placeholder="Treasury Read-Only"></label>
+                <label>Role
+                  <select name="role">
+                    <option value="analyst">analyst (cb_ops_)</option>
+                    <option value="risk_manager">risk_manager (cb_rsk_)</option>
+                    <option value="finance">finance (cb_fin_)</option>
+                    <option value="acquirer">acquirer (cb_acq_)</option>
+                    <option value="observer">observer (cb_obs_)</option>
+                    <option value="admin">admin (cb_adm_)</option>
+                  </select>
+                </label>
+                <label>MID Scope<input name="merchantScope" value="*"></label>
+              </div>
+              <button class="btn" type="submit">Mint API Key</button>
+            </form>
+            <pre id="apiKeyOutputBox" class="code-box"></pre>
+          </div>
+          <div class="card">
+            <h2>Recent Tamper-Evident Audit Entries</h2>
+            <table class="data-table">
+              <thead>
+                <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Time</th></tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

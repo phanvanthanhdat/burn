@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemSecForge — Zero-Leakage DHS/EPA Inspector &amp; SIS Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CVI</div>
+      <div>
+        <h1>ChemSecForge External Verification Portal</h1>
+        <small>Scoped Zero-Leakage Room for DHS CISA CFATS Inspectors, EPA RMP Auditors &amp; IEC 61511 SIS Vendors</small>
+      </div>
+    </div>
+    <a href="/" class="nav-btn">Back to Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalToast" class="toast hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Scoped Invite (Salted-Scrypt PIN -&gt; CSXP1)</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="inviteCodeInput" value="DHS-GC-2026" placeholder="Invite Code" required />
+        <input id="portalPinInput" type="password" value="615119" placeholder="6-Digit PIN" required />
+        <button type="submit">Enter Scoped CFATS / RMP Room</button>
+      </form>
+    </section>
+
+    <section id="portalDossierSection" class="hidden">
+      <div class="card">
+        <h2 id="portalFacilityTitle">Chemical Facility Dossier</h2>
+        <p id="portalFacilityMeta"></p>
+      </div>
+
+      <div class="card">
+        <h3>Assigned Facility IEC 61511 Safety PLCs &amp; BPCS/DCS Assets</h3>
+        <table>
+          <thead>
+            <tr><th>SIS / OT Asset</th><th>SIL</th><th>Purdue</th><th>BPCS/SIS Air-Gap</th><th>Key-Switch</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalAssetsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit IEC 61511 SIS / DCS Vendor Security Attestation</h3>
+        <form id="portalVendorForm" class="form-grid">
+          <input id="vendorNameInput" placeholder="SIS / DCS Integrator Name" required />
+          <input id="productLineInput" placeholder="Safety PLC / DCS Product Line" required />
+          <button type="submit">Submit for Plant CISO Gate Review</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

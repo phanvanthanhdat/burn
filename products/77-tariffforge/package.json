@@ -1,0 +1,31 @@
+{
+  "name": "tariffforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Global Customs HS Code Classifier, FTA Rules-of-Origin RVC Validator, Section 301/CBAM Landed-Cost Duty Simulator & Zero-Leakage Customs Broker Portal",
+  "main": "src/server.js",
+  "bin": {
+    "tariffforge": "./bin/tariffforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/tariffforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "customs",
+    "hs-code",
+    "hts",
+    "rules-of-origin",
+    "usmca",
+    "evfta",
+    "rcep",
+    "section-301",
+    "cbam",
+    "landed-cost",
+    "trade-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

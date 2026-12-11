@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TreasuryForge — Multi-Bank Cash Sweep, FDIC Radar &amp; Lender Covenant Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">TreasuryForge</span>
+      <span class="brand-badge">Multi-Bank Treasury &amp; Covenant Studio</span>
+      <span id="sseStatus" class="pill pill-info">SSE: Disconnected</span>
+    </div>
+    <div class="auth-bar">
+      <select id="entitySelect" aria-label="Entity Scope">
+        <option value="">All Entities (Consolidated)</option>
+      </select>
+      <input id="apiKeyInput" type="password" value="tf_adm_demo_admin_key_72treasuryforge" placeholder="API Key" aria-label="API Key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <a href="/portal" class="btn btn-secondary">Lender Portal</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Primary Views">
+      <button class="nav-btn active" data-view="overview" type="button">1. Executive Overview</button>
+      <button class="nav-btn" data-view="accounts" type="button">2. Accounts &amp; Cash Ledger</button>
+      <button class="nav-btn" data-view="concentration" type="button">3. FDIC Radar &amp; Sweeps</button>
+      <button class="nav-btn" data-view="forecast" type="button">4. 13-Week Forecast</button>
+      <button class="nav-btn" data-view="covenants" type="button">5. Covenants &amp; Gate</button>
+      <button class="nav-btn" data-view="vault" type="button">6. Vault &amp; Lender Portal</button>
+      <button class="nav-btn" data-view="security" type="button">7. Audit, Webhooks &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <!-- View 1: Executive Overview -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">FDIC / SIPC Counterparty Exposure Summary</h2>
+            <table>
+              <thead>
+                <tr><th>Institution</th><th>Total USD</th><th>Uninsured</th><th>Share</th><th>Status</th></tr>
+              </thead>
+              <tbody id="overviewExposureRows"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Debt Covenant Compliance Summary</h2>
+            <table>
+              <thead>
+                <tr><th>Covenant</th><th>Metric</th><th>Actual</th><th>Status</th></tr>
+              </thead>
+              <tbody id="overviewCovenantRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="actions-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Treasury Posture Radar Sweep (TFPS1)</button>
+            <button id="forceRadarBtn" class="btn btn-secondary" type="button">Force Radar Sweep</button>
+          </div>
+          <div id="radarLatestSummary" class="mono"></div>
+        </div>
+      </section>
+
+      <!-- View 2: Accounts & Cash Ledger -->
+      <section id="view-accounts" class="view">
+        <div class="card">
+          <h2 class="card-title">Add Bank / Treasury Account</h2>
+          <form id="accountForm" class="form-grid">
+            <div class="field"><label for="acctEntity">Entity</label><input id="acctEntity" value="ent_us_hq" required></div>
+            <div class="field"><label for="acctName">Account Name</label><input id="acctName" placeholder="Operating Checking" required></div>
+            <div class="field"><label for="acctInst">Institution</label><input id="acctInst" placeholder="Citibank, N.A." required></div>
+            <div class="field"><label for="acctCharter">Charter ID</label><input id="acctCharter" placeholder="citi_fdic_7213" required></div>
+            <div class="field">
+              <label for="acctType">Account Type</label>
+              <select id="acctType">
+                <option value="CHECKING">CHECKING</option>
+                <option value="SAVINGS">SAVINGS</option>
+                <option value="MMF_TREASURY">MMF_TREASURY</option>
+                <option value="TBILL_LADDER">TBILL_LADDER</option>
+                <option value="SWEEP_ICS">SWEEP_ICS</option>
+                <option value="RESTRICTED_ESCROW">RESTRICTED_ESCROW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="acctInsurance">Insurance Scheme</label>
+              <select id="acctInsurance">
+                <option value="FDIC_250K">FDIC_250K</option>
+                <option value="FDIC_ICS_INSURED">FDIC_ICS_INSURED</option>
+                <option value="US_TREASURY_DIRECT">US_TREASURY_DIRECT</option>
+                <option value="SIPC_500K">SIPC_500K</option>
+                <option value="EU_DGS_100K">EU_DGS_100K</option>
+                <option value="UK_FSCS_85K">UK_FSCS_85K</option>
+                <option value="UNINSURED">UNINSURED</option>
+              </select>
+            </div>
+            <div class="field"><label for="acctCurrency">Currency</label><input id="acctCurrency" value="USD" required></div>
+            <div class="field"><label for="acctBalance">Balance (Cents)</label><input id="acctBalance" type="number" value="50000000" required></div>
+            <div class="field"><label for="acctYield">Yield (bps)</label><input id="acctYield" type="number" value="450" required></div>
+            <button class="btn" type="submit">Add Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Consolidated Multi-Currency Accounts</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Institution</th><th>Scheme</th><th>Native</th><th>USD Eq</th><th>Yield</th><th>State</th></tr>
+            </thead>
+            <tbody id="accountsRows"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Post Double-Entry Ledger Transaction</h2>
+          <form id="txForm" class="form-grid">
+            <div class="field">
+              <label for="txType">Type</label>
+              <select id="txType">
+                <option value="DEPOSIT">DEPOSIT</option>
+                <option value="DISBURSEMENT">DISBURSEMENT</option>
+                <option value="INTERNAL_TRANSFER">INTERNAL_TRANSFER</option>
+                <option value="INTEREST_ACCRUAL">INTEREST_ACCRUAL</option>
+              </select>
+            </div>
+            <div class="field"><label for="txAccount">Account / From ID</label><input id="txAccount" value="acct_us_jpm_ops" required></div>
+            <div class="field"><label for="txToAccount">To Account (Transfers)</label><input id="txToAccount" placeholder="acct_us_fidelity_mmf"></div>
+            <div class="field"><label for="txAmount">Amount (Cents)</label><input id="txAmount" type="number" value="1000000" required></div>
+            <div class="field"><label for="txDesc">Description</label><input id="txDesc" placeholder="Customer AR Wire" required></div>
+            <button class="btn" type="submit">Post Entry</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Recent Ledger Entries</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Date</th><th>Type</th><th>Description</th><th>USD Eq</th><th>Balanced</th></tr>
+            </thead>
+            <tbody id="txRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: FDIC Concentration Radar & Cash Sweeps -->
+      <section id="view-concentration" class="view">
+        <div class="card">
+          <h2 class="card-title">Optimal Sweep Recommendations</h2>
+          <table>
+            <thead>
+              <tr><th>From Account</th><th>To Safe Account</th><th>Recommended Sweep</th><th>Yield Uplift</th><th>Annual Gain</th></tr>
+            </thead>
+            <tbody id="sweepRecRows"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Propose Dual-Control Cash Sweep (TFSW1)</h2>
+          <form id="sweepForm" class="form-grid">
+            <div class="field"><label for="swpFrom">From Account ID</label><input id="swpFrom" value="acct_us_mercury_ops" required></div>
+            <div class="field"><label for="swpTo">To Account ID</label><input id="swpTo" value="acct_us_fidelity_mmf" required></div>
+            <div class="field"><label for="swpAmt">Amount (Cents)</label><input id="swpAmt" type="number" value="125000000" required></div>
+            <div class="field"><label for="swpRationale">Rationale</label><input id="swpRationale" value="Reduce FDIC uninsured balance &amp; capture T-Bill yield"></div>
+            <button class="btn" type="submit">Propose Sweep</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Cash Sweep Ledger &amp; Dual-Control Approvals</h2>
+          <table>
+            <thead>
+              <tr><th>Sweep ID</th><th>Route</th><th>Amount</th><th>Status</th><th>Proposed By</th><th>Action</th></tr>
+            </thead>
+            <tbody id="sweepsRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: 13-Week Direct Cash-Flow Forecast -->
+      <section id="view-forecast" class="view">
+        <div class="card">
+          <div class="actions-row">
+            <label for="scenarioSelect">Stress Scenario:</label>
+            <select id="scenarioSelect">
+              <option value="BASE">BASE — Operating Plan</option>
+              <option value="DOWNSIDE_CHURN">DOWNSIDE_CHURN (-20% AR / +10% Outflows)</option>
+              <option value="SEVERE_SHOCK">SEVERE_SHOCK (-35% AR + 2-Wk Delay + 15% Haircut)</option>
+            </select>
+            <button id="refreshForecastBtn" class="btn btn-secondary" type="button">Apply Scenario</button>
+          </div>
+          <div class="kpi-grid" id="forecastKpis"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Add Recurring / One-Time Forecast Line</h2>
+          <form id="forecastForm" class="form-grid">
+            <div class="field"><label for="fcEntity">Entity</label><input id="fcEntity" value="ent_us_hq" required></div>
+            <div class="field"><label for="fcLabel">Label</label><input id="fcLabel" placeholder="Quarterly Tax Payment" required></div>
+            <div class="field">
+              <label for="fcDir">Direction</label>
+              <select id="fcDir"><option value="OUTFLOW">OUTFLOW</option><option value="INFLOW">INFLOW</option></select>
+            </div>
+            <div class="field">
+              <label for="fcCadence">Cadence</label>
+              <select id="fcCadence">
+                <option value="WEEKLY">WEEKLY</option>
+                <option value="BIWEEKLY">BIWEEKLY</option>
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="ONE_TIME">ONE_TIME</option>
+              </select>
+            </div>
+            <div class="field"><label for="fcWeek">Start Week (1-13)</label><input id="fcWeek" type="number" min="1" max="13" value="1" required></div>
+            <div class="field"><label for="fcAmount">Amount (Cents)</label><input id="fcAmount" type="number" value="5000000" required></div>
+            <button class="btn" type="submit">Add Line</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">13-Week Direct Cash-Flow Schedule</h2>
+          <table>
+            <thead>
+              <tr><th>Week</th><th>Dates</th><th>Opening</th><th>Inflows</th><th>Outflows</th><th>Net</th><th>Closing</th></tr>
+            </thead>
+            <tbody id="forecastRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Covenants, Certifications & Payment Release Gate -->
+      <section id="view-covenants" class="view">
+        <div class="card">
+          <h2 class="card-title">Payment / Treasury Covenant Release Gate Simulator</h2>
+          <form id="gateForm" class="form-grid">
+            <div class="field"><label for="gateEntity">Entity</label><input id="gateEntity" value="ent_us_hq" required></div>
+            <div class="field"><label for="gateAmount">Proposed Disbursement (Cents)</label><input id="gateAmount" type="number" value="50000000" required></div>
+            <button class="btn" type="submit">Evaluate Gate</button>
+          </form>
+          <pre id="gateResult" class="mono"></pre>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Submit Lender Covenant Package (TFCV1)</h2>
+            <form id="covCertForm" class="form-grid">
+              <div class="field"><label for="ccEntity">Entity</label><input id="ccEntity" value="ent_us_hq" required></div>
+              <div class="field"><label for="ccPeriod">Period (YYYY-MM)</label><input id="ccPeriod" value="2026-12" required></div>
+              <div class="field"><label for="ccNotes">Notes</label><input id="ccNotes" value="Monthly Horizon Venture Debt package"></div>
+              <button class="btn" type="submit">Submit Package</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Period</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="covCertRows"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Dual-Control Policy Exception Waivers (TFWA1)</h2>
+            <form id="waiverForm" class="form-grid">
+              <div class="field"><label for="wavEntity">Entity</label><input id="wavEntity" value="ent_us_hq" required></div>
+              <div class="field">
+                <label for="wavCat">Category</label>
+                <select id="wavCat">
+                  <option value="FDIC_UNINSURED_CAP">FDIC_UNINSURED_CAP</option>
+                  <option value="CONCENTRATION_LIMIT">CONCENTRATION_LIMIT</option>
+                  <option value="COVENANT_GRACE">COVENANT_GRACE</option>
+                </select>
+              </div>
+              <div class="field"><label for="wavReason">Reason</label><input id="wavReason" value="Series C wire settlement 14-day window" required></div>
+              <button class="btn" type="submit">Propose Waiver</button>
+            </form>
+            <table>
+              <thead><tr><th>ID</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="waiverRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Encrypted Vault & Board/Lender Portal -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2 class="card-title">AES-256-GCM AAD Bank Mandate &amp; Credit Agreement Vault</h2>
+          <div class="actions-row">
+            <span id="vaultKekBadge" class="pill pill-info">Active KEK: kek_v1</span>
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm" class="form-grid">
+            <div class="field"><label for="vEntity">Entity</label><input id="vEntity" value="ent_us_hq" required></div>
+            <div class="field"><label for="vCat">Category</label><input id="vCat" value="BANK_MANDATE" required></div>
+            <div class="field"><label for="vFile">Filename</label><input id="vFile" value="wire-policy-v2.txt" required></div>
+            <div class="field"><label for="vContent">Secret / Mandate Text</label><input id="vContent" value="Dual signature required >= $25k" required></div>
+            <button class="btn" type="submit">Encrypt &amp; Store</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Filename</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="vaultRows"></tbody>
+          </table>
+          <pre id="vaultDecryptOut" class="mono"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Zero-Leakage Board &amp; Lender Portal Invites (TFLP1)</h2>
+          <form id="inviteForm" class="form-grid">
+            <div class="field"><label for="invEntity">Entity</label><input id="invEntity" value="ent_us_hq" required></div>
+            <div class="field"><label for="invName">Recipient Name</label><input id="invName" placeholder="Board Observer" required></div>
+            <div class="field"><label for="invOrg">Organization</label><input id="invOrg" placeholder="Sequoia / Lender" required></div>
+            <div class="field"><label for="invPin">6+ Digit PIN</label><input id="invPin" value="918273" required></div>
+            <button class="btn" type="submit">Create PIN Invite</button>
+          </form>
+          <table>
+            <thead><tr><th>Invite ID</th><th>Entity</th><th>Recipient</th><th>Organization</th><th>Expires</th></tr></thead>
+            <tbody id="inviteRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Audit, Webhooks & Exports -->
+      <section id="view-security" class="view">
+        <div class="card">
+          <h2 class="card-title">Exports, Ed25519 JWKS &amp; Tamper-Evident Audit Chain</h2>
+          <div class="actions-row">
+            <button id="rotateSigningBtn" class="btn" type="button">Rotate Ed25519 Signing Key</button>
+            <button id="exportCashCsvBtn" class="btn btn-secondary" type="button">Download Cash Position CSV</button>
+            <button id="exportForecastCsvBtn" class="btn btn-secondary" type="button">Download 13-Week Forecast CSV</button>
+            <button id="exportCovenantsCsvBtn" class="btn btn-secondary" type="button">Download Covenants CSV</button>
+            <button id="exportBoardHtmlBtn" class="btn btn-secondary" type="button">Open A4 Board Pack HTML</button>
+          </div>
+          <div id="auditSummary" class="mono"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">SSRF-Guarded Dual-Secret HMAC Webhooks</h2>
+          <form id="webhookForm" class="form-grid">
+            <div class="field"><label for="whUrl">Webhook URL</label><input id="whUrl" placeholder="https://hooks.example.com/treasury" required></div>
+            <div class="field"><label for="whEvents">Events (comma-separated)</label><input id="whEvents" value="*"></div>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>URL</th><th>Events</th><th>Rotated</th></tr></thead>
+            <tbody id="webhookRows"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Recent SHA-256 Hash-Chained Audit Entries</h2>
+          <table>
+            <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash Prefix</th></tr></thead>
+            <tbody id="auditRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

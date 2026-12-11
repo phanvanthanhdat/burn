@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReachForge — Zero-Leakage Supplier Chemical Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ReachForge Supplier Chemical Portal</h1>
+      <p>Zero-Leakage IPC-1752A Full Material Disclosure (FMD) &amp; ISO 17025 Lab Evidence Drop</p>
+    </div>
+    <div class="auth-bar">
+      <button id="portalLogoutBtn" class="btn-secondary hidden" type="button">End Session</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="portalStatus" class="status-banner">Enter your Supplier Invite Code and PIN to access your scoped part requests.</div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Supplier Authentication</h2>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="portalInviteCode" type="text" placeholder="Invite Code (e.g. RF-NORDIC-2026)" required />
+        <input id="portalPin" type="password" placeholder="6-Digit PIN" required />
+        <button class="btn" type="submit">Authenticate (RFSP1)</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalSupplierTitle">Supplier Workspace</h2>
+        <p id="portalRequestedParts"></p>
+      </div>
+
+      <div class="card">
+        <h3>Submit IPC-1752A Full Material Disclosure (Class D)</h3>
+        <form id="portalFmdForm" class="form-grid">
+          <input id="pPartNumber" type="text" placeholder="Part Number (e.g. CONN-BRASS-6C)" required />
+          <input id="pPartMassUg" type="number" placeholder="Part Total Mass (ug)" value="1000000" required />
+          <input id="pMaterialName" type="text" placeholder="Homogeneous Material Name" value="Lead-Free Alloy" required />
+          <input id="pCasNumber" type="text" placeholder="CAS RN (e.g. 7440-50-8)" value="7440-50-8" required />
+          <input id="pSubMassUg" type="number" placeholder="Substance Mass (ug)" value="1000000" required />
+          <input id="pSignatory" type="text" placeholder="Authorized Signatory Name" required />
+          <input id="pSafeUse" type="text" placeholder="REACH Art. 33 Safe Use Instructions" />
+          <button class="btn" type="submit">Submit FMD</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Upload Accredited ISO 17025 Lab Evidence (AES-256-GCM Vault)</h3>
+        <form id="portalEvidenceForm" class="form-grid">
+          <input id="pDocTitle" type="text" placeholder="Lab Report Title" required />
+          <textarea id="pDocContent" placeholder="Lab test JSON or report summary" required></textarea>
+          <button class="btn" type="submit">Encrypt &amp; Upload Evidence</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Your Submitted Declarations</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Part Number</th><th>Year</th><th>Class</th><th>Rev</th><th>Status</th><th>Mass Drift (bps)</th></tr>
+          </thead>
+          <tbody id="portalDeclsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

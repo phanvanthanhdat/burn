@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ImportForge — Customer Self-Serve Import Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="card">
+      <h1 id="portal-heading">Customer Data Import Portal</h1>
+      <p id="portal-subheading">PIN-gated zero-leakage CSV/JSON onboarding hub</p>
+      <div id="portal-banner" class="status-banner hidden"></div>
+
+      <div id="portal-lock-panel" class="form-grid">
+        <input id="portal-pin-entry" class="input" type="password" placeholder="Enter Access PIN" />
+        <button id="portal-unlock-btn" type="button" class="btn">Unlock Portal</button>
+      </div>
+    </div>
+
+    <div id="portal-workspace" class="hidden">
+      <div class="card">
+        <h2>Upload CSV / JSON Data</h2>
+        <div class="form-grid">
+          <select id="portal-bp-select" class="select"></select>
+          <input id="portal-filename" class="input" type="text" placeholder="Filename (e.g. contacts.csv)" />
+        </div>
+        <textarea id="portal-csv-input" class="textarea" placeholder="Paste CSV or JSON rows to validate &amp; import..."></textarea>
+        <div class="row-actions">
+          <button id="portal-upload-btn" type="button" class="btn">Validate &amp; Stage Upload</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your Import Sessions</h2>
+        <table class="table">
+          <thead>
+            <tr><th>Session ID</th><th>Blueprint</th><th>Status</th><th>Valid / Total</th><th>Quarantined</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="portal-sessions-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Certified Import Receipts (IFCM1)</h2>
+        <table class="table">
+          <thead>
+            <tr><th>Commit ID</th><th>Blueprint</th><th>Status</th><th>Rows</th><th>Certificate Token</th></tr>
+          </thead>
+          <tbody id="portal-commits-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

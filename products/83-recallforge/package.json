@@ -1,0 +1,29 @@
+{
+  "name": "recallforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Product Recall & Field Safety Corrective Action (FSCA) Command Studio, FDA 21 CFR Part 7 / CPSC §15(b) / EU Safety Gate Class I-III Triage, Lot-to-Customer Traceability & Zero-Leakage Distributor Effectiveness-Check Portal",
+  "main": "src/server.js",
+  "bin": {
+    "recallforge": "./bin/recallforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/recallforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "product-recall",
+    "fsca",
+    "fda-21-cfr-7",
+    "fda-21-cfr-806",
+    "cpsc-15b",
+    "eu-safety-gate",
+    "lot-traceability",
+    "effectiveness-check",
+    "mass-balance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

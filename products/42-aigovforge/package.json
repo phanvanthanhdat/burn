@@ -1,0 +1,30 @@
+{
+  "name": "aigovforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU AI Act & ISO/IEC 42001 AI System Registry, Annex III Risk-Tier Classifier, FRIA & Red-Team Evidence Vault, Shadow-AI Approval Gate & Zero-Leakage Customer AI Transparency Portal",
+  "main": "src/server.js",
+  "bin": {
+    "aigovforge": "bin/aigovforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/aigovforge.test.js"
+  },
+  "keywords": [
+    "eu-ai-act",
+    "iso-42001",
+    "nist-ai-rmf",
+    "ai-governance",
+    "fria",
+    "annex-iii",
+    "red-team-vault",
+    "shadow-ai",
+    "model-cards",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

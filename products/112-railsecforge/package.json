@@ -1,0 +1,33 @@
+{
+  "name": "railsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted CENELEC TS 50701 / EN 50701 & IEC 62443-4-2 Railway Signalling, ETCS/CBTC Rolling-Stock & Wayside OT Cybersecurity Compliance Studio, SuC Zone-Conduit SL-T/SL-A Scorer, ISA Release Gate, 24h ERA/NIS2 Rail CSIRT Incident Studio & Zero-Leakage Notified Body / AsBo / ISA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "railsecforge": "./bin/railsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/railsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cenelec-ts-50701",
+    "en-50701",
+    "iec-62443-4-2",
+    "etcs",
+    "cbtc",
+    "railway-cybersecurity",
+    "rolling-stock",
+    "wayside-signalling",
+    "en-50159",
+    "era-nis2",
+    "isa-security-case",
+    "uic-evn",
+    "eulynx",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

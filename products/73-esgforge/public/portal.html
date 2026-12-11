@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESGForge — Zero-Leakage Enterprise Buyer RFP Sustainability Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-container">
+    <div class="topbar">
+      <div>
+        <h1>ESGForge Buyer RFP Sustainability Portal</h1>
+        <p class="brand-sub">Zero-Leakage Cryptographically Verified GHG Protocol &amp; CSRD/ISSB S2 Dossier</p>
+      </div>
+      <span class="badge" id="portal-status">PIN Required</span>
+    </div>
+
+    <div id="portal-banner" class="status-banner hidden"></div>
+
+    <section id="portal-login-panel" class="panel">
+      <h2>Authenticate with RFP Invite ID &amp; Access PIN</h2>
+      <form id="portal-auth-form">
+        <div class="form-grid">
+          <div class="field"><label for="p-invite-id">Invite ID</label><input id="p-invite-id" value="inv_rfp_demo_01" required></div>
+          <div class="field"><label for="p-pin">Access PIN</label><input id="p-pin" type="password" value="842910" required></div>
+        </div>
+        <button type="submit" class="btn">Unlock Verified Sustainability Dossier</button>
+      </form>
+    </section>
+
+    <section id="portal-dossier-panel" class="hidden">
+      <div class="kpi-grid" id="portal-kpis"></div>
+
+      <div class="panel">
+        <h2>Verified Enterprise RFP &amp; EcoVadis Responses</h2>
+        <table>
+          <thead><tr><th>Framework</th><th>Question</th><th>Verified Answer</th></tr></thead>
+          <tbody id="portal-rfp-body"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Cryptographic Assurance Certificates (Ed25519 Offline-Verifiable)</h2>
+        <p class="kpi-sub">Inventory Lock (ESGG1): <span class="mono" id="cert-esgg1">Not yet locked</span></p>
+        <p class="kpi-sub">CSRD/ISSB Disclosure (ESGC1): <span class="mono" id="cert-esgc1">Not yet certified</span></p>
+      </div>
+
+      <div class="panel">
+        <h2>Submit Procurement ESG Follow-Up Question</h2>
+        <form id="portal-question-form">
+          <div class="form-grid">
+            <div class="field"><label for="p-question">Question for Sustainability Team</label><input id="p-question" placeholder="Confirm ISO 14064-3 assurance timeline..." required></div>
+          </div>
+          <button type="submit" class="btn">Submit Question</button>
+        </form>
+        <table>
+          <thead><tr><th>Timestamp</th><th>Question</th><th>Status</th></tr></thead>
+          <tbody id="portal-questions-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

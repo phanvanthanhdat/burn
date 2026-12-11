@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BountyForge — Security Researcher Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="card">
+      <div class="brand-title">BountyForge Researcher Portal</div>
+      <div class="brand-sub">Zero-Leakage Salted-Scrypt PIN-Gated Workspace (BFRP1)</div>
+    </div>
+
+    <div id="portalError" class="status-banner hidden"></div>
+
+    <section id="portalAuthCard" class="card">
+      <h2 class="card-title">Unlock Your Researcher Portal</h2>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label class="field">Portal Slug<input id="portalSlugInput" class="input" required placeholder="maya-sec"></label>
+          <label class="field">Access PIN<input id="portalPinInput" class="input" type="password" required placeholder="6-digit PIN"></label>
+        </div>
+        <button class="btn" type="submit">Unlock Portal</button>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="grid-4" id="portalKpis"></div>
+
+      <div class="card">
+        <h2 class="card-title">Your Vulnerability Reports &amp; Safe-Harbor Certificates (BFSH1)</h2>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Safe Harbor Cert</th><th>Remediation Cert</th></tr></thead>
+          <tbody id="portalReportsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Your Bounty Settlement Certificates (BFPT1)</h2>
+        <table class="table">
+          <thead><tr><th>Payout ID</th><th>Report</th><th>Amount</th><th>Status</th><th>Cert ID</th></tr></thead>
+          <tbody id="portalPayoutsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Post Follow-Up Comment / Retest Confirmation</h2>
+        <form id="portalCommentForm">
+          <div class="form-grid">
+            <label class="field">Report<select id="portalReportSelect" class="select"></select></label>
+          </div>
+          <label class="field">Comment<textarea id="portalCommentBody" class="textarea" required placeholder="Verified fix on staging build..."></textarea></label>
+          <button class="btn" type="submit">Send Comment</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

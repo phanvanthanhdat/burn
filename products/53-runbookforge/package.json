@@ -1,0 +1,29 @@
+{
+  "name": "runbookforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Automated Incident Runbook & SOP Execution Ledger, Step-by-Step Break-Glass Dual-Control Approval Gate, Runbook Freshness Radar & Post-Incident Evidence Studio",
+  "main": "src/server.js",
+  "bin": {
+    "runbookforge": "bin/runbookforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/runbookforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "runbook",
+    "incident-response",
+    "sre",
+    "sop",
+    "break-glass",
+    "dual-control",
+    "soc2",
+    "dora",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

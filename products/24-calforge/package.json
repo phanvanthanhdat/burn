@@ -1,0 +1,43 @@
+{
+  "name": "calforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Team Booking, Round-Robin Lead Routing, Collective Availability, Timezone Slot Engine & Zero-Leakage Client Scheduling Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "calforge": "./bin/calforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./availability": "./src/availability-engine.js",
+    "./routing": "./src/routing-engine.js",
+    "./booking": "./src/booking-engine.js",
+    "./analytics": "./src/analytics-engine.js",
+    "./webhooks": "./src/webhook-engine.js",
+    "./exporters": "./src/exporters.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "scheduling",
+    "booking",
+    "calendly-alternative",
+    "chili-piper-alternative",
+    "round-robin",
+    "lead-routing",
+    "collective-availability",
+    "timezone-slots",
+    "ics-calendar",
+    "self-hosted",
+    "saas",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOXForge — External Big-4 PCAOB Auditor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h2>SOXForge External Big-4 Auditor Portal</h2>
+      </div>
+      <div class="topbar-meta">
+        <span id="portalFirmBadge" class="badge badge-info">Zero-Leakage Scoped Session</span>
+        <a href="/" class="btn btn-secondary btn-sm">Back to Command Studio</a>
+      </div>
+    </header>
+
+    <section id="portalLoginCard" class="card">
+      <h3>PIN-Gated Auditor Authentication (SXAP1)</h3>
+      <form id="portalLoginForm" class="form-grid">
+        <div class="field">
+          <label for="portalInviteId">Invite ID</label>
+          <input id="portalInviteId" value="audinv_big4_fy26" required>
+        </div>
+        <div class="field">
+          <label for="portalPin">6-Digit PIN</label>
+          <input id="portalPin" type="password" value="404900" required>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn btn-sm">Unlock Scoped ICFR Room</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <div class="card">
+        <h3>Scoped Risk &amp; Control Matrix (RCM)</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Freq</th><th>Risk</th></tr></thead>
+          <tbody id="portalControlsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Signed PCAOB Certificates (SXWT1 / SXTE1 / SXSC1)</h3>
+        <div id="portalCertsBox" class="code-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit PBC (Prepared-By-Client) Request</h3>
+        <form id="portalPbcForm" class="form-grid">
+          <div class="field">
+            <label for="pbcControlId">Control ID</label>
+            <input id="pbcControlId" value="CTL-REV-01">
+          </div>
+          <div class="field">
+            <label for="pbcSubject">Subject</label>
+            <input id="pbcSubject" placeholder="Q4 Sample Evidence Request" required>
+          </div>
+          <div class="field">
+            <label for="pbcQuestion">Auditor Inquiry</label>
+            <input id="pbcQuestion" placeholder="Please provide tie-out workpaper" required>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-sm">Submit PBC</button>
+          </div>
+        </form>
+        <table>
+          <thead><tr><th>ID</th><th>Subject</th><th>Status</th><th>Response</th></tr></thead>
+          <tbody id="portalPbcBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LicenseVault — Ed25519 Licensing &amp; Seat Control Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>LicenseVault</span>
+      <span class="brand-badge">Ed25519 PRO</span>
+    </div>
+    <div class="topbar-controls">
+      <input id="apiKeyInput" type="password" value="lv_admin_dev_key_2026" style="width:210px" title="Admin X-API-Key" />
+      <button class="btn btn-secondary btn-sm" id="refreshAllBtn">Sync</button>
+      <a href="/portal" target="_blank" class="btn btn-secondary btn-sm">Customer Portal ↗</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" data-view="overview">1. Overview &amp; Revenue</button>
+      <button class="nav-btn" data-view="products">2. Products &amp; Ed25519 Keys</button>
+      <button class="nav-btn" data-view="licenses">3. Licenses &amp; Seat Caps</button>
+      <button class="nav-btn" data-view="simulator">4. Runtime &amp; Offline Verifier</button>
+      <button class="nav-btn" data-view="billing">5. Billing &amp; Webhooks</button>
+      <button class="nav-btn" data-view="audit">6. Audit Chain &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="page-header">
+          <div>
+            <h1>Licensing Operations Overview</h1>
+            <p>Native Ed25519 asymmetric offline certificates, node-locked &amp; floating seat control, and billing sync.</p>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-secondary" id="reapLeasesBtn">Reap Stale Floating Leases</button>
+            <button class="btn" id="jumpIssueBtn">+ Issue License Key</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0">Recent Tamper-Evident Audit Activity</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Seq</th><th>Action</th><th>Resource</th><th>Timestamp</th></tr></thead>
+                <tbody id="overviewAuditBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Recent Billing Provisioning Sync</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Provider</th><th>Event</th><th>Action</th><th>Customer</th></tr></thead>
+                <tbody id="overviewBillingBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PRODUCTS & KEYS -->
+      <section id="view-products" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Products, Ed25519 Keypairs &amp; License Policies</h1>
+            <p>Each product gets an isolated Ed25519 signing keypair with dual-key zero-downtime rotation.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0">Create Software Product</h3>
+            <form id="createProductForm">
+              <div class="form-grid">
+                <div><label>Product Name</label><input id="prodName" placeholder="e.g. EnvGuard Pro" required /></div>
+                <div><label>Key Prefix (2-8 chars)</label><input id="prodPrefix" placeholder="ENVGRD" required /></div>
+              </div>
+              <div style="margin-bottom:12px"><label>Description</label><input id="prodDesc" placeholder="Zero-knowledge team secret vault" /></div>
+              <button class="btn" type="submit">Generate Product &amp; Ed25519 Keypair</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">Create License Policy (Plan)</h3>
+            <form id="createPolicyForm">
+              <div class="form-grid">
+                <div><label>Product</label><select id="polProductId" required></select></div>
+                <div><label>Policy Name</label><input id="polName" placeholder="Pro Team Floating" required /></div>
+                <div>
+                  <label>Licensing Model</label>
+                  <select id="polModel">
+                    <option value="NODE_LOCKED">NODE_LOCKED</option>
+                    <option value="FLOATING">FLOATING</option>
+                    <option value="PERPETUAL_WITH_UPDATES">PERPETUAL_WITH_UPDATES</option>
+                    <option value="SUBSCRIPTION">SUBSCRIPTION</option>
+                    <option value="TRIAL">TRIAL</option>
+                  </select>
+                </div>
+                <div><label>Max Machines</label><input id="polMaxMachines" type="number" value="5" min="1" /></div>
+                <div><label>Duration (Days)</label><input id="polDurationDays" type="number" value="365" min="0" /></div>
+                <div><label>Price (USD)</label><input id="polPriceUsd" type="number" value="99" min="0" step="1" /></div>
+              </div>
+              <div style="margin-bottom:12px">
+                <label>Entitlements JSON</label>
+                <textarea id="polEntitlements" rows="2">{"sso": true, "airgapOfflineCert": true, "maxProjects": 25}</textarea>
+              </div>
+              <button class="btn" type="submit">Save Policy</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Registered Products &amp; Public Keys</h3>
+          <div id="productsList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LICENSES -->
+      <section id="view-licenses" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Licenses &amp; Activated Machine Seats</h1>
+            <p>Issue checksummed license keys, inspect active seats, export offline <code>.lic</code> certificates, or revoke instantly.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Issue New License Key</h3>
+          <form id="createLicenseForm">
+            <div class="form-grid">
+              <div><label>Product</label><select id="licProductId" required></select></div>
+              <div><label>Policy / Plan</label><select id="licPolicyId" required></select></div>
+              <div><label>Customer Name</label><input id="licCustomerName" placeholder="Acme Engineering" required /></div>
+              <div><label>Customer Email</label><input id="licCustomerEmail" type="email" placeholder="cto@acme.dev" required /></div>
+              <div><label>Max Seats Override</label><input id="licMaxMachines" type="number" placeholder="Policy default" min="1" /></div>
+              <div><label>Admin Notes (Private)</label><input id="licNotes" placeholder="Internal CRM / deal note" /></div>
+            </div>
+            <button class="btn" type="submit">Issue License Key</button>
+          </form>
+          <div id="newlyIssuedBox" style="display:none;margin-top:14px"></div>
+        </div>
+
+        <div class="card">
+          <div class="page-header" style="margin-bottom:12px">
+            <h3 style="margin:0">Active &amp; Historical Licenses</h3>
+            <input id="licenseSearchInput" placeholder="Search customer, email, masked key..." style="width:280px" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>License &amp; Customer</th>
+                  <th>Product / Model</th>
+                  <th>Status</th>
+                  <th>Seats &amp; Machines</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="licensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RUNTIME & OFFLINE VERIFIER -->
+      <section id="view-simulator" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Runtime Activation &amp; Air-Gapped Ed25519 Verifier</h1>
+            <p>Test live client <code>/api/v1/activate</code>, <code>/api/v1/validate</code>, and cryptographic Ed25519 offline signature verification.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0">1. Client Runtime Activation Simulator</h3>
+            <div class="form-grid">
+              <div><label>License Key</label><input id="simKey" placeholder="AGPRO-XXXX-XXXX-XXXX-CCCC" /></div>
+              <div><label>Machine Fingerprint / Hostname</label><input id="simFingerprint" value="dev-macbook-pro-01" /></div>
+              <div><label>Machine Name</label><input id="simMachineName" value="Build Workstation 01" /></div>
+              <div><label>App Version (Semver)</label><input id="simAppVersion" value="1.5.0" /></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn" id="simActivateBtn">Activate Machine</button>
+              <button class="btn btn-secondary" id="simValidateBtn">Validate</button>
+              <button class="btn btn-secondary" id="simHeartbeatBtn">Heartbeat Lease</button>
+              <button class="btn btn-danger" id="simDeactivateBtn">Deactivate</button>
+            </div>
+            <pre id="simOutput">Click Activate Machine to receive a real Ed25519-signed offline certificate...</pre>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">2. Air-Gapped Ed25519 Certificate Verifier</h3>
+            <div style="margin-bottom:10px">
+              <label>Product Public Key Ring</label>
+              <select id="verProductSlug"></select>
+            </div>
+            <div style="margin-bottom:10px">
+              <label>Offline Certificate Token (<code>LV1.&lt;payload&gt;.&lt;sig&gt;</code>)</label>
+              <textarea id="verCertToken" rows="5" placeholder="Paste LV1... certificate token"></textarea>
+            </div>
+            <div style="margin-bottom:10px">
+              <label>Optional Expected Machine Fingerprint</label>
+              <input id="verFingerprint" placeholder="Leave blank or enter fingerprint" />
+            </div>
+            <button class="btn btn-success" id="verifyCertBtn">Verify Ed25519 Signature Offline</button>
+            <pre id="verifyOutput">Awaiting LV1 certificate token...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: BILLING & WEBHOOKS -->
+      <section id="view-billing" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Billing Webhook Provisioning &amp; Outbound Lifecycle Hooks</h1>
+            <p>Auto-provision on Stripe/Paddle checkout, renew on invoice paid, and revoke on refunds with HMAC verification.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0">Simulate Signed Stripe Billing Event</h3>
+            <form id="simStripeForm">
+              <div class="form-grid">
+                <div>
+                  <label>Stripe Event Type</label>
+                  <select id="stripeEventType">
+                    <option value="checkout.session.completed">checkout.session.completed (Provision)</option>
+                    <option value="invoice.paid">invoice.paid (Renew +30d)</option>
+                    <option value="charge.refunded">charge.refunded (Revoke)</option>
+                  </select>
+                </div>
+                <div><label>Product</label><select id="stripeProductSlug"></select></div>
+                <div><label>Customer Name</label><input id="stripeCustName" value="HyperScale DevTools" /></div>
+                <div><label>Customer Email</label><input id="stripeCustEmail" value="billing@hyperscale.dev" /></div>
+                <div><label>External Subscription ID</label><input id="stripeSubId" value="sub_stripe_live_889" /></div>
+              </div>
+              <button class="btn" type="submit">Dispatch Signed Stripe Webhook</button>
+            </form>
+            <pre id="stripeSimOutput">Ready to test cryptographic Stripe-Signature provisioning...</pre>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">Register Outbound Lifecycle Webhook (SSRF-Guarded)</h3>
+            <form id="createWebhookForm">
+              <div class="form-grid">
+                <div><label>Name</label><input id="whName" placeholder="Slack / CRM Sync" required /></div>
+                <div><label>Target HTTPS URL</label><input id="whUrl" placeholder="https://hooks.example.com/licensevault" required /></div>
+              </div>
+              <button class="btn" type="submit">Add Outbound Webhook</button>
+            </form>
+            <div class="table-wrap" style="margin-top:14px">
+              <table>
+                <thead><tr><th>Name</th><th>URL</th><th>Events</th><th></th></tr></thead>
+                <tbody id="webhooksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: AUDIT & EXPORTS -->
+      <section id="view-audit" class="view">
+        <div class="page-header">
+          <div>
+            <h1>SHA-256 Tamper-Evident Audit Chain &amp; Compliance Exports</h1>
+            <p>Cryptographically linked audit ledger, Formula-Safe UTF-8 BOM CSV, Forensic Bundle, and Prometheus metrics.</p>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-secondary" id="downloadCsvBtn">Export Licenses CSV (UTF-8 BOM)</button>
+            <button class="btn btn-secondary" id="downloadForensicBtn">Forensic Bundle JSON</button>
+            <button class="btn btn-secondary" id="viewMetricsBtn">Prometheus /metrics</button>
+          </div>
+        </div>
+
+        <div class="card" id="auditBanner"></div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Audit Chain Entries</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>SHA-256 Hash</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

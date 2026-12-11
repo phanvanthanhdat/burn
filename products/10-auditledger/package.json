@@ -1,0 +1,38 @@
+{
+  "name": "auditledger",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Customer-Facing Audit Log-as-a-Service, Merkle/SHA-256 Proof Chain, PII Redaction Engine, SIEM Streamer & Embeddable Tenant Portal",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "auditledger": "./bin/auditledger.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./merkle": "./src/merkle-chain.js",
+    "./pii": "./src/pii-redactor.js",
+    "./diff": "./src/diff-engine.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "audit-log",
+    "soc2",
+    "iso27001",
+    "merkle-tree",
+    "tamper-evident",
+    "siem",
+    "cef",
+    "pii-redaction",
+    "compliance",
+    "self-hosted",
+    "b2b-saas"
+  ],
+  "license": "MIT"
+}

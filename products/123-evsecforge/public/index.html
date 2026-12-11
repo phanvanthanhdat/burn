@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVSecForge — ISO 15118-20 Plug&amp;Charge, OCPP 2.0.1 &amp; NEVI/AFIR Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>EVSecForge Command Studio</h1>
+      <span>ISO 15118-20 Plug&amp;Charge PKI · OCPP 2.0.1 Profile 3 mTLS · US NEVI / EU AFIR / V2G</span>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="evf_cpo_dev_key_123" placeholder="API Key">
+      <button id="connectBtn" type="button">Connect</button>
+      <span id="actorBadge" class="pill">Disconnected</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Radar</button>
+      <button class="nav-btn" data-view="stations" type="button">2. Stations &amp; Controls</button>
+      <button class="nav-btn" data-view="evse" type="button">3. EVSE Chargers &amp; PKI</button>
+      <button class="nav-btn" data-view="firmware" type="button">4. Signed OTA &amp; Cert Rotations</button>
+      <button class="nav-btn" data-view="incidents" type="button">5. Grid Incidents &amp; Audits</button>
+      <button class="nav-btn" data-view="vendors" type="button">6. OEMs, Waivers &amp; Portal</button>
+      <button class="nav-btn" data-view="vault" type="button">7. 10-Yr Vault, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Ready. Connect with an EVSecForge API key to load live compliance state.</div>
+
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Grid &amp; Charging Network Governance</h2>
+          <div class="toolbar">
+            <button id="runRadarBtn" type="button">Run 24h Posture Radar (EVPR1)</button>
+            <button id="toggleFreezeBtn" class="danger" type="button">Toggle Global Grid Freeze</button>
+            <button id="rotateKeyBtn" class="secondary" type="button">Rotate Ed25519 JWKS Key</button>
+            <a href="/api/exports/dossier.html" target="_blank" rel="noopener">Open Printable Dossier</a>
+          </div>
+          <div id="overviewStationsWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-stations">
+        <div class="card">
+          <h2>Register Fast-Charging / V2G Station</h2>
+          <form id="stationForm" class="form-grid">
+            <input id="stName" required placeholder="Station Name">
+            <input id="stRegId" required placeholder="Registry ID (e.g. NEVI-TX-I10-0812)">
+            <select id="stRegion">
+              <option value="US_NEVI_23CFR680">US_NEVI_23CFR680</option>
+              <option value="EU_AFIR_NIS2_ENERGY">EU_AFIR_NIS2_ENERGY</option>
+              <option value="UK_PCPR_2023">UK_PCPR_2023</option>
+              <option value="APAC_OCPP_GRID">APAC_OCPP_GRID</option>
+              <option value="GLOBAL_ISO15118_MULTI">GLOBAL_ISO15118_MULTI</option>
+            </select>
+            <select id="stTier">
+              <option value="DCFC_350KW">DCFC_350KW</option>
+              <option value="MCS_1MW">MCS_1MW</option>
+              <option value="V2G_BIDIRECTIONAL">V2G_BIDIRECTIONAL</option>
+              <option value="DCFC_150KW">DCFC_150KW</option>
+            </select>
+            <button type="submit">Register Station</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Stations &amp; 12 Mandatory Controls</h2>
+          <div id="stationsTableWrap"></div>
+          <div id="controlsTableWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-evse">
+        <div class="card">
+          <h2>Register EVSE Charger Stall (OCPP 2.0.1 Profile 3 / ISO 15118-20)</h2>
+          <form id="evseForm" class="form-grid">
+            <input id="evseStId" required placeholder="Station ID (e.g. st_us_nevi_01)">
+            <input id="evseIdInput" required placeholder="EVSE ID (e.g. US*EVC*E104209*2)">
+            <input id="evseName" required placeholder="Charger Stall Name">
+            <button type="submit">Register EVSE</button>
+          </form>
+          <div id="evseTableWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-firmware">
+        <div class="card">
+          <h2>Record Signed Firmware OTA / ISO 15118 PKI Cert Rotation</h2>
+          <form id="fwForm" class="form-grid">
+            <input id="fwStId" required placeholder="Station ID (e.g. st_us_nevi_01)">
+            <select id="fwType">
+              <option value="SIGNED_FIRMWARE_OTA">SIGNED_FIRMWARE_OTA</option>
+              <option value="PKI_CERT_ROTATION">PKI_CERT_ROTATION</option>
+            </select>
+            <input id="fwTitle" required placeholder="Firmware / PKI Ceremony Title">
+            <button type="submit">Record OTA / PKI</button>
+          </form>
+          <div id="fwTableWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-incidents">
+        <div class="card">
+          <h2>Open 24h NIS2 Energy / DOE OE-417 Grid or Payment Incident</h2>
+          <form id="incidentForm" class="form-grid">
+            <input id="incStId" required placeholder="Station ID (e.g. st_us_nevi_01)">
+            <select id="incType">
+              <option value="COORDINATED_V2G_LOAD_ATTACK">COORDINATED_V2G_LOAD_ATTACK</option>
+              <option value="CSMS_MTLS_PKI_COMPROMISE">CSMS_MTLS_PKI_COMPROMISE</option>
+              <option value="PAYMENT_TERMINAL_SKIMMING">PAYMENT_TERMINAL_SKIMMING</option>
+              <option value="NEVI_UPTIME_SLA_BREACH">NEVI_UPTIME_SLA_BREACH</option>
+            </select>
+            <input id="incTitle" required placeholder="Incident Title">
+            <button type="submit">Open Incident</button>
+          </form>
+          <div id="incidentsTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>EVSE Penetration Tests &amp; Physical Tamper Audits</h2>
+          <div id="auditsTableWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-vendors">
+        <div class="card">
+          <h2>Create Zero-Leakage Utility / DOT / Charger-OEM Portal Invite</h2>
+          <form id="inviteForm" class="form-grid">
+            <input id="invStId" required placeholder="Station ID (e.g. st_us_nevi_01)">
+            <input id="invName" required placeholder="Recipient Name">
+            <input id="invPin" required placeholder="6+ Char Access PIN">
+            <button type="submit">Create Portal Invite</button>
+          </form>
+          <div id="invitesTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Charger OEMs / eMSP Partners &amp; Alternative Waivers</h2>
+          <div id="vendorsTableWrap"></div>
+          <div id="waiversTableWrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-vault">
+        <div class="card">
+          <h2>10-Year AES-256-GCM AAD Charging PKI &amp; NEVI Evidence Vault</h2>
+          <div class="toolbar">
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <div id="vaultTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Dual-Secret HMAC Webhooks &amp; SHA-256 Tamper-Evident Audit Chain</h2>
+          <div id="webhooksTableWrap"></div>
+          <div id="auditTableWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

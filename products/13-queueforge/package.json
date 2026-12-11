@@ -1,0 +1,38 @@
+{
+  "name": "queueforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Zero-Redis Job Queue, DAG Workflow Orchestrator, Delayed Scheduler & Dead-Letter Replay Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "queueforge": "./bin/queueforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./queue": "./src/queue-engine.js",
+    "./dag": "./src/dag-engine.js",
+    "./cron": "./src/cron-engine.js",
+    "./security": "./src/security.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "job-queue",
+    "zero-redis",
+    "dag-workflow",
+    "background-jobs",
+    "dead-letter-queue",
+    "cron-scheduler",
+    "worker-leases",
+    "self-hosted",
+    "b2b-saas",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

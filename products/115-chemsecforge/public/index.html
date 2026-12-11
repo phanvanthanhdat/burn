@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemSecForge — DHS CFATS / EPA RMP &amp; IEC 61511 SIS Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CSF</div>
+      <div>
+        <h1>ChemSecForge Command Studio</h1>
+        <small>DHS CISA CFATS (RBPS 8/12), EPA RMP (40 CFR 68), EU Seveso III &amp; IEC 61511 SIS Compliance</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="csf_ciso_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="615111" placeholder="e-Sig PIN" />
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal" class="nav-btn">External DHS/EPA Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav">
+      <button class="nav-btn active" data-view="overview" type="button">1. Complex Overview &amp; Exposure</button>
+      <button class="nav-btn" data-view="facilities" type="button">2. Plants &amp; CFATS/RMP Controls</button>
+      <button class="nav-btn" data-view="sis" type="button">3. IEC 61511 SIS &amp; Key-Switch</button>
+      <button class="nav-btn" data-view="pha" type="button">4. 5-Yr RMP PHA &amp; ESD Drills</button>
+      <button class="nav-btn" data-view="incidents" type="button">5. SIS MOC, KEV &amp; 15m/24h NRC</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 10-Yr CVI Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Webhooks, Audit &amp; Keys</button>
+    </nav>
+
+    <main class="content">
+      <div id="toastBar" class="toast hidden"></div>
+
+      <section id="view-overview" class="view-section">
+        <div class="toolbar">
+          <button id="runRadarBtn" type="button">Run Complex Posture Radar (CSPR1)</button>
+          <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Chemical &amp; Petrochemical Facility CFATS / EPA RMP / IEC 61511 Gate Matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>EPA RMP ID</th>
+                <th>COI CAS / Tier</th>
+                <th>Region</th>
+                <th>Controls</th>
+                <th>Decision</th>
+                <th>Exposure (BigInt USD)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-facilities" class="view-section hidden">
+        <div class="card">
+          <h2>Register New Chemical / Petrochemical Facility</h2>
+          <form id="facilityForm" class="form-grid">
+            <input id="facName" placeholder="Plant / Complex Name" required />
+            <input id="facOperator" placeholder="Operating Company" required />
+            <input id="facRmpId" placeholder="EPA RMP ID (e.g. 1000-0055-8210)" required />
+            <input id="facCas" placeholder="COI CAS RN (e.g. 75-21-8 Ethylene Oxide)" required />
+            <input id="facQty" type="number" value="180000" placeholder="COI Quantity (lbs)" required />
+            <select id="facDomain">
+              <option value="PETROCHEMICAL_CRACKER_REFINERY">Petrochemical Cracker / Refinery (Program 3)</option>
+              <option value="AMMONIA_FERTILIZER_COMPLEX">Ammonia &amp; Fertilizer Complex</option>
+              <option value="CHLOR_ALKALI_CHEMICAL_PLANT">Chlor-Alkali &amp; Phosgene Plant</option>
+              <option value="SPECIALTY_CHEMICAL_REACTOR_SITE">Specialty Chemical Reactor Site</option>
+              <option value="BULK_HAZMAT_TERMINAL_STORAGE">Bulk Hazmat Sphere Tank Terminal</option>
+              <option value="SMALL_CHEMICAL_BLENDING_FACILITY">Small Chemical Blending (Below STQ)</option>
+            </select>
+            <select id="facRegion">
+              <option value="US_DHS_CFATS_GULF_COAST">US_DHS_CFATS_GULF_COAST</option>
+              <option value="US_DHS_CFATS_MIDWEST">US_DHS_CFATS_MIDWEST</option>
+              <option value="US_DHS_CFATS_NORTHEAST">US_DHS_CFATS_NORTHEAST</option>
+              <option value="US_DHS_CFATS_WEST">US_DHS_CFATS_WEST</option>
+              <option value="EU_SEVESO_III_CHEM">EU_SEVESO_III_CHEM</option>
+              <option value="UK_COMAH_CHEM">UK_COMAH_CHEM</option>
+            </select>
+            <button type="submit">Register Facility</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>DHS CFATS RBPS 8/12, EPA RMP 40 CFR 68 &amp; IEC 61511 Controls</h2>
+          <table>
+            <thead>
+              <tr><th>Facility</th><th>Code</th><th>Pillar</th><th>Control</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="controlsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-sis" class="view-section hidden">
+        <div class="card">
+          <h2>IEC 61511 Safety PLCs &amp; BPCS/DCS OT Assets (Anti-TRITON Key-Switch Guard)</h2>
+          <div class="toolbar">
+            <button id="exportSisCsvBtn" class="secondary" type="button">Export SIS Assets CSV (BOM + Formula-Safe)</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>SIS / OT Asset</th><th>Facility</th><th>SIL / Purdue</th><th>Air-Gap / Key-Switch / Diode / DPI</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="sisBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-pha" class="view-section hidden">
+        <div class="card">
+          <h2>5-Year EPA RMP Cyber-PHA Revalidations, CFATS SSP &amp; Hardwired ESD Drills</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Stage</th><th>PHA Age (Days)</th><th>ESD Safe-State (s)</th><th>High-Risk LOPA</th><th>Status</th></tr>
+            </thead>
+            <tbody id="phaBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>SIS / DCS Integrators &amp; CFATS/RMP Remediation Waivers</h2>
+          <table>
+            <thead>
+              <tr><th>Vendor / Waiver</th><th>Scope</th><th>Type</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vendorsWaiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view-section hidden">
+        <div class="card">
+          <h2>15-Minute NRC/EPA &amp; 24-Hour DHS CISA CFATS Chemical Cyber Incident Studio</h2>
+          <div class="toolbar">
+            <button id="exportIncidentsCsvBtn" class="secondary" type="button">Export Incidents CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Facility</th><th>Severity</th><th>15m NRC / 24h CISA Clock</th><th>Hardwired ESD</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>SIS MOC Maintenance Windows &amp; CISA KEV Chemical OT Patch SLAs</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Kind</th><th>Facility</th><th>CVE / Vendor</th><th>Status</th></tr>
+            </thead>
+            <tbody id="mocBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-section hidden">
+        <div class="card">
+          <h2>10-Year AES-256-GCM AAD DHS CFATS CVI Evidence Vault</h2>
+          <div class="toolbar">
+            <button id="rotateKekBtn" type="button">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Type</th><th>Retention</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Scoped External DHS CISA / EPA Inspector &amp; SIS Vendor Portal Invites</h2>
+          <table>
+            <thead>
+              <tr><th>Invite Code</th><th>Role</th><th>Organization</th><th>Facility</th><th>Status</th></tr>
+            </thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-section hidden">
+        <div class="card">
+          <h2>Ed25519 JWKS Keys &amp; Dual-Secret HMAC Webhooks</h2>
+          <div class="toolbar">
+            <button id="rotateJwksBtn" type="button">Rotate Ed25519 Signing Key</button>
+            <button id="verifyAuditBtn" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+          <p id="governanceSummary"></p>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

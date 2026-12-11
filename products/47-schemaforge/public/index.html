@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchemaForge — API Contract Registry &amp; Breaking-Change Governance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>SchemaForge</h1>
+        <div class="sub">OpenAPI &amp; JSON-Schema Contract Studio</div>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-view="overview">1. Overview &amp; Posture</button>
+        <button class="nav-btn" data-view="registry">2. Registry &amp; AST Diff</button>
+        <button class="nav-btn" data-view="waivers">3. Breaking Waivers (SoD)</button>
+        <button class="nav-btn" data-view="sunsets">4. RFC 8594 Sunset &amp; Blast</button>
+        <button class="nav-btn" data-view="portals">5. Partner Portals &amp; Widget</button>
+        <button class="nav-btn" data-view="vault">6. Spec Vault &amp; Ed25519</button>
+        <button class="nav-btn" data-view="ops">7. Exports, Webhooks &amp; Audit</button>
+      </nav>
+      <div class="auth-box">
+        <label for="api-key-input">Workspace API Key</label>
+        <input id="api-key-input" type="password" placeholder="sf_adm_..." autocomplete="off">
+        <label for="actor-email-input">Actor Email (SoD Audit)</label>
+        <input id="actor-email-input" type="email" placeholder="architect@acme.example" value="architect@acme.example">
+        <button class="btn" id="btn-connect">Connect &amp; Load</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Overview &amp; API Governance Posture</h2>
+          <div class="muted" id="workspace-subtitle">Connect with a workspace API key to inspect live contract state</div>
+        </div>
+        <div class="sse-pill" id="sse-pill">SSE: Disconnected</div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Governance Actions</h3>
+            <p class="muted">Run an idempotent 24h-cooldown RFC 8594 Sunset &amp; Waiver Radar sweep or mint a signed Ed25519 SFPS1 workspace posture certificate.</p>
+            <div class="btn-row">
+              <button class="btn" id="btn-run-sweep">Run Radar Sweep</button>
+              <button class="btn btn-secondary" id="btn-issue-posture">Issue SFPS1 Posture Cert</button>
+              <button class="btn btn-secondary" id="btn-verify-audit-quick">Verify Audit Chain</button>
+            </div>
+            <pre class="code-block mt-12" id="overview-action-output">Ready.</pre>
+          </div>
+          <div class="card">
+            <h3>Recent AST Breaking-Change Diffs</h3>
+            <table>
+              <thead><tr><th>API</th><th>Versions</th><th>Breaking</th><th>Grade</th><th>ARR Risk</th></tr></thead>
+              <tbody id="overview-diffs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: REGISTRY & AST DIFF -->
+      <section class="view" id="view-registry">
+        <div class="card">
+          <h3>Registered API Contracts</h3>
+          <table>
+            <thead><tr><th>Slug</th><th>Owner</th><th>Tier</th><th>Active Version</th><th>Lint</th><th>Consumers</th></tr></thead>
+            <tbody id="apis-table-body"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Register New API Contract</h3>
+            <div class="form-row"><label for="reg-slug">API Slug</label><input id="reg-slug" placeholder="billing-core"></div>
+            <div class="form-row"><label for="reg-name">Display Name</label><input id="reg-name" placeholder="Billing Core API"></div>
+            <div class="form-row"><label for="reg-team">Owner Team</label><input id="reg-team" placeholder="Revenue Engineering"></div>
+            <div class="form-row">
+              <label for="reg-tier">Criticality Tier</label>
+              <select id="reg-tier">
+                <option value="tier0_critical">Tier 0 — Mission Critical</option>
+                <option value="tier1_external">Tier 1 — External B2B Partner</option>
+                <option value="tier2_internal">Tier 2 — Internal Service</option>
+              </select>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-register-api">Register API</button></div>
+          </div>
+          <div class="card">
+            <h3>Interactive OpenAPI / JSON-Schema AST Diff &amp; Publish</h3>
+            <div class="form-row"><label for="diff-api-slug">Target API Slug</label><input id="diff-api-slug" value="payments-core"></div>
+            <div class="form-row"><label for="diff-target-version">Candidate SemVer</label><input id="diff-target-version" value="2.3.0"></div>
+            <div class="form-row"><label for="diff-spec-json">Candidate OpenAPI / JSON-Schema JSON</label><textarea id="diff-spec-json" placeholder="Paste OpenAPI 3.x or JSON Schema JSON..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-run-diff">Run AST Diff</button>
+              <button class="btn btn-secondary" id="btn-eval-gate">Evaluate CI/CD Gate</button>
+              <button class="btn btn-secondary" id="btn-publish-version">Publish Version (SFCR1)</button>
+            </div>
+            <pre class="code-block mt-12" id="diff-output">Run an AST diff or CI/CD gate check to inspect changes.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BREAKING WAIVERS (DUAL-CONTROL SoD) -->
+      <section class="view" id="view-waivers">
+        <div class="card">
+          <h3>Breaking-Change Waivers (Dual-Control Segregation of Duties)</h3>
+          <table>
+            <thead><tr><th>ID</th><th>API &amp; Version</th><th>Breaking</th><th>ARR Risk</th><th>Requested By</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="waivers-table-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Submit Breaking-Change Waiver Request</h3>
+          <div class="grid-2">
+            <div>
+              <div class="form-row"><label for="wvr-api-slug">API Slug</label><input id="wvr-api-slug" value="payments-core"></div>
+              <div class="form-row"><label for="wvr-version">Target Version</label><input id="wvr-version" value="3.0.0"></div>
+            </div>
+            <div>
+              <div class="form-row"><label for="wvr-guide">Migration Guide URL</label><input id="wvr-guide" value="https://developers.acme-pay.example/migrations/v3"></div>
+              <div class="form-row"><label for="wvr-reason">Justification</label><input id="wvr-reason" placeholder="Business/security rationale (>=10 chars)"></div>
+            </div>
+          </div>
+          <div class="btn-row"><button class="btn" id="btn-submit-waiver">Submit Waiver Request</button></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RFC 8594 SUNSET RADAR & CONSUMER BLAST RADIUS -->
+      <section class="view" id="view-sunsets">
+        <div class="card">
+          <h3>RFC 8594 Deprecation &amp; Sunset Schedules</h3>
+          <table>
+            <thead><tr><th>API</th><th>Endpoint</th><th>Sunset Date</th><th>Status</th><th>Migrations</th><th>Actions</th></tr></thead>
+            <tbody id="sunsets-table-body"></tbody>
+          </table>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Consumer Registry &amp; ARR Blast-Radius Matrix</h3>
+            <table>
+              <thead><tr><th>Consumer</th><th>API</th><th>Tier</th><th>ARR USD</th><th>Endpoints</th></tr></thead>
+              <tbody id="consumers-table-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Schedule RFC 8594 Endpoint Deprecation</h3>
+            <div class="form-row"><label for="dep-api-slug">API Slug</label><input id="dep-api-slug" value="payments-core"></div>
+            <div class="form-row"><label for="dep-endpoint">Deprecated Endpoint</label><input id="dep-endpoint" placeholder="POST /v2/charges"></div>
+            <div class="form-row"><label for="dep-successor">Successor Endpoint</label><input id="dep-successor" placeholder="POST /v3/charges"></div>
+            <div class="form-row"><label for="dep-sunset-date">Sunset Date (YYYY-MM-DD)</label><input id="dep-sunset-date" value="2027-06-01"></div>
+            <div class="btn-row"><button class="btn" id="btn-create-deprecation">Schedule Deprecation</button></div>
+            <pre class="code-block mt-12" id="sunset-header-preview">Click "RFC 8594 Headers" on any deprecation to inspect standard HTTP headers.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PARTNER PORTALS & WIDGET -->
+      <section class="view" id="view-portals">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Issue Zero-Leakage Partner API Migration Portal (SFPP1)</h3>
+            <div class="form-row"><label for="prt-consumer-id">Consumer</label><select id="prt-consumer-id"></select></div>
+            <div class="form-row"><label for="prt-pin">Salted Scrypt PIN (&gt;= 4 chars)</label><input id="prt-pin" value="2026"></div>
+            <div class="btn-row"><button class="btn" id="btn-create-portal">Create Partner Portal</button></div>
+            <pre class="code-block mt-12" id="portal-created-output">Issued partner portal URL will appear here.</pre>
+          </div>
+          <div class="card">
+            <h3>1-Line Shadow-DOM API Stability Trust Widget</h3>
+            <p class="muted">Drop this snippet into your developer portal or docs site to display live contract governance health without exposing internal customer data.</p>
+            <pre class="code-block" id="widget-snippet-code"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Issued Partner Migration Portals</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Partner</th><th>API</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="portals-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SPEC VAULT & ED25519 CERTIFICATES -->
+      <section class="view" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h3>AES-256-GCM Encrypted Contract &amp; Runbook Vault</h3>
+            <div class="form-row"><label for="vlt-title">Document Title</label><input id="vlt-title" placeholder="v3 Partner Cutover Runbook"></div>
+            <div class="form-row"><label for="vlt-slug">API Slug</label><input id="vlt-slug" value="payments-core"></div>
+            <div class="form-row"><label for="vlt-content">Sensitive Content</label><textarea id="vlt-content" placeholder="Confidential contract spec or migration runbook..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-vault-store">Encrypt &amp; Store</button>
+              <button class="btn btn-secondary" id="btn-vault-rotate">Rotate Vault KEK</button>
+            </div>
+            <table class="mt-12">
+              <thead><tr><th>Title</th><th>Key ID</th><th>Action</th></tr></thead>
+              <tbody id="vault-table-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Ed25519 Signed Certificates &amp; Dual-Key JWKS</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="btn-jwks-rotate">Rotate Ed25519 JWKS Key</button>
+            </div>
+            <table class="mt-12">
+              <thead><tr><th>Cert ID</th><th>Type</th><th>Resource</th><th>Action</th></tr></thead>
+              <tbody id="certs-table-body"></tbody>
+            </table>
+            <pre class="code-block mt-12" id="cert-verify-output">Click "Verify" on any Ed25519 certificate to run live verification.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: EXPORTS, WEBHOOKS & AUDIT -->
+      <section class="view" id="view-ops">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Compliance &amp; Gateway Exports</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary" data-export="/api/exports/apis.csv">APIs CSV (BOM)</button>
+              <button class="btn btn-secondary" data-export="/api/exports/diffs.csv">Diffs CSV (BOM)</button>
+              <button class="btn btn-secondary" data-export="/api/exports/sunsets.csv">Sunsets CSV (BOM)</button>
+              <button class="btn btn-secondary" data-export="/api/exports/consumers.csv">Consumers CSV</button>
+              <button class="btn btn-secondary" data-export="/api/exports/nginx-sunset.conf">Nginx RFC 8594 Conf</button>
+              <button class="btn" data-export="/api/exports/executive-report.html">Executive A4 Report</button>
+            </div>
+            <pre class="code-block mt-12" id="export-preview">Select an export above to preview or download.</pre>
+          </div>
+          <div class="card">
+            <h3>Signed HMAC-SHA256 Webhooks</h3>
+            <div class="form-row"><label for="wh-name">Webhook Name</label><input id="wh-name" placeholder="Slack API Governance Bot"></div>
+            <div class="form-row"><label for="wh-url">HTTPS Target URL (SSRF-Guarded)</label><input id="wh-url" placeholder="https://hooks.example.com/schemaforge"></div>
+            <div class="btn-row"><button class="btn" id="btn-register-webhook">Register Webhook</button></div>
+            <table class="mt-12">
+              <thead><tr><th>Name</th><th>URL</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Hash-Chained Audit Log</h3>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-verify-audit">Verify Hash Chain</button>
+          </div>
+          <table class="mt-12">
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash (prefix)</th></tr></thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

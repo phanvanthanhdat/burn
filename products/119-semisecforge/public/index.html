@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SemiSecForge — SEMI E187 / E188 &amp; IEC 62443 Semiconductor Fab Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SemiSecForge</h1>
+      <span>SEMI E187 / SEMI E188 (MFEI) &amp; IEC 62443-3-3 Semiconductor Fab OT Cybersecurity Studio</span>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="smf_director_demo_key_2026" aria-label="API Key">
+      <input id="pinInput" type="password" value="187001" placeholder="2FA e-Sig PIN" aria-label="e-Sig PIN">
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal"><button class="secondary" type="button">OEM / Foundry Portal</button></a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button type="button" data-tab="overview" class="active">1. Fleet Overview</button>
+    <button type="button" data-tab="fabs">2. Fabs &amp; Controls</button>
+    <button type="button" data-tab="tools">3. Tools &amp; MFEI Gate</button>
+    <button type="button" data-tab="incidents">4. Patches &amp; Incidents</button>
+    <button type="button" data-tab="vendors">5. OEMs &amp; Waivers</button>
+    <button type="button" data-tab="vault">6. 15-Yr Vault &amp; Governance</button>
+    <button type="button" data-tab="audit">7. Audit &amp; Exports</button>
+  </nav>
+
+  <main>
+    <div id="statusBanner" class="status-banner">Ready. Connect with your SemiSecForge API key to load live fab telemetry.</div>
+
+    <section id="tab-overview" class="panel active">
+      <div class="grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>Semiconductor Fab Move-In Gates</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Fab Facility</th>
+              <th>Site Reg ID</th>
+              <th>Jurisdiction</th>
+              <th>Tier</th>
+              <th>Readiness</th>
+              <th>Exposure (USD)</th>
+              <th>Gate</th>
+            </tr>
+          </thead>
+          <tbody id="overviewFabsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-fabs" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Register New Semiconductor Fab / OSAT Facility</h2>
+        <form id="createFabForm" class="form-grid">
+          <input name="name" placeholder="Fab Name (e.g. Kumamoto 300mm Fab 09)" required>
+          <input name="siteRegistrationId" placeholder="Site ID (CHIPS-US-2026-0412)" required>
+          <input name="referenceLotId" placeholder="Lot/FOUP ID (LOT-2026-W05-0012)" value="LOT-2026-W05-0012">
+          <select name="jurisdiction">
+            <option value="US_CHIPS_NIST">US_CHIPS_NIST</option>
+            <option value="EU_CHIPS_NIS2">EU_CHIPS_NIS2</option>
+            <option value="TW_MOEA_SEMI">TW_MOEA_SEMI</option>
+            <option value="JP_METI_SEMI">JP_METI_SEMI</option>
+            <option value="KR_MOTIE_SEMI">KR_MOTIE_SEMI</option>
+          </select>
+          <select name="fabType">
+            <option value="LEADING_EDGE_300MM_LOGIC">LEADING_EDGE_300MM_LOGIC</option>
+            <option value="MEMORY_DRAM_NAND_FAB">MEMORY_DRAM_NAND_FAB</option>
+            <option value="POWER_SIC_GAN_200MM">POWER_SIC_GAN_200MM</option>
+            <option value="OSAT_ADVANCED_PACKAGING">OSAT_ADVANCED_PACKAGING</option>
+            <option value="PHOTOMASK_EUV_FACILITY">PHOTOMASK_EUV_FACILITY</option>
+          </select>
+          <button type="submit">Register Fab</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Fab Control Matrix (Select Fab)</h2>
+        <div class="row-actions" style="margin-bottom:10px">
+          <select id="fabSelect"></select>
+          <button id="loadFabDetailBtn" type="button" class="secondary">Load Details</button>
+          <button id="certifyFabBtn" type="button">Certify Fab (SMFB1)</button>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Pillar</th><th>Control</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="controlsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-tools" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Cleanroom Wafer Tools (SEMI E187)</h2>
+        <table>
+          <thead><tr><th>EQPID</th><th>Tool</th><th>OS</th><th>HSMS Suite</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="toolsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>SEMI E188 MFEI Cleanroom Entry Audits</h2>
+        <table>
+          <thead><tr><th>Audit ID</th><th>EQPID</th><th>Engines</th><th>Sig Age (h)</th><th>Findings</th><th>Status</th></tr></thead>
+          <tbody id="mfeiBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-incidents" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Cleanroom Firmware &amp; Recipe Patches</h2>
+        <table>
+          <thead><tr><th>Tag</th><th>EQPID</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody id="patchesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Fab-CSIRT / NIS2 / CIRCIA Cyber Incidents</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Severity</th><th>Title</th><th>Window (h)</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="incidentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-vendors" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Semiconductor Tool OEMs &amp; Supply Chain</h2>
+        <table>
+          <thead><tr><th>Vendor</th><th>Role</th><th>Source</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="vendorsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Compensating Control Waivers</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Fab</th><th>Control</th><th>Status</th></tr></thead>
+          <tbody id="waiversBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-vault" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Governance &amp; Cryptographic Controls</h2>
+        <div class="row-actions">
+          <button id="runRadarBtn" type="button">Run Fleet Posture Radar (SMPR1)</button>
+          <button id="rotateEdBtn" type="button" class="secondary">Rotate Ed25519 JWKS Key</button>
+          <button id="rotateKekBtn" type="button" class="secondary">Rotate Vault KEK</button>
+          <button id="toggleFreezeBtn" type="button" class="danger">Toggle Cleanroom Freeze</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>15-Year AES-256-GCM AAD Cleanroom Evidence Vault</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Fab</th><th>Artifact</th><th>Title</th><th>Retention</th><th>Hold</th></tr></thead>
+          <tbody id="vaultBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="panel">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Regulatory Exports &amp; Offline Validators</h2>
+        <div class="row-actions">
+          <button id="exportDossierJsonBtn" type="button">Download Dossier JSON</button>
+          <button id="exportDossierHtmlBtn" type="button" class="secondary">Open Printable HTML</button>
+          <button id="exportToolsCsvBtn" type="button" class="secondary">Export Tools CSV (BOM)</button>
+          <button id="exportIncidentsCsvBtn" type="button" class="secondary">Export Incidents CSV (BOM)</button>
+        </div>
+        <pre id="exportPreview" class="codebox">Select an export action above.</pre>
+      </div>
+      <div class="card">
+        <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+        <div id="auditIntegrity" class="sub"></div>
+        <table>
+          <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Timestamp</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

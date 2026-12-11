@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRAForge — Notified Body, CSIRT &amp; Researcher External Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="panel">
+      <h1 class="brand-title">CRAForge External Partner Portal</h1>
+      <p class="brand-sub">Zero-Leakage Salted-Scrypt PIN-Gated Workspace (CRXP1) · Notified Body / CSIRT-MSA / CVD Researcher</p>
+      <div id="portalStatus" class="status-banner">Enter your Invite ID and Access PIN to authenticate.</div>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <input id="portalInviteId" placeholder="Invite ID (pinv_...)" required>
+          <input id="portalPin" type="password" placeholder="Access PIN" required>
+        </div>
+        <button class="primary" type="submit">Authenticate</button>
+      </form>
+    </div>
+
+    <div id="portalWorkspace" class="panel"></div>
+
+    <div class="panel">
+      <h2>Submit Conformity Opinion / MSA Note / CVD Vulnerability Disclosure</h2>
+      <form id="portalResponseForm">
+        <div class="form-grid">
+          <input id="respRefCode" placeholder="Reference Code / Cert ID (optional)">
+          <input id="respNote" placeholder="Conformity Opinion, MSA Request or CVD Vulnerability Report" required>
+        </div>
+        <button class="primary" type="submit">Submit Scoped Response</button>
+      </form>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

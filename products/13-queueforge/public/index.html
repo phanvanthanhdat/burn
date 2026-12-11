@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueForge — Zero-Redis Job Queue &amp; DAG Orchestration Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">QF</div>
+        <div>
+          <div class="brand-title">QueueForge</div>
+          <div class="brand-sub">Zero-Redis Queue &amp; DAG</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="nav-btn active" data-view="overview"><span>Overview &amp; Live</span></button>
+        <button class="nav-btn" data-view="queues"><span>Queues &amp; Jobs</span></button>
+        <button class="nav-btn" data-view="workflows"><span>DAG Workflows</span></button>
+        <button class="nav-btn" data-view="dlq"><span>DLQ Replay Studio</span><span class="badge badge-dead" id="navDlqCount">0</span></button>
+        <button class="nav-btn" data-view="schedules"><span>Cron Schedules</span></button>
+        <button class="nav-btn" data-view="access"><span>Webhooks &amp; Access</span></button>
+        <button class="nav-btn" data-view="audit"><span>Audit &amp; Exports</span></button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">Admin / Scoped API Key</label>
+        <input id="apiKeyInput" type="password" value="qf_admin_dev_key" />
+        <button id="saveKeyBtn" class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;">Connect Studio</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="viewTitle">Overview &amp; Live Throughput</h1>
+          <div class="muted" id="viewSubtitle">Zero-Redis durable queues, priority lanes, DAG workflows &amp; dead-letter replay</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-pill"><span class="live-dot"></span><span id="sseStatus">SSE Connecting...</span></span>
+          <button id="tickBtn" class="btn">Run Scheduler Tick</button>
+          <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section">
+        <div class="kpis" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Quick Enqueue Job</h3>
+            <form id="quickEnqueueForm">
+              <div class="form-row">
+                <div class="field"><label>Queue</label><input id="qeQueue" value="emails-transactional" required /></div>
+                <div class="field"><label>Job Name</label><input id="qeName" value="Send Welcome Email" required /></div>
+                <div class="field"><label>Priority</label>
+                  <select id="qePriority">
+                    <option value="1">1 - Critical</option>
+                    <option value="2">2 - High</option>
+                    <option value="3" selected>3 - Normal</option>
+                    <option value="4">4 - Low</option>
+                  </select>
+                </div>
+                <div class="field"><label>Delay (ms)</label><input id="qeDelay" type="number" value="0" min="0" /></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Tenant ID</label><input id="qeTenant" value="acme-corp" /></div>
+                <div class="field"><label>Idempotency Key (Optional)</label><input id="qeIdem" placeholder="e.g. order-8821-receipt" /></div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>Payload (JSON)</label>
+                <textarea id="qePayload">{"to": "cto@acme-corp.example", "template": "welcome"}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Enqueue Job</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Live SSE Event Stream <span class="muted mono" id="sseCount">0 events</span></h3>
+            <div class="event-feed" id="liveFeed">
+              <div class="muted">Listening for real-time queue events...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Active Worker Fleet</h3>
+          <table>
+            <thead><tr><th>Worker ID</th><th>Queues</th><th>Completed</th><th>Failed</th><th>Last Heartbeat</th></tr></thead>
+            <tbody id="workersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: QUEUES & JOBS -->
+      <section id="view-queues" class="view-section hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title">Create / Configure Queue</h3>
+          <form id="createQueueForm" class="form-row">
+            <div class="field"><label>Queue Name</label><input id="qName" placeholder="pdf-exports" required /></div>
+            <div class="field"><label>Max Concurrency</label><input id="qConcurrency" type="number" value="10" min="1" /></div>
+            <div class="field"><label>Rate Limit / min (0=∞)</label><input id="qRateLimit" type="number" value="0" min="0" /></div>
+            <div class="field"><label>Description</label><input id="qDesc" placeholder="Background export tasks" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary" style="width:100%;">Save Queue</button></div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title">Queues</h3>
+          <table>
+            <thead><tr><th>Queue</th><th>State</th><th>Queued / Delayed</th><th>Active / Cap</th><th>Completed</th><th>DLQ</th><th>p95</th><th>Actions</th></tr></thead>
+            <tbody id="queuesTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">
+            <span>Jobs Explorer</span>
+            <div style="display:flex;gap:8px;">
+              <select id="jobFilterQueue" style="width:160px;"><option value="">All Queues</option></select>
+              <select id="jobFilterStatus" style="width:140px;">
+                <option value="">All Status</option>
+                <option value="queued">queued</option>
+                <option value="delayed">delayed</option>
+                <option value="active">active</option>
+                <option value="completed">completed</option>
+                <option value="dead">dead</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+              <input id="jobFilterSearch" placeholder="Search id/name..." style="width:180px;" />
+              <button id="jobFilterBtn" class="btn btn-sm">Filter</button>
+            </div>
+          </h3>
+          <table>
+            <thead><tr><th>ID</th><th>Queue</th><th>Name</th><th>Status</th><th>Pri</th><th>Attempts</th><th>Duration</th><th>Actions</th></tr></thead>
+            <tbody id="jobsTable"></tbody>
+          </table>
+          <div id="jobDetailBox" class="pre-box hidden" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DAG WORKFLOWS -->
+      <section id="view-workflows" class="view-section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">
+              <span>Launch DAG Workflow</span>
+              <button id="loadPresetDagBtn" class="btn btn-sm">Load Diamond Preset</button>
+            </h3>
+            <form id="createWorkflowForm">
+              <div class="form-row">
+                <div class="field"><label>Workflow Name</label><input id="wfName" value="Customer Onboarding Pipeline" required /></div>
+                <div class="field"><label>Tenant ID</label><input id="wfTenant" value="acme-corp" /></div>
+                <div class="field"><label>Failure Policy</label>
+                  <select id="wfPolicy">
+                    <option value="fail_fast">fail_fast</option>
+                    <option value="continue_on_error">continue_on_error</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>DAG Nodes (JSON Array with dependsOn)</label>
+                <textarea id="wfNodesJson" style="min-height:170px;"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Create &amp; Run DAG</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 class="card-title">
+              <span id="selectedWfTitle">Interactive DAG Topology</span>
+              <div id="selectedWfActions" style="display:flex;gap:8px;"></div>
+            </h3>
+            <div id="dagSvgContainer" class="dag-canvas">Select a workflow below to inspect its DAG graph.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Workflow Executions</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Tenant</th><th>Status</th><th>Policy</th><th>Nodes</th><th>Created</th><th>Inspect</th></tr></thead>
+            <tbody id="workflowsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DLQ REPLAY STUDIO -->
+      <section id="view-dlq" class="view-section hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title">Bulk Dead-Letter Replay Console</h3>
+          <div class="form-row">
+            <div class="field"><label>Filter Queue</label><input id="dlqQueueFilter" placeholder="(any queue)" /></div>
+            <div class="field"><label>Filter Tag</label><input id="dlqTagFilter" placeholder="(any tag)" /></div>
+            <div class="field"><label>Error Substring</label><input id="dlqErrorFilter" placeholder="e.g. 503 or 429" /></div>
+            <div class="field" style="display:flex;gap:8px;align-items:flex-end;">
+              <button id="dlqDryRunBtn" class="btn">Dry-Run Preview</button>
+              <button id="dlqBulkReplayBtn" class="btn btn-primary">Bulk Replay</button>
+            </div>
+          </div>
+          <div id="dlqDryRunOutput" class="pre-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Dead-Letter Queue Jobs</h3>
+          <table>
+            <thead><tr><th>Job ID</th><th>Queue</th><th>Name</th><th>Attempts</th><th>Last Error</th><th>Actions</th></tr></thead>
+            <tbody id="dlqTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CRON SCHEDULES -->
+      <section id="view-schedules" class="view-section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Create Recurring Cron Schedule</h3>
+            <form id="createScheduleForm">
+              <div class="form-row">
+                <div class="field"><label>Schedule Name</label><input id="schName" placeholder="Nightly Revenue Rollup" required /></div>
+                <div class="field"><label>Cron Expression (UTC)</label><input id="schCron" value="*/15 * * * *" required /></div>
+                <div class="field"><label>Target Queue</label><input id="schQueue" value="billing-invoices" required /></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Overlap Policy</label>
+                  <select id="schOverlap"><option value="skip">skip (prevent pileup)</option><option value="allow">allow</option></select>
+                </div>
+                <div class="field"><label>Tenant ID</label><input id="schTenant" value="acme-corp" /></div>
+              </div>
+              <div class="field" style="margin-bottom:10px;"><label>Payload JSON</label><textarea id="schPayload">{"task": "nightly-rollup"}</textarea></div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="previewCronBtn" class="btn">Preview Next 5 Runs</button>
+                <button type="submit" class="btn btn-primary">Create Schedule</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Cron Schedule Simulator</h3>
+            <div id="cronPreviewBox" class="pre-box">Click "Preview Next 5 Runs" to verify your 5-field cron schedule.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Configured Schedules</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Cron</th><th>Target</th><th>Status</th><th>Runs</th><th>Next Run (UTC)</th><th>Actions</th></tr></thead>
+            <tbody id="schedulesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS & ACCESS -->
+      <section id="view-access" class="view-section hidden">
+        <div class="grid-even">
+          <div class="card">
+            <h3 class="card-title">Scoped RBAC API Tokens</h3>
+            <form id="createTokenForm" class="form-row">
+              <div class="field"><label>Token Name</label><input id="tokName" placeholder="billing-worker-prod" required /></div>
+              <div class="field"><label>Role</label>
+                <select id="tokRole"><option value="worker">worker</option><option value="readonly">readonly</option><option value="admin">admin</option></select>
+              </div>
+              <div class="field"><label>Allowed Queues (comma)</label><input id="tokQueues" placeholder="billing-invoices" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary">Issue Token</button></div>
+            </form>
+            <div id="newTokenReveal" class="pre-box hidden" style="margin-bottom:10px;"></div>
+            <table>
+              <thead><tr><th>Prefix</th><th>Name</th><th>Role</th><th>Queues</th><th>Action</th></tr></thead>
+              <tbody id="tokensTable"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Zero-Leakage Customer Portal Link</h3>
+            <form id="createPortalForm" class="form-row">
+              <div class="field"><label>Tenant ID</label><input id="portalTenant" value="acme-corp" required /></div>
+              <div class="field"><label>Portal Label</label><input id="portalLabel" value="Acme Corp Live Pipelines" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary">Generate Signed Link</button></div>
+            </form>
+            <div id="portalLinkOutput" class="pre-box hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Signed Alert Webhooks (HMAC-SHA256 + Dual-Secret Rotation)</h3>
+          <form id="createWebhookForm" class="form-row">
+            <div class="field"><label>Name</label><input id="whName" placeholder="PagerDuty / Slack Relay" required /></div>
+            <div class="field"><label>HTTPS URL (SSRF-Guarded)</label><input id="whUrl" placeholder="https://hooks.example.com/queueforge" required /></div>
+            <div class="field"><label>Events (comma)</label><input id="whEvents" value="job.dead,job.stalled,workflow.failed" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary">Register Webhook</button></div>
+          </form>
+          <div id="webhookSecretReveal" class="pre-box hidden" style="margin-bottom:10px;"></div>
+          <table>
+            <thead><tr><th>Name</th><th>URL</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="webhooksTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT & EXPORTS -->
+      <section id="view-audit" class="view-section hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3 class="card-title">
+            <span>Tamper-Evident SHA-256 Audit Chain &amp; Compliance Exports</span>
+            <span id="auditVerifyBadge" class="badge badge-ok">Checking...</span>
+          </h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="verifyAuditBtn" class="btn btn-primary">Verify SHA-256 Chain</button>
+            <button id="dlCsvBtn" class="btn">Download Jobs CSV (UTF-8 BOM)</button>
+            <button id="dlHtmlBtn" class="btn">Open A4 Reliability Report (HTML)</button>
+            <button id="dlForensicBtn" class="btn">Download Forensic Bundle (JSON)</button>
+            <a href="/metrics" target="_blank" class="btn" style="text-decoration:none;">Prometheus /metrics</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Audit Ledger</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Summary</th><th>SHA-256 Hash</th></tr></thead>
+            <tbody id="auditTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SubseaSecForge — Subsea Cable &amp; HVDC OT Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SF</div>
+      <div>
+        <h1>SubseaSecForge</h1>
+        <p class="subtitle">Subsea Fiber, HVDC Interconnector &amp; CLS OT Cybersecurity Studio (EU 2024/779 &bull; NIS2/CER &bull; FCC 1.767 &bull; UK TSA &bull; ICPC)</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <span id="sseBadge" class="pill pill-muted">SSE: IDLE</span>
+      <span id="freezeBadge" class="pill pill-ok">OT FREEZE: OFF</span>
+      <input id="apiKeyInput" type="password" class="input-compact" placeholder="API Key (default dev key)" aria-label="API Key">
+      <button id="connectBtn" class="btn btn-primary" type="button">Connect</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-tab="overview" type="button">Overview</button>
+    <button class="tab" data-tab="cables" type="button">Cable Fleet &amp; Validators</button>
+    <button class="tab" data-tab="gates" type="button">5-Gate &amp; Firmware</button>
+    <button class="tab" data-tab="maritime" type="button">OTDR/PFE &amp; Maritime AIS</button>
+    <button class="tab" data-tab="incidents" type="button">Incidents &amp; Controls</button>
+    <button class="tab" data-tab="vault" type="button">15-Yr Vault &amp; Portal</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusBanner" class="banner hidden" role="status"></div>
+
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="card kpi"><span class="kpi-label">Compliance Score</span><strong class="kpi-val" id="kpiScore">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Regression Gate</span><strong class="kpi-val" id="kpiGate">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Cable Systems</span><strong class="kpi-val" id="kpiCables">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">15-Yr Vault Integrity</span><strong class="kpi-val" id="kpiVault">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">SHA-256 Audit Chain</span><strong class="kpi-val" id="kpiAudit">--</strong></div>
+        <div class="card kpi"><span class="kpi-label">Active Ed25519 KID</span><strong class="kpi-val mono-sm" id="kpiKid">--</strong></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Quick Regulatory Exports &amp; Docs</h2>
+          <div class="btn-row">
+            <button id="exportDossierBtn" class="btn btn-primary" type="button">Open A4 HTML Dossier</button>
+            <button id="exportCablesCsvBtn" class="btn" type="button">Cables CSV</button>
+            <button id="exportControlsCsvBtn" class="btn" type="button">Controls CSV</button>
+            <button id="exportBundleBtn" class="btn" type="button">Offline JWKS Bundle</button>
+            <a class="btn" href="/portal" target="_blank" rel="noopener">Regulator Portal</a>
+            <a class="btn" href="/api/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+          </div>
+          <pre id="exportPreview" class="code-box">Connect with API key to load live subsea posture.</pre>
+        </div>
+
+        <div class="card">
+          <h2>Real-Time OT / AIS Event Stream</h2>
+          <ul id="eventFeed" class="event-list">
+            <li class="muted">Waiting for live SSE stream...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-cables" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Subsea Identifier Validators</h2>
+          <form id="validatorForm" class="form-grid">
+            <label>ICPC System ID <input name="icpc_system_id" value="ICPC-ATL-2023-014"></label>
+            <label>UN/LOCODE <input name="un_locode" value="USNYC"></label>
+            <label>FCC SCL File # <input name="fcc_scl_file_number" value="SCL-LIC-20230418-00042"></label>
+            <label>IMO Vessel (Mod-10) <input name="imo_vessel" value="IMO 9345128"></label>
+            <label>MMSI (ITU MID) <input name="mmsi" value="257123450"></label>
+            <label>Subsea OT Asset ID <input name="subsea_asset_id" value="CLS-SLTE-NYC01-001"></label>
+            <button class="btn btn-primary" type="submit">Validate Identifiers</button>
+          </form>
+          <pre id="validatorOutput" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Registered Subsea Fiber &amp; HVDC Systems</h2>
+          <div class="table-wrap">
+            <table id="cablesTable">
+              <thead>
+                <tr><th>ICPC ID</th><th>Name</th><th>Type</th><th>CLS Route</th><th>Tier</th><th>Daily Impact USD</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-gates" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>5-Gate Subsea Hard-Block Evaluator (HB-SUB-01..05)</h2>
+          <form id="gateForm" class="form-grid">
+            <label>Cable System ID <input name="cable_system_id" value="ICPC-ATL-2023-014"></label>
+            <label>Cable Type
+              <select name="cable_type">
+                <option value="telecom_fiber">telecom_fiber</option>
+                <option value="hvdc_power">hvdc_power</option>
+                <option value="hybrid_power_fiber">hybrid_power_fiber</option>
+              </select>
+            </label>
+            <label>PFE Voltage (V) <input name="pfe_voltage_v" type="number" value="12000"></label>
+            <label>Earth-Fault Trip (ms) <input name="pfe_earth_fault_trip_ms" type="number" value="85"></label>
+            <label>OTDR Unexplained Loss (mdB) <input name="otdr_unexplained_loss_mdb" type="number" value="120"></label>
+            <label>Wet-Plant Vendor <input name="wet_plant_vendor" value="SUBCOM-US"></label>
+            <label class="chk"><input type="checkbox" name="pfe_kirk_key_interlock" checked> PFE Kirk-Key Interlock</label>
+            <label class="chk"><input type="checkbox" name="pfe_dual_end_handshake" checked> Dual-End PFE Handshake</label>
+            <label class="chk"><input type="checkbox" name="slte_hardware_diode_or_jumphost" checked> SLTE Hardware Diode/Jumphost</label>
+            <label class="chk"><input type="checkbox" name="bu_wavelength_hardware_mfa" checked> BU Wavelength Hardware MFA</label>
+            <label class="chk"><input type="checkbox" name="otdr_continuous_monitoring" checked> Continuous OTDR Monitoring</label>
+            <label class="chk"><input type="checkbox" name="das_acoustic_monitoring" checked> DAS Acoustic Monitoring</label>
+            <label class="chk"><input type="checkbox" name="diverse_terrestrial_backhaul" checked> Diverse Terrestrial Backhaul</label>
+            <label class="chk"><input type="checkbox" name="bmh_tamper_and_flood_sensors" checked> BMH Tamper &amp; Flood Sensors</label>
+            <label class="chk"><input type="checkbox" name="cls_dual_badge_wet_cage" checked> CLS Dual-Badge Wet Cage</label>
+            <label class="chk"><input type="checkbox" name="vetted_personnel_clearance" checked> Vetted Personnel Clearance</label>
+            <button class="btn btn-primary" type="submit">Evaluate 5-Gate Policy</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Gate Verdict &amp; Ed25519 Receipt</h2>
+          <pre id="gateOutput" class="code-box">Submit a 5-gate evaluation to inspect pass/HTTP-423 hard blocks.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-maritime" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>AIS Maritime Corridor Intrusion &amp; Anchor-Drag Radar</h2>
+          <form id="maritimeForm" class="form-grid">
+            <label>Cable System ID <input name="cable_system_id" value="ICPC-NSL-2024-008"></label>
+            <label>Vessel Name <input name="vessel_name" value="MV SHADOW ANCHOR"></label>
+            <label>IMO Number <input name="vessel_imo" value="IMO 9345128"></label>
+            <label>MMSI <input name="vessel_mmsi" value="257123450"></label>
+            <label>Distance to Cable (m) <input name="distance_to_cable_m" type="number" value="280"></label>
+            <label>SOG (tenths of knots) <input name="sog_tenths_kn" type="number" value="18"></label>
+            <label>AIS Dark Minutes <input name="ais_dark_minutes" type="number" value="35"></label>
+            <label class="chk"><input type="checkbox" name="anchor_deployed_confirmed"> Anchor Deployed Confirmed</label>
+            <button class="btn btn-primary" type="submit">Evaluate AIS Threat &amp; Blast Radius</button>
+          </form>
+          <pre id="maritimeOutput" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Recent Maritime Alerts &amp; OTDR/PFE Telemetry</h2>
+          <div class="table-wrap">
+            <table id="maritimeTable">
+              <thead>
+                <tr><th>Alert ID</th><th>Vessel</th><th>Threat</th><th>Exposure USD</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-incidents" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Declare Subsea Cyber-Physical Incident</h2>
+          <form id="incidentForm" class="form-grid">
+            <label>Cable System ID <input name="cable_system_id" value="ICPC-ATL-2023-014"></label>
+            <label>Title <input name="title" value="Suspected Anchor Drag &amp; Shunt Fault Segment 4"></label>
+            <label>Severity
+              <select name="severity">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+              </select>
+            </label>
+            <label>Est. Outage Days <input name="estimated_outage_days" type="number" value="14"></label>
+            <label>Impacted Tbps <input name="impacted_tbps" type="number" value="180"></label>
+            <button class="btn btn-danger" type="submit">Declare Incident &amp; Start Statutory Clocks</button>
+          </form>
+          <pre id="incidentOutput" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <h2>18-Control Subsea Assurance Catalog</h2>
+          <div class="table-wrap">
+            <table id="controlsTable">
+              <thead>
+                <tr><th>ID</th><th>Control</th><th>Framework</th><th>Status</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-vault" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>15-Year AES-256-GCM Evidence Vault</h2>
+          <form id="vaultForm" class="form-grid">
+            <label>Cable System ID <input name="cable_system_id" value="ICPC-ATL-2023-014"></label>
+            <label>Evidence Type <input name="evidence_type" value="CLS_OTDR_AND_AIRGAP_AUDIT"></label>
+            <label>Retention Days (&gt;=5479) <input name="retention_days" type="number" value="5479"></label>
+            <label>Evidence Payload <textarea name="payload" rows="3">{"inspector":"cls-lead","otdr_ok":true}</textarea></label>
+            <button class="btn btn-primary" type="submit">Encrypt &amp; Seal in Vault</button>
+          </form>
+          <div class="table-wrap">
+            <table id="vaultTable">
+              <thead>
+                <tr><th>Record ID</th><th>Cable</th><th>KEK</th><th>Retention Until</th><th>Legal Hold</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Mint Zero-Leakage Regulator Portal Token (SSPA1)</h2>
+          <form id="portalTokenForm" class="form-grid">
+            <label>Recipient Authority <input name="recipient_org" value="EU NIS2 / FCC Subsea Inspectorate"></label>
+            <label>Scoped Cable ID (optional) <input name="cable_system_id" placeholder="Leave blank for fleet"></label>
+            <label>TTL Hours <input name="ttl_hours" type="number" value="48"></label>
+            <label>Optional PIN <input name="pin" type="password" placeholder="Optional regulator PIN"></label>
+            <button class="btn btn-primary" type="submit">Mint SSPA1 Token</button>
+          </form>
+          <pre id="portalTokenOutput" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

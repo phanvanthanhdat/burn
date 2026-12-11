@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYBForge — B2B KYB, UBO &amp; AML Onboarding Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">KF</div>
+      <div>
+        <h1>KYBForge Command Studio</h1>
+        <small>Self-Hosted B2B KYB Onboarding • 25% UBO Graph • FATF AML Risk • BSA Vault</small>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="apiKeySelect">Role Key</label>
+      <select id="apiKeySelect">
+        <option value="kb_adm_demo_2026">Admin (CCO)</option>
+        <option value="kb_rev_demo_2026">Reviewer (KYB Analyst)</option>
+        <option value="kb_sec_demo_2026">Reviewer (MLRO Approver)</option>
+        <option value="kb_aud_demo_2026">Auditor (Read-Only)</option>
+      </select>
+      <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+      <a class="link-btn" href="/portal" target="_blank" rel="noopener noreferrer">Counterparty Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Views">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Gate</button>
+      <button class="nav-btn" data-view="applications" type="button">2. KYB Applications</button>
+      <button class="nav-btn" data-view="registry" type="button">3. Tax ID &amp; LEI Verifier</button>
+      <button class="nav-btn" data-view="ubo" type="button">4. UBO Ownership Graph</button>
+      <button class="nav-btn" data-view="radar" type="button">5. Radar, Waivers &amp; Portal</button>
+      <button class="nav-btn" data-view="vault" type="button">6. BSA Document Vault</button>
+      <button class="nav-btn" data-view="ops" type="button">7. Webhooks, Keys &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBar" class="status-bar">Ready.</div>
+
+      <!-- VIEW 1: OVERVIEW & GATE -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Onboarding &amp; Payout Compliance Gate</h2>
+          <div class="form-grid">
+            <div>
+              <label for="gateAppId">Application ID (leave blank for workspace posture)</label>
+              <input id="gateAppId" type="text" placeholder="e.g. app_acme_cloud">
+            </div>
+          </div>
+          <div class="row-actions">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Gate</button>
+            <button id="issuePostureBtn" class="btn btn-secondary" type="button">Issue KYPS1 Posture Cert</button>
+            <button id="exportAppsCsvBtn" class="btn btn-secondary" type="button">Export Apps CSV</button>
+            <button id="exportRegPackBtn" class="btn btn-secondary" type="button">Open A4 Regulatory Pack</button>
+          </div>
+          <pre id="gateOutput" class="pre-box">Run a compliance gate evaluation to inspect ALLOW / BLOCK posture.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 2: KYB APPLICATIONS -->
+      <section id="view-applications" class="view">
+        <div class="card">
+          <h2>New B2B KYB Onboarding Application</h2>
+          <form id="createAppForm">
+            <div class="form-grid">
+              <div><label for="appLegalName">Legal Entity Name</label><input id="appLegalName" required placeholder="Vanguard Payments LLC"></div>
+              <div><label for="appCountry">Incorporation Country (ISO-2)</label><input id="appCountry" value="US" required></div>
+              <div><label for="appTaxType">Tax / Registry ID Type</label>
+                <select id="appTaxType">
+                  <option value="US_EIN">US_EIN</option>
+                  <option value="VN_MST">VN_MST</option>
+                  <option value="EU_VAT">EU_VAT</option>
+                  <option value="LEI">LEI</option>
+                  <option value="SG_UEN">SG_UEN</option>
+                  <option value="UK_CRN">UK_CRN</option>
+                </select>
+              </div>
+              <div><label for="appTaxId">Tax / Registry ID</label><input id="appTaxId" placeholder="84-2910452" required></div>
+              <div><label for="appMcc">Industry MCC</label><input id="appMcc" value="5734"></div>
+              <div><label for="appVol">Expected Monthly Volume (USD)</label><input id="appVol" type="number" value="150000"></div>
+            </div>
+            <button class="btn" type="submit">Create &amp; Assess Application</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Active Business Applications</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Legal Name</th><th>Country / Tax ID</th><th>AML Risk</th><th>Status</th><th>Next Review</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="applicationsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: REGISTRY VALIDATOR -->
+      <section id="view-registry" class="view">
+        <div class="card">
+          <h2>Deterministic Corporate Tax ID, LEI &amp; Registry Checksum Verifier</h2>
+          <p class="status-bar">Zero-dependency offline mathematical validators: IRS EIN Prefixes, ISO 17442 LEI (MOD 97-10), Vietnam MST (MOD 11), EU VAT (DE/FR/NL/BE/PL/GB), SG UEN, UK CRN.</p>
+          <form id="registryValidateForm">
+            <div class="form-grid">
+              <div>
+                <label for="regType">Identifier Standard</label>
+                <select id="regType">
+                  <option value="US_EIN">US EIN (IRS Campus Prefix)</option>
+                  <option value="LEI">ISO 17442 LEI (MOD 97-10)</option>
+                  <option value="VN_MST">Vietnam MST (MOD 11)</option>
+                  <option value="EU_VAT">EU / UK VAT (DE/FR/NL/BE/PL/GB)</option>
+                  <option value="SG_UEN">Singapore UEN</option>
+                  <option value="UK_CRN">UK Companies House CRN</option>
+                </select>
+              </div>
+              <div>
+                <label for="regValue">Identifier Value</label>
+                <input id="regValue" placeholder="e.g. 0315248910 or DE294817367" required>
+              </div>
+            </div>
+            <button class="btn" type="submit">Validate Checksum</button>
+          </form>
+          <pre id="registryOutput" class="pre-box">Enter an identifier above to run deterministic validation.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 4: UBO OWNERSHIP GRAPH -->
+      <section id="view-ubo" class="view">
+        <div class="card">
+          <h2>Add Legal Entity or Natural Person Node</h2>
+          <form id="uboNodeForm">
+            <div class="form-grid">
+              <div><label for="nodeName">Name</label><input id="nodeName" required placeholder="Alpha Holdings Pte. Ltd."></div>
+              <div>
+                <label for="nodeType">Node Type</label>
+                <select id="nodeType">
+                  <option value="natural_person">Natural Person</option>
+                  <option value="legal_entity">Legal Entity</option>
+                </select>
+              </div>
+              <div><label for="nodeCountry">Country</label><input id="nodeCountry" value="US"></div>
+              <div><label for="nodeAppId">Linked Application ID</label><input id="nodeAppId" placeholder="app_saigon_pay"></div>
+              <div>
+                <label for="nodeControl">Control Person?</label>
+                <select id="nodeControl"><option value="false">No</option><option value="true">Yes (Control Prong)</option></select>
+              </div>
+              <div>
+                <label for="nodeIdVerified">ID Verified?</label>
+                <select id="nodeIdVerified"><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+            </div>
+            <button class="btn" type="submit">Save UBO Node</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Add Equity Ownership Edge &amp; Run 25% / 10% Discovery Graph</h2>
+          <form id="uboEdgeForm">
+            <div class="form-grid">
+              <div><label for="edgeOwner">Owner Node ID</label><input id="edgeOwner" required placeholder="per_nguyen_minh"></div>
+              <div><label for="edgeOwned">Owned Entity Node ID</label><input id="edgeOwned" required placeholder="ent_app_saigon_pay"></div>
+              <div><label for="edgeBps">Ownership Basis Points (1..10000)</label><input id="edgeBps" type="number" value="2500" required></div>
+            </div>
+            <button class="btn" type="submit">Record Equity Edge</button>
+          </form>
+          <hr>
+          <div class="form-grid">
+            <div><label for="uboTargetId">Evaluate Entity Node ID</label><input id="uboTargetId" value="ent_app_saigon_pay"></div>
+            <div><label for="uboThreshold">Threshold (bps: 2500 = 25%, 1000 = 10% EDD)</label><input id="uboThreshold" type="number" value="2500"></div>
+          </div>
+          <button id="evalUboBtn" class="btn btn-secondary" type="button">Evaluate Transitive UBO Graph</button>
+          <pre id="uboOutput" class="pre-box">Select an entity node to evaluate FinCEN CDD / EU AMLD6 beneficial ownership.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 5: RADAR, WAIVERS & PORTAL -->
+      <section id="view-radar" class="view">
+        <div class="card">
+          <h2>Periodic KYB Review Radar &amp; pKYC Alerts</h2>
+          <div class="row-actions">
+            <button id="runSweepBtn" class="btn" type="button">Run Radar Sweep</button>
+            <button id="exportRadarCsvBtn" class="btn btn-secondary" type="button">Export Radar CSV</button>
+          </div>
+          <pre id="radarOutput" class="pre-box">Loading radar summary...</pre>
+        </div>
+
+        <div class="card">
+          <h2>Request Dual-Control Risk Waiver</h2>
+          <form id="waiverForm">
+            <div class="form-grid">
+              <div><label for="waiverAppId">Application ID</label><input id="waiverAppId" value="app_cayman_fintech" required></div>
+              <div><label for="waiverCap">Monthly Volume Cap (USD)</label><input id="waiverCap" type="number" value="25000" required></div>
+              <div><label for="waiverTtl">Expiry (Days)</label><input id="waiverTtl" type="number" value="30" required></div>
+            </div>
+            <div class="form-grid">
+              <div><label for="waiverJust">Justification</label><input id="waiverJust" placeholder="Provisional sandbox access pending certified bank reference" required></div>
+              <div><label for="waiverCtrl">Compensating Controls</label><input id="waiverCtrl" placeholder="Manual review on transfers > $5k + weekly monitoring" required></div>
+            </div>
+            <button class="btn" type="submit">Request Risk Waiver</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Business</th><th>Cap</th><th>Status</th><th>Requester / Approver</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Zero-Leakage Counterparty Document Portal Invites</h2>
+          <form id="portalInviteForm">
+            <div class="form-grid">
+              <div><label for="invAppId">Application ID</label><input id="invAppId" value="app_saigon_pay" required></div>
+              <div><label for="invName">Contact Name</label><input id="invName" value="Authorized Officer" required></div>
+              <div><label for="invEmail">Contact Email</label><input id="invEmail" value="compliance@example.com"></div>
+            </div>
+            <button class="btn" type="submit">Generate Salted-Scrypt PIN Invite</button>
+          </form>
+          <pre id="portalInviteOutput" class="pre-box">One-time counterparty PIN and portal link appear here.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BSA DOCUMENT VAULT -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>AES-256-GCM AAD-Bound BSA/AML Document Vault</h2>
+          <form id="vaultStoreForm">
+            <div class="form-grid">
+              <div><label for="vltTitle">Document Title</label><input id="vltTitle" required placeholder="Certified Articles of Incorporation"></div>
+              <div><label for="vltCategory">Category</label><input id="vltCategory" value="kyb_corporate_doc"></div>
+              <div><label for="vltAppId">Application ID</label><input id="vltAppId" value="app_saigon_pay"></div>
+            </div>
+            <label for="vltContent">Sensitive Document Content (encrypted at rest)</label>
+            <textarea id="vltContent" required placeholder="Paste corporate filing extract or UBO ID attestation..."></textarea>
+            <div class="row-actions">
+              <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+              <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Artifact ID</th><th>Title</th><th>KEK</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEBHOOKS, KEYS & AUDIT -->
+      <section id="view-ops" class="view">
+        <div class="card">
+          <h2>Signed Webhooks (SSRF-Guarded) &amp; Ed25519 JWKS</h2>
+          <form id="webhookForm">
+            <div class="form-grid">
+              <div><label for="whName">Name</label><input id="whName" value="Core Banking Onboarding Hook" required></div>
+              <div><label for="whUrl">HTTPS Endpoint URL</label><input id="whUrl" placeholder="https://api.example.com/webhooks/kyb" required></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn" type="submit">Register Webhook</button>
+              <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 Signing Key</button>
+              <button id="exportAuditCsvBtn" class="btn btn-secondary" type="button">Export Audit CSV</button>
+            </div>
+          </form>
+          <pre id="opsOutput" class="pre-box">Webhook &amp; key rotation results appear here.</pre>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Trail</h2>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th><th>Entry Hash</th></tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

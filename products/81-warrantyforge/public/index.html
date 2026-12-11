@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WarrantyForge — RMA Adjudication, Fraud Guard &amp; ASC 460 Reserve Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>WarrantyForge</span>
+      <span class="brand-badge">ASC 460 &amp; RMA Studio</span>
+    </div>
+    <div class="topbar-controls">
+      <label>
+        <span>Role Key:</span>
+        <select id="roleSelect">
+          <option value="wf_admin_key">Admin (Global)</option>
+          <option value="wf_director_key">Warranty Director (Global)</option>
+          <option value="wf_controller_key">Finance Controller (Global)</option>
+          <option value="wf_engineer_key">RMA Engineer (Global)</option>
+          <option value="wf_emea_mgr_key">EMEA Service Mgr (EMEA Only)</option>
+          <option value="wf_auditor_key">CPA Auditor (Read-Only)</option>
+        </select>
+      </label>
+      <label>
+        <span>Period:</span>
+        <select id="periodSelect">
+          <option value="2026-Q3">2026-Q3 (Active)</option>
+          <option value="2026-Q2">2026-Q2 (Closed)</option>
+          <option value="2026-Q4">2026-Q4 (Forecast)</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="btn btn-secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Executive Overview</button>
+      <button class="nav-btn" data-view="policies" type="button">2. Policies &amp; Compliance Lint</button>
+      <button class="nav-btn" data-view="serials" type="button">3. Serials &amp; Lot Epidemic Radar</button>
+      <button class="nav-btn" data-view="claims" type="button">4. RMA Claims &amp; Fraud Guard</button>
+      <button class="nav-btn" data-view="reserves" type="button">5. ASC 460 Reserves &amp; JEs</button>
+      <button class="nav-btn" data-view="recovery" type="button">6. Vendor Recovery, Waivers &amp; Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Portal, Webhooks &amp; Audit</button>
+      <div class="sidebar-links">
+        <a href="/portal" target="_blank" rel="noopener">Open Customer RMA Portal</a>
+        <a href="/api/exports/audit-pack.html?period=2026-Q3" id="auditPackLink" target="_blank" rel="noopener">A4 ASC 460 Audit Pack</a>
+        <a href="/.well-known/jwks.json" target="_blank" rel="noopener">Ed25519 JWKS</a>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="view-header">
+          <h2>Executive Warranty &amp; ASC 460 Command Center</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="btn" type="button">Run Posture Radar (WFPS1)</button>
+            <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Audit Freeze</button>
+          </div>
+        </div>
+        <div id="gateBanner" class="banner"></div>
+        <div id="overviewKpis" class="kpi-grid"></div>
+        <div class="split-grid">
+          <div class="card">
+            <h3>Gate Blockers &amp; Warnings</h3>
+            <div id="gateFindings"></div>
+          </div>
+          <div class="card">
+            <h3>Live SSE Telemetry Stream</h3>
+            <div id="sseFeed" class="sse-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: POLICIES & LINT -->
+      <section id="view-policies" class="view">
+        <div class="view-header">
+          <h2>Warranty Policies &amp; Magnuson-Moss / EU 2019/771 Linter</h2>
+        </div>
+        <div class="card">
+          <h3>Create &amp; Lint Warranty Policy</h3>
+          <form id="policyForm">
+            <div class="form-grid">
+              <div class="field"><label for="polName">Policy Name</label><input id="polName" required placeholder="AeroDrive 24M Assurance"></div>
+              <div class="field"><label for="polSku">SKU Prefix</label><input id="polSku" required placeholder="ADR"></div>
+              <div class="field">
+                <label for="polType">Accounting Standard</label>
+                <select id="polType">
+                  <option value="STANDARD_ASSURANCE">STANDARD_ASSURANCE (ASC 460)</option>
+                  <option value="EXTENDED_SERVICE">EXTENDED_SERVICE (ASC 606)</option>
+                </select>
+              </div>
+              <div class="field"><label for="polMonths">Duration (Months)</label><input id="polMonths" type="number" value="24" min="1"></div>
+              <div class="field"><label for="polFailBps">Expected Failure Rate (bps)</label><input id="polFailBps" type="number" value="350"></div>
+              <div class="field"><label for="polCostCents">Expected Claim Cost (cents)</label><input id="polCostCents" type="number" value="45000"></div>
+              <div class="field"><label for="polRecoveryBps">Supplier Recovery (bps)</label><input id="polRecoveryBps" type="number" value="6000"></div>
+              <div class="field">
+                <label for="polConsumer">Consumer Product (EU 24M Floor)</label>
+                <select id="polConsumer">
+                  <option value="false">No (B2B Commercial)</option>
+                  <option value="true">Yes (Consumer / EMEA)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="polTerms">Warranty Terms Text (Linter checks Magnuson-Moss anti-tie-in rules)</label>
+              <input id="polTerms" value="Covers material and factory workmanship defects under standard operation.">
+            </div>
+            <div class="btn-row">
+              <button class="btn" type="submit">Create Draft Policy</button>
+              <button id="lintPolicyBtn" class="btn btn-secondary" type="button">Run Static Lint Preview</button>
+            </div>
+          </form>
+          <div id="lintPreview"></div>
+        </div>
+        <div class="card">
+          <h3>Registered Warranty Policies</h3>
+          <div class="table-wrap"><table class="data-table" id="policiesTable"></table></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SERIALS & LOT RADAR -->
+      <section id="view-serials" class="view">
+        <div class="view-header">
+          <h2>Serialized Asset Registry &amp; Lot Epidemic Radar</h2>
+        </div>
+        <div class="card">
+          <h3>Manufacturing Lot Epidemic Health</h3>
+          <div class="table-wrap"><table class="data-table" id="lotsTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Register Serialized Hardware Unit</h3>
+          <form id="serialForm">
+            <div class="form-grid">
+              <div class="field"><label for="serNumber">Serial Number</label><input id="serNumber" required placeholder="SN-C3-0001"></div>
+              <div class="field"><label for="serSku">SKU</label><input id="serSku" required value="EGW-400"></div>
+              <div class="field"><label for="serLot">Manufacturing Lot</label><input id="serLot" required value="LOT-2026-C3"></div>
+              <div class="field"><label for="serPolicy">Policy ID</label><input id="serPolicy" required value="pol_edge_gw"></div>
+              <div class="field"><label for="serCustomer">Customer ID</label><input id="serCustomer" required value="cust_apex_na"></div>
+              <div class="field"><label for="serCountry">Country</label><input id="serCountry" required value="US"></div>
+              <div class="field"><label for="serPrice">Sale Price (cents)</label><input id="serPrice" type="number" value="185000"></div>
+            </div>
+            <button class="btn" type="submit">Register Serial</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Registered Hardware Units</h3>
+          <div class="table-wrap"><table class="data-table" id="serialsTable"></table></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RMA CLAIMS & FRAUD GUARD -->
+      <section id="view-claims" class="view">
+        <div class="view-header">
+          <h2>RMA Claim Adjudication, Fraud Guard &amp; WFCL1 Certification</h2>
+        </div>
+        <div class="card">
+          <h3>Submit New RMA Claim</h3>
+          <form id="claimForm">
+            <div class="form-grid">
+              <div class="field"><label for="clmSerial">Serial Number</label><input id="clmSerial" required placeholder="SN-A1-0004"></div>
+              <div class="field"><label for="clmCountry">Claim Country</label><input id="clmCountry" required value="US"></div>
+              <div class="field"><label for="clmFailure">Failure Code</label><input id="clmFailure" required value="FIRMWARE_BOOTLOOP"></div>
+              <div class="field"><label for="clmInvoice">Invoice Proof #</label><input id="clmInvoice" placeholder="INV-2026-990"></div>
+              <div class="field"><label for="clmEstCost">Estimated Cost (cents)</label><input id="clmEstCost" type="number" value="32000"></div>
+            </div>
+            <div class="field">
+              <label for="clmSymptom">Symptom Description</label>
+              <input id="clmSymptom" required value="Unit enters watchdog reboot loop after cold start">
+            </div>
+            <button class="btn" type="submit">Submit RMA &amp; Run Fraud Guard</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active &amp; Certified RMA Claims</h3>
+          <div class="table-wrap"><table class="data-table" id="claimsTable"></table></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ASC 460 RESERVES & JEs -->
+      <section id="view-reserves" class="view">
+        <div class="view-header">
+          <h2>ASC 460-10 / IAS 37 Warranty Reserve Roll-Forward &amp; Balanced JEs</h2>
+          <div class="btn-row">
+            <button id="prepareReserveBtn" class="btn btn-secondary" type="button">Prepare Period Roll-Forward</button>
+            <button id="certifyReserveBtn" class="btn" type="button">Certify &amp; Lock Period (WFRS1)</button>
+          </div>
+        </div>
+        <div id="reserveSummaryCards" class="kpi-grid"></div>
+        <div class="card">
+          <h3>ASC 460-10-50-4 Tabular Roll-Forward</h3>
+          <div class="table-wrap"><table class="data-table" id="rollForwardTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Zero-Drift Double-Entry Journal Entries</h3>
+          <div class="table-wrap"><table class="data-table" id="jeTable"></table></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VENDOR RECOVERY, WAIVERS & VAULT -->
+      <section id="view-recovery" class="view">
+        <div class="view-header">
+          <h2>Supplier Vendor Recovery (WFVR1), Goodwill Waivers &amp; AES-256-GCM Vault</h2>
+        </div>
+        <div class="split-grid">
+          <div class="card">
+            <h3>Supplier Vendor Recovery Debit Memos</h3>
+            <div class="table-wrap"><table class="data-table" id="recoveriesTable"></table></div>
+          </div>
+          <div class="card">
+            <h3>Goodwill &amp; Policy Exception Waivers (WFWA1)</h3>
+            <form id="waiverForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="waivType">Waiver Type</label>
+                  <select id="waivType">
+                    <option value="GOODWILL_OUT_OF_WARRANTY">GOODWILL_OUT_OF_WARRANTY</option>
+                    <option value="EPIDEMIC_LOT_REMEDIATION">EPIDEMIC_LOT_REMEDIATION</option>
+                  </select>
+                </div>
+                <div class="field"><label for="waivSerial">Serial # (Optional)</label><input id="waivSerial" placeholder="SN-Z9-EXPIRED"></div>
+                <div class="field"><label for="waivLot">Lot Code (Optional)</label><input id="waivLot" placeholder="LOT-2026-B2"></div>
+                <div class="field"><label for="waivReason">Justification</label><input id="waivReason" required placeholder="Strategic OEM goodwill exception"></div>
+              </div>
+              <button class="btn" type="submit">Request Dual-Control Waiver</button>
+            </form>
+            <div class="table-wrap"><table class="data-table" id="waiversTable"></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="view-header">
+            <h3>7-Year AES-256-GCM AAD Proof-of-Purchase &amp; Failure Vault</h3>
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <div class="field"><label for="vCustomer">Customer ID</label><input id="vCustomer" required value="cust_nordgrid_emea"></div>
+              <div class="field"><label for="vSerial">Serial #</label><input id="vSerial" value="SN-B2-0001"></div>
+              <div class="field"><label for="vTitle">Document Title</label><input id="vTitle" required placeholder="Invoice & Lab Teardown Report"></div>
+              <div class="field"><label for="vContent">Sensitive Content (Encrypted at Rest)</label><input id="vContent" required placeholder="Invoice #9921 — Capacitor ESR log"></div>
+            </div>
+            <button class="btn" type="submit">Encrypt &amp; Store in Vault</button>
+          </form>
+          <div class="table-wrap"><table class="data-table" id="vaultTable"></table></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PORTAL, WEBHOOKS & AUDIT -->
+      <section id="view-governance" class="view">
+        <div class="view-header">
+          <h2>Customer Portal Invites, Webhooks, Exports &amp; SHA-256 Audit Chain</h2>
+          <div class="btn-row">
+            <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+            <button id="exportClaimsBtn" class="btn btn-secondary" type="button">Export Claims CSV</button>
+            <button id="exportJeBtn" class="btn btn-secondary" type="button">Export Reserve JEs CSV</button>
+          </div>
+        </div>
+        <div class="split-grid">
+          <div class="card">
+            <h3>Customer RMA Portal Invites (Salted Scrypt PIN)</h3>
+            <form id="inviteForm">
+              <div class="form-grid">
+                <div class="field"><label for="invCustomer">Customer ID</label><input id="invCustomer" required value="cust_apex_na"></div>
+                <div class="field"><label for="invPin">6+ Digit PIN</label><input id="invPin" required value="619204"></div>
+              </div>
+              <button class="btn" type="submit">Create Portal Invite</button>
+            </form>
+            <div class="table-wrap"><table class="data-table" id="invitesTable"></table></div>
+          </div>
+          <div class="card">
+            <h3>SSRF-Guarded HMAC Webhooks</h3>
+            <form id="webhookForm">
+              <div class="form-grid">
+                <div class="field"><label for="whName">Endpoint Name</label><input id="whName" required placeholder="ERP Reserve Sync"></div>
+                <div class="field"><label for="whUrl">Webhook URL (HTTPS)</label><input id="whUrl" required placeholder="https://erp.example.com/warranty-hook"></div>
+              </div>
+              <button class="btn" type="submit">Register Webhook</button>
+            </form>
+            <div class="table-wrap"><table class="data-table" id="webhooksTable"></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Log Chain</h3>
+          <div id="auditChainBanner"></div>
+          <div class="table-wrap"><table class="data-table" id="auditTable"></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

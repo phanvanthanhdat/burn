@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoyaltyForge — IP Licensing, Royalty Recoupment &amp; ASC 606 Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>RoyaltyForge</span>
+      <span class="brand-badge">v1.0 Self-Hosted Pro</span>
+    </div>
+    <div class="topbar-controls">
+      <label>
+        <span>Active RBAC Role Key</span>
+        <select id="roleKeySelect">
+          <option value="rf_admin_demo_key_2026">ADMIN — Elena Vance (VP Finance)</option>
+          <option value="rf_controller_demo_key_2026">CONTROLLER — Marcus Sterling (Certifier)</option>
+          <option value="rf_legal_demo_key_2026">LEGAL_COUNSEL — Sophia Park (IP Counsel)</option>
+          <option value="rf_ops_demo_key_2026">LICENSING_OPS — Daniel Brooks (Preparer)</option>
+          <option value="rf_apac_mgr_demo_key_2026">TERRITORY_MANAGER — Kenji Sato (APAC Scoped)</option>
+          <option value="rf_auditor_demo_key_2026">AUDITOR — Deloitte IP Auditor</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+      <a href="/portal" class="secondary">Open Licensor Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Executive Overview</button>
+      <button class="nav-btn" data-view="licensors" type="button">2. Licensors &amp; WHT</button>
+      <button class="nav-btn" data-view="agreements" type="button">3. IP Agreements</button>
+      <button class="nav-btn" data-view="sales" type="button">4. Sales &amp; Territory Guard</button>
+      <button class="nav-btn" data-view="statements" type="button">5. Statements &amp; JEs</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 7-Yr IP Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Governance &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <h2>IP Licensing, Minimum-Guarantee &amp; Royalty Posture</h2>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h3>Radar Sweep, Payout Gate &amp; Audit Exports</h3>
+          <div class="actions-bar">
+            <button id="runRadarBtn" class="primary" type="button">Run Royalty Posture Radar (RFPS1)</button>
+            <button id="exportStatementsBtn" class="secondary" type="button">Export Statements CSV</button>
+            <button id="exportSalesBtn" class="secondary" type="button">Export Sales CSV</button>
+            <button id="exportRecoupmentBtn" class="secondary" type="button">Export Recoupment CSV</button>
+            <button id="exportJeBtn" class="secondary" type="button">Export ASC 606 JE CSV</button>
+            <button id="openDossierBtn" class="secondary" type="button">Printable A4 Audit Dossier</button>
+          </div>
+          <pre id="radarOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LICENSORS -->
+      <section id="view-licensors" class="view">
+        <h2>Licensors &amp; Treaty Withholding Registry</h2>
+        <div class="card">
+          <h3>Onboard New IP Licensor</h3>
+          <form id="createLicensorForm">
+            <div class="form-grid">
+              <label><span>Legal Name</span><input name="legalName" required placeholder="Studio / Patent Holdings LLC"></label>
+              <label><span>Email</span><input name="email" type="email" required placeholder="royalties@licensor.example"></label>
+              <label><span>Country (ISO-2)</span><input name="country" value="JP" maxlength="2" required></label>
+              <label><span>Entity Type</span>
+                <select name="entityType">
+                  <option value="STUDIO">STUDIO</option>
+                  <option value="SDK_VENDOR">SDK_VENDOR</option>
+                  <option value="PATENT_HOLDER">PATENT_HOLDER</option>
+                  <option value="BRAND_OWNER">BRAND_OWNER</option>
+                  <option value="PUBLISHER">PUBLISHER</option>
+                </select>
+              </label>
+              <label><span>Treaty WHT Rate (bps)</span><input name="taxTreatyRateBps" type="number" value="0" required></label>
+              <label class="checkbox-row"><input name="w8BenOnFile" type="checkbox" checked><span>Valid W-8BEN-E on File</span></label>
+            </div>
+            <button class="primary" type="submit">Create Licensor</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="licensorsTable">
+            <thead><tr><th>ID</th><th>Legal Name</th><th>Country</th><th>Region</th><th>Tax Form</th><th>WHT Rate</th><th>Payout Method</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IP AGREEMENTS -->
+      <section id="view-agreements" class="view">
+        <h2>IP License Agreements, Tiers &amp; Minimum Guarantees</h2>
+        <div class="card">
+          <h3>Create &amp; Lint New IP License Agreement</h3>
+          <form id="createAgreementForm">
+            <div class="form-grid">
+              <label><span>Licensor ID</span><input name="licensorId" value="lic_us_neural" required></label>
+              <label><span>Agreement Title</span><input name="title" required placeholder="SDK / Game / Patent License"></label>
+              <label><span>IP Type</span>
+                <select name="ipType">
+                  <option value="SOFTWARE_SDK">SOFTWARE_SDK</option>
+                  <option value="VIDEO_GAME">VIDEO_GAME</option>
+                  <option value="PATENT_FRAND">PATENT_FRAND</option>
+                  <option value="CONSUMER_BRAND">CONSUMER_BRAND</option>
+                </select>
+              </label>
+              <label><span>Basis</span>
+                <select name="calculationBasis">
+                  <option value="NET_RECEIPTS">NET_RECEIPTS</option>
+                  <option value="GROSS_SALES">GROSS_SALES</option>
+                  <option value="PER_UNIT_FIXED">PER_UNIT_FIXED</option>
+                </select>
+              </label>
+              <label><span>Tier Mode</span>
+                <select name="tierMode">
+                  <option value="MARGINAL">MARGINAL</option>
+                  <option value="RETROACTIVE_CLIFF">RETROACTIVE_CLIFF</option>
+                  <option value="FLAT">FLAT</option>
+                </select>
+              </label>
+              <label><span>Base Royalty Rate (bps)</span><input name="rateBps" type="number" value="1200" required></label>
+              <label><span>Advance (Cents)</span><input name="advanceCents" type="number" value="1000000"></label>
+              <label><span>Min Guarantee (Cents)</span><input name="minimumGuaranteeCents" type="number" value="1500000"></label>
+              <label><span>Effective From</span><input name="effectiveFrom" value="2026-01-01" required></label>
+              <label><span>Effective To</span><input name="effectiveTo" value="2028-12-31" required></label>
+            </div>
+            <button class="primary" type="submit">Create Draft Agreement</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="agreementsTable">
+            <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Tier Mode</th><th>Advance / Unrecouped</th><th>Min Guarantee</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SALES & TERRITORY GUARD -->
+      <section id="view-sales" class="view">
+        <h2>Sales Ingestion, FX Consolidation &amp; Territory Guard</h2>
+        <div class="card">
+          <h3>Ingest Royalty Sales Event</h3>
+          <form id="ingestSaleForm">
+            <div class="form-grid">
+              <label><span>Agreement ID</span><input name="agreementId" value="agr_sdk_marginal" required></label>
+              <label><span>Period (YYYY-Q#)</span><input name="period" value="2026-Q2" required></label>
+              <label><span>Sale Date</span><input name="saleDate" value="2026-06-15" required></label>
+              <label><span>Country (ISO-2)</span><input name="country" value="US" maxlength="2" required></label>
+              <label><span>Channel</span>
+                <select name="channel">
+                  <option value="OEM_EMBEDDED">OEM_EMBEDDED</option>
+                  <option value="DIRECT">DIRECT</option>
+                  <option value="STEAM">STEAM</option>
+                  <option value="APP_STORE">APP_STORE</option>
+                  <option value="RETAIL">RETAIL</option>
+                </select>
+              </label>
+              <label><span>Units Sold</span><input name="unitsSold" type="number" value="500" required></label>
+              <label><span>Gross Sales (Cents)</span><input name="grossSalesCents" type="number" value="5000000" required></label>
+              <label><span>Platform Fee (Cents)</span><input name="platformFeeCents" type="number" value="500000"></label>
+            </div>
+            <button class="primary" type="submit">Ingest Sales Event</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="salesTable">
+            <thead><tr><th>ID</th><th>Agreement</th><th>Period</th><th>Country</th><th>Channel</th><th>Gross</th><th>Net Receipts</th><th>Compliance Flags</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: STATEMENTS & JES -->
+      <section id="view-statements" class="view">
+        <h2>Royalty Statements, Recoupment &amp; ASC 606 Journal Entries</h2>
+        <div class="card">
+          <h3>Prepare Period Royalty Statement</h3>
+          <form id="prepareStatementForm">
+            <div class="form-grid">
+              <label><span>Agreement ID</span><input name="agreementId" value="agr_sdk_marginal" required></label>
+              <label><span>Period (YYYY-Q#)</span><input name="period" value="2026-Q2" required></label>
+              <label class="checkbox-row"><input name="isAnnualTrueUp" type="checkbox"><span>Trigger MG Shortfall True-Up</span></label>
+            </div>
+            <button class="primary" type="submit">Prepare Draft Statement</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="statementsTable">
+            <thead><tr><th>ID</th><th>Agreement</th><th>Period</th><th>Gross Royalty</th><th>Recouped</th><th>WHT</th><th>Net Payable</th><th>JE Balanced</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VAULT -->
+      <section id="view-vault" class="view">
+        <h2>7-Year AES-256-GCM IP Agreement &amp; Tax Treaty Vault</h2>
+        <div class="card">
+          <div class="actions-bar">
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="storeVaultForm">
+            <div class="form-grid">
+              <label><span>Licensor ID</span><input name="licensorId" value="lic_us_neural" required></label>
+              <label><span>Document Type</span>
+                <select name="docType">
+                  <option value="EXECUTED_LICENSE_AGREEMENT">EXECUTED_LICENSE_AGREEMENT</option>
+                  <option value="W8BEN_E">W8BEN_E</option>
+                  <option value="AUDIT_WORKPAPER">AUDIT_WORKPAPER</option>
+                  <option value="AMENDMENT">AMENDMENT</option>
+                </select>
+              </label>
+              <label><span>Title</span><input name="title" required placeholder="Signed License / Tax Form"></label>
+              <label><span>Document Content</span><input name="content" required placeholder="Confidential contract text"></label>
+            </div>
+            <button class="primary" type="submit">Encrypt &amp; Store in Vault</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="vaultTable">
+            <thead><tr><th>ID</th><th>Licensor</th><th>Type</th><th>Title</th><th>Legal Hold</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <pre id="vaultOutput" class="mono"></pre>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE & AUDIT -->
+      <section id="view-governance" class="view">
+        <h2>Governance, Disputes, Waivers, Portal Invites &amp; Audit Chain</h2>
+        <div class="card">
+          <h3>Global Controls &amp; Key Rotation</h3>
+          <div class="actions-bar">
+            <button id="toggleFreezeBtn" class="danger" type="button">Toggle Audit Freeze</button>
+            <button id="rotateJwksBtn" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+            <button id="verifyAuditBtn" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Licensor Portal Invites (Zero-Leakage RFLP1)</h3>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <label><span>Licensor ID</span><input name="licensorId" value="lic_us_neural" required></label>
+              <label><span>Portal PIN</span><input name="pin" value="994411" required></label>
+            </div>
+            <button class="primary" type="submit">Issue Portal Invite</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <h3>Open &amp; Resolved Royalty Disputes</h3>
+          <table id="disputesTable">
+            <thead><tr><th>ID</th><th>Agreement</th><th>Category</th><th>Claimed</th><th>Adjustment</th><th>Audit Fee Shift</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card table-wrap">
+          <h3>Recent Audit Chain Events</h3>
+          <table id="auditTable">
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

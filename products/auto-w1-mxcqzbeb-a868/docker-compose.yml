@@ -1,0 +1,17 @@
+services:
+  h2secforge:
+    build: .
+    container_name: h2secforge
+    ports:
+      - "4160:4160"
+    environment:
+      PORT: "4160"
+      HOST: "0.0.0.0"
+      H2SF_ADMIN_KEY: "${H2SF_ADMIN_KEY:-h2sf_admin_demo_key_2026}"
+      H2SF_OPERATOR_KEY: "${H2SF_OPERATOR_KEY:-h2sf_operator_demo_key_2026}"
+      H2SF_AUDITOR_KEY: "${H2SF_AUDITOR_KEY:-h2sf_auditor_demo_key_2026}"
+    volumes:
+      - h2secforge_data:/app/data
+    restart: unless-stopped
+volumes:
+  h2secforge_data:

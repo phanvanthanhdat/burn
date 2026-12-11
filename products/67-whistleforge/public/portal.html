@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WhistleForge — Board Audit Committee Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WF</div>
+      <div>
+        <h1>Board Audit Committee &amp; Statutory Oversight Portal</h1>
+        <small>Zero-Leakage Salted-Scrypt PIN Gated &bull; Anonymized SOX &sect;301 &amp; EU Directive 2019/1937 Telemetry</small>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="pill pill-info">Read-Only Zero-Leakage</span>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div id="portalError" class="alert-banner hidden" role="alert"></div>
+
+    <div id="portalAuthCard" class="card">
+      <h2>Authenticate Board Audit Session (WFBP1)</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <div>
+          <label for="portalTokenInput">Board Portal Token (WFBP1)</label>
+          <input id="portalTokenInput" required placeholder="WFBP1....">
+        </div>
+        <div>
+          <label for="portalPinInput">Briefing PIN</label>
+          <input id="portalPinInput" type="password" required placeholder="Enter PIN...">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn" type="submit">Unlock Briefing</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="notice" id="portalGuaranteeBanner"></div>
+      <div class="kpi-grid" id="portalKpis"></div>
+      <div class="card">
+        <div class="row-actions">
+          <h2>Anonymized Case Register &amp; Ethical Wall Oversight</h2>
+          <button id="openPortalReportBtn" class="btn btn-sm" type="button">Open Printable A4 Board Pack</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Case Code</th>
+              <th>Jurisdiction</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>7d Ack</th>
+              <th>Feedback</th>
+              <th>COI Recusals</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="portalCasesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Cryptographic Attestation Certificates (Ed25519)</h3>
+        <table>
+          <thead>
+            <tr><th>Cert ID</th><th>Type</th><th>Key ID</th><th>Issued At</th><th>Payload SHA-256</th></tr>
+          </thead>
+          <tbody id="portalCertsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  windsecforge:
+    build: .
+    container_name: windsecforge
+    ports:
+      - "4127:4127"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4127
+    volumes:
+      - windsecforge_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  windsecforge_data:

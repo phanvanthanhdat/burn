@@ -1,0 +1,33 @@
+{
+  "name": "avsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EASA Part-IS (EU 2022/1645 & 2023/203), DO-326A/ED-202A & DO-178C/DO-355 Aviation Cybersecurity (ISRM) & Airborne Field-Loadable Software (FLS) Release Studio, SAL 1-3 / DAL A-E Threat Matrix, 72h ECCAIRS2 Occurrence Studio & Zero-Leakage EASA/FAA DER Portal",
+  "main": "src/server.js",
+  "bin": {
+    "avsecforge": "./bin/avsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/avsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "easa-part-is",
+    "do-326a",
+    "ed-202a",
+    "do-356a",
+    "do-355",
+    "do-178c",
+    "arinc-665",
+    "aviation-cybersecurity",
+    "isrm",
+    "eccairs2",
+    "airworthiness",
+    "fls",
+    "evtol",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

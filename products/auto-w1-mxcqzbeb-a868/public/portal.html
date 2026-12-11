@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H2SecForge — Zero-Leakage Regulator &amp; Notified-Body Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">H2</div>
+      <div>
+        <h1>H2SecForge Regulator &amp; Notified-Body Portal</h1>
+        <p>Zero-Leakage Ed25519 H2PT1 Token + PIN Verified Compliance Inspection</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <a class="btn btn-secondary" href="/">Back to Operator Studio</a>
+      <a class="btn btn-secondary" href="/.well-known/jwks.json" target="_blank" rel="noopener">Public JWKS</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Authenticate Inspection Session</h2>
+        <span class="badge badge-info">H2PT1 Token · JTI Revocable</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="portalToken">Signed H2PT1 Portal Token</label>
+          <input id="portalToken" class="input" placeholder="H2PT1.eyJ...">
+        </div>
+        <div class="field">
+          <label for="portalPin">Inspector PIN</label>
+          <input id="portalPin" class="input" type="password" placeholder="6+ character PIN">
+        </div>
+      </div>
+      <button id="portalAuthBtn" class="btn">Verify &amp; Load Zero-Leakage Dossier</button>
+      <div id="portalOutput" class="output-box">Enter H2PT1 token and PIN issued by the Hydrogen facility operator.</div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "treasuryforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Multi-Bank Cash Sweep, FDIC/SIPC Concentration Limit Radar, 13-Week Direct Cash-Flow & Runway Forecasting Studio & Zero-Leakage Board/Lender Covenant Portal",
+  "main": "src/server.js",
+  "bin": {
+    "treasuryforge": "./bin/treasuryforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/treasuryforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "treasury",
+    "cash-management",
+    "fdic-concentration",
+    "cash-sweep",
+    "13-week-cash-flow",
+    "runway-forecast",
+    "debt-covenants",
+    "fintech",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

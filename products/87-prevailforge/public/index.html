@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrevailForge — Davis-Bacon WH-347 &amp; IRA 15% PWA Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>PrevailForge Command Studio</h1>
+      <span>Davis-Bacon WH-347 Certified Payroll, Fringe Annualization &amp; IRA 15% Apprenticeship Ratio Ledger</span>
+    </div>
+    <div class="auth-bar">
+      <label>
+        <span>API Role Key</span>
+        <select id="apiKeySelect">
+          <option value="pf_admin_key">Admin (Global)</option>
+          <option value="pf_cfo_key">Compliance CFO (Dual-Control)</option>
+          <option value="pf_mgr_key">Labor Compliance Mgr</option>
+          <option value="pf_eng_key">Project Field Engineer</option>
+          <option value="pf_ca_key">State Compliance Mgr (CA Only)</option>
+          <option value="pf_auditor_key">External DOL/IRS Auditor</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="btn" type="button">Sync Studio</button>
+      <a href="/portal" class="btn-secondary">Subcontractor Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" data-view="overview" type="button">1. Command Overview</button>
+      <button class="nav-btn" data-view="projects" type="button">2. Projects &amp; WDs</button>
+      <button class="nav-btn" data-view="payrolls" type="button">3. WH-347 Payrolls</button>
+      <button class="nav-btn" data-view="ira" type="button">4. IRA 15% &amp; GFE</button>
+      <button class="nav-btn" data-view="calculators" type="button">5. Fringe &amp; Wage Calc</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 7-Yr DOL/IRS Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Gate, Radar &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Statutory Regimes &amp; Bona Fide Fringe Directory</h2>
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Regime</th><th>Authority</th><th>Weekly/Daily OT</th><th>IRA PWA</th><th>Form</th></tr>
+            </thead>
+            <tbody id="regimesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Compliance Exports &amp; Live Feeds</h2>
+          <div class="actions-row">
+            <button id="exportPayrollsBtn" class="btn-secondary" type="button">Download WH-347 CSV (BOM)</button>
+            <button id="exportIraBtn" class="btn-secondary" type="button">Download IRA Ratio CSV (BOM)</button>
+            <button id="exportJeBtn" class="btn-secondary" type="button">Download Labor GAAP JE CSV</button>
+            <button id="exportAuditHtmlBtn" class="btn-secondary" type="button">Open A4 Audit Pack HTML</button>
+          </div>
+          <pre id="exportPreview" class="output-box">Select an export or run sync to inspect portfolio readiness.</pre>
+        </div>
+      </section>
+
+      <section id="view-projects" class="view">
+        <div class="card">
+          <h2>Register Public-Works / IRA Clean-Energy Project</h2>
+          <form id="createProjectForm" class="form-grid">
+            <label><span>Project Code</span><input name="projectCode" placeholder="WIND-CA-150MW" required></label>
+            <label><span>Project Name</span><input name="name" placeholder="Tehachapi 150MW Wind Repower" required></label>
+            <label><span>State</span><input name="stateCode" value="CA" required></label>
+            <label><span>Regime</span>
+              <select name="regimeCode">
+                <option value="IRA_PWA">IRA_PWA</option>
+                <option value="FED_DBA">FED_DBA</option>
+                <option value="CA_DIR">CA_DIR</option>
+                <option value="NY_NYSDOL">NY_NYSDOL</option>
+                <option value="WA_LNI">WA_LNI</option>
+                <option value="MA_DLS">MA_DLS</option>
+              </select>
+            </label>
+            <label><span>Start Year</span><input name="constructionStartYear" type="number" value="2025"></label>
+            <label><span>5x Tax Credit Value (cents)</span><input name="taxCreditValueCents" value="1500000000"></label>
+            <button class="btn" type="submit">Create Project</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Active Projects &amp; Compliance Posture</h2>
+          <table>
+            <thead><tr><th>Code</th><th>Name</th><th>State</th><th>Regime</th><th>IRA Ratio</th><th>Gate</th></tr></thead>
+            <tbody id="projectsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Wage Determinations (SAM.gov / Dual-Control PFWG1)</h2>
+          <table>
+            <thead><tr><th>WD Number</th><th>Project</th><th>State</th><th>Crafts</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="wdsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-payrolls" class="view">
+        <div class="card">
+          <h2>Submit Weekly Certified Payroll (WH-347)</h2>
+          <form id="submitPayrollForm" class="form-grid">
+            <label><span>Project ID</span><input name="projectId" value="proj_ca_solar" required></label>
+            <label><span>Subcontractor ID</span><input name="subcontractorId" value="sub_ca_elec" required></label>
+            <label><span>Week Ending (YYYY-MM-DD)</span><input name="weekEndingDate" value="2026-10-10" required></label>
+            <label><span>Worker Name</span><input name="workerName" value="Jordan Vega" required></label>
+            <label><span>Craft</span><input name="craftCode" value="ELECTRICIAN_JW" required></label>
+            <label><span>Straight Hours (x100)</span><input name="straightHoursH" type="number" value="4000"></label>
+            <label><span>Paid Base (cents/hr)</span><input name="paidBaseRateCents" type="number" value="6000"></label>
+            <label><span>Paid Fringe (cents/hr)</span><input name="paidBonaFideFringeCents" type="number" value="2500"></label>
+            <button class="btn" type="submit">Submit WH-347</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Certified Payroll Register (WH-347)</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Project</th><th>Subcontractor</th><th>Week</th><th>Hours</th><th>Shortfall</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="payrollsTableBody"></tbody>
+          </table>
+          <pre id="dossierOutput" class="output-box">Click Dossier on any WH-347 row to inspect the signed text filing.</pre>
+        </div>
+      </section>
+
+      <section id="view-ira" class="view">
+        <div class="card">
+          <h2>Record Registered Apprenticeship Program (RAP) Good-Faith Effort Request</h2>
+          <form id="rapForm" class="form-grid">
+            <label><span>Project ID</span><input name="projectId" value="proj_tx_bess" required></label>
+            <label><span>Subcontractor ID</span><input name="subcontractorId" value="sub_tx_mech" required></label>
+            <label><span>RAP Name</span><input name="rapName" value="West Texas Electrical JATC" required></label>
+            <label><span>Response Status</span>
+              <select name="responseStatus">
+                <option value="DENIED">DENIED (Qualifies GFE)</option>
+                <option value="UNANSWERED_5_BDAYS">UNANSWERED_5_BDAYS (Qualifies GFE)</option>
+                <option value="APPROVED_DISPATCHED">APPROVED_DISPATCHED</option>
+              </select>
+            </label>
+            <button class="btn" type="submit">Log RAP GFE</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>IRA 15% Apprenticeship Labor-Hour Ratio &amp; Participation Matrix</h2>
+          <table>
+            <thead><tr><th>Project</th><th>Hours</th><th>Apprentice Hrs</th><th>Ratio / Target</th><th>GFE</th><th>IRS Penalty</th><th>Status</th><th>Attest</th></tr></thead>
+            <tbody id="iraTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-calculators" class="view">
+        <div class="card">
+          <h2>29 CFR §5.25 Fringe-Benefit Annualization Calculator</h2>
+          <form id="fringeCalcForm" class="form-grid">
+            <label><span>Fringe Plan Type</span>
+              <select name="planType">
+                <option value="HEALTH_WELFARE">HEALTH_WELFARE</option>
+                <option value="PENSION_DEFINED_BENEFIT">PENSION_DEFINED_BENEFIT</option>
+                <option value="DEFINED_CONTRIBUTION_IMMEDIATE">DEFINED_CONTRIBUTION_IMMEDIATE</option>
+                <option value="LEGALLY_REQUIRED_FICA">LEGALLY_REQUIRED_FICA (Disallowed)</option>
+              </select>
+            </label>
+            <label><span>Annual Employer Cost (cents)</span><input name="annualEmployerContributionCents" value="1040000"></label>
+            <label><span>Total Annual Hours (x100)</span><input name="totalAnnualHoursH" value="208000"></label>
+            <label><span>Public-Works Hours (x100)</span><input name="publicWorksHoursH" value="104000"></label>
+            <button class="btn" type="submit">Calculate Annualized Fringe</button>
+          </form>
+          <pre id="fringeCalcOutput" class="output-box">Run calculator to verify exact BigInt annualized credit.</pre>
+        </div>
+        <div class="card">
+          <h2>IRS §45(b)(7) Wage Cure &amp; Penalty Estimator</h2>
+          <form id="iraCureForm" class="form-grid">
+            <label><span>Underpayment (cents)</span><input name="underpaymentCents" value="120000"></label>
+            <label><span>Days Late</span><input name="daysLate" value="30"></label>
+            <label><span>Affected Workers</span><input name="affectedWorkers" value="2"></label>
+            <label><span>Intentional Disregard</span>
+              <select name="intentionalDisregard">
+                <option value="false">Standard (1x + $5k/worker)</option>
+                <option value="true">Intentional Disregard (3x + $10k/worker)</option>
+              </select>
+            </label>
+            <button class="btn" type="submit">Estimate Cure Liability</button>
+          </form>
+          <pre id="iraCureOutput" class="output-box">Run estimator to inspect exact daily statutory interest and IRS penalty.</pre>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>Store 7-Year DOL/IRS Evidence Document (AES-256-GCM AAD)</h2>
+          <form id="vaultForm" class="form-grid">
+            <label><span>Project ID</span><input name="projectId" value="proj_ca_solar" required></label>
+            <label><span>Subcontractor ID</span><input name="subcontractorId" value="sub_ca_elec" required></label>
+            <label><span>Doc Type</span><input name="docType" value="RAP_GFE_LETTER" required></label>
+            <label><span>Title</span><input name="title" value="IBEW JATC Written Dispatch Response" required></label>
+            <label><span>Content</span><input name="content" value="Signed RAP response confirming zero available apprentices within 5 business days." required></label>
+            <button class="btn" type="submit">Encrypt &amp; Store</button>
+          </form>
+          <div class="actions-row">
+            <button id="rotateKekBtn" class="btn-secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead><tr><th>Doc ID</th><th>State</th><th>Type</th><th>Title</th><th>Legal Hold</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+          <pre id="vaultOutput" class="output-box">Select Decrypt on a vault document to verify AAD integrity.</pre>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view">
+        <div class="card">
+          <h2>Progress-Draw / IRS 5x Tax-Credit Gate &amp; Posture Radar</h2>
+          <div class="actions-row">
+            <input id="gateProjectCodeInput" value="SOLAR-CA-250MW" placeholder="Project Code">
+            <button id="checkGateBtn" class="btn" type="button">Check Compliance Gate</button>
+            <button id="runRadarBtn" class="btn-secondary" type="button">Run Posture Radar (PFPS1)</button>
+            <button id="rotateJwksBtn" class="btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+            <button id="toggleFreezeBtn" class="btn-danger" type="button">Toggle DOL/IRS Audit Freeze</button>
+          </div>
+          <pre id="gateOutput" class="output-box">Evaluate gate or run radar sweep to inspect live readiness.</pre>
+        </div>
+        <div class="card">
+          <h2>Compliance Waivers (Dual-Control PFWA1) &amp; Tamper-Evident Audit Chain</h2>
+          <div id="auditChainStatus"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>State</th><th>Hash Prefix</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

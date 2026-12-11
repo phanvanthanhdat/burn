@@ -1,0 +1,41 @@
+{
+  "name": "signvault",
+  "version": "1.0.0",
+  "description": "Self-Hosted Multi-Signer E-Signature Workflow, Template Studio, Native Ed25519 Completion Certificates & Tamper-Evident Legal Audit Ledger",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "signvault": "./bin/signvault.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./templates": "./src/template-engine.js",
+    "./envelopes": "./src/envelope-engine.js",
+    "./webhooks": "./src/webhook-engine.js",
+    "./exporters": "./src/exporters.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "e-signature",
+    "electronic-signature",
+    "docusign-alternative",
+    "pandadoc-alternative",
+    "ed25519",
+    "cryptographic-seal",
+    "contract-workflow",
+    "esign",
+    "eidas",
+    "audit-trail",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

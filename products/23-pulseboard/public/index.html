@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBoard — ARR-Weighted Feature Voting, Roadmap &amp; Changelog Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PB</div>
+        <div>
+          <h1>PulseBoard</h1>
+          <span>Product Intelligence Studio</span>
+        </div>
+      </div>
+
+      <div class="ws-selector">
+        <label for="workspaceSelect">Active Workspace</label>
+        <select id="workspaceSelect"></select>
+      </div>
+
+      <div class="ws-selector">
+        <label for="apiKeyInput">Admin / API Key</label>
+        <input id="apiKeyInput" type="password" value="pb-admin-dev-key" placeholder="Bearer API key" />
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button data-view="overview" class="active"><span>1. Overview &amp; ARR</span></button>
+        <button data-view="feedback"><span>2. Feature Feedback</span></button>
+        <button data-view="prioritization"><span>3. RICE &amp; ARR Matrix</span></button>
+        <button data-view="roadmap"><span>4. Roadmap Kanban</span></button>
+        <button data-view="changelog"><span>5. Changelog Studio</span></button>
+        <button data-view="customers"><span>6. Customers &amp; ARR</span></button>
+        <button data-view="governance"><span>7. Governance &amp; Embed</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sse-pill"><span class="sse-dot"></span><span id="sseStatus">Live SSE Connecting...</span></div>
+        <a id="openPortalLink" href="/portal" target="_blank">Open Customer Portal &rarr;</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section active">
+        <div class="topbar">
+          <h2>Executive Overview &amp; ARR Impact</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btnRefreshAll">Refresh</button>
+            <button class="btn btn-secondary btn-sm" id="btnExportPostsCsv">Export Posts CSV</button>
+            <button class="btn btn-sm" id="btnOpenRoadmapReport">Printable A4 Report</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Top Unshipped Features by Combined ARR</h3>
+            <div id="overviewTopArr"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Status Transitions &amp; Subscriber Loops</h3>
+            <div id="overviewTransitions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FEATURE FEEDBACK -->
+      <section id="view-feedback" class="view-section">
+        <div class="topbar">
+          <h2>Feature Feedback &amp; Voting</h2>
+          <div class="topbar-actions">
+            <select id="filterBoard" style="width:auto"></select>
+            <select id="filterStatus" style="width:auto">
+              <option value="">All Active Statuses</option>
+              <option value="pending_moderation">Pending Moderation</option>
+              <option value="under_review">Under Review</option>
+              <option value="planned">Planned</option>
+              <option value="in_progress">In Progress</option>
+              <option value="shipped">Shipped</option>
+              <option value="declined">Declined</option>
+              <option value="merged">Merged</option>
+            </select>
+            <select id="filterSort" style="width:auto">
+              <option value="arr">Sort: Combined ARR</option>
+              <option value="votes">Sort: Vote Count</option>
+              <option value="rice">Sort: RICE Score</option>
+              <option value="composite">Sort: Composite Score</option>
+              <option value="trending">Sort: Trending Velocity</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+            <input id="filterQuery" placeholder="Search title/desc..." style="width:180px" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <h3>Submit New Feature Request</h3>
+              <form id="createPostForm">
+                <div class="form-row">
+                  <div>
+                    <label class="field-label">Board</label>
+                    <select id="newPostBoard" required></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Status</label>
+                    <select id="newPostStatus">
+                      <option value="under_review">Under Review</option>
+                      <option value="planned">Planned</option>
+                      <option value="in_progress">In Progress</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:10px">
+                  <label class="field-label">Feature Title</label>
+                  <input id="newPostTitle" required placeholder="e.g., Audit log webhook streaming to Datadog" />
+                </div>
+                <div id="duplicateSuggestionsBox" style="margin-bottom:10px"></div>
+                <div style="margin-bottom:10px">
+                  <label class="field-label">Description</label>
+                  <textarea id="newPostDesc" rows="2" placeholder="Describe customer pain point and desired outcome"></textarea>
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label class="field-label">Vote on Behalf of Customer (Optional)</label>
+                    <select id="newPostCustomer"></select>
+                  </div>
+                  <div>
+                    <label class="field-label">Opportunity ARR (USD)</label>
+                    <input id="newPostOppArr" type="number" min="0" value="0" />
+                  </div>
+                </div>
+                <button class="btn" type="submit">Create Feature Post</button>
+              </form>
+            </div>
+            <div id="postsListContainer"></div>
+          </div>
+
+          <div class="card" id="postInspectorCard">
+            <h3>Post Inspector</h3>
+            <div id="postInspector">Select any feature post on the left to inspect ARR breakdown, vote-on-behalf, internal/public comments, RICE scoring, and duplicate merge tools.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PRIORITIZATION & RICE MATRIX -->
+      <section id="view-prioritization" class="view-section">
+        <div class="topbar">
+          <h2>ARR-Weighted Prioritization &amp; RICE Matrix</h2>
+          <div class="topbar-actions">
+            <select id="matrixPlanFilter" style="width:auto">
+              <option value="">All Plan Tiers</option>
+              <option value="enterprise">Enterprise Only</option>
+              <option value="growth">Growth</option>
+              <option value="starter">Starter</option>
+              <option value="free">Free</option>
+            </select>
+            <select id="matrixSort" style="width:auto">
+              <option value="composite">Rank: Composite Score</option>
+              <option value="arr">Rank: Combined ARR</option>
+              <option value="rice">Rank: RICE Score</option>
+              <option value="votes">Rank: Total Votes</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Status</th>
+                <th>Votes / Accts</th>
+                <th>Customer ARR</th>
+                <th>Deal Opp ARR</th>
+                <th>RICE Score</th>
+                <th>Composite</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ROADMAP KANBAN -->
+      <section id="view-roadmap" class="view-section">
+        <div class="topbar">
+          <h2>ARR-Weighted Product Roadmap Kanban</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btnRefreshRoadmap">Refresh Roadmap</button>
+          </div>
+        </div>
+        <div class="kanban" id="roadmapKanban"></div>
+      </section>
+
+      <!-- VIEW 5: CHANGELOG STUDIO -->
+      <section id="view-changelog" class="view-section">
+        <div class="topbar">
+          <h2>Release Changelog Studio</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btnRunChangelogTick">Run Scheduled Tick</button>
+            <button class="btn btn-secondary btn-sm" id="btnExportChangelogCsv">Export Changelog CSV</button>
+            <a class="btn btn-secondary btn-sm" id="rssFeedLink" href="#" target="_blank">RSS 2.0 XML Feed</a>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Draft or Publish Release</h3>
+            <form id="createChangelogForm">
+              <div class="form-row">
+                <div>
+                  <label class="field-label">Version</label>
+                  <input id="chgVersion" placeholder="v2.6.0" />
+                </div>
+                <div>
+                  <label class="field-label">Status</label>
+                  <select id="chgStatus">
+                    <option value="published">Publish Now (+ Auto-Ship Linked)</option>
+                    <option value="draft">Save as Draft</option>
+                    <option value="scheduled">Schedule Publish</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:10px">
+                <label class="field-label">Release Title</label>
+                <input id="chgTitle" required placeholder="Enterprise SAML 2.0 & SCIM Provisioning" />
+              </div>
+              <div style="margin-bottom:10px">
+                <label class="field-label">Summary</label>
+                <input id="chgSummary" placeholder="Short 1-line summary for widget & RSS feed" />
+              </div>
+              <div style="margin-bottom:10px">
+                <label class="field-label">Release Notes (Safe Markdown)</label>
+                <textarea id="chgBody" rows="4" placeholder="## Highlights&#10;- Added Okta & Entra ID SAML SSO&#10;- Added SCIM group sync"></textarea>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="field-label">Labels (comma-separated: new, improved, fixed, security)</label>
+                  <input id="chgLabels" value="new,improved" />
+                </div>
+                <div>
+                  <label class="field-label">Link Feature Post (Optional)</label>
+                  <select id="chgLinkedPost"></select>
+                </div>
+              </div>
+              <button class="btn" type="submit">Save Release</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Releases, Reactions &amp; Customer Sentiment</h3>
+            <div id="changelogsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: CUSTOMERS & ACCOUNTS -->
+      <section id="view-customers" class="view-section">
+        <div class="topbar">
+          <h2>Customer Accounts &amp; MRR/ARR Directory</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btnExportCustomersCsv">Export Customers CSV</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Upsert Customer Account</h3>
+            <form id="upsertCustomerForm">
+              <div class="form-row">
+                <div><label class="field-label">Full Name</label><input id="cusName" required placeholder="Alex Rivera" /></div>
+                <div><label class="field-label">Email</label><input id="cusEmail" type="email" required placeholder="alex@acme.io" /></div>
+              </div>
+              <div class="form-row">
+                <div><label class="field-label">Company</label><input id="cusCompany" placeholder="Acme Corp" /></div>
+                <div><label class="field-label">Account ID (Deduplication Key)</label><input id="cusAccountId" placeholder="acct_acme" /></div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="field-label">Plan Tier</label>
+                  <select id="cusPlan">
+                    <option value="enterprise">Enterprise</option>
+                    <option value="growth">Growth</option>
+                    <option value="starter">Starter</option>
+                    <option value="free">Free</option>
+                  </select>
+                </div>
+                <div><label class="field-label">MRR (USD)</label><input id="cusMrrDollars" type="number" min="0" value="1500" /></div>
+              </div>
+              <button class="btn" type="submit">Save Customer Account</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Tracked Accounts</h3>
+            <table>
+              <thead>
+                <tr><th>Customer</th><th>Company / Account</th><th>Plan</th><th>ARR</th><th>Votes</th></tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, EMBED & WEBHOOKS -->
+      <section id="view-governance" class="view-section">
+        <div class="topbar">
+          <h2>Governance, Embed Widget, Webhooks &amp; Audit</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary btn-sm" id="btnVerifyAudit">Verify SHA-256 Chain</button>
+            <button class="btn btn-secondary btn-sm" id="btnDownloadForensics">Forensic Bundle JSON</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>1-Line Embeddable Changelog &amp; Voting Widget</h3>
+            <p style="color:var(--muted);margin-top:0">Paste this single script tag into your SaaS app to display a floating What's New badge, Changelog drawer, and Feature Voting widget:</p>
+            <div class="code-block" id="widgetSnippet"></div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" id="btnMintPortalLink">Mint Signed Portal Link</button>
+              <button class="btn btn-secondary btn-sm" id="btnRevealSsoSecret">Reveal SSO Secret</button>
+            </div>
+            <div id="portalLinkOutput" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <h3>Workspace Governance &amp; Boards</h3>
+            <form id="wsSettingsForm">
+              <div class="form-row">
+                <div>
+                  <label class="field-label">Moderation Mode</label>
+                  <select id="wsModeration">
+                    <option value="open">Open (Auto-Publish)</option>
+                    <option value="require_approval">Require PM Approval</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Portal Access PIN (Blank clears)</label>
+                  <input id="wsPin" placeholder="Optional 4-8 char PIN" />
+                </div>
+              </div>
+              <button class="btn btn-sm" type="submit">Update Workspace Policy</button>
+            </form>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+            <form id="createBoardForm">
+              <div class="form-row">
+                <div><label class="field-label">New Board Name</label><input id="newBoardName" required placeholder="Mobile App" /></div>
+                <div>
+                  <label class="field-label">Visibility</label>
+                  <select id="newBoardVisibility"><option value="public">Public</option><option value="private">Private</option></select>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" type="submit">Create Board</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>SSRF-Guarded Outbound Webhooks</h3>
+            <form id="createWebhookForm" style="margin-bottom:12px">
+              <div class="form-row">
+                <div><label class="field-label">Name</label><input id="whName" required placeholder="Product Slack Alerts" /></div>
+                <div>
+                  <label class="field-label">Format</label>
+                  <select id="whFormat"><option value="json">JSON (HMAC-SHA256)</option><option value="slack">Slack Block Kit</option><option value="discord">Discord Embed</option></select>
+                </div>
+              </div>
+              <div style="margin-bottom:10px">
+                <label class="field-label">Target URL (https://)</label>
+                <input id="whUrl" required placeholder="https://hooks.example.com/pulseboard" />
+              </div>
+              <button class="btn btn-sm" type="submit">Register Webhook</button>
+            </form>
+            <div id="webhooksList"></div>
+          </div>
+
+          <div class="card">
+            <h3>Scoped RBAC API Keys</h3>
+            <form id="createTokenForm" style="margin-bottom:12px">
+              <div class="form-row">
+                <div><label class="field-label">Token Name</label><input id="tokName" required placeholder="CRM Sync Key" /></div>
+                <div>
+                  <label class="field-label">Role</label>
+                  <select id="tokRole">
+                    <option value="pm">PM (pb_pm_)</option>
+                    <option value="cs">Customer Success (pb_cs_)</option>
+                    <option value="observer">Observer (pb_obs_)</option>
+                    <option value="admin">Admin (pb_adm_)</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-sm" type="submit">Issue Scoped Key</button>
+            </form>
+            <div id="newTokenBanner"></div>
+            <div id="tokensList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+          <div id="auditStatusBanner" style="margin-bottom:10px"></div>
+          <div id="auditLogList" style="max-height:280px;overflow-y:auto"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExportForge — Customer Report Download Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <div class="brand-title" id="portalTitle">Customer White-Label Report Portal</div>
+      <div class="brand-sub">Zero-Leakage Tenant-Scoped Portal · Watermarked Expiring Downloads · Ed25519 EXPR1 Verified</div>
+    </div>
+
+    <div id="authCard" class="card">
+      <h2 class="section-title">Enter Access PIN</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="pinInput">Portal PIN</label>
+          <input id="pinInput" type="password" placeholder="Enter your tenant PIN">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="unlockBtn" class="btn" type="button">Unlock Reports</button>
+      </div>
+      <p id="authError" class="mono"></p>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Self-Service Masked Report Generator</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="portalBlueprintSelect">Report Blueprint</label>
+            <select id="portalBlueprintSelect"></select>
+          </div>
+          <div class="field">
+            <label for="portalFormatSelect">Format</label>
+            <select id="portalFormatSelect">
+              <option value="csv">CSV (UTF-8 BOM)</option>
+              <option value="html">Printable A4 HTML</option>
+              <option value="json">JSON</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="portalGenerateBtn" class="btn" type="button">Generate Fresh Report</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Available Certified Exports</h2>
+        <table>
+          <thead>
+            <tr><th>Export #</th><th>Report</th><th>Format</th><th>Rows</th><th>Watermark</th><th>Download</th></tr>
+          </thead>
+          <tbody id="portalRunsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

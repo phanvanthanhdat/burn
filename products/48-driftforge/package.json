@@ -1,0 +1,31 @@
+{
+  "name": "driftforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Infrastructure & Cloud Config Drift Radar, Terraform/IaC Plan Risk Scorer, CIS/SOC2 Policy-as-Code Pre-Apply Gate & Zero-Leakage Environment Change Audit Portal",
+  "main": "src/server.js",
+  "bin": {
+    "driftforge": "bin/driftforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/driftforge.test.js"
+  },
+  "keywords": [
+    "terraform",
+    "iac",
+    "drift-detection",
+    "policy-as-code",
+    "cis-benchmark",
+    "soc2",
+    "devops",
+    "sre",
+    "platform-engineering",
+    "cloud-security",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

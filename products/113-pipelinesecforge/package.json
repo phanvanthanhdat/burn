@@ -1,0 +1,31 @@
+{
+  "name": "pipesecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted TSA Security Directive (SD Pipeline-2021-02E / 49 CFR Part 1586) & API 1164 Oil, Gas & LNG Pipeline SCADA / OT Cybersecurity Compliance Studio, Critical Cyber Systems (CCS) Segmentation & ACP Gate, 24h CISA Incident Studio, Rolling CAP 1/3-Annual Audit Tracker & Zero-Leakage TSA Inspector / SCADA Vendor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "pipesecforge": "./bin/pipesecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/pipesecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "tsa-security-directive",
+    "pipeline-2021-02e",
+    "49-cfr-1586",
+    "api-1164",
+    "phmsa-opid",
+    "pipeline-scada",
+    "ot-cybersecurity",
+    "critical-cyber-systems",
+    "ccrp-island-mode",
+    "cisa-24h-reporting",
+    "lng-midstream",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

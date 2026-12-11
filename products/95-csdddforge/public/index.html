@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSDDDForge — EU CSDDD (2024/1760) &amp; LkSG Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">CSDDDForge</h1>
+      <div class="brand-sub">EU CSDDD (2024/1760) &amp; German LkSG Value-Chain Due Diligence Studio</div>
+    </div>
+    <div class="actor-bar">
+      <select id="roleSelect" aria-label="Role">
+        <option value="ADMIN">ADMIN</option>
+        <option value="CSO_LEAD">CSO_LEAD</option>
+        <option value="SUSTAINABILITY_OFFICER">SUSTAINABILITY_OFFICER</option>
+        <option value="GRIEVANCE_OMBUDS">GRIEVANCE_OMBUDS</option>
+        <option value="DE_ENTITY_MGR">DE_ENTITY_MGR (DE-Only)</option>
+        <option value="AUDITOR">AUDITOR (Read-Only)</option>
+      </select>
+      <input id="actorInput" type="text" value="cso_primary" aria-label="Actor ID">
+      <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Posture &amp; Scope</button>
+      <button class="nav-btn" data-view="suppliers" type="button">2. Value-Chain Suppliers</button>
+      <button class="nav-btn" data-view="impacts" type="button">3. Adverse Impacts &amp; CAP</button>
+      <button class="nav-btn" data-view="grievances" type="button">4. Art. 14 Grievances</button>
+      <button class="nav-btn" data-view="climate" type="button">5. Art. 22 Climate 1.5°C</button>
+      <button class="nav-btn" data-view="statements" type="button">6. Art. 16 Statements</button>
+      <button class="nav-btn" data-view="vault" type="button">7. Vault, Portal &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Loading CSDDDForge state...</div>
+
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h2>In-Scope Undertakings &amp; Compliance Gate</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="primary" type="button">Run Posture Radar (CSPS1)</button>
+            <button id="rotateKeysBtn" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+            <a class="secondary" href="/api/exports/dossier.html" target="_blank" rel="noopener">A4 Supervisory Dossier</a>
+            <a class="secondary" href="/portal" target="_blank" rel="noopener">External Partner Portal</a>
+          </div>
+          <div id="entitiesTableWrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Register In-Scope Undertaking</h3>
+          <form id="entityForm">
+            <div class="form-grid">
+              <input id="entName" placeholder="Legal Name" required>
+              <input id="entLei" placeholder="ISO 17442 LEI (20 chars)" required>
+              <input id="entMs" placeholder="EU Member State (e.g. NL)" value="NL" required>
+              <input id="entEmp" type="number" placeholder="Global Employees" value="5200" required>
+              <input id="entTurnover" placeholder="Global Turnover EUR Cents" value="160000000000" required>
+            </div>
+            <button class="primary" type="submit">Register Entity</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-suppliers" class="view">
+        <div class="panel">
+          <h2>Value-Chain Business Partners &amp; Art. 10 SME Guard</h2>
+          <div class="btn-row">
+            <a class="secondary" href="/api/exports/suppliers.csv">Export Suppliers BOM CSV</a>
+          </div>
+          <div id="suppliersTableWrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Register Value-Chain Supplier</h3>
+          <form id="supplierForm">
+            <div class="form-grid">
+              <input id="supEntityId" placeholder="Entity ID" value="ent_seed_de_oem" required>
+              <input id="supRef" placeholder="Supplier Ref (e.g. SUP-DE-002)" required>
+              <input id="supName" placeholder="Supplier Legal Name" required>
+              <input id="supCountry" placeholder="ISO-2 Country (e.g. VN)" value="VN" required>
+              <select id="supIsSme">
+                <option value="true">SME Partner (Buyer Bears Audit Cost)</option>
+                <option value="false">Large Enterprise Supplier</option>
+              </select>
+            </div>
+            <button class="primary" type="submit">Register Supplier</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-impacts" class="view">
+        <div class="panel">
+          <h2>Art. 9 Prioritized Adverse Impacts &amp; CAP Register</h2>
+          <div class="btn-row">
+            <a class="secondary" href="/api/exports/impacts.csv">Export Impacts BOM CSV</a>
+          </div>
+          <div id="impactsTableWrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Log Value-Chain Adverse Impact</h3>
+          <form id="impactForm">
+            <div class="form-grid">
+              <input id="impEntityId" placeholder="Entity ID" value="ent_seed_de_oem" required>
+              <input id="impSupplierId" placeholder="Supplier ID (optional)" value="sup_seed_de_precision">
+              <select id="impRightCode">
+                <option value="HR_OHS_SAFETY">HR_OHS_SAFETY</option>
+                <option value="HR_LIVING_WAGE">HR_LIVING_WAGE</option>
+                <option value="HR_FORCED_LABOR">HR_FORCED_LABOR (Zero-Tolerance)</option>
+                <option value="HR_CHILD_LABOR">HR_CHILD_LABOR (Zero-Tolerance)</option>
+                <option value="ENV_WATER_POLLUTION">ENV_WATER_POLLUTION</option>
+                <option value="ENV_MERCURY_MINAMATA">ENV_MERCURY_MINAMATA (Zero-Tolerance)</option>
+              </select>
+              <input id="impSummary" placeholder="Impact Summary" required>
+              <input id="impProvision" placeholder="Remediation Provision EUR Cents" value="5000000">
+            </div>
+            <button class="primary" type="submit">Register Adverse Impact</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-grievances" class="view">
+        <div class="panel">
+          <h2>Art. 14 &amp; LkSG §8 Complaints &amp; Grievance Mechanism</h2>
+          <div class="btn-row">
+            <a class="secondary" href="/api/exports/grievances.csv">Export Grievances BOM CSV</a>
+          </div>
+          <div id="grievancesTableWrap"></div>
+        </div>
+      </section>
+
+      <section id="view-climate" class="view">
+        <div class="panel">
+          <h2>Art. 22 Paris 1.5°C Climate Transition Plans (CSCT1)</h2>
+          <div id="climateTableWrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Register Art. 22 Climate Transition Plan</h3>
+          <form id="climateForm">
+            <div class="form-grid">
+              <input id="ctpEntityId" placeholder="Entity ID" value="ent_seed_fr_apparel" required>
+              <input id="ctpTitle" placeholder="Plan Title" required>
+              <input id="ctpS3" placeholder="Base Scope 3 Tonnes" value="150000" required>
+              <input id="ctp2030" type="number" placeholder="2030 Target Bps (>=4200)" value="4500" required>
+              <input id="ctp2050" type="number" placeholder="2050 Target Bps (>=9000)" value="9200" required>
+              <input id="ctpCapex" placeholder="Decarb CapEx EUR Cents" value="2000000000" required>
+            </div>
+            <button class="primary" type="submit">Register Climate Plan</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-statements" class="view">
+        <div class="panel">
+          <h2>Annual Art. 16 / LkSG §10 Statements (CSST1 &amp; XML)</h2>
+          <div id="statementsTableWrap"></div>
+          <form id="statementForm">
+            <div class="form-grid">
+              <input id="stmtEntityId" placeholder="Entity ID" value="ent_seed_de_oem" required>
+              <input id="stmtYear" type="number" placeholder="Reporting Year" value="2026" required>
+            </div>
+            <button class="primary" type="submit">Draft Annual Statement</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h2>7-Year AES-256-GCM Evidence Vault</h2>
+          <div class="btn-row">
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <div id="vaultTableWrap"></div>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <input id="vltEntityId" placeholder="Entity ID" value="ent_seed_de_oem" required>
+              <input id="vltTitle" placeholder="Document Title" required>
+              <input id="vltContent" placeholder="Confidential Audit Content" required>
+            </div>
+            <button class="primary" type="submit">Encrypt &amp; Store in Vault</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>External Partner Portal Invites &amp; Webhooks</h2>
+          <div id="invitesTableWrap"></div>
+          <form id="inviteForm">
+            <div class="form-grid">
+              <input id="invEntityId" placeholder="Entity ID" value="ent_seed_de_oem" required>
+              <select id="invRole">
+                <option value="TIER1_SUPPLIER">TIER1_SUPPLIER</option>
+                <option value="THIRD_PARTY_VERIFIER">THIRD_PARTY_VERIFIER</option>
+                <option value="SUPERVISORY_AUTHORITY">SUPERVISORY_AUTHORITY</option>
+              </select>
+              <input id="invName" placeholder="Partner Name" required>
+              <input id="invSupplierId" placeholder="Supplier ID (for TIER1_SUPPLIER)" value="sup_seed_de_precision">
+              <input id="invPin" placeholder="Access PIN (>=4 chars)" value="8421" required>
+            </div>
+            <button class="primary" type="submit">Issue Portal Invite</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Waivers, Webhooks &amp; Tamper-Evident Audit Chain</h2>
+          <div id="waiversTableWrap"></div>
+          <div id="webhooksTableWrap"></div>
+          <div id="auditWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLAPulse — White-Label Uptime Monitor &amp; SLA Credit Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div>
+          <div class="brand-title">SLAPulse</div>
+          <div class="brand-sub">Agency SLA &amp; Uptime Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="nav-btn active" data-view="overview">Overview &amp; Fleet</button>
+        <button class="nav-btn" data-view="clients">Clients &amp; Status Pages</button>
+        <button class="nav-btn" data-view="monitors">Monitors &amp; Heartbeats</button>
+        <button class="nav-btn" data-view="incidents">Incidents &amp; Maintenance</button>
+        <button class="nav-btn" data-view="simulator">SLA Credit Simulator</button>
+        <button class="nav-btn" data-view="alerts">Alerts &amp; Audit Chain</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="muted" for="apiKeyInput">Admin API Key</label>
+        <input id="apiKeyInput" class="key-input" type="password" value="slap_demo_admin_key_2026" />
+        <button id="saveKeyBtn" class="btn btn-ghost btn-sm">Reconnect</button>
+        <a href="/metrics" target="_blank" class="muted" style="text-decoration:none;">Prometheus /metrics ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="viewHeading">Fleet Overview &amp; SLA Health</h1>
+          <div class="muted" id="viewSubheading">Real-time multi-client uptime, SSL telemetry, error budgets, and retainer SLA credit exposure.</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="runTickBtn" class="btn btn-ghost">Run Worker Tick</button>
+          <button id="exportChecksBtn" class="btn btn-ghost">Export Checks CSV</button>
+          <button id="refreshAllBtn" class="btn">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Client Retainer SLA Ledger</h2>
+            <span class="muted">30-Day Rolling SLA &amp; Automated Credit Assessment</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Retainer</th>
+                  <th>Target</th>
+                  <th>30d Uptime</th>
+                  <th>Error Budget</th>
+                  <th>Credit Exposure</th>
+                  <th>White-Label Actions</th>
+                </tr>
+              </thead>
+              <tbody id="overviewClientsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CLIENTS -->
+      <section id="view-clients" class="view-section hidden">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Add Client Retainer &amp; White-Label Status Page</h2></div>
+          <form id="createClientForm" class="form-grid">
+            <div class="field"><label>Client Name</label><input name="name" required placeholder="Acme FinTech Ltd" /></div>
+            <div class="field"><label>URL Slug</label><input name="slug" placeholder="acme-fintech" /></div>
+            <div class="field"><label>Brand Color</label><input name="primaryColor" type="color" value="#2563eb" /></div>
+            <div class="field"><label>Monthly Retainer ($)</label><input name="retainerMonthlyUsd" type="number" min="0" step="50" value="3000" /></div>
+            <div class="field"><label>SLA Target (%)</label><input name="slaTargetPct" type="number" min="90" max="100" step="0.01" value="99.9" /></div>
+            <div class="field"><label>Support Email</label><input name="supportEmail" type="email" placeholder="noc@acme.io" /></div>
+            <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn">Create Client</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Managed Agency Clients</h2></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Client &amp; Brand</th><th>Monitors</th><th>SLA Status</th><th>Embeddable SVG Badge</th><th>Deliverables</th></tr>
+              </thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MONITORS -->
+      <section id="view-monitors" class="view-section hidden">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Create HTTP / SSL / Heartbeat Monitor</h2></div>
+          <form id="createMonitorForm" class="form-grid">
+            <div class="field"><label>Client</label><select name="clientId" id="monitorClientSelect" required></select></div>
+            <div class="field"><label>Monitor Name</label><input name="name" required placeholder="Production Checkout API" /></div>
+            <div class="field"><label>Type</label>
+              <select name="type" id="monitorTypeSelect">
+                <option value="HTTP">HTTP / API Probe</option>
+                <option value="SSL">SSL / TLS Cert Watch</option>
+                <option value="HEARTBEAT">Cron / Worker Heartbeat</option>
+              </select>
+            </div>
+            <div class="field"><label>Target URL (HTTP/SSL)</label><input name="url" placeholder="https://api.example.com/health" /></div>
+            <div class="field"><label>Expected Keyword (optional)</label><input name="expectedKeyword" placeholder="ok" /></div>
+            <div class="field"><label>Heartbeat Interval (sec)</label><input name="expectedIntervalSec" type="number" value="300" /></div>
+            <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn">Add Monitor</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Active Monitors Fleet</h2></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Monitor</th><th>Type</th><th>Status</th><th>Latency / SSL</th><th>Target / Heartbeat</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="monitorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: INCIDENTS & MAINTENANCE -->
+      <section id="view-incidents" class="view-section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Open Manual Incident</h2></div>
+            <form id="createIncidentForm" class="form-grid">
+              <div class="field"><label>Client</label><select name="clientId" id="incidentClientSelect" required></select></div>
+              <div class="field"><label>Impact</label>
+                <select name="impact">
+                  <option value="MINOR">MINOR</option>
+                  <option value="MAJOR" selected>MAJOR</option>
+                  <option value="CRITICAL">CRITICAL</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1 / -1;"><label>Incident Title</label><input name="title" required placeholder="API Gateway 502 Spike" /></div>
+              <div class="field" style="grid-column:1 / -1;"><label>Public Status Message</label><input name="message" required placeholder="Investigating elevated error rates on primary region." /></div>
+              <div class="field"><button type="submit" class="btn">Publish Incident</button></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Schedule Maintenance Window (SLA-Excluded)</h2></div>
+            <form id="createMaintenanceForm" class="form-grid">
+              <div class="field"><label>Client</label><select name="clientId" id="maintClientSelect" required></select></div>
+              <div class="field"><label>Title</label><input name="title" required placeholder="Database Upgrade Window" /></div>
+              <div class="field"><label>Starts At (ISO UTC)</label><input name="startsAt" id="maintStartsAt" required /></div>
+              <div class="field"><label>Ends At (ISO UTC)</label><input name="endsAt" id="maintEndsAt" required /></div>
+              <div class="field" style="grid-column:1 / -1;"><button type="submit" class="btn btn-ghost">Schedule Maintenance</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Incident Log</h2>
+            <button id="exportIncidentsBtn" class="btn btn-ghost btn-sm">Export Incidents CSV</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Incident</th><th>Impact</th><th>Status</th><th>Started</th><th>Actions</th></tr></thead>
+              <tbody id="incidentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SLA CREDIT SIMULATOR -->
+      <section id="view-simulator" class="view-section hidden">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Interactive Contract SLA Credit &amp; Error Budget Calculator</h2></div>
+          <form id="slaSimForm" class="form-grid">
+            <div class="field"><label>Period (Days)</label><input name="periodDays" type="number" value="30" min="1" max="365" /></div>
+            <div class="field"><label>SLA Target (%)</label><input name="slaTargetPct" type="number" value="99.9" step="0.01" /></div>
+            <div class="field"><label>Downtime Minutes</label><input name="downtimeMinutes" type="number" value="60" min="0" /></div>
+            <div class="field"><label>Monthly Retainer ($)</label><input name="retainerMonthlyUsd" type="number" value="4000" min="0" step="100" /></div>
+            <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn">Calculate SLA Credit</button></div>
+          </form>
+          <div id="slaSimOutput" style="margin-top:16px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ALERTS & AUDIT -->
+      <section id="view-alerts" class="view-section hidden">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Add HMAC-SHA256 Signed Alert Webhook Channel</h2></div>
+          <form id="createAlertForm" class="form-grid">
+            <div class="field"><label>Channel Name</label><input name="name" required placeholder="Ops PagerDuty / Slack Bridge" /></div>
+            <div class="field"><label>Webhook URL</label><input name="url" required placeholder="https://hooks.example.com/slapulse" /></div>
+            <div class="field"><label>Scope Client (optional)</label><select name="clientId" id="alertClientSelect"><option value="">All Clients (Global)</option></select></div>
+            <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn">Add Channel</button></div>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Alert Channels</h2></div>
+            <table>
+              <thead><tr><th>Name</th><th>Endpoint</th><th>Secret</th></tr></thead>
+              <tbody id="alertChannelsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">SHA-256 Tamper-Evident Audit Chain</h2>
+              <span id="auditBadge" class="badge badge-up">Checking...</span>
+            </div>
+            <div style="max-height:340px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>#</th><th>Action</th><th>Actor</th><th>Hash</th></tr></thead>
+                <tbody id="auditTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

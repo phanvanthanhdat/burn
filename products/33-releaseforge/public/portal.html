@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReleaseForge — Customer Release Notes &amp; CAB Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div>
+        <h1 style="margin:0;font-size:22px" id="portalTitle">ReleaseForge Portal</h1>
+        <small style="color:var(--muted)" id="portalSubtitle">Zero-Leakage Customer Changelog &amp; CAB Sign-Off</small>
+      </div>
+      <span id="freezePill" class="pill pill-green">Loading...</span>
+    </div>
+
+    <div class="card" id="pinCard" style="display:none;margin-bottom:16px">
+      <h3>PIN Required</h3>
+      <p style="color:var(--muted);font-size:13px">Enter the workspace portal PIN to view published release notes.</p>
+      <div style="display:flex;gap:8px">
+        <input id="pinInput" type="password" placeholder="Enter PIN" />
+        <button class="btn" id="unlockPinBtn">Unlock Portal</button>
+      </div>
+    </div>
+
+    <div class="card" id="cabCard" style="display:none;margin-bottom:16px">
+      <h3>1-Click Dual-Control CAB Sign-Off</h3>
+      <div id="cabDetails"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <input id="cabPortalComment" placeholder="Approval or rejection rationale" style="flex:1;min-width:220px" />
+        <button class="btn" id="portalCabApproveBtn">Approve Release</button>
+        <button class="btn btn-danger" id="portalCabRejectBtn">Reject</button>
+      </div>
+      <pre id="cabResultBox" style="display:none;margin-top:12px"></pre>
+    </div>
+
+    <div id="changelogSection">
+      <div class="card" style="margin-bottom:16px">
+        <h3>Current Production Versions</h3>
+        <div class="grid grid-4" id="serviceVersions"></div>
+      </div>
+      <div class="card">
+        <h3>Published Customer Release Notes</h3>
+        <div id="changelogList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

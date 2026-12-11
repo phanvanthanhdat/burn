@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayrollForge — Zero-Leakage Contractor Self-Service Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>PayrollForge Contractor Portal</span>
+      <span class="brand-badge">Zero-Leakage Isolated Session</span>
+    </div>
+    <a href="/" class="secondary">Back to Admin Studio</a>
+  </header>
+
+  <main class="portal-wrap">
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Sign In with Invite Code &amp; PIN</h2>
+      <p class="mono">Demo Invite: MAYA-2026-PORTAL | PIN: 739204</p>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label><span>Invite Code</span><input name="inviteCode" value="MAYA-2026-PORTAL" required></label>
+          <label><span>6-Digit PIN</span><input name="pin" type="password" value="739204" required></label>
+        </div>
+        <button class="primary" type="submit">Authenticate Contractor Session</button>
+      </form>
+    </section>
+
+    <section id="portalDashboard" class="hidden">
+      <div class="card">
+        <h2 id="contractorTitle">Contractor Profile</h2>
+        <p id="contractorMeta" class="mono"></p>
+        <button id="portalLogoutBtn" class="secondary" type="button">Sign Out</button>
+      </div>
+
+      <div class="card">
+        <h3>Submit Milestone Invoice</h3>
+        <form id="portalInvoiceForm">
+          <div class="form-grid">
+            <label><span>Period (YYYY-MM)</span><input name="period" value="2026-12" required></label>
+            <label><span>Milestone Title</span><input name="milestoneTitle" value="Phase 2 Security Architecture" required></label>
+            <label><span>Amount (Minor Units / Cents)</span><input name="amountMinor" type="number" value="450000" required></label>
+          </div>
+          <button class="primary" type="submit">Submit Invoice</button>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3>My Invoices &amp; Payout Statements</h3>
+        <table id="portalInvoicesTable">
+          <thead><tr><th>Invoice</th><th>Period</th><th>Milestone</th><th>Gross USD</th><th>Withheld</th><th>Net USD</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Open Payment / Withholding Dispute</h3>
+        <form id="portalDisputeForm">
+          <div class="form-grid">
+            <label><span>Category</span><select name="category"><option value="WITHHOLDING_OR_FX">WITHHOLDING_OR_FX</option><option value="MISSING_MILESTONE">MISSING_MILESTONE</option></select></label>
+            <label><span>Description</span><input name="description" required placeholder="Describe discrepancy"></label>
+          </div>
+          <button class="secondary" type="submit">Submit Dispute</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RetainerForge — Agency Retainer Hours Ledger &amp; Burn Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RF</div>
+        <div>
+          <h1>RetainerForge</h1>
+          <small id="ws-name">Agency Retainer Studio</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="active" data-view="overview"><span>Overview &amp; Burn Pulse</span></button>
+        <button data-view="retainers"><span>Retainers &amp; Rollover</span></button>
+        <button data-view="ledger"><span>Time Ledger &amp; Timers</span></button>
+        <button data-view="overages"><span>Overage Guardrails</span></button>
+        <button data-view="profitability"><span>Profitability &amp; Team</span></button>
+        <button data-view="webhooks"><span>Webhooks &amp; Widget</span></button>
+        <button data-view="security"><span>Security, Keys &amp; Audit</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div><span class="status-dot"></span><span id="sse-status">Live SSE Connected</span></div>
+        <div>API Key: <code id="key-badge">loading...</code></div>
+        <a href="/portal?slug=acme-fintech-platform" target="_blank">Open Sample Client Portal &rarr;</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="view-title">Overview &amp; Burn Pulse</h2>
+          <p id="view-subtitle">Exact integer-minute retainer hours, FEFO rollover caps, overage guardrails &amp; agency gross margins.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn" id="btn-refresh">Refresh Data</button>
+          <button class="btn" id="btn-exec-report">A4 Executive Report</button>
+          <button class="btn primary" id="btn-quick-log">+ Log Time</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head">
+              <h3>Active Retainer Burn &amp; Pacing</h3>
+              <span class="muted">FEFO rollover consumed first</span>
+            </div>
+            <div id="overview-burn-list"></div>
+          </div>
+          <div class="card">
+            <div class="section-head">
+              <h3>Running Live Timers &amp; Pending Overages</h3>
+            </div>
+            <div id="overview-timers"></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+            <div id="overview-pending-overages"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RETAINERS & ROLLOVER -->
+      <section class="view" id="view-retainers">
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-head"><h3>Create Client Retainer Plan</h3></div>
+          <form id="form-create-retainer">
+            <div class="form-grid">
+              <label>Client Name<input name="clientName" required placeholder="e.g. Nova Cloud Inc" /></label>
+              <label>Retainer Name<input name="name" required placeholder="e.g. DevOps & SRE Retainer" /></label>
+              <label>Client Email<input name="clientEmail" type="email" placeholder="cto@novacloud.io" /></label>
+              <label>Monthly Hours<input name="monthlyHours" type="number" min="1" step="0.5" value="30" required /></label>
+              <label>Monthly Fee ($)<input name="monthlyFeeUsd" type="number" min="0" step="10" value="5400" required /></label>
+              <label>Overage Rate ($/hr)<input name="overageRateUsd" type="number" min="0" step="5" value="200" required /></label>
+              <label>Rollover Policy
+                <select name="rolloverMode">
+                  <option value="capped">Capped Rollover</option>
+                  <option value="none">No Rollover (Use-it-or-Lose-it)</option>
+                  <option value="unlimited">Unlimited Rollover</option>
+                </select>
+              </label>
+              <label>Rollover Cap (hrs)<input name="rolloverCapHours" type="number" min="0" step="1" value="8" /></label>
+              <label>Overage Guardrail
+                <select name="overagePolicy">
+                  <option value="require_preapproval">Require Client Pre-Approval (409)</option>
+                  <option value="hard_stop">Hard Stop at Cap (409)</option>
+                  <option value="auto_bill">Auto-Bill Overage</option>
+                </select>
+              </label>
+              <label>Client Portal PIN (optional)<input name="portalPin" placeholder="e.g. 4829" /></label>
+            </div>
+            <button class="btn primary" type="submit">Create Retainer &amp; Open Period</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Retainer Contracts</h3>
+            <button class="btn sm" id="btn-export-prof-csv">Export Profitability CSV</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client / Retainer</th>
+                  <th>Policy</th>
+                  <th class="num">Capacity</th>
+                  <th class="num">Burned</th>
+                  <th class="num">MRR</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="retainers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TIME LEDGER & TIMERS -->
+      <section class="view" id="view-ledger">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head"><h3>Log Retainer Time Entry</h3></div>
+            <form id="form-log-entry">
+              <div class="form-grid">
+                <label>Retainer<select name="retainerId" id="entry-retainer-select" required></select></label>
+                <label>Team Member<select name="memberId" id="entry-member-select"></select></label>
+                <label>Role Rate Card<select name="roleId" id="entry-role-select"></select></label>
+                <label>Duration (minutes)<input name="durationMinutes" type="number" min="1" max="1440" value="90" required /></label>
+                <label>Category
+                  <select name="taskCategory">
+                    <option value="engineering">Engineering</option>
+                    <option value="design">Design</option>
+                    <option value="strategy">Strategy</option>
+                    <option value="qa">QA</option>
+                    <option value="devops">DevOps</option>
+                    <option value="support">Support</option>
+                    <option value="meetings">Meetings</option>
+                  </select>
+                </label>
+                <label>Billable
+                  <select name="billable">
+                    <option value="true">Billable (Counts Against Retainer)</option>
+                    <option value="false">Non-Billable (Internal Overhead)</option>
+                  </select>
+                </label>
+              </div>
+              <label style="margin-bottom:10px">Client-Visible Description<input name="description" required placeholder="Implemented checkout retry queue and unit tests" /></label>
+              <label style="margin-bottom:12px">Internal Agency Whisper Note (Strictly Hidden from Client Portal)<input name="internalNote" placeholder="Internal margin note or handoff context..." /></label>
+              <button class="btn primary" type="submit">Log Time Entry</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-head"><h3>Start Live Timer (Auto-Rounding)</h3></div>
+            <form id="form-start-timer">
+              <div class="form-grid">
+                <label>Retainer<select name="retainerId" id="timer-retainer-select" required></select></label>
+                <label>Team Member<select name="memberId" id="timer-member-select"></select></label>
+                <label>Rounding Increment
+                  <select name="rounding">
+                    <option value="15m">15 min (0.25h)</option>
+                    <option value="6m">6 min (0.1h)</option>
+                    <option value="30m">30 min (0.5h)</option>
+                    <option value="none">Exact Minute</option>
+                  </select>
+                </label>
+              </div>
+              <label style="margin-bottom:12px">Task Description<input name="description" required placeholder="Working on API gateway optimization" /></label>
+              <button class="btn primary" type="submit">Start Live Timer</button>
+            </form>
+            <div style="margin-top:16px" id="active-timers-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Time Ledger Entries</h3>
+            <button class="btn sm" id="btn-export-entries-csv">Export UTF-8 BOM CSV</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Client / Member</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Duration</th>
+                  <th class="num">Internal Cost</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="entries-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OVERAGE GUARDRAILS -->
+      <section class="view" id="view-overages">
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-head">
+            <h3>Request Client Overage Pre-Approval (1-Click Ed25519 Sign-Off)</h3>
+            <button class="btn sm" id="btn-sweep-overages">Sweep Expired Requests</button>
+          </div>
+          <form id="form-create-overage">
+            <div class="form-grid">
+              <label>Retainer<select name="retainerId" id="overage-retainer-select" required></select></label>
+              <label>Requested Extra Hours<input name="requestedHours" type="number" min="0.5" step="0.5" value="5" required /></label>
+              <label>Expires In (hours)<input name="expiresInHours" type="number" min="1" max="720" value="72" /></label>
+            </div>
+            <label style="margin-bottom:10px">Client-Visible Scope Justification<input name="reason" required placeholder="Emergency migration sprint requested by VP Engineering" /></label>
+            <label style="margin-bottom:12px">Internal Agency Note (Hidden from Client)<input name="internalNote" placeholder="Internal pricing context..." /></label>
+            <button class="btn primary" type="submit">Create Pre-Approval &amp; Generate 1-Click Magic Link</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Overage Pre-Approval Requests &amp; Ed25519 RFOAC1 Certificates</h3>
+            <button class="btn sm" id="btn-export-overages-csv">Export Overages CSV</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Retainer / Period</th>
+                  <th>Scope Justification</th>
+                  <th class="num">Extra Hours</th>
+                  <th class="num">Est. Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="overages-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PROFITABILITY & TEAM -->
+      <section class="view" id="view-profitability">
+        <div class="kpi-grid" id="profitability-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head"><h3>Client Margin Waterfall &amp; Effective Hourly Rate</h3></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th class="num">Revenue</th>
+                  <th class="num">Internal Cost</th>
+                  <th class="num">Gross Margin</th>
+                  <th class="num">EHR</th>
+                </tr>
+              </thead>
+              <tbody id="prof-clients-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3>Team Utilization &amp; Jain Fairness Index</h3></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Team Member</th>
+                  <th class="num">Billable</th>
+                  <th class="num">Non-Billable</th>
+                  <th class="num">Billable %</th>
+                  <th class="num">Cost</th>
+                </tr>
+              </thead>
+              <tbody id="prof-team-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS & WIDGET -->
+      <section class="view" id="view-webhooks">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head"><h3>Register SSRF-Guarded HMAC Webhook</h3></div>
+            <form id="form-create-webhook">
+              <div class="form-grid">
+                <label>Name<input name="name" required placeholder="Slack Burn Alerts" /></label>
+                <label>Endpoint URL<input name="url" type="url" required placeholder="https://hooks.example.com/retainer" /></label>
+                <label>Payload Format
+                  <select name="format">
+                    <option value="json">Standard JSON</option>
+                    <option value="slack">Slack Block Kit</option>
+                    <option value="discord">Discord Embed</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn primary" type="submit">Create Webhook</button>
+            </form>
+            <div style="margin-top:14px" id="webhooks-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head"><h3>1-Line Shadow-DOM Client Burn Badge Widget</h3></div>
+            <label>Select Retainer
+              <select id="widget-retainer-select"></select>
+            </label>
+            <pre class="code-box" id="widget-snippet"></pre>
+            <p class="muted" style="font-size:12px;margin-top:10px">
+              Embed on any client Notion page, portal, or dashboard. Strictly zero internal cost/margin leakage; isolated inside Shadow DOM.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head"><h3>Recent Webhook Deliveries (1-Click Replay)</h3></div>
+          <table>
+            <thead><tr><th>Event</th><th>URL</th><th>Status</th><th>Code</th><th>Delivered</th><th>Action</th></tr></thead>
+            <tbody id="deliveries-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, KEYS & AUDIT -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head"><h3>Mint Scoped RBAC API Key</h3></div>
+            <form id="form-create-key">
+              <div class="form-grid">
+                <label>Key Label<input name="name" required placeholder="Delivery PM Key" /></label>
+                <label>Role
+                  <select name="role">
+                    <option value="delivery_pm">delivery_pm (rfg_pm_)</option>
+                    <option value="team_member">team_member (rfg_tm_)</option>
+                    <option value="observer">observer (rfg_obs_ — zero cost leakage)</option>
+                    <option value="admin">admin (rfg_adm_)</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn primary" type="submit">Mint API Key</button>
+            </form>
+            <div id="new-key-banner" style="margin-top:10px"></div>
+            <table style="margin-top:12px">
+              <thead><tr><th>Label</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>Ed25519 Signing Keys &amp; Certificate Verifier</h3>
+              <button class="btn sm" id="btn-rotate-ed25519">Rotate Ed25519 Key</button>
+            </div>
+            <div id="signing-keys-list" style="margin-bottom:14px"></div>
+            <form id="form-verify-cert">
+              <label>Verify RFOAC1 / RFMSC1 Certificate Offline/Online
+                <textarea name="certificate" rows="3" placeholder="Paste compact Ed25519 certificate token..."></textarea>
+              </label>
+              <button class="btn sm" style="margin-top:8px" type="submit">Verify Signature</button>
+            </form>
+            <pre class="code-box" id="cert-verify-output" style="display:none"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" id="btn-verify-audit">Verify Chain</button>
+              <button class="btn sm" id="btn-export-audit-csv">Export Audit CSV</button>
+              <button class="btn sm" id="btn-forensic-bundle">Download Forensic JSON</button>
+            </div>
+          </div>
+          <div id="audit-status-bar" style="margin-bottom:10px"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

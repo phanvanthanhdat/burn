@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinOpsForge — Zero-Leakage Showback Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="portal-title">Cloud &amp; AI Showback Portal</h1>
+        <p class="page-subtitle" id="portal-subtitle">Cryptographically Scoped, Zero-Leakage Usage &amp; Spend Statement</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="portal-csv-btn" class="btn btn-secondary hidden">Download Scoped FOCUS CSV</button>
+      </div>
+    </header>
+
+    <div id="portal-status" class="status-banner hidden"></div>
+
+    <section id="portal-pin-card" class="card">
+      <div class="card-header"><h2 class="card-title">Unlock Showback Statement</h2></div>
+      <form id="portal-unlock-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="portal-token-input">Portal Token (FFSP1)</label>
+            <input id="portal-token-input" class="input" required />
+          </div>
+          <div class="field">
+            <label for="portal-pin-input">Access PIN (if required)</label>
+            <input id="portal-pin-input" class="input" type="password" placeholder="Enter PIN" />
+          </div>
+        </div>
+        <button type="submit" class="btn">Unlock Statement</button>
+      </form>
+    </section>
+
+    <section id="portal-content" class="hidden">
+      <div class="kpi-grid" id="portal-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Spend by Service</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Provider &amp; Service</th><th class="num">Effective Spend</th></tr></thead>
+              <tbody id="portal-services-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Scoped Budgets &amp; Guardrails</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Budget</th><th class="num">Actual / Limit</th><th class="num">Util %</th><th>State</th></tr></thead>
+              <tbody id="portal-budgets-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Certified Statement Attestation (Ed25519 FFSH1)</h2></div>
+        <pre id="portal-cert-box" class="code-box"></pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

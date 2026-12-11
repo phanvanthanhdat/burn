@@ -1,0 +1,17 @@
+{
+  "name": "chaosforge",
+  "version": "1.0.0",
+  "description": "ChaosForge — Enterprise Chaos Engineering, GameDay Orchestration & DORA/SOC2 Resilience Evidence Platform",
+  "main": "src/server.js",
+  "bin": {
+    "chaosforge": "bin/chaosforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/chaosforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "Proprietary"
+}

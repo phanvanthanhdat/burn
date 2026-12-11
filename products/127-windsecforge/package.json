@@ -1,0 +1,30 @@
+{
+  "name": "windsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted IEC 61400-25, EU NIS2 / CER, ENTSO-E NCCS (EU 2024/1366) & NERC CIP Offshore & Onshore Wind Farm SCADA, Turbine PLC & HVDC Substation OT Cybersecurity Compliance Studio, Pitch/Yaw Safety-PLC Air-Gap Gate, Signed Rotor-Controller Firmware OTA & Zero-Leakage TSO / Turbine-OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "windsecforge": "./bin/windsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/windsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "iec-61400-25",
+    "eu-nis2-energy",
+    "entso-e-nccs",
+    "nerc-cip-wind",
+    "offshore-wind-scada",
+    "hvdc-substation-ot",
+    "turbine-pitch-yaw-plc",
+    "signed-firmware-ota",
+    "entso-e-eic-validator",
+    "iec-62443",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

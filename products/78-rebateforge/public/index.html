@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RebateForge — B2B Rebate, Channel MDF &amp; ASC 606 Accrual Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">RF</span>
+        <div>
+          <div class="brand-title">RebateForge</div>
+          <div class="brand-sub">Channel Rebate &amp; ASC 606 Studio</div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <label class="field-label" for="apiKeySelect">Active RBAC Role Key</label>
+        <select id="apiKeySelect" class="input-control">
+          <option value="rf_admin_demo_key_2026">ADMIN — Alicia Vance (VP Finance)</option>
+          <option value="rf_controller_demo_key_2026">CONTROLLER — Marcus Chen</option>
+          <option value="rf_channel_demo_key_2026">CHANNEL_OPS — Elena Rostova</option>
+          <option value="rf_analyst_demo_key_2026">FINANCE_ANALYST — Devon Brooks</option>
+          <option value="rf_vn_mgr_demo_key_2026">PARTNER_MANAGER — Minh Nguyen (VN Only)</option>
+          <option value="rf_auditor_demo_key_2026">AUDITOR — Priya Patel (Read-Only)</option>
+        </select>
+        <label class="field-label" for="periodSelect">Accounting Period</label>
+        <select id="periodSelect" class="input-control">
+          <option value="2026-Q4">2026-Q4 (Active)</option>
+          <option value="2026-Q3">2026-Q3 (Locked/Cleared)</option>
+        </select>
+        <div id="sseBadge" class="status-pill status-neutral">SSE: Connecting</div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Cliff Radar</button>
+        <button type="button" class="nav-btn" data-view="agreements">2. Agreements &amp; Simulator</button>
+        <button type="button" class="nav-btn" data-view="accruals">3. Transactions &amp; ASC 606</button>
+        <button type="button" class="nav-btn" data-view="mdf">4. Channel MDF &amp; SPA</button>
+        <button type="button" class="nav-btn" data-view="settlements">5. Settlements &amp; Gate</button>
+        <button type="button" class="nav-btn" data-view="vault">6. 7-Yr Vault &amp; Portal</button>
+        <button type="button" class="nav-btn" data-view="governance">7. Governance &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="link-chip" href="/portal" target="_blank" rel="noopener">Open Partner Portal</a>
+        <button type="button" id="refreshBtn" class="btn btn-secondary">Refresh Data</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Overview &amp; Retroactive Cliff Radar</h1>
+          <p id="viewSubtitle" class="muted">Zero-drift integer-cent B2B volume rebates, channel MDF, SPA billbacks &amp; ASC 606 accruals</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="exportAgreementsBtn" class="btn btn-secondary">Agreements CSV</button>
+          <button type="button" id="exportAccrualsBtn" class="btn btn-secondary">ASC 606 JE CSV</button>
+          <button type="button" id="exportDossierBtn" class="btn btn-primary">A4 Audit Dossier</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Partner Portfolio Summary</h2>
+              <button type="button" id="runRadarBtn" class="btn btn-primary">Run Radar Sweep (RFPS1)</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Partner</th>
+                    <th>Region / Tier</th>
+                    <th>Eligible Volume</th>
+                    <th>Combined Accrual</th>
+                    <th>True-Up Delta</th>
+                    <th>Period Lock</th>
+                    <th>Payout Gate</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewPartnersBody"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-header">
+              <h2>Retroactive Cliff Alerts</h2>
+            </div>
+            <div id="cliffAlertsList" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AGREEMENTS & TIER SIMULATOR -->
+      <section class="view-panel" id="view-agreements">
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Rebate &amp; SPA Agreements</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Program</th>
+                    <th>Partner</th>
+                    <th>Type</th>
+                    <th>Period</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="agreementsBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Retroactive vs Marginal Tier Simulator</h2>
+            </div>
+            <form id="simForm" class="form-grid">
+              <label class="field-label" for="simType">Rebate Type</label>
+              <select id="simType" class="input-control">
+                <option value="RETROACTIVE_TIER">RETROACTIVE_TIER (All-Units Cliff)</option>
+                <option value="MARGINAL_TIER">MARGINAL_TIER (Stepped Slabs)</option>
+              </select>
+              <label class="field-label" for="simVolume">Simulated Net Volume (USD)</label>
+              <input id="simVolume" type="number" class="input-control" value="250000" min="0" step="1000">
+              <button type="submit" class="btn btn-primary">Run Exact BigInt Simulation</button>
+            </form>
+            <pre id="simOutput" class="code-box">Submit to simulate exact integer-cent rebate &amp; cliff jump.</pre>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Create Draft Rebate Agreement (Zero-Eval Linted)</h2>
+          </div>
+          <form id="agreementForm" class="form-row-grid">
+            <select id="agrPartner" class="input-control"></select>
+            <input id="agrName" type="text" class="input-control" placeholder="Program Name" required>
+            <select id="agrType" class="input-control">
+              <option value="RETROACTIVE_TIER">RETROACTIVE_TIER</option>
+              <option value="MARGINAL_TIER">MARGINAL_TIER</option>
+              <option value="PER_UNIT_FIXED">PER_UNIT_FIXED</option>
+            </select>
+            <input id="agrRateBps" type="number" class="input-control" placeholder="Top Tier bps (e.g. 500)" value="500" min="0" max="5000">
+            <button type="submit" class="btn btn-primary">Create Draft</button>
+          </form>
+        </article>
+      </section>
+
+      <!-- VIEW 3: TRANSACTIONS & ASC 606 ACCRUALS -->
+      <section class="view-panel" id="view-accruals">
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Ingest Invoice / Credit Memo</h2>
+            </div>
+            <form id="txForm" class="form-grid">
+              <select id="txPartner" class="input-control"></select>
+              <input id="txInvoice" type="text" class="input-control" placeholder="Invoice / Credit Memo #" required>
+              <input id="txSku" type="text" class="input-control" placeholder="SKU (e.g. HW-CORE-500)" value="HW-CORE-500" required>
+              <select id="txType" class="input-control">
+                <option value="INVOICE">INVOICE (+)</option>
+                <option value="CREDIT_MEMO">CREDIT_MEMO (Return Clawback -)</option>
+                <option value="POS_SELL_THROUGH">POS_SELL_THROUGH (+)</option>
+              </select>
+              <input id="txAmountDollars" type="number" class="input-control" placeholder="Amount (USD)" value="35000" min="1" required>
+              <button type="submit" class="btn btn-primary">Ingest Transaction</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>ASC 606 Variable-Consideration Accruals</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Partner</th>
+                    <th>Accrual</th>
+                    <th>Prior JE</th>
+                    <th>Delta</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="accrualsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Balanced Double-Entry Journal Entries (DR === CR)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>JE ID</th>
+                  <th>Partner</th>
+                  <th>Type</th>
+                  <th>Debits</th>
+                  <th>Credits</th>
+                  <th>Balanced</th>
+                  <th>Memo</th>
+                </tr>
+              </thead>
+              <tbody id="journalsBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 4: CHANNEL MDF & SPA BILLBACKS -->
+      <section class="view-panel" id="view-mdf">
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Channel MDF Budgets &amp; PoP Claims</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim ID</th>
+                    <th>Partner</th>
+                    <th>Activity / Invoice</th>
+                    <th>Reimbursable</th>
+                    <th>Status</th>
+                    <th>Review</th>
+                  </tr>
+                </thead>
+                <tbody id="mdfClaimsBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Ship-and-Debit SPA Billback Claims</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim ID</th>
+                    <th>Partner</th>
+                    <th>SKU / End Customer</th>
+                    <th>Units</th>
+                    <th>Billback Credit</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="spaClaimsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTLEMENTS & PAYOUT GATE -->
+      <section class="view-panel" id="view-settlements">
+        <article class="card">
+          <div class="card-header">
+            <h2>Rebate Settlements &amp; Dual-Control Certification (RFST1)</h2>
+            <div class="inline-controls">
+              <select id="stlPartner" class="input-control"></select>
+              <button type="button" id="genSettlementBtn" class="btn btn-primary">Generate Draft Statement</button>
+              <button type="button" id="checkGateBtn" class="btn btn-secondary">Evaluate Payout Gate</button>
+            </div>
+          </div>
+          <pre id="gateOutput" class="code-box">Select a partner and click Evaluate Payout Gate.</pre>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Settlement ID</th>
+                  <th>Partner</th>
+                  <th>Period</th>
+                  <th>Volume</th>
+                  <th>MDF + SPA</th>
+                  <th>Net Payable</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="settlementsBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Partner Disputes</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Dispute ID</th>
+                  <th>Partner</th>
+                  <th>Period</th>
+                  <th>Category</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="disputesBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 6: VAULT & PORTAL -->
+      <section class="view-panel" id="view-vault">
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>AES-256-GCM 7-Year Contract &amp; PoP Vault</h2>
+              <button type="button" id="rotateKekBtn" class="btn btn-secondary">Rotate Vault KEK</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Partner</th>
+                    <th>Category / File</th>
+                    <th>Legal Hold</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="vaultBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Zero-Leakage Partner Portal Invites (RFPP1)</h2>
+            </div>
+            <form id="inviteForm" class="form-row-grid">
+              <select id="invPartner" class="input-control"></select>
+              <input id="invEmail" type="email" class="input-control" placeholder="partner@company.com" required>
+              <button type="submit" class="btn btn-primary">Issue PIN Invite</button>
+            </form>
+            <div id="invitePinBox" class="code-box">Demo Portal Invite: APEX-Q4-PORTAL | PIN: 482910</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invite Code</th>
+                    <th>Partner</th>
+                    <th>Contact</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="invitesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE & AUDIT -->
+      <section class="view-panel" id="view-governance">
+        <div class="split-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Global Audit Freeze &amp; Key Rotation</h2>
+            </div>
+            <div class="inline-controls">
+              <button type="button" id="toggleFreezeBtn" class="btn btn-danger">Toggle Audit Freeze</button>
+              <button type="button" id="rotateEdKeyBtn" class="btn btn-secondary">Rotate Ed25519 JWKS Key</button>
+            </div>
+            <div id="freezeStatusBox" class="code-box">Audit Freeze: INACTIVE</div>
+            <h3>Registered Webhooks</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>URL</th><th>Events</th><th>Active</th></tr>
+                </thead>
+                <tbody id="webhooksBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+              <span id="auditChainBadge" class="status-pill status-ok">VERIFIED</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

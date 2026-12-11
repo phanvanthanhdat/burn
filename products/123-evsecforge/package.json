@@ -1,0 +1,30 @@
+{
+  "name": "evsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted ISO 15118-20 Plug&Charge PKI, OCPP 2.0.1/2.1 Security Profile 3, EU AFIR (EU 2023/1804) & US NEVI (23 CFR Part 680) EV Fast-Charging & V2G Grid Cybersecurity Compliance Studio, Signed Firmware OTA & 97% Uptime Gate, 24h NIS2/DOE Grid Incident Studio & Zero-Leakage Utility / Charger-OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "evsecforge": "./bin/evsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/evsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "iso-15118-20",
+    "plug-and-charge-pki",
+    "ocpp-2-0-1",
+    "ocpp-security-profile-3",
+    "eu-afir",
+    "us-nevi",
+    "23-cfr-680",
+    "v2g-cybersecurity",
+    "ev-charging-compliance",
+    "nis2-energy",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

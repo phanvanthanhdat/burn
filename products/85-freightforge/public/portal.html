@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreightForge — Carrier Dispute &amp; Credit Memo Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h2>FreightForge Carrier Dispute Portal</h2>
+        <span class="badge">Zero-Leakage Scoped Carrier Exchange (FFCP1)</span>
+      </div>
+      <a href="/" class="btn btn-secondary">Back to Studio</a>
+    </header>
+
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="loginPanel" class="panel">
+      <h3>Authenticate with Carrier Invite ID &amp; Access PIN</h3>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <input id="portalInviteId" value="inv_demo_carrier_ups" placeholder="Invite ID" required>
+          <input id="portalPin" type="password" value="749215" placeholder="Access PIN" required>
+        </div>
+        <button type="submit" class="btn">Sign In to Carrier Dispute Portal</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="panel">
+        <h3 id="portalCarrierHeading">Carrier Summary</h3>
+        <div id="portalMeta" class="code-box"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Disputed Invoices &amp; Short-Pay Variance Notices</h3>
+        <table>
+          <thead>
+            <tr><th>Invoice #</th><th>PRO / Tracking</th><th>Billed</th><th>Audited Payable</th><th>Overcharge</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalInvoicesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Active Statutory Claims (Carmack / GSR / Overcharge / OSRA)</h3>
+        <table>
+          <thead>
+            <tr><th>Claim #</th><th>Type</th><th>Deadline</th><th>Claimed</th><th>Recovered</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalClaimsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Submit Carrier Credit Memo / W&amp;I Evidence Response</h3>
+        <form id="portalRespondForm">
+          <div class="form-grid">
+            <select id="portalTargetInvoice"></select>
+            <select id="portalResponseType">
+              <option value="CREDIT_MEMO_OFFER">CREDIT_MEMO_OFFER</option>
+              <option value="WI_CERTIFICATE_PROOF">WI_CERTIFICATE_PROOF</option>
+              <option value="OSRA_WAIVER_CONFIRMED">OSRA_WAIVER_CONFIRMED</option>
+            </select>
+            <input id="portalCreditRef" placeholder="Credit Memo # or W&amp;I Ref" required>
+            <input id="portalCreditCents" type="number" value="0" placeholder="Offered Credit (cents)">
+            <input id="portalNotes" placeholder="Carrier billing notes" required>
+          </div>
+          <button type="submit" class="btn">Submit Carrier Response</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

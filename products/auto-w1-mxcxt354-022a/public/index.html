@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RigSecForge — Offshore Drilling, FPSO &amp; Subsea OT Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>RigSecForge Control Room v1.0.0</h1>
+      <p>BSEE 30 CFR 250 SEMS • USCG MODU • Havtil / NOROG 104 • UK HSE OSCR • API STD 53 BOP • IEC 62443</p>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="rgsf_dev_admin_key_change_me" aria-label="API Key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <a class="link-btn" href="/portal" target="_blank" rel="noopener">Regulator Portal</a>
+      <a class="link-btn" href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+      <a class="link-btn" href="/.well-known/jwks.json" target="_blank" rel="noopener">JWKS</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="freezeBanner" class="freeze-banner">
+      <span id="freezeBannerText">GLOBAL OFFSHORE EMERGENCY FREEZE ACTIVE (HTTP 451)</span>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Offshore Fleet Units</div>
+        <div id="kpiFacilities" class="kpi-value">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Audit Chain Integrity</div>
+        <div id="kpiAuditChain" class="kpi-value">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Signing Key</div>
+        <div id="kpiKeyKid" class="kpi-value mono">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Emergency Kill-Switch</div>
+        <div id="kpiFreeze" class="kpi-value">--</div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Studio Modules">
+      <button class="tab-btn active" data-tab="fleet" type="button">Fleet &amp; Scope</button>
+      <button class="tab-btn" data-tab="gates" type="button">BOP &amp; OTA Gates</button>
+      <button class="tab-btn" data-tab="telemetry" type="button">Telemetry &amp; SSE</button>
+      <button class="tab-btn" data-tab="controls" type="button">18-Control Matrix</button>
+      <button class="tab-btn" data-tab="vault" type="button">15-Yr AES-GCM Vault</button>
+      <button class="tab-btn" data-tab="incidents" type="button">Incidents &amp; Exports</button>
+    </nav>
+
+    <section id="tab-fleet" class="panel active">
+      <div class="card">
+        <h2>Registered Offshore Units (Drillships, MODUs, FPSOs &amp; Subsea Tiebacks)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Unit</th>
+              <th>Type / Jurisdiction</th>
+              <th>Validated Identifiers</th>
+              <th>Risk Tier</th>
+              <th>Posture</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fleetTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Register New Offshore Unit (Issues Ed25519 RGSC1 Certificate)</h2>
+        <div class="form-grid">
+          <label>Unit Name <input id="regName" placeholder="Deepwater Horizon-Class Rig"></label>
+          <label>Facility Type
+            <select id="regType">
+              <option value="DRILLSHIP">DRILLSHIP</option>
+              <option value="SEMISUB_MODU">SEMISUB_MODU</option>
+              <option value="JACKUP_RIG">JACKUP_RIG</option>
+              <option value="FPSO_VESSEL">FPSO_VESSEL</option>
+              <option value="FIXED_PLATFORM">FIXED_PLATFORM</option>
+              <option value="SUBSEA_TIEBACK">SUBSEA_TIEBACK</option>
+            </select>
+          </label>
+          <label>Jurisdiction
+            <select id="regJurisdiction">
+              <option value="US_OCS">US_OCS (BSEE/USCG)</option>
+              <option value="NORWAY_NCS">NORWAY_NCS (Havtil)</option>
+              <option value="UK_NCS">UK_NCS (UK HSE)</option>
+              <option value="EU_OFFSHORE">EU_OFFSHORE</option>
+              <option value="GLOBAL">GLOBAL</option>
+            </select>
+          </label>
+          <label>API-14 Well Number <input id="regApiWell" placeholder="60-817-40999-00-00"></label>
+          <label>BSEE OPID / Complex <input id="regBsee" placeholder="BSEE-OP-02481-C202"></label>
+          <label>IMO Number (Mod-10) <input id="regImo" placeholder="IMO 9621526"></label>
+          <label>Water Depth (m) <input id="regDepth" type="number" value="2200"></label>
+          <label>Well Pressure (psi) <input id="regPsi" type="number" value="14500"></label>
+        </div>
+        <button id="registerFacilityBtn" class="btn" type="button">Register Unit &amp; Sign RGSC1</button>
+        <pre id="fleetOutput" class="output-box">Ready.</pre>
+      </div>
+    </section>
+
+    <section id="tab-gates" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>5-Hard-Block BOP / Safety-PLC Gate (RGSG1)</h2>
+          <div class="form-grid">
+            <label>Facility <select id="gateFacilitySelect"></select></label>
+            <label>BOP Closure Time (s, max 45) <input id="gateBopSec" type="number" value="28"></label>
+            <label>Safety-PLC Key Switch
+              <select id="gateKeySwitch">
+                <option value="RUN">RUN (Locked)</option>
+                <option value="REMOTE">REMOTE (Violation)</option>
+                <option value="PROGRAM">PROGRAM (Violation)</option>
+              </select>
+            </label>
+            <label>H2S Trip (ppm, max 50) <input id="gateH2sTrip" type="number" value="25"></label>
+            <label>LEL Trip (%, max 40) <input id="gateLelTrip" type="number" value="35"></label>
+            <label>FPSO IGS O2 (%, max 5.0) <input id="gateIgsO2" type="number" step="0.1" value="3.8"></label>
+          </div>
+          <button id="runSafetyGateBtn" class="btn" type="button">Evaluate 5-Hard-Block Gate</button>
+          <pre id="safetyGateOutput" class="output-box">Awaiting evaluation.</pre>
+        </div>
+
+        <div class="card">
+          <h2>Signed BOP / ESD Firmware OTA Gate (RGFW1)</h2>
+          <div class="form-grid">
+            <label>Firmware Version <input id="otaVersion" value="bop-mux-v4.2.1"></label>
+            <label>Signature Algorithm
+              <select id="otaAlg">
+                <option value="ED25519">ED25519</option>
+                <option value="ECDSA-P256">ECDSA-P256</option>
+                <option value="RSA-PSS-2048">RSA-PSS-2048</option>
+              </select>
+            </label>
+            <label>SBOM Format
+              <select id="otaSbom">
+                <option value="CYCLONEDX-1.6">CYCLONEDX-1.6</option>
+                <option value="SPDX-2.3">SPDX-2.3</option>
+              </select>
+            </label>
+            <label>HIL Trip Latency (ms, max 500) <input id="otaHilMs" type="number" value="180"></label>
+            <label>Canary Rollout (%, 1..10) <input id="otaCanary" type="number" value="5"></label>
+            <label class="checkbox-label"><input id="otaBarrier" type="checkbox" checked> Out-of-Hole + Dual Barrier + LOTO</label>
+          </div>
+          <button id="runOtaGateBtn" class="btn" type="button">Evaluate Firmware OTA Gate</button>
+          <pre id="otaGateOutput" class="output-box">Awaiting evaluation.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-telemetry" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Exact BigInt BOP Accumulator, Well-Kick &amp; H2S/IGS Telemetry (RGCR1)</h2>
+          <div class="form-grid">
+            <label>Facility <select id="telFacilitySelect"></select></label>
+            <label>BOP Accumulator (psi, floor 3000) <input id="telBopPsi" type="number" value="3180"></label>
+            <label>Wellhead Annulus (psi) <input id="telWellPsi" type="number" value="4400"></label>
+            <label>Mud Pit Gain (bbl, kick &gt;=10) <input id="telPitGain" type="number" step="0.1" value="1.2"></label>
+            <label>H2S (ppm) <input id="telH2s" type="number" step="0.1" value="0.5"></label>
+            <label>FPSO Tank O2 (%, SOLAS &lt;=8) <input id="telIgsO2" type="number" step="0.1" value="3.6"></label>
+          </div>
+          <button id="runTelemetryBtn" class="btn" type="button">Evaluate Telemetry &amp; Sign RGCR1</button>
+          <pre id="telemetryOutput" class="output-box">Awaiting telemetry sample.</pre>
+        </div>
+
+        <div class="card">
+          <h2>Live SSE Control-Room Event Stream</h2>
+          <pre id="sseFeed" class="output-box">Connecting to /api/v1/events...</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-controls" class="panel">
+      <div class="card">
+        <h2>18-Control Offshore Matrix (RIG-01..RIG-04 Non-Waivable Life-Safety Invariants)</h2>
+        <div class="actions-row">
+          <label>Select Facility <select id="ctrlFacilitySelect"></select></label>
+          <button id="refreshControlsBtn" class="btn-secondary" type="button">Refresh Matrix</button>
+          <span id="postureBadge" class="badge badge-neutral">--</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Domain</th>
+              <th>Requirement</th>
+              <th>Standard</th>
+              <th>Policy</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="controlsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-vault" class="panel">
+      <div class="card">
+        <h2>15-Year AES-256-GCM Live-Metadata AAD Evidence Vault</h2>
+        <div class="form-grid">
+          <label>Facility <select id="vaultFacilitySelect"></select></label>
+          <label>Title <input id="vaultTitle" placeholder="API STD 53 BOP Pressure Chart"></label>
+          <label>Category <input id="vaultCategory" value="BOP_WELL_CONTROL_EVIDENCE"></label>
+          <label>Artifact JSON / Text <input id="vaultContent" value='{"bopTestPsi":3150,"result":"PASS"}'></label>
+        </div>
+        <div class="actions-row">
+          <button id="sealEvidenceBtn" class="btn" type="button">Seal 15-Yr Evidence</button>
+          <button id="rotateKekBtn" class="btn-secondary" type="button">Rotate Vault KEK</button>
+        </div>
+        <pre id="vaultOutput" class="output-box">Vault ready.</pre>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>KEK Ver</th>
+              <th>Legal Hold</th>
+              <th>Retention Until</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-incidents" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Log Offshore Cyber-Physical Incident (BSEE / USCG / Havtil / NIS2)</h2>
+          <div class="form-grid">
+            <label>Facility <select id="incFacilitySelect"></select></label>
+            <label>Incident Title <input id="incTitle" placeholder="Unauthorized VSAT bridge attempt to Cyber-Chair"></label>
+            <label>Severity
+              <select id="incSeverity">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+              </select>
+            </label>
+            <label>Outage Days <input id="incDays" type="number" value="3"></label>
+            <label>Rig Day Rate (USD) <input id="incDayRate" type="number" value="450000"></label>
+          </div>
+          <button id="logIncidentBtn" class="btn" type="button">Log Incident &amp; Sign RGIN1</button>
+          <pre id="incidentOutput" class="output-box">Awaiting incident input.</pre>
+        </div>
+
+        <div class="card">
+          <h2>Executive Audit Pack (RGPA1), Printable A4 Dossier &amp; OWASP CSV</h2>
+          <div class="actions-row">
+            <button id="sealAuditPackBtn" class="btn" type="button">Seal RGPA1 Audit Pack</button>
+            <button id="openDossierBtn" class="btn-secondary" type="button">Open A4 Dossier</button>
+            <button id="exportFacilitiesCsvBtn" class="btn-secondary" type="button">Facilities CSV</button>
+            <button id="exportAuditCsvBtn" class="btn-secondary" type="button">Audit Chain CSV</button>
+          </div>
+          <pre id="exportOutput" class="output-box">Select an action above.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

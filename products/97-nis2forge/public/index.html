@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIS2Forge — EU NIS2 Directive (EU 2022/2555) Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>NIS2Forge</h1>
+      <span class="badge">EU 2022/2555 · IR 2024/2690</span>
+      <span id="actor-badge" class="badge">Connecting...</span>
+    </div>
+    <div class="auth-bar">
+      <select id="role-select" aria-label="Demo API Key Role">
+        <option value="nis2_adm_demo_001">ADMIN (All Member States)</option>
+        <option value="nis2_ciso_demo_001">CISO (All)</option>
+        <option value="nis2_off_demo_001">NIS2_OFFICER (All)</option>
+        <option value="nis2_soc_demo_001">SOC_LEAD (All)</option>
+        <option value="nis2_de_demo_001">DE_BSI_LIAISON (DE Only)</option>
+        <option value="nis2_aud_demo_001">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="btn-refresh" class="secondary" type="button">Refresh</button>
+      <a href="/portal" class="badge">External Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="view-overview" type="button">1. Overview &amp; Fine Radar</button>
+      <button class="nav-btn" data-view="view-entities" type="button">2. Entities &amp; Art. 27 Scope</button>
+      <button class="nav-btn" data-view="view-art21" type="button">3. Art. 21(2) 10 Measures</button>
+      <button class="nav-btn" data-view="view-board" type="button">4. Art. 20 Board Liability</button>
+      <button class="nav-btn" data-view="view-incidents" type="button">5. Art. 23 CSIRT 24h/72h/30d</button>
+      <button class="nav-btn" data-view="view-suppliers" type="button">6. Art. 21(2)(d) Supply Chain</button>
+      <button class="nav-btn" data-view="view-governance" type="button">7. Vault, Waivers &amp; Exports</button>
+    </nav>
+
+    <main class="content">
+      <section id="view-overview" class="view active">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Entity NIS2 Supervisory Readiness Gates</h2>
+          <div class="actions-row">
+            <button id="btn-run-radar" class="primary" type="button">Run Posture Radar (NI2P1)</button>
+            <button id="btn-rotate-jwks" class="secondary" type="button">Rotate Ed25519 JWKS</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Entity</th>
+                <th>MS</th>
+                <th>Class</th>
+                <th>Max Art. 34 Fine</th>
+                <th>Gate</th>
+                <th>Blockers</th>
+                <th>Dossier</th>
+              </tr>
+            </thead>
+            <tbody id="gates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-entities" class="view">
+        <div class="card">
+          <h2>Register EU Entity &amp; Classify Essential / Important Scope</h2>
+          <form id="entity-form">
+            <div class="form-grid">
+              <label>Legal Name<input id="ent-name" required placeholder="Nordic Grid Energy AB"></label>
+              <label>ISO 17442 LEI<input id="ent-lei" required placeholder="20-char Mod-97-10 LEI"></label>
+              <label>Member State<input id="ent-ms" required value="SE" maxlength="2"></label>
+              <label>NIS2 Sector<select id="ent-sector"></select></label>
+              <label>Employees<input id="ent-employees" type="number" value="300"></label>
+              <label>Annual Turnover (EUR cents)<input id="ent-turnover" value="6500000000"></label>
+              <label>Balance Sheet (EUR cents)<input id="ent-balance" value="4800000000"></label>
+            </div>
+            <div class="actions-row">
+              <button id="btn-classify-preview" class="secondary" type="button">Preview Art. 2/3 Scope</button>
+              <button class="primary" type="submit">Register Entity</button>
+            </div>
+          </form>
+          <pre id="classify-preview-out" class="pre-box"></pre>
+        </div>
+        <div class="card">
+          <h2>Registered Entities &amp; Art. 27 Registry</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Entity</th>
+                <th>LEI</th>
+                <th>Sector / Annex</th>
+                <th>Class</th>
+                <th>Art. 27 Registry</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="entities-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-art21" class="view">
+        <div class="card">
+          <h2>Create Art. 21(2) Ten-Measure Assessment</h2>
+          <form id="assessment-form">
+            <div class="form-grid">
+              <label>Entity<select id="asm-entity"></select></label>
+              <label>Cycle Label<input id="asm-cycle" value="2026-Q4"></label>
+            </div>
+            <button class="primary" type="submit">Create 10/10 Draft Assessment</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Art. 21(2) Assessments &amp; Dual-Control NI2A1 Sealing</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Entity</th>
+                <th>Cycle</th>
+                <th>Passed</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="assessments-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-board" class="view">
+        <div class="card">
+          <h2>Art. 20 Board Training &amp; Management Body Resolution</h2>
+          <form id="director-form">
+            <div class="form-grid">
+              <label>Entity<select id="dir-entity"></select></label>
+              <label>Director Full Name<input id="dir-name" required placeholder="Dr. Astrid Lindholm"></label>
+              <label>Title<input id="dir-title" value="Chief Financial Officer"></label>
+              <label>Email<input id="dir-email" value="board@example.eu"></label>
+            </div>
+            <button class="primary" type="submit">Register Director</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Directors Training Expiry Radar</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Director</th>
+                <th>Entity</th>
+                <th>Status</th>
+                <th>Completed</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="directors-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Art. 20 Formal Board Resolutions (NI2B1)</h2>
+          <form id="resolution-form">
+            <div class="form-grid">
+              <label>Entity<select id="res-entity"></select></label>
+              <label>Resolution Ref<input id="res-ref" value="BRD-2026-Q4"></label>
+              <label>Approved Cyber Budget (EUR cents)<input id="res-budget" value="25000000"></label>
+            </div>
+            <button class="primary" type="submit">Draft Board Resolution</button>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Entity</th>
+                <th>Budget (EUR cents)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="resolutions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view">
+        <div class="card">
+          <h2>Open Art. 23 Significant Incident (24h / 72h / 30d CSIRT Clocks)</h2>
+          <form id="incident-form">
+            <div class="form-grid">
+              <label>Entity<select id="inc-entity"></select></label>
+              <label>Incident Title<input id="inc-title" required placeholder="Core Auth Cluster Credential Compromise"></label>
+              <label>Vector<input id="inc-vector" value="INTRUSION"></label>
+              <label>Financial Loss (EUR cents)<input id="inc-loss" value="60000000"></label>
+              <label>Downtime (minutes)<input id="inc-downtime" type="number" value="90"></label>
+              <label>Affected Users<input id="inc-users" type="number" value="1500"></label>
+            </div>
+            <button class="primary" type="submit">Open CSIRT Incident</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>CSIRT Incident Reporting Queue &amp; XML Export</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Entity</th>
+                <th>Title</th>
+                <th>CSIRT</th>
+                <th>Stage / SLA</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-suppliers" class="view">
+        <div class="card">
+          <h2>Register Direct ICT Supplier (Art. 21(2)(d))</h2>
+          <form id="supplier-form">
+            <div class="form-grid">
+              <label>Entity<select id="sup-entity"></select></label>
+              <label>Supplier Name<input id="sup-name" required placeholder="Alps Managed SOC GmbH"></label>
+              <label>Category<input id="sup-cat" value="MSSP"></label>
+              <label>Criticality<select id="sup-crit"><option value="CRITICAL">CRITICAL</option><option value="HIGH">HIGH</option><option value="STANDARD">STANDARD</option></select></label>
+            </div>
+            <button class="primary" type="submit">Register Supplier</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Supply-Chain Risk Ledger</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Entity</th>
+                <th>Criticality</th>
+                <th>Risk</th>
+                <th>Review</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="suppliers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view">
+        <div class="card">
+          <h2>7-Year AES-256-GCM Supervisory Evidence Vault</h2>
+          <form id="vault-form">
+            <div class="form-grid">
+              <label>Entity<select id="vlt-entity"></select></label>
+              <label>Title<input id="vlt-title" required placeholder="PenTest Report 2026"></label>
+              <label>Evidence Content<input id="vlt-content" required placeholder="Summary or JSON proof"></label>
+            </div>
+            <div class="actions-row">
+              <button class="primary" type="submit">Encrypt &amp; Store</button>
+              <button id="btn-rotate-kek" class="secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Entity</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Hold</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vault-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Waivers, Supervisory Freeze &amp; Compliance Exports</h2>
+          <div class="actions-row">
+            <button id="btn-freeze-toggle" class="danger" type="button">Toggle DE Supervisory Freeze</button>
+            <button id="btn-exp-entities" class="secondary" type="button">Entities CSV</button>
+            <button id="btn-exp-incidents" class="secondary" type="button">Incidents CSV</button>
+            <button id="btn-exp-suppliers" class="secondary" type="button">Suppliers CSV</button>
+            <button id="btn-exp-board" class="secondary" type="button">Board CSV</button>
+            <button id="btn-exp-audit" class="secondary" type="button">Audit CSV</button>
+            <button id="btn-exp-forensic" class="secondary" type="button">Forensic Bundle JSON</button>
+          </div>
+          <h3>SHA-256 Audit Chain</h3>
+          <pre id="audit-summary" class="pre-box"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

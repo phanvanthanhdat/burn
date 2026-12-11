@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VendorForge — TPRM &amp; SaaS Renewal Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">VF</div>
+        <div>
+          <h1>VendorForge</h1>
+          <small>TPRM &amp; Renewal Kill-Switch</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="overview">1. Executive Posture</button>
+        <button class="nav-btn" data-view="vendors">2. Vendor Register &amp; Vault</button>
+        <button class="nav-btn" data-view="radar">3. Renewal Kill-Switch Radar</button>
+        <button class="nav-btn" data-view="assessments">4. Vendor Assessments</button>
+        <button class="nav-btn" data-view="findings">5. Risk Findings &amp; SLAs</button>
+        <button class="nav-btn" data-view="subprocessors">6. Subprocessors &amp; Widget</button>
+        <button class="nav-btn" data-view="security">7. Security, Keys &amp; Audit</button>
+      </nav>
+
+      <div class="key-box">
+        <label for="apiKeyInput">Active API Key (RBAC)</label>
+        <input id="apiKeyInput" type="password" value="vfg_adm_demo_master_key_2026_vendorforge">
+        <button class="btn btn-primary" style="width:100%" id="connectBtn">Reconnect &amp; Refresh</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="workspaceTitle">VendorForge TPRM Studio</h2>
+          <p id="workspaceSubtitle">SOC 2 CC9.2 / ISO 27001 A.15 Vendor Risk, Subprocessors &amp; Auto-Renewal Guardrails</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="runSweepBtn">Run Radar &amp; Compliance Sweep</button>
+          <a class="btn" id="evidencePackBtn" href="/api/exports/evidence-pack.html" target="_blank">A4 SOC2 Pack</a>
+          <a class="btn" href="/subprocessors" target="_blank">Public Subprocessors</a>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Duplicate SaaS Category Overlap Savings</h3></div>
+            <div id="overlapList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Live SSE Event Stream</h3><span class="pill pill-approved" id="sseBadge">Connecting</span></div>
+            <div id="sseFeed" class="code-block" style="max-height:240px; overflow-y:auto;">Waiting for events...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VENDOR REGISTER & EVIDENCE VAULT -->
+      <section class="view" id="view-vendors">
+        <div class="panel">
+          <div class="panel-head"><h3>Onboard New Third-Party Vendor</h3></div>
+          <form id="createVendorForm">
+            <div class="form-grid">
+              <div class="field"><label>Vendor Name</label><input name="name" required placeholder="e.g. Snowflake Data Cloud"></div>
+              <div class="field"><label>Domain</label><input name="domain" placeholder="snowflake.com"></div>
+              <div class="field"><label>Category</label><input name="category" value="Data Warehouse"></div>
+              <div class="field"><label>Department</label><input name="department" value="Engineering"></div>
+              <div class="field">
+                <label>Data Classification</label>
+                <select name="dataClassification">
+                  <option value="none">None</option>
+                  <option value="internal">Internal</option>
+                  <option value="pii" selected>Customer PII</option>
+                  <option value="financial">Financial / PCI</option>
+                  <option value="phi">Healthcare PHI</option>
+                  <option value="credentials_keys">Credentials / Secrets</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Access Privilege</label>
+                <select name="accessPrivilege">
+                  <option value="no_access">No Access</option>
+                  <option value="read_only" selected>Read Only</option>
+                  <option value="read_write">Read / Write</option>
+                  <option value="production_code">Production Code</option>
+                  <option value="admin_infra">Admin Infra</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Operational Criticality</label>
+                <select name="operationalCriticality">
+                  <option value="low">Low</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="high" selected>High</option>
+                  <option value="mission_critical">Mission Critical</option>
+                </select>
+              </div>
+              <div class="field"><label>Hosting Region</label><input name="hostingRegion" value="US-East"></div>
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="isSubprocessor" checked> GDPR Art. 28 Subprocessor</label>
+              <label><input type="checkbox" name="aiTrainingExposure"> AI / LLM Data Exposure</label>
+              <label><input type="checkbox" name="customerFacing"> Customer Facing</label>
+              <label><input type="checkbox" name="crossBorderTransfer"> Cross-Border Transfer</label>
+              <button class="btn btn-primary" type="submit" style="margin-left:auto">Add Vendor &amp; Score Risk</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Vendor Risk Register &amp; Compliance Gates</h3>
+            <button class="btn btn-sm" id="exportVendorsCsvBtn">Export BOM CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Vendor</th><th>Inherent</th><th>Residual</th><th>Assurances</th><th>Status &amp; Gate</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="vendorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Upload Encrypted Compliance Evidence (AES-256-GCM Vault)</h3></div>
+          <form id="uploadEvidenceForm" class="form-grid">
+            <div class="field"><label>Vendor</label><select name="vendorId" id="evidenceVendorSelect"></select></div>
+            <div class="field">
+              <label>Evidence Type</label>
+              <select name="evidenceType">
+                <option value="soc2_type2">SOC 2 Type II</option>
+                <option value="iso27001">ISO 27001</option>
+                <option value="gdpr_dpa">GDPR DPA</option>
+                <option value="hipaa_baa">HIPAA BAA</option>
+                <option value="pentest">PenTest Report</option>
+                <option value="cyber_insurance">Cyber Insurance</option>
+              </select>
+            </div>
+            <div class="field"><label>Document Title</label><input name="title" required placeholder="SOC2 Type II 2026 Report"></div>
+            <div class="field"><label>Expiry Date</label><input name="expiresAt" type="date" required></div>
+            <div class="field" style="grid-column:1 / -1"><label>Document Content / Attestation Summary</label><textarea name="content" required placeholder="Auditor opinion & scope summary..."></textarea></div>
+            <div class="checkbox-row" style="grid-column:1 / -1">
+              <label><input type="checkbox" name="verified" checked> Mark as Reviewer-Verified</label>
+              <button class="btn btn-primary" type="submit" style="margin-left:auto">Encrypt &amp; Store in Vault</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RENEWAL KILL-SWITCH RADAR -->
+      <section class="view" id="view-radar">
+        <div class="panel">
+          <div class="panel-head"><h3>Register SaaS Contract &amp; Auto-Renewal Notice Window</h3></div>
+          <form id="createContractForm" class="form-grid">
+            <div class="field"><label>Vendor</label><select name="vendorId" id="contractVendorSelect"></select></div>
+            <div class="field"><label>Contract Title</label><input name="contractTitle" required placeholder="Enterprise Annual Plan"></div>
+            <div class="field"><label>Annual Spend (USD)</label><input name="annualSpendUsd" type="number" step="0.01" required value="24000"></div>
+            <div class="field"><label>Seats</label><input name="seatCount" type="number" value="20"></div>
+            <div class="field"><label>Renewal Date</label><input name="renewalDate" type="date" required></div>
+            <div class="field"><label>Notice Window (Days)</label><input name="noticeWindowDays" type="number" value="60"></div>
+            <div class="checkbox-row" style="grid-column:1 / -1">
+              <label><input type="checkbox" name="autoRenew" checked> Auto-Renew Clause Enabled</label>
+              <button class="btn btn-primary" type="submit" style="margin-left:auto">Add Contract to Radar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Auto-Renewal Cancel-Deadline Radar</h3>
+            <button class="btn btn-sm" id="exportRadarCsvBtn">Export Radar CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Vendor / Contract</th><th>Annual Spend</th><th>Cancel-By Deadline</th><th>Renewal Date</th><th>Urgency</th><th>Status</th><th>Kill-Switch Actions</th></tr>
+              </thead>
+              <tbody id="radarTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VENDOR ASSESSMENTS -->
+      <section class="view" id="view-assessments">
+        <div class="panel">
+          <div class="panel-head"><h3>Dispatch Zero-Leakage Vendor Security Assessment Portal</h3></div>
+          <form id="dispatchAssessmentForm" class="form-grid">
+            <div class="field"><label>Vendor</label><select name="vendorId" id="assessmentVendorSelect"></select></div>
+            <div class="field"><label>Questionnaire Template</label><select name="templateId" id="templateSelect"></select></div>
+            <div class="field"><label>Vendor Contact Email</label><input name="vendorContactEmail" placeholder="trust@vendor.com"></div>
+            <div class="field"><label>Portal PIN (Optional Scrypt Gate)</label><input name="portalPin" placeholder="e.g. 482910"></div>
+            <div class="field"><label>Due Days</label><input name="dueDays" type="number" value="14"></div>
+            <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-primary" type="submit" style="width:100%">Generate Signed Portal Link</button></div>
+          </form>
+          <div id="lastPortalBox" style="margin-top:12px; display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Active &amp; Submitted Assessments</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Assessment</th><th>Framework</th><th>Status</th><th>Score</th><th>Knockouts</th><th>Portal Link</th></tr>
+              </thead>
+              <tbody id="assessmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: RISK FINDINGS & SLAs -->
+      <section class="view" id="view-findings">
+        <div class="panel">
+          <div class="panel-head"><h3>Log Risk Finding</h3></div>
+          <form id="createFindingForm" class="form-grid">
+            <div class="field"><label>Vendor</label><select name="vendorId" id="findingVendorSelect"></select></div>
+            <div class="field"><label>Title</label><input name="title" required placeholder="Missing MFA on admin panel"></div>
+            <div class="field">
+              <label>Severity</label>
+              <select name="severity">
+                <option value="critical">Critical</option>
+                <option value="high" selected>High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="field"><label>Remediation Due Date</label><input name="dueDate" type="date"></div>
+            <div class="field" style="grid-column:1 / -1"><label>Description</label><input name="description" placeholder="Details & remediation steps"></div>
+            <div class="field" style="grid-column:1 / -1"><button class="btn btn-primary" type="submit">Create Finding</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Risk Findings &amp; Remediation SLA Tracker</h3>
+            <button class="btn btn-sm" id="exportFindingsCsvBtn">Export Findings CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Severity</th><th>Finding</th><th>Vendor</th><th>Due Date</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="findingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SUBPROCESSORS & WIDGET -->
+      <section class="view" id="view-subprocessors">
+        <div class="panel">
+          <div class="panel-head"><h3>1-Line Embeddable Shadow-DOM Subprocessor Directory Widget</h3></div>
+          <div class="code-block" id="widgetSnippet"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Live Public Zero-Leakage Subprocessor List</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Subprocessor</th><th>Category</th><th>Processing Purpose</th><th>Region</th><th>Verified Assurances</th></tr>
+              </thead>
+              <tbody id="subprocessorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, KEYS, WEBHOOKS & AUDIT CHAIN -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Cryptographic Key Rotation (Zero-Downtime)</h3></div>
+            <p style="font-size:12.5px; color:var(--text-secondary)">Rotate Ed25519 signing keys (JWKS retains prior keys for offline verification) or AES-256-GCM vault keys (automatically re-wraps all encrypted evidence).</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="rotateSigningBtn">Rotate Ed25519 JWKS Key</button>
+              <button class="btn" id="rotateVaultBtn">Rotate AES-256-GCM Vault Key</button>
+              <button class="btn" id="downloadForensicBtn">Forensic Bundle JSON</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Register SSRF-Guarded HMAC Webhook</h3></div>
+            <form id="createWebhookForm" class="form-grid">
+              <div class="field"><label>Name</label><input name="name" required placeholder="Security Slack Hook"></div>
+              <div class="field"><label>URL</label><input name="url" required placeholder="https://hooks.example.com/tprm"></div>
+              <div class="field">
+                <label>Format</label>
+                <select name="format"><option value="json">JSON</option><option value="slack">Slack</option><option value="discord">Discord</option></select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-primary" type="submit">Add Webhook</button></div>
+            </form>
+            <div id="webhooksList" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Scoped RBAC API Keys</h3>
+            <button class="btn btn-sm btn-primary" id="createObserverKeyBtn">+ Create Observer Key</button>
+          </div>
+          <div id="newKeyBanner" class="code-block" style="display:none; margin-bottom:10px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="apiKeysTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+            <span id="auditIntegrityBadge" class="pill pill-approved">Checking...</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>SHA-256</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

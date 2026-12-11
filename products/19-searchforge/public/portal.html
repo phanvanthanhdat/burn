@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SearchForge — Tenant Search Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div style="max-width:960px;margin:0 auto;padding:28px 20px;">
+    <div class="topbar">
+      <div>
+        <div class="brand">Search<span>Forge</span> Tenant Portal</div>
+        <div id="portal-scope" class="subtitle">Verifying signed tenant search token...</div>
+      </div>
+      <span id="portal-status" class="status-pill">Validating...</span>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:0;">
+        <select id="portal-index"></select>
+        <input id="portal-q" type="text" placeholder="Search your organization's isolated documents..." style="flex:1;" />
+        <button id="portal-search-btn" class="btn">Search</button>
+      </div>
+    </div>
+
+    <div id="portal-meta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+    <div id="portal-banners"></div>
+    <div id="portal-results"></div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

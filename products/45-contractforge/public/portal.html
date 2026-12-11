@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContractForge — Zero-Leakage Counterparty Review Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-container">
+    <div class="card">
+      <h1>ContractForge Counterparty Review Portal</h1>
+      <p class="page-sub">PIN-gated, zero-leakage external counsel workspace. Internal playbooks and margin terms are never exposed.</p>
+      <div id="portal-status" class="status-banner is-hidden"></div>
+
+      <form id="portal-auth-form" class="form-grid">
+        <div class="form-row span-2">
+          <label for="portal-token">Portal Access Token (CTCP1)</label>
+          <input id="portal-token" name="token" required placeholder="Paste signed portal token...">
+        </div>
+        <div class="form-row">
+          <label for="portal-pin">Access PIN</label>
+          <input id="portal-pin" name="pin" type="password" required placeholder="6-digit PIN">
+        </div>
+        <div class="form-row">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn">Unlock Agreement</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="portal-content" class="is-hidden">
+      <div class="card">
+        <h3 id="portal-contract-title">Agreement</h3>
+        <div id="portal-contract-meta"></div>
+        <pre id="portal-contract-body" class="code-box"></pre>
+      </div>
+
+      <div class="card">
+        <h3>Clause Alignment Status</h3>
+        <div id="portal-clauses"></div>
+      </div>
+
+      <div class="card">
+        <h3>Submit Structured Redline Proposal</h3>
+        <form id="portal-redline-form" class="form-grid">
+          <div class="form-row">
+            <label for="pr-clause">Clause Family</label>
+            <select id="pr-clause" name="clauseType">
+              <option value="LIMITATION_OF_LIABILITY">LIMITATION_OF_LIABILITY</option>
+              <option value="INDEMNIFICATION">INDEMNIFICATION</option>
+              <option value="DATA_PRIVACY_DPA">DATA_PRIVACY_DPA</option>
+              <option value="AUTO_RENEWAL_NOTICE">AUTO_RENEWAL_NOTICE</option>
+              <option value="PRICE_ESCALATOR">PRICE_ESCALATOR</option>
+              <option value="SLA_CREDITS">SLA_CREDITS</option>
+              <option value="PAYMENT_TERMS">PAYMENT_TERMS</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="pr-email">Your Counsel Email</label>
+            <input id="pr-email" name="submittedBy" type="email" required placeholder="counsel@counterparty.com">
+          </div>
+          <div class="form-row span-2">
+            <label for="pr-original">Original Clause Text (Optional)</label>
+            <textarea id="pr-original" name="originalText" placeholder="Paste original sentence to replace..."></textarea>
+          </div>
+          <div class="form-row span-2">
+            <label for="pr-proposed">Proposed Replacement Language</label>
+            <textarea id="pr-proposed" name="proposedText" required placeholder="Enter your proposed clause language..."></textarea>
+          </div>
+          <div class="form-row span-2">
+            <label for="pr-rationale">Business / Legal Rationale</label>
+            <input id="pr-rationale" name="rationale" placeholder="Reason for requested redline">
+          </div>
+          <div class="form-row span-2">
+            <div class="btn-row">
+              <button type="submit" class="btn">Submit Redline to Counterparty</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Redline History</h3>
+        <div id="portal-redlines-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/portal.js" defer></script>
+</body>
+</html>

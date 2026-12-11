@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentGate — Human-in-the-Loop AI Agent Approval & Audit Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">AG</div>
+        <div>
+          <h1>AgentGate <span class="plan-pill" id="workspace-plan">PRO</span></h1>
+          <p class="subtitle" id="workspace-name">Loading workspace...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-simulate" class="btn btn-primary">+ Simulate Agent Action</button>
+        <button id="btn-verify-audit" class="btn btn-secondary">Verify Audit Chain</button>
+        <button id="btn-refresh" class="btn btn-ghost">Refresh</button>
+      </div>
+    </header>
+
+    <section class="metrics-grid" id="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Pending Approval</span>
+        <strong class="metric-value text-amber" id="m-pending">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Approved / Auto</span>
+        <strong class="metric-value text-green" id="m-approved">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Rejected / Blocked</span>
+        <strong class="metric-value text-red" id="m-rejected">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Audit Chain Status</span>
+        <strong class="metric-value text-cyan" id="m-audit">VERIFIED</strong>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="queue">Approval Queue</button>
+      <button class="tab" data-tab="policies">Policy Engine</button>
+      <button class="tab" data-tab="audit">Tamper-Evident Audit Log</button>
+    </nav>
+
+    <main>
+      <!-- QUEUE PANEL -->
+      <section id="panel-queue" class="panel active">
+        <div class="toolbar">
+          <div class="filter-group">
+            <select id="filter-status">
+              <option value="">All Statuses</option>
+              <option value="PENDING_REVIEW">Pending Review</option>
+              <option value="APPROVED">Approved</option>
+              <option value="AUTO_APPROVED">Auto-Approved</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="AUTO_REJECTED">Auto-Rejected</option>
+            </select>
+            <input id="filter-search" type="search" placeholder="Search agent, tool, summary..." />
+          </div>
+          <span class="count-badge" id="actions-count">0 actions</span>
+        </div>
+        <div id="actions-list" class="card-list"></div>
+      </section>
+
+      <!-- POLICIES PANEL -->
+      <section id="panel-policies" class="panel">
+        <div class="toolbar">
+          <h2>Active Policy Rules (Evaluated by Priority DESC)</h2>
+          <span class="count-badge" id="policies-count">0 policies</span>
+        </div>
+        <div id="policies-list" class="card-list"></div>
+      </section>
+
+      <!-- AUDIT PANEL -->
+      <section id="panel-audit" class="panel">
+        <div class="toolbar">
+          <h2>SHA-256 Hash-Chained Audit Ledger</h2>
+          <span class="count-badge" id="audit-count">0 entries</span>
+        </div>
+        <div id="audit-banner" class="audit-banner"></div>
+        <div id="audit-list" class="audit-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

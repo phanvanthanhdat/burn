@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCSecForge — Data Center OT &amp; EU EED Compliance Studio</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DC</div>
+      <div>
+        <h1>DCSecForge <span>v1.0</span></h1>
+        <p>EU NIS2 Digital Infrastructure · EU EED 2024/1364 · EN 50600 · IEC 62443 · Liquid-Cooling CDU &amp; BMS OT Studio</p>
+      </div>
+    </div>
+    <div class="controls-bar">
+      <label class="key-label">API Key
+        <input id="apiKeyInput" type="password" value="dcsec_ciso_key_2026_v1" autocomplete="off">
+      </label>
+      <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+      <button id="radarBtn" class="btn btn-secondary">Run Radar Sweep</button>
+      <button id="freezeBtn" class="btn btn-danger">Toggle Change Freeze</button>
+      <a href="/portal?token=dcpt_hyperscale_tenant_demo_2026" target="_blank" rel="noopener" class="btn btn-ghost">Tenant Portal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="bannerArea" class="banner hidden"></section>
+
+    <section class="kpi-row" id="kpiRow">
+      <article class="kpi-card"><span>Registered Campuses</span><strong id="kpiFacilities">—</strong><small id="kpiPower">— MW IT Load</small></article>
+      <article class="kpi-card"><span>Avg Readiness</span><strong id="kpiScore">—</strong><small id="kpiChain">Audit Chain: —</small></article>
+      <article class="kpi-card"><span>OT Subsystems</span><strong id="kpiSubsystems">—</strong><small id="kpiBlocked">— Blocked</small></article>
+      <article class="kpi-card"><span>Open Risk Exposure</span><strong id="kpiExposure">—</strong><small id="kpiVault">Vault: — Artifacts</small></article>
+    </section>
+
+    <nav class="tabs" id="tabNav">
+      <button class="tab active" data-tab="facilities">Facilities &amp; EU EED</button>
+      <button class="tab" data-tab="subsystems">BMS / CDU Air-Gap Gate</button>
+      <button class="tab" data-tab="firmware">Firmware Change Gate</button>
+      <button class="tab" data-tab="incidents">NIS2 Incidents &amp; Clocks</button>
+      <button class="tab" data-tab="controls">18 Controls &amp; Audits</button>
+      <button class="tab" data-tab="vault">10-Yr AES-256 Vault</button>
+      <button class="tab" data-tab="certs">Ed25519 Certs &amp; JWKS</button>
+    </nav>
+
+    <section class="panel active" id="panel-facilities">
+      <div class="panel-head">
+        <h2>Data Center Campuses &amp; EU EED (EU 2024/1364) Sustainability KPIs</h2>
+      </div>
+      <div id="facilitiesTableWrap" class="table-wrap"></div>
+      <h3>EU EED PUE / WUE / REF / ERF Reports</h3>
+      <div id="eedTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-subsystems">
+      <div class="panel-head">
+        <h2>BMS / EPMS / Liquid-Cooling CDU / EPO Air-Gap Gate (5 Hard Blocks)</h2>
+      </div>
+      <div id="subsystemsTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-firmware">
+      <div class="panel-head">
+        <h2>Signed Controller Firmware &amp; Dual-Feed A+B Maintenance Change Gate</h2>
+      </div>
+      <div id="firmwareTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-incidents">
+      <div class="panel-head">
+        <h2>1h Tenant P1 / 24h EU NIS2 / 72h CSIRT Incident Clocks &amp; BigInt Exposure</h2>
+      </div>
+      <div id="incidentsTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-controls">
+      <div class="panel-head">
+        <h2>18-Control EN 50600 / IEC 62443 / EU NIS2 / EU EED Compliance Matrix</h2>
+        <a id="csvControlsLink" class="btn btn-ghost" href="/api/exports/controls.csv" target="_blank" rel="noopener">Export CSV</a>
+      </div>
+      <div id="controlsTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-vault">
+      <div class="panel-head">
+        <h2>10-Year AES-256-GCM Live-Metadata AAD Evidence Vault</h2>
+        <button id="rotateKekBtn" class="btn btn-secondary">Rotate Vault KEK</button>
+      </div>
+      <div id="vaultTableWrap" class="table-wrap"></div>
+    </section>
+
+    <section class="panel" id="panel-certs">
+      <div class="panel-head">
+        <h2>Offline JWKS-Verifiable Ed25519 Certificates (8 Types)</h2>
+        <button id="rotateSignKeyBtn" class="btn btn-secondary">Rotate Ed25519 Key</button>
+      </div>
+      <div id="certsTableWrap" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

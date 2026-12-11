@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailSecForge — Zero-Leakage Notified Body / AsBo / ISA Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RS</div>
+      <div>
+        <h1>RailSecForge External ISA &amp; OEM Portal</h1>
+        <small>Zero-Leakage Scoped Access for Notified Bodies (NoBo), AsBo, ISA Assessors &amp; Signalling OEMs</small>
+      </div>
+    </div>
+    <a href="/" class="portal-link">&larr; Corridor Studio</a>
+  </header>
+
+  <main class="main portal-main">
+    <div id="portalLoginCard" class="card portal-login">
+      <h3>Authenticate with Scoped Invite Code &amp; Salted-Scrypt PIN</h3>
+      <form id="portalLoginForm" class="form-stack">
+        <input id="inviteCode" value="TUV-ISA-2026" placeholder="Invite Code" required />
+        <input id="invitePin" type="password" value="807014" placeholder="6-Digit PIN" required />
+        <button type="submit">Unlock Scoped SuC Security Case (RSXP1)</button>
+      </form>
+      <div id="portalLoginErr" class="err-text"></div>
+    </div>
+
+    <div id="portalDossier" class="hidden">
+      <div id="dossierHeader" class="card"></div>
+      <div class="card">
+        <h3>IEC 62443-4-2 Zones &amp; Conduits on Assigned Railway SuC</h3>
+        <table>
+          <thead><tr><th>Zone / Conduit</th><th>Supplier</th><th>SL-A / SL-T</th><th>Status</th><th>Firmware SHA-256</th></tr></thead>
+          <tbody id="portalZonesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Submit Signalling OEM IEC 62443-4-1 Compliance Declaration</h3>
+        <form id="oemSubmitForm" class="form-grid">
+          <input name="supplierName" placeholder="Signalling OEM Legal Name" required />
+          <input name="iec62443_4_1CertRef" placeholder="IEC 62443-4-1 Certificate Ref" required />
+          <button type="submit">Submit Declaration for Rail CISO Review</button>
+        </form>
+        <div id="oemSubmitStatus" class="ok-text"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

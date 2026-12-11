@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NotifyForge — Multi-Channel Notification Orchestrator Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">NF</div>
+        <div>
+          <div class="brand-title">NotifyForge</div>
+          <div class="brand-sub">Notification Orchestrator v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebarNav">
+        <button class="nav-btn active" data-view="overview"><span>Overview &amp; Analytics</span></button>
+        <button class="nav-btn" data-view="workflows"><span>Workflows &amp; Trigger</span></button>
+        <button class="nav-btn" data-view="templates"><span>Template Studio</span></button>
+        <button class="nav-btn" data-view="digests"><span>Digests &amp; Scheduler</span></button>
+        <button class="nav-btn" data-view="subscribers"><span>Subscribers &amp; Portal</span></button>
+        <button class="nav-btn" data-view="providers"><span>Providers, DLQ &amp; Sink</span></button>
+        <button class="nav-btn" data-view="security"><span>Security, Audit &amp; Exports</span></button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">API Key (RBAC)</label>
+        <input id="apiKeyInput" type="password" value="nf_adm_demo_master_key_2026" />
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-primary btn-sm" id="btnConnect" style="flex:1">Connect</button>
+          <button class="btn btn-sm" id="btnRefresh">Refresh</button>
+        </div>
+        <div id="authRoleBadge" class="muted" style="font-size:11px;margin-top:6px;">Role: connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewHeading">Overview &amp; Delivery Analytics</h1>
+          <div class="muted" style="font-size:12.5px;">Self-Hosted Multi-Channel Orchestrator • Digest Batching • RFC 8058 Compliance</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-dot" id="sseStatus">SSE Connecting</span>
+          <button class="btn btn-sm" id="btnRunTick">Run Scheduler Tick</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Channel Delivery Breakdown</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Channel</th><th>Total</th><th>Delivered</th><th>Suppressed</th><th>Deferred</th><th>DLQ</th><th>Avg ms</th></tr></thead>
+                <tbody id="channelTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Live SSE Event Ticker</h2>
+              <button class="btn btn-sm" id="btnClearFeed">Clear</button>
+            </div>
+            <div id="liveFeed" class="code-box" style="min-height:170px;">Waiting for live events...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Recent Deliveries</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Workflow</th><th>Subscriber</th><th>Channel</th><th>Status</th><th>Provider</th><th>Note / Error</th><th>Action</th></tr></thead>
+              <tbody id="recentDeliveriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: WORKFLOWS & TRIGGER -->
+      <section class="view" id="view-workflows">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Trigger Notification Simulator</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Workflow</label><select id="trgWorkflow"></select></div>
+              <div class="field"><label>Subscriber</label><select id="trgSubscriber"></select></div>
+              <div class="field"><label>Idempotency Key (Optional)</label><input id="trgIdempotency" placeholder="inv_2026_001" /></div>
+              <div class="field"><label>Cancellation Key (Optional)</label><input id="trgCancelKey" placeholder="onboarding_usr_1" /></div>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>JSON Payload</label>
+              <textarea id="trgPayload">{"invoiceNumber":"INV-2026-401","amount":249,"projectName":"Core Platform","actor":"Alex","message":"Shipped NotifyForge v1.0","eventTitle":"New API Key Created","ipAddress":"203.0.113.42","workspaceName":"Acme Corp"}</textarea>
+            </div>
+            <button class="btn btn-primary" id="btnTriggerNow">Trigger Workflow</button>
+            <div id="triggerResultBox" class="code-box" style="margin-top:12px;display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Create New Workflow</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Key</label><input id="wfKey" placeholder="usage-alert" /></div>
+              <div class="field"><label>Name</label><input id="wfName" placeholder="Usage Alert" /></div>
+              <div class="field"><label>Template Key</label><select id="wfTemplate"></select></div>
+              <div class="field"><label>Topic Key</label><select id="wfTopic"></select></div>
+              <div class="field"><label>Channels (comma-sep)</label><input id="wfChannels" value="in_app,email,slack" /></div>
+              <div class="field"><label>Delay Sec (0 = immediate)</label><input id="wfDelaySec" type="number" value="0" /></div>
+              <div class="field"><label>Digest Window Sec (0 = off)</label><input id="wfDigestSec" type="number" value="0" /></div>
+              <div class="field"><label>Critical Override?</label><select id="wfCritical"><option value="false">No</option><option value="true">Yes (Bypass Mute)</option></select></div>
+            </div>
+            <button class="btn btn-primary" id="btnCreateWorkflow">Create Workflow</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Registered Workflows</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Name</th><th>Topic</th><th>Channels</th><th>Mode</th><th>Critical</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="workflowsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TEMPLATE STUDIO -->
+      <section class="view" id="view-templates">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Live Template Previewer (Zero-Eval Engine)</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Template</label><select id="prevTemplate"></select></div>
+              <div class="field"><label>Channel</label>
+                <select id="prevChannel">
+                  <option value="email">email</option>
+                  <option value="in_app">in_app</option>
+                  <option value="slack">slack</option>
+                  <option value="discord">discord</option>
+                  <option value="webhook">webhook</option>
+                  <option value="sms">sms</option>
+                </select>
+              </div>
+              <div class="field"><label>Locale</label><input id="prevLocale" value="en" /></div>
+              <div class="field"><label>Version Mode</label><select id="prevDraft"><option value="false">Published Active</option><option value="true">Latest Draft</option></select></div>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Sample Payload JSON</label>
+              <textarea id="prevPayload">{"subscriber":{"name":"Alex Rivera"},"invoiceNumber":"INV-900","amount":149,"itemCount":2,"digest":{"groupValue":"Core"},"items":[{"actor":"Linh","message":"Merged PR #42"},{"actor":"Sam","message":"Deployed v1.0"}]}</textarea>
+            </div>
+            <button class="btn btn-primary" id="btnPreviewTemplate">Render Preview</button>
+            <div id="previewOutputBox" class="code-box" style="margin-top:12px;">Click "Render Preview" to inspect rendered output and diagnostics.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Publish New Template Version</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Target Template</label><select id="verTemplate"></select></div>
+              <div class="field"><label>Release Notes</label><input id="verNotes" placeholder="Updated subject line copy" /></div>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Locales JSON</label>
+              <textarea id="verLocales" style="min-height:130px;"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" id="btnSaveDraft">Save Draft Version</button>
+              <button class="btn btn-primary" id="btnSavePublish">Save &amp; Publish Immediately</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Template Registry &amp; Versions</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Name</th><th>Topic</th><th>Active Ver</th><th>Draft Ver</th><th>Total Versions</th><th>Action</th></tr></thead>
+              <tbody id="templatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DIGESTS & SCHEDULER -->
+      <section class="view" id="view-digests">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Cancel Pending Digests / Delayed Notifications</h2>
+          </div>
+          <div style="display:flex;gap:8px;max-width:520px;">
+            <input id="cancelKeyInput" placeholder="Enter cancellationKey (e.g. onboarding_usr_1)" />
+            <button class="btn btn-danger" id="btnCancelByKey">Cancel Now</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Digest Batches</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Digest ID</th><th>Workflow</th><th>Subscriber</th><th>Group</th><th>Events</th><th>Window</th><th>Flush At</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="digestsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Delayed / Scheduled Queue</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Workflow</th><th>Subscriber</th><th>Cancel Key</th><th>Deliver At</th><th>Status</th></tr></thead>
+              <tbody id="scheduledTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SUBSCRIBERS & PORTAL -->
+      <section class="view" id="view-subscribers">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Upsert Subscriber</h2></div>
+          <div class="form-grid">
+            <div class="field"><label>Subscriber ID</label><input id="subId" placeholder="usr_maya" /></div>
+            <div class="field"><label>Name</label><input id="subName" placeholder="Maya Lin" /></div>
+            <div class="field"><label>Email</label><input id="subEmail" placeholder="maya@company.io" /></div>
+            <div class="field"><label>Locale</label><input id="subLocale" value="en" /></div>
+            <div class="field"><label>IANA Timezone</label><input id="subTz" value="Asia/Ho_Chi_Minh" /></div>
+          </div>
+          <button class="btn btn-primary" id="btnSaveSubscriber">Save Subscriber</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Subscribers &amp; Zero-Leakage Preference Portal Links</h2></div>
+          <div id="portalLinkBanner" class="code-box" style="display:none;margin-bottom:12px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Subscriber ID</th><th>Name</th><th>Email</th><th>Locale / TZ</th><th>Quiet Hours</th><th>Global Mute</th><th>Token Ver</th><th>Actions</th></tr></thead>
+              <tbody id="subscribersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PROVIDERS, DLQ & SANDBOX -->
+      <section class="view" id="view-providers">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Delivery Providers &amp; Priority Failover Circuit Breakers</h2>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" id="btnDlqDryRun">DLQ Dry-Run</button>
+              <button class="btn btn-emerald btn-sm" id="btnDlqBulkReplay">Bulk Replay DLQ</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Provider</th><th>Channel</th><th>Priority</th><th>Mode</th><th>Circuit</th><th>Sent / Failed / Failovers</th><th>Sim Outage</th><th>Actions</th></tr></thead>
+              <tbody id="providersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Sandbox Delivery Sink Inspector (Includes RFC 8058 Headers)</h2>
+            <button class="btn btn-danger btn-sm" id="btnClearSandbox">Clear Sink</button>
+          </div>
+          <div id="sandboxSinkList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, AUDIT & EXPORTS -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Create Scoped RBAC API Token</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>Token Name</label><input id="tokName" placeholder="Billing Service Trigger" /></div>
+              <div class="field"><label>Role</label>
+                <select id="tokRole">
+                  <option value="trigger">trigger (nf_trg_)</option>
+                  <option value="subscriber">subscriber (nf_sub_)</option>
+                  <option value="observer">observer (nf_obs_)</option>
+                  <option value="admin">admin (nf_adm_)</option>
+                </select>
+              </div>
+              <div class="field"><label>Subscriber Pin (optional)</label><input id="tokSubPin" placeholder="usr_alex" /></div>
+            </div>
+            <button class="btn btn-primary" id="btnCreateToken">Generate Token</button>
+            <div id="newTokenBox" class="code-box" style="margin-top:10px;display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Commercial Compliance Exports &amp; Metrics</h2></div>
+            <p class="muted" style="margin-top:0;font-size:12.5px;">Download audit-ready formula-safe CSV (UTF-8 BOM), Printable A4 Compliance HTML, Prometheus metrics, or SHA-256 Forensic Bundle.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <button class="btn btn-emerald" id="btnExportCsv">Download Deliveries CSV</button>
+              <button class="btn" id="btnExportHtml">Open A4 Executive Report</button>
+              <button class="btn" id="btnExportForensic">Download Forensic JSON</button>
+              <button class="btn" id="btnExportMetrics">View Prometheus /metrics</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Active API Tokens</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Pinned Sub</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="tokensTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Tamper-Evident SHA-256 Audit Chain</h2>
+            <span id="auditVerifyBadge" class="pill pill-green">VERIFIED</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Hash</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

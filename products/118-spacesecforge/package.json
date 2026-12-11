@@ -1,0 +1,31 @@
+{
+  "name": "spacesecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted US SPD-5 / NIST IR 8401 & IR 8270, CCSDS 355.0-B-2 SDLS & EU Space Act / NIS2 Satellite & Ground-Segment Cybersecurity Compliance Studio, Authenticated Telecommand (TC) & RF Uplink Interlock Gate, 24h Space-ISAC / NIS2 Orbital Incident Studio & Zero-Leakage Space Regulator / Bus-OEM Portal",
+  "main": "src/server.js",
+  "bin": {
+    "spacesecforge": "./bin/spacesecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/spacesecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "spd-5",
+    "nist-ir-8401",
+    "nist-ir-8270",
+    "ccsds-355-0-b-2",
+    "sdls-telecommand",
+    "eu-space-act",
+    "nis2-space",
+    "space-isac",
+    "fcc-deorbit-5-year",
+    "satellite-cybersecurity",
+    "ground-segment-moc",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

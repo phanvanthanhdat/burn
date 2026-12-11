@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BreachForge — 72-Hour GDPR / VN PDPD / SEC 8-K Breach Countdown &amp; Custody Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">BF</div>
+        <div>
+          <div class="brand-name">BreachForge</div>
+          <div class="brand-sub">72h Statutory Breach Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-btn active" data-view="overview">1. War Room Overview</button>
+        <button class="nav-btn" data-view="incidents">2. Incidents &amp; Risk Triage</button>
+        <button class="nav-btn" data-view="filings">3. Clocks, Filings &amp; Notices</button>
+        <button class="nav-btn" data-view="forensics">4. Forensics Custody Vault</button>
+        <button class="nav-btn" data-view="portals">5. External Counsel Portals</button>
+        <button class="nav-btn" data-view="exports">6. Regulator Dossiers &amp; CSV</button>
+        <button class="nav-btn" data-view="governance">7. Keys, Webhooks &amp; Audit</button>
+      </nav>
+
+      <div class="auth-box">
+        <label>Demo Role Switcher
+          <select id="demo-role-select">
+            <option value="admin">Admin (CISO)</option>
+            <option value="dpo">Data Protection Officer (DPO)</option>
+            <option value="counsel">General Counsel</option>
+            <option value="ir_lead">IR Lead (SecOps)</option>
+            <option value="auditor">Auditor (Read-Only)</option>
+            <option value="observer">Board Observer</option>
+          </select>
+        </label>
+        <label>Active API Key
+          <input type="password" id="api-key-input" placeholder="bf_adm_...">
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="btn-connect">Connect</button>
+          <a class="btn btn-secondary btn-sm" href="/portal">Counsel Portal</a>
+        </div>
+        <div class="muted small" id="sse-status">SSE: disconnected</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="workspace-title">BreachForge Command Studio</h1>
+          <div class="muted" id="workspace-subtitle">GDPR Art. 33 (72h) · VN PDPD Decree 13 (72h) · SEC Form 8-K (4 Business Days) · NIS2 (24h/72h/30d)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-all">Refresh</button>
+          <button class="btn btn-sm" id="btn-run-sweep">Run 24h SLA Sweep</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: WAR ROOM OVERVIEW -->
+      <section class="view-section" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="card">
+          <h2>Active Statutory Countdown Clocks</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Jurisdiction</th>
+                <th>Statutory Window</th>
+                <th>Primary Due (UTC)</th>
+                <th>Remaining</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="overview-deadlines-body"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Recent Regulator Filings (Ed25519 BFNR1)</h2>
+            <div id="overview-filings-list" class="muted">Loading...</div>
+          </div>
+          <div class="card">
+            <h2>Compliance Readiness Gate</h2>
+            <div id="overview-gate-box" class="muted">Evaluating...</div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-sm" id="btn-certify-posture">Seal BFPR1 Posture Cert</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INCIDENTS & RISK TRIAGE -->
+      <section class="view-section hidden" id="view-incidents">
+        <div class="card">
+          <h2>Declare Security Breach Incident &amp; Start Statutory Clocks</h2>
+          <div class="form-grid">
+            <label>Incident Title
+              <input id="inc-title" placeholder="e.g. Production S3 Customer Export Exposure">
+            </label>
+            <label>Affected Data Subjects
+              <input id="inc-subjects" type="number" min="0" value="1200">
+            </label>
+            <label>Attack Vector
+              <select id="inc-vector">
+                <option value="malicious_exfiltration">Malicious Exfiltration</option>
+                <option value="ransomware">Ransomware</option>
+                <option value="credential_stuffing">Credential Stuffing</option>
+                <option value="misconfiguration">Cloud Misconfiguration</option>
+                <option value="phishing">Phishing / BEC</option>
+                <option value="insider_threat">Insider Threat</option>
+                <option value="supply_chain">Supply-Chain Compromise</option>
+              </select>
+            </label>
+            <label>Data Categories (comma-separated)
+              <input id="inc-categories" value="standard_pii, credentials">
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>Jurisdictions (comma-separated: GDPR_EU, VN_PDPD, SEC_8K, NIS2_EU, HIPAA_US, UK_GDPR, CCPA_CA, PDPA_SG)
+              <input id="inc-jurisdictions" value="GDPR_EU, VN_PDPD">
+            </label>
+            <label>Summary Narrative
+              <input id="inc-summary" placeholder="Brief factual description of detection and scope...">
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="inc-exfil" checked> Exfiltration Confirmed</label>
+            <label><input type="checkbox" id="inc-material"> Financially Material (SEC 8-K)</label>
+            <label><input type="checkbox" id="inc-encrypted"> Encrypted At Rest</label>
+            <label><input type="checkbox" id="inc-keys-safe"> Encryption Keys Uncompromised</label>
+            <label><input type="checkbox" id="inc-contained"> Incident Contained</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" id="btn-create-incident">Declare Incident &amp; Start Clocks</button>
+            <button class="btn btn-secondary" id="btn-simulate-risk">Simulate ENISA Harm Score</button>
+          </div>
+          <div class="code-box mt-12 hidden" id="risk-sim-output"></div>
+        </div>
+
+        <div class="card">
+          <h2>Incident Breach Register (GDPR Art. 33(5))</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Title</th>
+                <th>Jurisdictions</th>
+                <th>Subjects</th>
+                <th>Residual Risk</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card hidden" id="incident-detail-card">
+          <h2 id="detail-title">Incident Detail</h2>
+          <div id="detail-body"></div>
+          <div class="form-grid mt-12">
+            <label>Log Timeline Milestone Category
+              <select id="tl-category">
+                <option value="CONTAINMENT">CONTAINMENT</option>
+                <option value="FORENSICS">FORENSICS</option>
+                <option value="LEGAL">LEGAL</option>
+                <option value="REMEDIATION">REMEDIATION</option>
+              </select>
+            </label>
+            <label>Milestone Message
+              <input id="tl-message" placeholder="e.g. Revoked all active session tokens and rotated KMS keys">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btn-add-timeline">Append Timeline Event</button>
+            <button class="btn btn-secondary btn-sm" id="btn-mark-contained">Mark Contained &amp; Reassess</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: STATUTORY CLOCKS, FILINGS & NOTICES -->
+      <section class="view-section hidden" id="view-filings">
+        <div class="grid-2">
+          <div class="card">
+            <h2>File Regulator Notification (Seal Ed25519 BFNR1)</h2>
+            <div class="form-grid">
+              <label>Incident
+                <select id="fil-incident-select"></select>
+              </label>
+              <label>Jurisdiction
+                <select id="fil-jurisdiction">
+                  <option value="GDPR_EU">GDPR_EU (72h)</option>
+                  <option value="VN_PDPD">VN_PDPD (72h Form 03-VPCP)</option>
+                  <option value="NIS2_EU">NIS2_EU (24h/72h/30d)</option>
+                  <option value="SEC_8K">SEC_8K (4 Business Days)</option>
+                  <option value="HIPAA_US">HIPAA_US (60d)</option>
+                  <option value="UK_GDPR">UK_GDPR (72h ICO)</option>
+                  <option value="CCPA_CA">CCPA_CA (45d)</option>
+                  <option value="PDPA_SG">PDPA_SG (3d PDPC)</option>
+                </select>
+              </label>
+              <label>Filing Stage
+                <select id="fil-stage">
+                  <option value="EARLY_WARNING">EARLY_WARNING (24h)</option>
+                  <option value="INITIAL_72H" selected>INITIAL_72H</option>
+                  <option value="SUPPLEMENTAL">SUPPLEMENTAL</option>
+                  <option value="FINAL_REPORT">FINAL_REPORT</option>
+                </select>
+              </label>
+              <label>Regulator Reference No
+                <input id="fil-ref" placeholder="e.g. A05-VN-2026-0091">
+              </label>
+            </div>
+            <label class="small muted">Delay Explanation (mandatory if filing past deadline)
+              <input id="fil-delay" placeholder="Explain root cause of delay if overdue...">
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn" id="btn-submit-filing">Seal BFNR1 Regulator Filing</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Dual-Control Non-Reportable Art. 33(5) Closure (BFAC1)</h2>
+            <div class="form-grid">
+              <label>Incident
+                <select id="nr-incident-select"></select>
+              </label>
+              <label>Approver Note (for Step 2)
+                <input id="nr-note" placeholder="Independent legal/DPO concurrence note...">
+              </label>
+            </div>
+            <label class="small muted">Statutory Non-Reportable Justification (Step 1)
+              <textarea id="nr-justification" placeholder="Document why breach is unlikely to result in risk to rights and freedoms (e.g., AES-256-GCM encryption safe harbor)..."></textarea>
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn btn-secondary" id="btn-propose-nr">Step 1: Propose Non-Reportable</button>
+              <button class="btn" id="btn-approve-nr">Step 2: Approve &amp; Seal BFAC1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Affected Data Subject Notice Batch (GDPR Art. 34 — Seal BFSN1)</h2>
+          <div class="form-grid">
+            <label>Incident
+              <select id="sn-incident-select"></select>
+            </label>
+            <label>Channel
+              <select id="sn-channel">
+                <option value="EMAIL">EMAIL</option>
+                <option value="IN_APP">IN_APP</option>
+                <option value="POSTAL">POSTAL</option>
+                <option value="PUBLIC_NOTICE">PUBLIC_NOTICE</option>
+              </select>
+            </label>
+            <label>Recipient Count
+              <input id="sn-count" type="number" min="1" value="500">
+            </label>
+            <label>Plain-Language Notice Summary
+              <input id="sn-summary" placeholder="Summary of breach, impacted fields, and protective steps for users...">
+            </label>
+          </div>
+          <button class="btn btn-sm" id="btn-submit-subject-notice">Seal BFSN1 Subject Notice Batch</button>
+        </div>
+
+        <div class="card">
+          <h2>Sealed Regulator Filings Ledger</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Jurisdiction / Stage</th>
+                <th>Regulator Ref</th>
+                <th>Filed At</th>
+                <th>SLA</th>
+                <th>BFNR1 Fingerprint</th>
+              </tr>
+            </thead>
+            <tbody id="filings-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: FORENSICS CHAIN-OF-CUSTODY VAULT -->
+      <section class="view-section hidden" id="view-forensics">
+        <div class="card">
+          <h2>Preserve &amp; Encrypt Forensic Evidence (AES-256-GCM + Ed25519 BFFC1)</h2>
+          <div class="form-grid">
+            <label>Incident
+              <select id="evd-incident-select"></select>
+            </label>
+            <label>Artifact Title
+              <input id="evd-title" placeholder="e.g. CloudTrail Unauthorized GetObject Manifest">
+            </label>
+            <label>Evidence Type
+              <select id="evd-type">
+                <option value="SIEM_LOG_EXTRACT">SIEM_LOG_EXTRACT</option>
+                <option value="IOC_MANIFEST">IOC_MANIFEST</option>
+                <option value="CLOUD_AUDIT_TRAIL">CLOUD_AUDIT_TRAIL</option>
+                <option value="EXFILTRATION_QUERY">EXFILTRATION_QUERY</option>
+                <option value="PRIVILEGED_COUNSEL_MEMO">PRIVILEGED_COUNSEL_MEMO</option>
+                <option value="REMEDIATION_PROOF">REMEDIATION_PROOF</option>
+              </select>
+            </label>
+            <label>Source System
+              <input id="evd-source" value="siem-prod-01">
+            </label>
+          </div>
+          <label class="small muted">Forensic Payload (encrypted at rest with AAD binding)
+            <textarea id="evd-content" placeholder="Paste IOCs, log extract, or privileged forensic findings..."></textarea>
+          </label>
+          <div class="btn-row mt-12">
+            <button class="btn" id="btn-add-evidence">Encrypt &amp; Seal BFFC1 Artifact</button>
+            <button class="btn btn-secondary" id="btn-rotate-vault">Rotate AES-256 Vault KEK</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Chain-of-Custody Evidence Manifest</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>SHA-256</th>
+                <th>Custodian</th>
+                <th>Legal Hold</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-table-body"></tbody>
+          </table>
+          <div class="code-box mt-12 hidden" id="evidence-decrypt-box"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EXTERNAL COUNSEL PORTALS -->
+      <section class="view-section hidden" id="view-portals">
+        <div class="card">
+          <h2>Issue Zero-Leakage External Counsel / Regulator Portal (BFCP1 + PIN)</h2>
+          <div class="form-grid">
+            <label>Incident
+              <select id="prt-incident-select"></select>
+            </label>
+            <label>Recipient Name
+              <input id="prt-name" placeholder="e.g. Claire Moreau, Esq.">
+            </label>
+            <label>Organization / Authority
+              <input id="prt-org" placeholder="e.g. Moreau Cyber Law LLP">
+            </label>
+            <label>Access PIN (6-12 digits)
+              <input id="prt-pin" value="654321">
+            </label>
+          </div>
+          <button class="btn" id="btn-issue-portal">Issue Scoped BFCP1 Portal Link</button>
+          <div class="code-box mt-12 hidden" id="portal-issued-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>Issued External Counsel &amp; Regulator Portals</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Recipient</th>
+                <th>Scope</th>
+                <th>Expires</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="portals-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: REGULATOR DOSSIERS & EXPORTS -->
+      <section class="view-section hidden" id="view-exports">
+        <div class="card">
+          <h2>Regulator Breach Dossiers &amp; Art. 33(5) Statutory Exports</h2>
+          <div class="form-grid">
+            <label>Select Incident for Regulator Dossier
+              <select id="exp-incident-select"></select>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-export-dossier-html">Preview A4 Regulator Dossier HTML</button>
+            <button class="btn btn-secondary" id="btn-export-filing-json">Download Structured Filing JSON</button>
+            <button class="btn btn-secondary" id="btn-export-register-html">Open A4 Art. 33(5) Register HTML</button>
+            <button class="btn btn-secondary" id="btn-export-incidents-csv">Incidents BOM CSV</button>
+            <button class="btn btn-secondary" id="btn-export-deadlines-csv">Deadlines BOM CSV</button>
+            <button class="btn btn-secondary" id="btn-export-custody-csv">Custody BOM CSV</button>
+            <button class="btn btn-secondary" id="btn-load-metrics">Load Prometheus /metrics</button>
+          </div>
+          <div class="code-box mt-12 hidden" id="export-preview-box"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, KEYS, WEBHOOKS & AUDIT -->
+      <section class="view-section hidden" id="view-governance">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ed25519 JWKS &amp; Offline Certificate Verifier</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="btn-rotate-signing">Rotate Ed25519 Signing Key</button>
+              <button class="btn btn-secondary btn-sm" id="btn-load-jwks">Inspect Public JWKS</button>
+            </div>
+            <label class="small muted mt-12">Paste BFNR1 / BFAC1 / BFSN1 / BFFC1 / BFPR1 Certificate
+              <textarea id="cert-verify-input" placeholder="eyJhbGciOiJFZERTQSI..."></textarea>
+            </label>
+            <div class="btn-row mt-12">
+              <button class="btn btn-sm" id="btn-verify-cert">Verify Ed25519 Signature</button>
+            </div>
+            <div class="code-box mt-12 hidden" id="gov-crypto-output"></div>
+          </div>
+
+          <div class="card">
+            <h2>SSRF-Guarded HMAC Webhooks</h2>
+            <div class="form-grid">
+              <label>Endpoint URL
+                <input id="wh-url" placeholder="https://hooks.example.com/breachforge">
+              </label>
+              <label>Events (comma-separated or *)
+                <input id="wh-events" value="*">
+              </label>
+            </div>
+            <button class="btn btn-sm" id="btn-add-webhook">Register Webhook</button>
+            <div id="webhooks-list" class="mt-12 muted">Loading...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Legal Audit Chain</h2>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btn-verify-audit">Verify Full Audit Chain</button>
+            <span class="muted small" id="audit-verify-badge"></span>
+          </div>
+          <table class="mt-12">
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Actor</th>
+                <th>Target</th>
+                <th>Hash</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

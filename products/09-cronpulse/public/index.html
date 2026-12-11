@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CronPulse — Operations Studio &amp; Dead-Man's-Switch Control</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CronPulse</div>
+          <div class="brand-sub">Mission Control</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <div class="nav-section-label">Operations</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            Overview
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="monitors" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+            Monitors &amp; Cron Tester
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="runs" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Run History &amp; Anomalies
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="incidents" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Incidents
+          </span>
+          <span class="nav-badge hidden" id="nav-open-incidents-badge">0</span>
+        </button>
+
+        <div class="nav-section-label">Governance &amp; Alerts</div>
+        <button class="nav-item" data-view="maintenance" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            Maintenance Windows
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="webhooks" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            Webhooks &amp; Tokens
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="audit" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Audit Chain &amp; Exports
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="sidebar-footer-link" href="/status" target="_blank" rel="noopener noreferrer">
+          <span>Public Status Portal</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="sidebar-footer-link" href="/metrics" target="_blank" rel="noopener noreferrer">
+          <span>Prometheus /metrics</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="btn-mobile-menu" type="button" aria-label="Toggle navigation">☰</button>
+          <div class="page-title-wrap">
+            <h1 id="topbar-title">Operations Overview</h1>
+            <div class="page-title-sub" id="topbar-subtitle">Real-time cron heartbeat telemetry &amp; dead-man's-switch status</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="api-connector" title="Admin API key or scoped token (x-api-key)">
+            <span class="api-connector-label">API Key</span>
+            <input id="api-key-input" type="password" value="cp_admin_dev_key_2026" autocomplete="off" spellcheck="false" aria-label="API Key" />
+            <button class="btn btn-xs btn-ghost" id="btn-toggle-key" type="button" title="Show/Hide Key">👁</button>
+            <button class="btn btn-xs btn-primary" id="btn-connect-key" type="button">Connect</button>
+          </div>
+
+          <div class="sse-pill" id="sse-status-pill" title="Server-Sent Events live stream">
+            <span class="sse-dot"></span>
+            <span id="sse-status-text">CONNECTING</span>
+          </div>
+
+          <button class="btn btn-amber btn-sm" id="btn-run-sweep" type="button">⚡ Run Sweep Now</button>
+          <a class="btn btn-ghost btn-sm" href="/status" target="_blank" rel="noopener noreferrer">Public Status ↗</a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- ================= VIEW 1: OVERVIEW ================= -->
+        <section class="view-section active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="card kpi-card" style="--kpi-accent: var(--cyan);">
+              <div class="kpi-label">Total Monitors</div>
+              <div class="kpi-value" id="kpi-total-monitors">—</div>
+              <div class="kpi-meta" id="kpi-monitors-sub">Loading fleet…</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--emerald);">
+              <div class="kpi-label">30d Execution Success</div>
+              <div class="kpi-value" id="kpi-success-rate">—</div>
+              <div class="kpi-meta" id="kpi-runs-sub">— runs evaluated</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--crimson);">
+              <div class="kpi-label">Open Incidents</div>
+              <div class="kpi-value" id="kpi-open-incidents">—</div>
+              <div class="kpi-meta" id="kpi-incidents-sub">— total recorded</div>
+            </div>
+            <div class="card kpi-card" style="--kpi-accent: var(--violet);">
+              <div class="kpi-label">Avg MTTR</div>
+              <div class="kpi-value" id="kpi-avg-mttr">—</div>
+              <div class="kpi-meta" id="kpi-audit-sub">Audit chain: verifying…</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Fleet Health Breakdown</h2>
+                <div class="card-subtitle">Live distribution across all configured scheduled jobs &amp; heartbeats</div>
+              </div>
+              <span class="tag-chip mono" id="overview-sse-clients">SSE Clients: 0</span>
+            </div>
+            <div class="health-bar-track" id="fleet-health-bar"></div>
+            <div class="health-legend" id="fleet-health-legend"></div>
+          </div>
+
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upcoming Schedule Timeline</h2>
+                  <div class="card-subtitle">Next expected check-ins sorted chronologically</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" data-jump-view="monitors" type="button">Manage Monitors →</button>
+              </div>
+              <div class="feed-list" id="overview-upcoming-list">
+                <div class="empty-state">Loading schedule timeline…</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Incidents</h2>
+                  <div class="card-subtitle">Dead-man's-switch alerts, non-zero exits &amp; runtime anomalies</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" data-jump-view="incidents" type="button">View All →</button>
+              </div>
+              <div class="feed-list" id="overview-incidents-list">
+                <div class="empty-state">Loading incidents…</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Execution Feed</h2>
+                <div class="card-subtitle">Latest completed, anomalous, and failed pings across your fleet</div>
+              </div>
+              <button class="btn btn-xs btn-ghost" data-jump-view="runs" type="button">Full Run History →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Monitor</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th>Exit</th>
+                    <th>Host</th>
+                    <th>Finished</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-runs-tbody">
+                  <tr><td colspan="6" class="empty-state">Loading recent runs…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: MONITORS & CRON TESTER ================= -->
+        <section class="view-section" id="view-monitors">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input class="input" id="mon-filter-q" type="search" placeholder="Search name, slug, tag…" style="min-width: 230px;" />
+              <select class="select" id="mon-filter-env" aria-label="Filter by environment">
+                <option value="">All Environments</option>
+                <option value="production">production</option>
+                <option value="staging">staging</option>
+                <option value="development">development</option>
+              </select>
+              <select class="select" id="mon-filter-status" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="up">UP</option>
+                <option value="running">RUNNING</option>
+                <option value="late">LATE</option>
+                <option value="anomaly">ANOMALY</option>
+                <option value="degraded">DEGRADED</option>
+                <option value="down">DOWN</option>
+                <option value="maintenance">MAINTENANCE</option>
+                <option value="paused">PAUSED</option>
+                <option value="pending">PENDING</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btn-mon-refresh" type="button">Refresh</button>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-primary" id="btn-open-new-monitor" type="button">+ New Monitor</button>
+            </div>
+          </div>
+
+          <!-- Standalone Quick Cron Expression Tester Card -->
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Interactive 5-Field Cron Expression Tester</h2>
+                <div class="card-subtitle">Preview human-readable schedules and next 5 run timestamps in any IANA timezone</div>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-xs btn-ghost cron-preset-btn" data-cron="*/15 * * * *" type="button">Every 15m</button>
+                <button class="btn btn-xs btn-ghost cron-preset-btn" data-cron="0 2 * * *" type="button">Daily 02:00</button>
+                <button class="btn btn-xs btn-ghost cron-preset-btn" data-cron="0 4 * * 1,4" type="button">Mon &amp; Thu 04:00</button>
+                <button class="btn btn-xs btn-ghost cron-preset-btn" data-cron="@hourly" type="button">@hourly</button>
+              </div>
+            </div>
+            <div class="form-grid-3" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="tester-cron-expr">Cron Expression (5 fields or macro)</label>
+                <input class="input mono" id="tester-cron-expr" type="text" value="*/15 * * * *" placeholder="*/15 * * * *" />
+              </div>
+              <div class="field">
+                <label for="tester-cron-tz">IANA Timezone</label>
+                <input class="input mono" id="tester-cron-tz" type="text" value="UTC" list="tz-datalist" />
+              </div>
+              <div class="field" style="justify-content: flex-end;">
+                <button class="btn btn-primary" id="btn-run-cron-tester" type="button">Preview Next 5 Runs</button>
+              </div>
+            </div>
+            <div class="cron-preview-box" id="tester-cron-result">
+              <div class="cron-preview-desc">Click "Preview Next 5 Runs" or edit the expression to test.</div>
+            </div>
+          </div>
+
+          <div class="monitors-grid" id="monitors-grid">
+            <div class="card empty-state">Loading monitors…</div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: RUN HISTORY & ANOMALIES ================= -->
+        <section class="view-section" id="view-runs">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select" id="runs-filter-monitor" aria-label="Filter runs by monitor">
+                <option value="">All Monitors</option>
+              </select>
+              <select class="select" id="runs-filter-status" aria-label="Filter runs by status">
+                <option value="">All Statuses</option>
+                <option value="success">Success</option>
+                <option value="anomaly">Anomaly</option>
+                <option value="failed">Failed</option>
+                <option value="running">Running</option>
+                <option value="log">Log</option>
+              </select>
+              <label class="checkbox-row" style="padding: 0 6px;">
+                <input type="checkbox" id="runs-filter-anomalies-only" />
+                <span>Anomalies Only</span>
+              </label>
+              <input class="input" id="runs-filter-q" type="search" placeholder="Search host or output…" style="min-width: 200px;" />
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-runs-refresh" type="button">Refresh Runs</button>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Execution Duration vs. p95 Baseline</h2>
+                <div class="card-subtitle" id="runs-chart-subtitle">Select a monitor or inspect recent runs (amber = anomaly, crimson = failed)</div>
+              </div>
+              <span class="tag-chip mono" id="runs-chart-p95-pill">p95: —</span>
+            </div>
+            <div class="chart-container" id="runs-duration-chart">
+              <div class="empty-state" style="width:100%;">Loading duration telemetry…</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Run Execution Log</h2>
+                <div class="card-subtitle">Click "Output" on any row to expand captured stdout/stderr tail</div>
+              </div>
+              <span class="tag-chip tabular" id="runs-count-pill">0 runs</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Monitor</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th>Exit</th>
+                    <th>Host</th>
+                    <th>Anomalies</th>
+                    <th>Finished</th>
+                    <th>Log</th>
+                  </tr>
+                </thead>
+                <tbody id="runs-tbody">
+                  <tr><td colspan="8" class="empty-state">Loading run history…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: INCIDENTS ================= -->
+        <section class="view-section" id="view-incidents">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select" id="inc-filter-status" aria-label="Filter incidents by status">
+                <option value="">All Incidents (Open &amp; Resolved)</option>
+                <option value="open">Open Only</option>
+                <option value="resolved">Resolved Only</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btn-inc-refresh" type="button">Refresh</button>
+            </div>
+            <span class="tag-chip tabular" id="inc-summary-pill">0 incidents</span>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Severity &amp; Type</th>
+                    <th>Monitor / Env</th>
+                    <th>Summary</th>
+                    <th>Status</th>
+                    <th>Opened / MTTR</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="incidents-tbody">
+                  <tr><td colspan="6" class="empty-state">Loading incidents…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: MAINTENANCE WINDOWS ================= -->
+        <section class="view-section" id="view-maintenance">
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Scheduled Maintenance Windows</h2>
+                  <div class="card-subtitle">Suppress dead-man's-switch &amp; anomaly alerts during planned downtime</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" id="btn-maint-refresh" type="button">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Window</th>
+                      <th>Scope</th>
+                      <th>Schedule (UTC / Local)</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="maintenance-tbody">
+                    <tr><td colspan="5" class="empty-state">Loading maintenance windows…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Create Maintenance Window</h2>
+                  <div class="card-subtitle">Silence alerts for all monitors, an environment, or specific tags</div>
+                </div>
+              </div>
+              <form id="form-maintenance" class="form-grid">
+                <div class="field full">
+                  <label for="mnt-name">Window Name *</label>
+                  <input class="input" id="mnt-name" required placeholder="e.g. Monthly RDS Patch Window" />
+                </div>
+                <div class="field full">
+                  <label for="mnt-reason">Reason</label>
+                  <input class="input" id="mnt-reason" placeholder="Optional operational note" />
+                </div>
+                <div class="field">
+                  <label for="mnt-scope">Scope</label>
+                  <select class="select" id="mnt-scope">
+                    <option value="all">All Monitors</option>
+                    <option value="environment">By Environment</option>
+                    <option value="tag">By Tag(s)</option>
+                  </select>
+                </div>
+                <div class="field" id="mnt-env-field">
+                  <label for="mnt-env">Environment</label>
+                  <input class="input mono" id="mnt-env" value="production" placeholder="production" />
+                </div>
+                <div class="field full hidden" id="mnt-tags-field">
+                  <label for="mnt-tags">Tags (comma-separated)</label>
+                  <input class="input mono" id="mnt-tags" placeholder="database, backup" />
+                </div>
+                <div class="field">
+                  <label for="mnt-starts">Starts At *</label>
+                  <input class="input" id="mnt-starts" type="datetime-local" required />
+                </div>
+                <div class="field">
+                  <label for="mnt-ends">Ends At *</label>
+                  <input class="input" id="mnt-ends" type="datetime-local" required />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Schedule Maintenance Window</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: WEBHOOKS & SCOPED TOKENS ================= -->
+        <section class="view-section" id="view-webhooks">
+          <div id="admin-notice-webhooks" class="alert-inline hidden"></div>
+
+          <!-- One-time Secret / Token Reveal Banner -->
+          <div class="secret-banner hidden" id="one-time-secret-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <strong id="one-time-secret-title">One-Time Credential Issued</strong>
+              <button class="btn btn-xs btn-ghost" id="btn-dismiss-secret" type="button">Dismiss</button>
+            </div>
+            <div class="field-hint" id="one-time-secret-desc">Copy this value now — it will not be displayed in plaintext again.</div>
+            <div class="secret-code-row">
+              <div class="secret-code" id="one-time-secret-value"></div>
+              <button class="btn btn-emerald btn-sm" id="btn-copy-secret" type="button">Copy to Clipboard</button>
+            </div>
+          </div>
+
+          <div class="grid-asymmetric">
+            <!-- Webhooks List -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Signed Alert Webhook Channels</h2>
+                  <div class="card-subtitle">HMAC-SHA256 signed dispatch with SSRF Guard &amp; dual-secret rotation</div>
+                </div>
+                <button class="btn btn-xs btn-ghost" id="btn-wh-refresh" type="button">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Channel</th>
+                      <th>Format &amp; Events</th>
+                      <th>Signing Secret</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="webhooks-tbody">
+                    <tr><td colspan="5" class="empty-state">Loading webhooks…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Create Webhook Form -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Webhook Channel</h2>
+                  <div class="card-subtitle">Public HTTPS endpoints (SSRF Guard blocks loopback/RFC1918 by default)</div>
+                </div>
+              </div>
+              <form id="form-webhook" class="form-grid">
+                <div class="field full">
+                  <label for="wh-name">Channel Name *</label>
+                  <input class="input" id="wh-name" required placeholder="e.g. PagerDuty / Slack #ops-alerts" />
+                </div>
+                <div class="field full">
+                  <label for="wh-url">Endpoint URL *</label>
+                  <input class="input mono" id="wh-url" type="url" required placeholder="https://hooks.slack.com/services/..." />
+                </div>
+                <div class="field">
+                  <label for="wh-format">Payload Format</label>
+                  <select class="select" id="wh-format">
+                    <option value="json">Signed JSON</option>
+                    <option value="slack">Slack Incoming Webhook</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wh-env">Environment Filter</label>
+                  <input class="input mono" id="wh-env" value="*" placeholder="* or production" />
+                </div>
+                <div class="field full">
+                  <label>Subscribed Events</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-row"><input type="checkbox" class="wh-event-cb" value="incident.opened" checked /><span>incident.opened</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="wh-event-cb" value="incident.resolved" checked /><span>incident.resolved</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="wh-event-cb" value="anomaly.detected" checked /><span>anomaly.detected</span></label>
+                  </div>
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Create Webhook Channel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Recent Webhook Deliveries -->
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Webhook Deliveries</h2>
+                <div class="card-subtitle">Outbound HTTP status, latency, and SSRF guard results</div>
+              </div>
+              <span class="tag-chip tabular" id="deliveries-count-pill">0 deliveries</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Delivered</th>
+                    <th>Channel</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>HTTP / Latency</th>
+                    <th>Error / Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveries-tbody">
+                  <tr><td colspan="6" class="empty-state">No webhook deliveries recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Scoped API Tokens -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Scoped API Tokens</h2>
+                  <div class="card-subtitle">Least-privilege SHA-256 hashed tokens scoped by capability &amp; environment</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Token Name &amp; Prefix</th>
+                      <th>Scopes &amp; Env</th>
+                      <th>Usage</th>
+                      <th>State</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tokens-tbody">
+                    <tr><td colspan="5" class="empty-state">Loading scoped tokens…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Issue Scoped API Token</h2>
+                  <div class="card-subtitle">Plaintext secret is revealed once upon issuance</div>
+                </div>
+              </div>
+              <form id="form-token" class="form-grid">
+                <div class="field full">
+                  <label for="tok-name">Token Name *</label>
+                  <input class="input" id="tok-name" required placeholder="e.g. GitHub Actions Prod Deployer" />
+                </div>
+                <div class="field full">
+                  <label>Capability Scopes</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="read" checked /><span>read</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="ping" /><span>ping</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="tok-scope-cb" value="manage" /><span>manage</span></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="tok-env">Environment Scope</label>
+                  <input class="input mono" id="tok-env" value="*" placeholder="* or production" />
+                </div>
+                <div class="field">
+                  <label for="tok-expires">Expires At (optional)</label>
+                  <input class="input" id="tok-expires" type="datetime-local" />
+                </div>
+                <div class="field full">
+                  <button class="btn btn-primary" type="submit">Issue Scoped Token</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 7: AUDIT CHAIN & EXPORTS ================= -->
+        <section class="view-section" id="view-audit">
+          <div class="audit-banner" id="audit-chain-banner">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="status-pill status-verified" id="audit-status-pill">VERIFYING</span>
+                <strong style="font-size:15px;">Cryptographic SHA-256 Hash-Chained Audit Ledger</strong>
+              </div>
+              <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="field-hint">Head Hash:</span>
+                <span class="hash-pill" id="audit-head-hash">—</span>
+                <span class="tag-chip tabular" id="audit-checked-count">0 entries verified</span>
+              </div>
+            </div>
+            <button class="btn btn-emerald btn-sm" id="btn-verify-audit" type="button">🛡 Verify Chain Integrity</button>
+          </div>
+
+          <div class="exports-grid">
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Runs History CSV</div>
+                <div class="export-card-desc">Formula-injection safe CSV of all job executions &amp; durations</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" id="link-export-runs-csv" href="/api/export/runs.csv" target="_blank" rel="noopener noreferrer">Download runs.csv ↓</a>
+            </div>
+
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Incidents Ledger CSV</div>
+                <div class="export-card-desc">All open &amp; resolved incidents with MTTR metrics</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" id="link-export-incidents-csv" href="/api/export/incidents.csv" target="_blank" rel="noopener noreferrer">Download incidents.csv ↓</a>
+            </div>
+
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">A4 Compliance Report</div>
+                <div class="export-card-desc">Printable SLA &amp; audit verification HTML report</div>
+              </div>
+              <a class="btn btn-sm btn-primary" id="link-export-report-html" href="/api/export/report.html" target="_blank" rel="noopener noreferrer">Open Printable Report ↗</a>
+            </div>
+
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Forensic Audit Bundle</div>
+                <div class="export-card-desc">Complete JSON snapshot + SHA-256 chain (Admin key)</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" id="link-export-forensic" href="/api/export/forensic-bundle" target="_blank" rel="noopener noreferrer">Download Bundle JSON ↓</a>
+            </div>
+
+            <div class="export-card">
+              <div>
+                <div class="export-card-title">Prometheus Metrics</div>
+                <div class="export-card-desc">OpenMetrics exposition endpoint for Grafana scraping</div>
+              </div>
+              <a class="btn btn-sm btn-ghost" href="/metrics" target="_blank" rel="noopener noreferrer">Open /metrics ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tamper-Evident Audit Log</h2>
+                <div class="card-subtitle">Newest events first · Every record cryptographically links to prevHash</div>
+              </div>
+              <button class="btn btn-xs btn-ghost" id="btn-audit-refresh" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Seq</th>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Summary</th>
+                    <th>Entry Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                  <tr><td colspan="6" class="empty-state">Loading audit ledger…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: NEW MONITOR ================= -->
+  <div class="modal-backdrop" id="modal-new-monitor" role="dialog" aria-modal="true" aria-labelledby="modal-new-monitor-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-new-monitor-title">Create Scheduled Job Monitor</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-new-monitor" type="button">✕</button>
+      </div>
+      <form id="form-new-monitor">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="nm-name">Monitor Name *</label>
+              <input class="input" id="nm-name" required placeholder="e.g. Nightly Billing Ledger Export" />
+            </div>
+            <div class="field">
+              <label for="nm-env">Environment</label>
+              <input class="input mono" id="nm-env" value="production" placeholder="production" />
+            </div>
+            <div class="field full">
+              <label for="nm-desc">Description</label>
+              <input class="input" id="nm-desc" placeholder="What does this cron job or heartbeat do?" />
+            </div>
+            <div class="field">
+              <label for="nm-tags">Tags (comma-separated)</label>
+              <input class="input mono" id="nm-tags" placeholder="billing, critical, etl" />
+            </div>
+            <div class="field">
+              <label for="nm-schedule-type">Schedule Type</label>
+              <select class="select" id="nm-schedule-type">
+                <option value="cron">Cron Expression (5-field / macro)</option>
+                <option value="interval">Fixed Interval (Dead-Man Heartbeat)</option>
+              </select>
+            </div>
+
+            <!-- Cron fields -->
+            <div class="field" id="nm-cron-group">
+              <label for="nm-cron-expr">Cron Expression *</label>
+              <input class="input mono" id="nm-cron-expr" value="*/15 * * * *" placeholder="*/15 * * * *" />
+            </div>
+            <div class="field hidden" id="nm-interval-group">
+              <label for="nm-interval-sec">Interval (seconds, &ge; 5) *</label>
+              <input class="input mono" id="nm-interval-sec" type="number" min="5" value="300" />
+            </div>
+            <div class="field">
+              <label for="nm-timezone">IANA Timezone</label>
+              <input class="input mono" id="nm-timezone" value="UTC" list="tz-datalist" />
+            </div>
+
+            <!-- Live Cron Preview inside Modal -->
+            <div class="field full" id="nm-cron-preview-wrap">
+              <div class="cron-preview-box" id="nm-cron-preview-box">
+                <div class="cron-preview-desc">Live cron schedule preview…</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="nm-grace">Grace Period (seconds)</label>
+              <input class="input mono" id="nm-grace" type="number" min="0" value="120" />
+            </div>
+            <div class="field">
+              <label for="nm-max-run">Max Run Duration / Timeout (sec)</label>
+              <input class="input mono" id="nm-max-run" type="number" min="0" value="1800" />
+            </div>
+            <div class="field">
+              <label for="nm-min-dur">Min Duration Bound (ms, optional)</label>
+              <input class="input mono" id="nm-min-dur" type="number" min="0" placeholder="e.g. 1000" />
+            </div>
+            <div class="field">
+              <label for="nm-max-dur">Max Duration Bound (ms, optional)</label>
+              <input class="input mono" id="nm-max-dur" type="number" min="0" placeholder="e.g. 60000" />
+            </div>
+            <div class="field">
+              <label for="nm-expected-kw">Expected Output Keyword (optional)</label>
+              <input class="input mono" id="nm-expected-kw" placeholder="e.g. UPLOAD_VERIFIED" />
+            </div>
+            <div class="field">
+              <label for="nm-forbidden-kw">Forbidden Output Keyword (optional)</label>
+              <input class="input mono" id="nm-forbidden-kw" placeholder="e.g. FATAL:" />
+            </div>
+
+            <div class="field full" style="flex-direction:row; gap:20px; flex-wrap:wrap; padding-top:4px;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="nm-allow-overlap" />
+                <span>Allow Concurrent Overlap</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="nm-public-visible" checked />
+                <span>Show on Public Status Page</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="modal-new-monitor" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Monitor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INTEGRATION SNIPPETS ================= -->
+  <div class="modal-backdrop" id="modal-snippets" role="dialog" aria-modal="true" aria-labelledby="modal-snippets-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-snippets-title">Integration Snippets</h3>
+          <div class="card-subtitle mono" id="modal-snippets-subtitle"></div>
+        </div>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-snippets" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="snippet-tabs" id="snippet-tabs">
+          <button class="snippet-tab active" data-snippet-tab="curl" type="button">cURL</button>
+          <button class="snippet-tab" data-snippet-tab="cli" type="button">npx cronpulse exec</button>
+          <button class="snippet-tab" data-snippet-tab="sdk" type="button">Node.js SDK wrap()</button>
+          <button class="snippet-tab" data-snippet-tab="badge" type="button">SVG Badge</button>
+        </div>
+        <div id="snippet-badge-preview" class="hidden" style="margin-bottom:10px;"></div>
+        <pre class="code-block" id="snippet-code-content"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-emerald" id="btn-copy-snippet" type="button">Copy Snippet</button>
+        <button class="btn btn-ghost" data-close-modal="modal-snippets" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TEST PING ================= -->
+  <div class="modal-backdrop" id="modal-test-ping" role="dialog" aria-modal="true" aria-labelledby="modal-test-ping-title">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-test-ping-title">Send Test Ping</h3>
+          <div class="card-subtitle mono" id="test-ping-subtitle"></div>
+        </div>
+        <button class="btn btn-xs btn-ghost" data-close-modal="modal-test-ping" type="button">✕</button>
+      </div>
+      <form id="form-test-ping">
+        <div class="modal-body">
+          <input type="hidden" id="tp-ping-key" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="tp-action">Ping Action</label>
+              <select class="select" id="tp-action">
+                <option value="complete">complete (Success)</option>
+                <option value="start">start (Running)</option>
+                <option value="fail">fail (Non-zero exit)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tp-duration">Duration (ms)</label>
+              <input class="input mono" id="tp-duration" type="number" min="0" value="2450" />
+            </div>
+            <div class="field full">
+              <label for="tp-host">Host</label>
+              <input class="input mono" id="tp-host" value="studio-simulator.local" />
+            </div>
+            <div class="field full">
+              <label for="tp-output">Captured Output Tail (stdout/stderr)</label>
+              <textarea class="textarea mono" id="tp-output" placeholder="Optional log tail (e.g. UPLOAD_VERIFIED)"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="modal-test-ping" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Dispatch Ping</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="tz-datalist">
+    <option value="UTC"></option>
+    <option value="America/New_York"></option>
+    <option value="America/Los_Angeles"></option>
+    <option value="Europe/London"></option>
+    <option value="Europe/Berlin"></option>
+    <option value="Asia/Ho_Chi_Minh"></option>
+    <option value="Asia/Singapore"></option>
+    <option value="Asia/Tokyo"></option>
+    <option value="Australia/Sydney"></option>
+  </datalist>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

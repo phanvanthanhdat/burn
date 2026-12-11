@@ -1,0 +1,30 @@
+{
+  "name": "telcosecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted UK Telecoms Security Act (TSA 2021 Code of Practice), EU 5G Cybersecurity Toolbox / NIS2 Telecom & US FCC CPNI / BGP RPKI Routing Security Compliance Studio, High-Risk Vendor (HRV) 35% Cap & SS7/Diameter/5G-SBA Signaling Firewall Gate, 24h Ofcom/NIS2/FCC Breach Studio & Zero-Leakage Regulator / RAN Vendor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "telcosecforge": "./bin/telcosecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/telcosecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "uk-telecoms-security-act",
+    "ofcom-tsa-2021",
+    "eu-5g-toolbox",
+    "hrv-35-cap",
+    "eu-nis2-telecom",
+    "fcc-cpni-47cfr64",
+    "bgp-rpki-manrs",
+    "ss7-diameter-5g-sba-firewall",
+    "iana-asn-validator",
+    "3gpp-plmn-validator",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

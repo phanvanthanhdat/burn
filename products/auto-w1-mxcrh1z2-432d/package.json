@@ -1,0 +1,40 @@
+{
+  "name": "hydrosecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Hydroelectric Dam, Pumped-Storage Hydropower (PSH) & Spillway Gate OT Cybersecurity, Safety-PLC Air-Gap, FERC Part 12D / ICOLD / NERC CIP & Reservoir Instrumentation Integrity Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "hydrosecforge": "./bin/hydrosecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/hydrosecforge.test.js",
+    "cli": "node bin/hydrosecforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "hydropower",
+    "dam-safety",
+    "ferc-part-12d",
+    "pumped-storage",
+    "spillway-gate",
+    "ot-cybersecurity",
+    "nerc-cip",
+    "icold",
+    "nis2",
+    "cer-directive",
+    "iec-62443",
+    "safety-plc",
+    "piezometer",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

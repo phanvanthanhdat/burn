@@ -1,0 +1,29 @@
+{
+  "name": "quotaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B SaaS Seat, Feature Entitlement & Usage Plan Matrix Engine, Enterprise Custom-Contract Override Ledger, Overage Soft/Hard Guardrails & Zero-Leakage Customer Plan Inspector Portal",
+  "main": "src/server.js",
+  "bin": {
+    "quotaforge": "bin/quotaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/quotaforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "entitlements",
+    "saas",
+    "pricing",
+    "quotas",
+    "seats",
+    "feature-flags",
+    "metering",
+    "overrides",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

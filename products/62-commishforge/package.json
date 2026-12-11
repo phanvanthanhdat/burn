@@ -1,0 +1,29 @@
+{
+  "name": "commishforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Sales Commission (ICM), Quota Attainment, Accelerator Tiers, Split-Credit & Clawback Ledger, ASC 606 Capitalization Studio & Zero-Leakage Rep Statement Portal",
+  "main": "src/server.js",
+  "bin": {
+    "commishforge": "bin/commishforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/commishforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "sales-commission",
+    "icm",
+    "quota-attainment",
+    "accelerators",
+    "clawback",
+    "asc-606",
+    "revops",
+    "ed25519",
+    "aes-256-gcm",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

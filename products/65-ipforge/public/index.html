@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPForge — Software IP Chain-of-Title &amp; M&amp;A Diligence Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">IPForge Command Studio</span>
+      <span class="brand-sub" id="workspaceSubtitle">Self-Hosted Software IP Chain-of-Title, PIIA Radar &amp; M&amp;A Diligence Ledger</span>
+    </div>
+    <div class="auth-bar">
+      <input type="password" id="apiKeyInput" placeholder="API Key (ip_adm_... / ip_gc_...)" aria-label="API Key">
+      <button id="connectBtn" class="primary">Connect</button>
+      <button id="demoBootstrapBtn">Load Demo Key</button>
+      <a href="/portal?slug=ma-series-b-2026"><button type="button">M&amp;A Portal</button></a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview">1. Overview &amp; M&amp;A Gate</button>
+      <button class="nav-btn" data-view="contributors">2. Contributors &amp; PIIA</button>
+      <button class="nav-btn" data-view="inventions">3. Prior Inventions</button>
+      <button class="nav-btn" data-view="provenance">4. Clean-Room &amp; AI/OSS</button>
+      <button class="nav-btn" data-view="assets">5. IP Assets &amp; Radar</button>
+      <button class="nav-btn" data-view="governance">6. Diligence Packs &amp; Vault</button>
+      <button class="nav-btn" data-view="exports">7. Exports, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Ready. Click "Load Demo Key" or enter your IPForge API key to connect.</div>
+
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-label">Diligence Gate</div><div class="kpi-value" id="kpiGate">--</div></div>
+          <div class="card"><div class="kpi-label">Commit Chain-of-Title</div><div class="kpi-value" id="kpiCommitCov">--</div></div>
+          <div class="card"><div class="kpi-label">Contributors Covered</div><div class="kpi-value" id="kpiCtrCov">--</div></div>
+          <div class="card"><div class="kpi-label">Active Blockers</div><div class="kpi-value" id="kpiBlockers">--</div></div>
+          <div class="card"><div class="kpi-label">Audit Chain</div><div class="kpi-value" id="kpiAudit">--</div></div>
+        </div>
+        <div class="card">
+          <h2>M&amp;A / Financing Readiness Gate Controls</h2>
+          <div class="btn-row">
+            <button id="refreshAllBtn" class="primary">Refresh Workspace</button>
+            <button id="evalGateBtn">Evaluate Diligence Gate</button>
+            <button id="toggleFreezeBtn" class="danger">Toggle Global IP Freeze</button>
+            <button id="rotateJwkBtn">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <div id="gateDetailBox" class="mono"></div>
+        </div>
+        <div class="card">
+          <h3>Repository Chain-of-Title Matrix</h3>
+          <table>
+            <thead><tr><th>Repository</th><th>Tier</th><th>Covered</th><th>Commit Coverage</th><th>Critical Gaps</th></tr></thead>
+            <tbody id="repoMatrixBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-contributors" class="view-panel">
+        <div class="card">
+          <h2>Register Repository</h2>
+          <div class="form-grid">
+            <input id="repoName" placeholder="Repository name (e.g. billing-core)">
+            <select id="repoTier">
+              <option value="tier_0_core">tier_0_core</option>
+              <option value="tier_1_product">tier_1_product</option>
+              <option value="tier_2_internal">tier_2_internal</option>
+            </select>
+            <input id="repoDomains" placeholder="Domains (comma-separated)">
+            <input id="repoKeywords" placeholder="Keywords (comma-separated)">
+          </div>
+          <button id="createRepoBtn" class="primary">Add Repository</button>
+        </div>
+
+        <div class="card">
+          <h2>Register Contributor</h2>
+          <div class="form-grid">
+            <input id="ctrName" placeholder="Full Name">
+            <input id="ctrEmail" placeholder="Email">
+            <select id="ctrType">
+              <option value="employee">employee</option>
+              <option value="founder">founder</option>
+              <option value="contractor">contractor</option>
+              <option value="agency">agency</option>
+            </select>
+            <input id="ctrState" placeholder="Jurisdiction State (e.g. CA, DE)">
+            <input id="ctrCommits" type="number" placeholder="Commit Count" value="50">
+            <input id="ctrFirstCommit" placeholder="First Commit YYYY-MM-DD" value="2025-03-01">
+            <input id="ctrRepoId" placeholder="Repo ID (e.g. repo_core_engine)" value="repo_core_engine">
+          </div>
+          <button id="createCtrBtn" class="primary">Add Contributor</button>
+        </div>
+
+        <div class="card">
+          <h2>Record IP Assignment (PIIA / Founder / Contractor) &amp; Stanford v. Roche Linter</h2>
+          <div class="form-grid">
+            <input id="asgnCtrId" placeholder="Contributor ID">
+            <select id="asgnType">
+              <option value="PIIA">PIIA</option>
+              <option value="FOUNDER_IP_ASSIGNMENT">FOUNDER_IP_ASSIGNMENT</option>
+              <option value="CONTRACTOR_WORK_FOR_HIRE">CONTRACTOR_WORK_FOR_HIRE</option>
+              <option value="CIIA">CIIA</option>
+              <option value="CLA">CLA</option>
+            </select>
+            <input id="asgnDate" placeholder="Effective Date YYYY-MM-DD" value="2025-03-01">
+          </div>
+          <textarea id="asgnText" rows="3" placeholder="Assignment clause text (must include 'hereby assigns' for present transfer)..."></textarea>
+          <div class="btn-row">
+            <button id="lintAsgnBtn">Lint Clause Text</button>
+            <button id="recordAsgnBtn" class="primary">Record &amp; Seal IPAS1 Cert</button>
+          </div>
+          <div id="lintOutput" class="mono"></div>
+        </div>
+
+        <div class="card">
+          <h3>Contributor Coverage Ledger</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>State</th><th>Commits</th><th>Status</th><th>Gaps</th></tr></thead>
+            <tbody id="contributorsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-inventions" class="view-panel">
+        <div class="card">
+          <h2>Disclose Schedule A / Exhibit A Prior Invention</h2>
+          <div class="form-grid">
+            <input id="pinvCtrId" placeholder="Contributor ID (e.g. ctr_marcus_staff)" value="ctr_marcus_staff">
+            <input id="pinvTitle" placeholder="Prior Invention Title">
+            <input id="pinvDomains" placeholder="Tech Domains (comma-separated)">
+            <input id="pinvKeywords" placeholder="Keywords (comma-separated)">
+          </div>
+          <textarea id="pinvDesc" rows="2" placeholder="Description of prior invention..."></textarea>
+          <button id="disclosePinvBtn" class="primary">Disclose &amp; Score Overlap</button>
+        </div>
+
+        <div class="card">
+          <h3>Prior-Invention Carve-Out Register</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Contributor</th><th>Title</th><th>Overlap</th><th>Risk</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="inventionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-provenance" class="view-panel">
+        <div class="card">
+          <h2>Clean-Room Session (Chinese-Wall Enforced)</h2>
+          <div class="form-grid">
+            <input id="crmName" placeholder="Session Name">
+            <input id="crmRepoId" placeholder="Repo ID" value="repo_core_engine">
+            <input id="crmSpecTeam" placeholder="Spec Team Emails (comma)">
+            <input id="crmImplTeam" placeholder="Impl Team Emails (comma)">
+          </div>
+          <button id="createCrmBtn" class="primary">Create Clean-Room Session</button>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Repo</th><th>Status</th><th>Certificate</th></tr></thead>
+            <tbody id="cleanRoomsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>AI-Code Provenance &amp; OSS Copyleft Ledger</h2>
+          <div class="form-grid">
+            <input id="aiRepoId" placeholder="Repo ID" value="repo_core_engine">
+            <input id="aiToolName" placeholder="AI Tool Name">
+            <select id="aiTier">
+              <option value="enterprise_indemnified">enterprise_indemnified</option>
+              <option value="team_opt_out">team_opt_out</option>
+              <option value="individual_unindemnified">individual_unindemnified</option>
+            </select>
+            <input id="aiLocBps" type="number" placeholder="AI LOC bps (0-10000)" value="1500">
+          </div>
+          <button id="recordAiBtn" class="primary">Record AI Provenance</button>
+          <table>
+            <thead><tr><th>Repo</th><th>Tool</th><th>Tier</th><th>AI %</th><th>Copyrightability</th><th>Flags</th></tr></thead>
+            <tbody id="aiBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>OSS Copyleft Contamination Findings</h3>
+          <div class="form-grid">
+            <input id="ossRepoId" placeholder="Repo ID" value="repo_core_engine">
+            <input id="ossPkg" placeholder="Package Name">
+            <input id="ossLicense" placeholder="SPDX (e.g. AGPL-3.0, MIT)">
+          </div>
+          <button id="recordOssBtn" class="primary">Record OSS Finding</button>
+          <table>
+            <thead><tr><th>Repo</th><th>Package</th><th>SPDX</th><th>Severity</th><th>Status</th></tr></thead>
+            <tbody id="ossBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-assets" class="view-panel">
+        <div class="card">
+          <h2>Register Formal IP Asset (Patent / Trademark / Copyright / Domain)</h2>
+          <div class="form-grid">
+            <select id="assetType">
+              <option value="patent_provisional">patent_provisional</option>
+              <option value="patent_utility">patent_utility</option>
+              <option value="trademark">trademark</option>
+              <option value="copyright_registration">copyright_registration</option>
+              <option value="domain_name">domain_name</option>
+              <option value="trade_secret">trade_secret</option>
+            </select>
+            <input id="assetTitle" placeholder="Asset Title">
+            <input id="assetOwner" placeholder="Registered Owner" value="NovaScale Systems, Inc.">
+            <input id="assetDeadline" placeholder="Renewal/Conversion YYYY-MM-DD" value="2027-06-01">
+          </div>
+          <div class="btn-row">
+            <button id="createAssetBtn" class="primary">Register IP Asset</button>
+            <button id="runRadarBtn">Run Compliance Radar Sweep (IPPS1)</button>
+          </div>
+          <table>
+            <thead><tr><th>Type</th><th>Title</th><th>Owner</th><th>Entity Match</th><th>Deadline</th></tr></thead>
+            <tbody id="assetsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Radar Alerts</h3>
+          <table>
+            <thead><tr><th>Severity</th><th>Category</th><th>Title</th><th>Message</th></tr></thead>
+            <tbody id="radarBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-panel">
+        <div class="card">
+          <h2>M&amp;A Diligence Packs &amp; Dual-Control Waivers</h2>
+          <div class="form-grid">
+            <input id="waivBlocker" placeholder="Blocker Code (e.g. MISSING_CORE_PIIA)">
+            <input id="waivRationale" placeholder="Legal Exception Rationale (>= 10 chars)">
+          </div>
+          <button id="requestWaiverBtn" class="primary">Request SoD Waiver</button>
+          <table>
+            <thead><tr><th>Pack ID</th><th>Name</th><th>Type</th><th>Status</th><th>Certificate</th></tr></thead>
+            <tbody id="packsBody"></tbody>
+          </table>
+          <table>
+            <thead><tr><th>Waiver ID</th><th>Blocker</th><th>Requested By</th><th>Status</th><th>Approved By</th></tr></thead>
+            <tbody id="waiversBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>AES-256-GCM AAD Encrypted Invention &amp; PIIA Vault</h2>
+          <div class="form-grid">
+            <input id="vaultTitle" placeholder="Vault Document Title">
+            <select id="vaultType">
+              <option value="signed_piia">signed_piia</option>
+              <option value="founder_ip_assignment">founder_ip_assignment</option>
+              <option value="trade_secret_deposit">trade_secret_deposit</option>
+              <option value="patent_provisional_draft">patent_provisional_draft</option>
+            </select>
+          </div>
+          <textarea id="vaultContent" rows="2" placeholder="Confidential agreement or trade-secret payload..."></textarea>
+          <div class="btn-row">
+            <button id="storeVaultBtn" class="primary">Encrypt &amp; Store in Vault</button>
+            <button id="rotateKekBtn">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>KEK</th><th>Legal Hold</th><th>Status</th></tr></thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-exports" class="view-panel">
+        <div class="card">
+          <h2>Due Diligence Exports &amp; Prometheus Metrics</h2>
+          <div class="btn-row">
+            <button id="dlContributorsCsvBtn">Download Contributors PIIA CSV</button>
+            <button id="dlInventionsCsvBtn">Download Prior Inventions CSV</button>
+            <button id="dlAssetsCsvBtn">Download IP Assets CSV</button>
+            <button id="dlAuditCsvBtn">Download Audit Chain CSV</button>
+            <button id="openDossierBtn" class="primary">Open Printable A4 M&amp;A Dossier</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>SSRF-Hardened Webhooks</h2>
+          <div class="form-grid">
+            <input id="whName" placeholder="Webhook Name">
+            <input id="whUrl" placeholder="https://legal-ops.example.com/ipforge-hook">
+          </div>
+          <button id="addWhBtn" class="primary">Register Webhook</button>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Events</th></tr></thead>
+            <tbody id="webhooksBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

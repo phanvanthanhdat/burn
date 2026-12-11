@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CMMCForge — External C3PAO / DIBCAC Assessor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h2>CMMCForge Zero-Leakage External Assessor Portal</h2>
+        <p>Scoped access for C3PAO Lead Assessors, DIBCAC Auditors &amp; Prime Contractors (CMXP1)</p>
+      </div>
+      <a href="/" class="nav-btn">Back to Studio</a>
+    </header>
+
+    <div id="portalBanner" class="status-banner">Authenticate with your Invite ID and PIN to inspect authorized enclave posture.</div>
+
+    <section id="portalLoginPanel" class="panel">
+      <h3>Assessor PIN Authentication</h3>
+      <form id="formPortalLogin">
+        <div class="form-grid">
+          <div class="field"><label for="portalInviteId">Invite ID</label><input id="portalInviteId" value="pinv_c3pao_001" required></div>
+          <div class="field"><label for="portalPin">Access PIN</label><input id="portalPin" type="password" value="C3PAO-2026" required></div>
+        </div>
+        <button type="submit" class="btn">Authenticate Portal Session</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspacePanel" class="panel view-section">
+      <h3 id="portalEnclaveTitle">Authorized Enclave Posture</h3>
+      <pre id="portalEnclaveSummary" class="json-out"></pre>
+
+      <h3>Submit C3PAO / DIBCAC Evidence Request (RFI)</h3>
+      <form id="formPortalRfi">
+        <div class="form-grid">
+          <div class="field"><label for="rfiControlId">NIST/CMMC Control ID</label><input id="rfiControlId" placeholder="SC.L2-3.13.11"></div>
+          <div class="field"><label for="rfiQuestion">Assessor Finding / Evidence Request</label><input id="rfiQuestion" required placeholder="Provide FIPS 140-3 CMVP certificate verification screenshot"></div>
+        </div>
+        <button type="submit" class="btn">Submit RFI</button>
+      </form>
+
+      <h3>Submitted RFIs</h3>
+      <table>
+        <thead>
+          <tr><th>RFI ID</th><th>Control</th><th>Status</th><th>Question</th></tr>
+        </thead>
+        <tbody id="portalRfiBody"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

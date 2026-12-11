@@ -1,0 +1,45 @@
+{
+  "name": "pqcforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Post-Quantum Cryptography (PQC) Migration, CycloneDX 1.6 CBOM Inventory, NSA CNSA 2.0 / NIST FIPS 203-204-205 / NIST IR 8547 / EU PQC Roadmap Compliance Studio, Mosca HNDL Risk Engine, TLS/PKI/HSM Quantum-Readiness Gate & Zero-Leakage Auditor Portal",
+  "type": "module",
+  "main": "src/server.js",
+  "types": "./sdk/index.d.ts",
+  "bin": {
+    "pqcforge": "./bin/pqcforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/pqcforge.test.js",
+    "cli": "node bin/pqcforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "post-quantum-cryptography",
+    "pqc",
+    "cbom",
+    "cyclonedx-1-6",
+    "cnsa-2-0",
+    "nist-fips-203",
+    "ml-kem",
+    "nist-fips-204",
+    "ml-dsa",
+    "nist-fips-205",
+    "slh-dsa",
+    "nist-ir-8547",
+    "mosca-theorem",
+    "hndl",
+    "crypto-agility",
+    "hsm-readiness",
+    "x509-inspector",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

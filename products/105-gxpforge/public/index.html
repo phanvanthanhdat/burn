@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GxPForge — 21 CFR Part 11, EU GMP Annex 11 &amp; GAMP 5 CSA Validation Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>GxPForge Validation Studio</h1>
+      <small>FDA 21 CFR Part 11 &bull; EU GMP Annex 11 &bull; GAMP 5 (2nd Ed.) CSA &bull; ALCOA+ Ledger</small>
+    </div>
+    <div class="auth-bar">
+      <label for="roleSelect">Demo Persona:</label>
+      <select id="roleSelect">
+        <option value="gxp_adm_demo_001">ADMIN (All Sites — PIN 111111)</option>
+        <option value="gxp_qa_demo_002" selected>QA_VALIDATION_LEAD (Certifier — PIN 222222)</option>
+        <option value="gxp_csv_demo_003">SYSTEM_OWNER_CSV (All Sites — PIN 333333)</option>
+        <option value="gxp_eng_demo_004">VALIDATION_ENGINEER (Author — PIN 444444)</option>
+        <option value="gxp_site_demo_005">SITE_QA_LIAISON (BOSTON_BIOLOGICS Only — PIN 555555)</option>
+        <option value="gxp_aud_demo_006">AUDITOR (Read-Only — PIN 666666)</option>
+      </select>
+      <input id="esigPinInput" type="password" placeholder="21 CFR §11.200 E-Sign PIN" value="222222" size="18">
+      <button id="refreshAllBtn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; VSR Gate</button>
+      <button class="nav-btn" data-view="systems" type="button">2. GxP Systems &amp; Controls</button>
+      <button class="nav-btn" data-view="protocols" type="button">3. IQ/OQ/PQ Protocols &amp; RTM</button>
+      <button class="nav-btn" data-view="capas" type="button">4. Deviations, CAPA &amp; Changes</button>
+      <button class="nav-btn" data-view="reviews" type="button">5. Periodic Reviews &amp; Suppliers</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 10-Yr Vault &amp; Inspector Portal</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Governance, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <!-- View 1: Overview & VSR Release Gate -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; flex:1;">Computerized System Validation Release Gates</h2>
+            <button id="runRadarBtn" type="button">Run 24h Posture Radar (GXPS1)</button>
+            <button id="toggleFreezeBtn" type="button" class="danger">Toggle FDA/EMA Inspection Freeze</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Domain / GAMP 5 / CSA</th>
+                <th>Site Scope</th>
+                <th>ALCOA+</th>
+                <th>Gate</th>
+                <th>Regulatory Exposure</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: GxP Systems & 21 CFR Part 11 / Annex 11 Controls -->
+      <section id="view-systems" class="view">
+        <div class="card">
+          <h2 style="margin-top:0;">Register GxP Computerized System (GAMP 5 &amp; FDA CSA Classifier)</h2>
+          <form id="createSystemForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System Name</label><input name="name" required placeholder="e.g., BioMES Batch Master"></div>
+              <div class="form-row"><label>Version</label><input name="version" value="1.0.0"></div>
+              <div class="form-row"><label>Site Scope</label><input name="siteScope" value="BOSTON_BIOLOGICS"></div>
+              <div class="form-row">
+                <label>GxP Domain</label>
+                <select name="gxpDomain">
+                  <option value="GMP">GMP (Manufacturing)</option>
+                  <option value="GCP">GCP (Clinical)</option>
+                  <option value="GLP">GLP (Laboratory)</option>
+                  <option value="GVP">GVP (Pharmacovigilance)</option>
+                  <option value="GDP">GDP (Distribution)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>GAMP 5 Category</label>
+                <select name="gampCategory">
+                  <option value="CAT_4">CAT_4 (Configured COTS)</option>
+                  <option value="CAT_5">CAT_5 (Custom / AI-ML)</option>
+                  <option value="CAT_3">CAT_3 (Non-Configured COTS)</option>
+                  <option value="CAT_1">CAT_1 (Infrastructure)</option>
+                </select>
+              </div>
+              <div class="form-row"><label>FDA FEI (7-10 digits)</label><input name="fdaFei" value="3014829104"></div>
+              <div class="form-row"><label>DUNS (9 digits)</label><input name="dunsNumber" value="084729104"></div>
+              <div class="form-row"><label>EU EudraGMDP Site ID</label><input name="eudraSiteId" value="EU-IE-GMP4821"></div>
+            </div>
+            <div class="toolbar">
+              <label><input type="checkbox" name="directPatientSafetyImpact" checked> Direct Patient Safety Impact</label>
+              <label><input type="checkbox" name="directProductQualityImpact" checked> Direct Product Quality Impact</label>
+              <label><input type="checkbox" name="cloudSaasVendor" checked> Cloud SaaS Vendor</label>
+              <button type="submit">Register System &amp; Seed 24 Controls</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; flex:1;">21 CFR Part 11, EU GMP Annex 11 &amp; ALCOA+ Controls</h2>
+            <select id="controlSystemFilter"></select>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Regulation</th>
+                <th>ALCOA+</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Quick Action</th>
+              </tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: IQ/OQ/PQ Protocols & RTM -->
+      <section id="view-protocols" class="view">
+        <div class="card">
+          <h2 style="margin-top:0;">Author Validation Protocol (IQ / OQ / PQ / CSA)</h2>
+          <form id="createProtocolForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="protocolSystemSelect"></select></div>
+              <div class="form-row">
+                <label>Phase</label>
+                <select name="phase">
+                  <option value="IQ">IQ</option>
+                  <option value="OQ">OQ</option>
+                  <option value="PQ">PQ</option>
+                  <option value="CSA_UNSCRIPTED">CSA_UNSCRIPTED</option>
+                  <option value="REGRESSION">REGRESSION</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Protocol Number</label><input name="protocolNumber" placeholder="VAL-OQ-2026-009"></div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="Protocol title"></div>
+            </div>
+            <button type="submit">Create Protocol with Initial Passing Test Case</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">Validation Protocols &amp; 21 CFR §11.50 Sign-Offs</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Protocol #</th>
+                <th>System</th>
+                <th>Phase</th>
+                <th>Pass Rate</th>
+                <th>Execution Status</th>
+                <th>QA Approval (GXPR1)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="protocolsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Deviations, CAPAs & Change Controls -->
+      <section id="view-capas" class="view">
+        <div class="card">
+          <h2 style="margin-top:0;">Log GxP Deviation / CAPA</h2>
+          <form id="createCapaForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="capaSystemSelect"></select></div>
+              <div class="form-row">
+                <label>Severity</label>
+                <select name="severity">
+                  <option value="MAJOR">MAJOR (30d SLA)</option>
+                  <option value="CRITICAL">CRITICAL (15d SLA)</option>
+                  <option value="MINOR">MINOR (60d SLA)</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="Deviation title"></div>
+              <div class="form-row"><label>Root Cause Summary</label><input name="rootCauseSummary" placeholder="5-Whys root cause"></div>
+              <div class="form-row"><label>Corrective Action</label><input name="correctiveAction" placeholder="Patch & re-test"></div>
+              <div class="form-row"><label>Effectiveness Evidence</label><input name="effectivenessEvidence" placeholder="Verified across 3 runs"></div>
+            </div>
+            <button type="submit">Log Deviation / CAPA</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">Deviation &amp; CAPA Register</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>System</th>
+                <th>Severity</th>
+                <th>Title</th>
+                <th>Effectiveness</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="capasTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">EU Annex 11 §10 Change Controls</h2>
+          <form id="createChangeForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="changeSystemSelect"></select></div>
+              <div class="form-row">
+                <label>Change Type</label>
+                <select name="changeType">
+                  <option value="MINOR_CONFIG">MINOR_CONFIG</option>
+                  <option value="MAJOR_GXP_REVALIDATION">MAJOR_GXP_REVALIDATION</option>
+                  <option value="EMERGENCY">EMERGENCY</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="Change description"></div>
+              <div class="form-row"><label>Linked Approved Protocol ID (if Major)</label><input name="linkedProtocolId" placeholder="Optional protocol ID"></div>
+            </div>
+            <button type="submit">Submit Change Control</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>System</th><th>Type</th><th>Title</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="changesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Periodic Reviews & Supplier Qualification -->
+      <section id="view-reviews" class="view">
+        <div class="card">
+          <h2 style="margin-top:0;">EU GMP Annex 11 §11 Periodic Evaluations</h2>
+          <form id="createReviewForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="reviewSystemSelect"></select></div>
+              <div class="form-row"><label>Period Label</label><input name="reviewPeriodLabel" value="2026 Annual Annex 11.11 Review"></div>
+              <div class="form-row"><label>Summary Notes</label><input name="summaryNotes" value="Audit trail, backup restore &amp; access review verified."></div>
+            </div>
+            <button type="submit">Record Periodic Review</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>System</th><th>Label</th><th>Next Due</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="reviewsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">GAMP 5 Supplier Qualification Audits</h2>
+          <form id="createSupplierForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="supplierSystemSelect"></select></div>
+              <div class="form-row"><label>Supplier Name</label><input name="supplierName" required placeholder="SaaS Vendor Inc."></div>
+              <div class="form-row">
+                <label>Outcome</label>
+                <select name="outcome">
+                  <option value="QUALIFIED">QUALIFIED</option>
+                  <option value="CONDITIONAL">CONDITIONAL</option>
+                  <option value="DISQUALIFIED">DISQUALIFIED</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit">Log Supplier Audit</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>System</th><th>Supplier</th><th>Outcome</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="suppliersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: 10-Year Evidence Vault & Inspector Portal -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; flex:1;">10-Year AES-256-GCM FDA/EMA Evidence Vault</h2>
+            <button id="rotateKekBtn" type="button" class="secondary">Rotate Vault KEK</button>
+          </div>
+          <form id="createVaultForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="vaultSystemSelect"></select></div>
+              <div class="form-row"><label>Doc Type</label><input name="docType" value="IQ_OQ_PQ_EVIDENCE"></div>
+              <div class="form-row"><label>Title</label><input name="title" required placeholder="Signed protocol evidence"></div>
+              <div class="form-row"><label>Content</label><input name="content" required placeholder="Non-PHI objective test evidence"></div>
+            </div>
+            <button type="submit">Encrypt &amp; Store (10-Yr Lock)</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>System</th><th>Title</th><th>KEK v</th><th>Retain Until</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; flex:1;">Zero-Leakage FDA/EMA Inspector &amp; Sponsor QA Portal Invites</h2>
+            <a href="/portal" target="_blank" style="color:var(--accent); font-size:13px;">Open External Portal &rarr;</a>
+          </div>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <div class="form-row"><label>System</label><select name="systemId" id="inviteSystemSelect"></select></div>
+              <div class="form-row">
+                <label>Inspector Role</label>
+                <select name="inspectorRole">
+                  <option value="FDA_EMA_INSPECTOR">FDA_EMA_INSPECTOR</option>
+                  <option value="SPONSOR_QA_AUDITOR">SPONSOR_QA_AUDITOR</option>
+                  <option value="CRO_VALIDATION_LEAD">CRO_VALIDATION_LEAD</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Organization</label><input name="inspectorOrg" value="FDA CDER Inspectorate"></div>
+              <div class="form-row"><label>Access PIN (&ge;6 chars)</label><input name="pin" value="FDA-2026"></div>
+            </div>
+            <button type="submit">Issue Scoped Invite</button>
+          </form>
+          <table>
+            <thead><tr><th>Invite ID</th><th>System</th><th>Role</th><th>Organization</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="invitesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Governance, Webhooks, Exports & Audit Trail -->
+      <section id="view-governance" class="view">
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; flex:1;">Exports, Ed25519 JWKS &amp; Cryptographic Key Rotation</h2>
+            <button id="rotateKeysBtn" type="button">Rotate Ed25519 Signing Key</button>
+            <button id="exportRtmBtn" type="button" class="secondary">Download RTM CSV</button>
+            <button id="exportCapasBtn" type="button" class="secondary">Download CAPA CSV</button>
+            <button id="exportAuditBtn" type="button" class="secondary">Download Audit CSV</button>
+          </div>
+          <div id="jwksSummary"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">SSRF-Guarded Dual-Secret HMAC Webhooks</h2>
+          <form id="createWebhookForm">
+            <div class="form-grid">
+              <div class="form-row"><label>Name</label><input name="name" value="QMS &amp; Slack GxP Alerts"></div>
+              <div class="form-row"><label>HTTPS URL</label><input name="url" required placeholder="https://qms.example.com/hooks/gxp"></div>
+            </div>
+            <button type="submit">Register Webhook</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;">21 CFR §11.10(e) SHA-256 Tamper-Evident Audit Trail</h2>
+          <div id="auditChainBanner" style="margin-bottom:10px;"></div>
+          <table>
+            <thead><tr><th>Seq</th><th>UTC Timestamp</th><th>Action</th><th>Actor</th><th>Role</th><th>Site</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

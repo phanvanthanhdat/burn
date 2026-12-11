@@ -1,0 +1,29 @@
+{
+  "name": "cbamforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Carbon Border Adjustment Mechanism (EU 2023/956) Definitive-Regime Embedded-Emissions Ledger, Free-Allocation Phase-Out & CBAM Certificate Surrender Studio + Zero-Leakage Non-EU Producer Portal",
+  "main": "src/server.js",
+  "bin": {
+    "cbamforge": "./bin/cbamforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/cbamforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-cbam",
+    "eu-2023-956",
+    "carbon-border-adjustment",
+    "embedded-emissions",
+    "eu-ets",
+    "cbam-certificates",
+    "customs-compliance",
+    "decarbonization",
+    "esg",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

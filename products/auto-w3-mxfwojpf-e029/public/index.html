@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PQCForge — Post-Quantum Cryptography Migration &amp; CBOM Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">PQC</div>
+        <div>
+          <h1>PQCForge Studio</h1>
+          <p class="subtitle">CycloneDX 1.6 CBOM &bull; NSA CNSA 2.0 &bull; NIST FIPS 203/204/205 &bull; Mosca HNDL Gate</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="api-key-box">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" value="pqcforge_dev_admin_key_2026" autocomplete="off">
+        </label>
+        <button id="connectBtn" class="btn btn-primary" type="button">Connect</button>
+        <span id="liveBadge" class="pill pill-muted">Offline</span>
+      </div>
+    </header>
+
+    <section class="kpi-strip" id="kpiStrip">
+      <div class="card kpi-card">
+        <span class="kpi-label">Active PQC Profiles</span>
+        <strong id="kpiProfiles" class="kpi-value">--</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">CBOM Quantum Readiness</span>
+        <strong id="kpiReadiness" class="kpi-value">--%</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">18-Control Compliance</span>
+        <strong id="kpiCompliance" class="kpi-value">--%</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">10-Year AAD Vault Seals</span>
+        <strong id="kpiVault" class="kpi-value">--</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Audit Chain Integrity</span>
+        <strong id="kpiAudit" class="kpi-value">--</strong>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <aside class="card sidebar">
+        <div class="panel-header">
+          <h2>Migration Profiles</h2>
+          <button id="refreshBtn" class="btn btn-sm" type="button">Refresh</button>
+        </div>
+        <ul id="profileList" class="profile-list"></ul>
+        <div class="divider"></div>
+        <h3>Quick OID / FIPS / LEI Validator</h3>
+        <div class="stack">
+          <select id="validatorType">
+            <option value="oid">ITU-T X.660 ASN.1 OID</option>
+            <option value="fips140">NIST CMVP FIPS 140-3</option>
+            <option value="lei">ISO 17442 LEI (Mod-97)</option>
+            <option value="cbom-ref">CycloneDX 1.6 CBOM Ref</option>
+          </select>
+          <input id="validatorInput" type="text" placeholder="e.g. 2.16.840.1.101.3.4.4.3">
+          <button id="validateBtn" class="btn btn-secondary" type="button">Validate</button>
+          <pre id="validatorOutput" class="code-box">Ready.</pre>
+        </div>
+      </aside>
+
+      <section class="content-area">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2 id="activeProfileTitle">Select a PQC Profile</h2>
+              <p id="activeProfileMeta" class="subtitle"></p>
+            </div>
+            <div class="btn-row">
+              <button id="runGateBtn" class="btn btn-primary btn-sm" type="button">Run 5-Hard-Block Gate</button>
+              <button id="genPackBtn" class="btn btn-secondary btn-sm" type="button">Issue PQPA1 Audit Pack</button>
+              <button id="issuePortalBtn" class="btn btn-secondary btn-sm" type="button">Issue Portal Link</button>
+              <a id="dossierLink" class="btn btn-sm" href="#" target="_blank" rel="noopener">A4 Dossier</a>
+              <a id="csvLink" class="btn btn-sm" href="#" target="_blank" rel="noopener">CBOM CSV</a>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="cbom" type="button">CycloneDX 1.6 CBOM</button>
+            <button class="tab" data-tab="controls" type="button">18-Control Matrix</button>
+            <button class="tab" data-tab="mosca" type="button">Mosca HNDL</button>
+            <button class="tab" data-tab="vault" type="button">10-Year Vault</button>
+            <button class="tab" data-tab="events" type="button">Live Output</button>
+          </div>
+
+          <div id="tab-cbom" class="tab-panel active">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>BOM Ref</th>
+                  <th>Algorithm</th>
+                  <th>ASN.1 OID</th>
+                  <th>PQ Level</th>
+                  <th>CNSA 2.0</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="cbomTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="tab-controls" class="tab-panel">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Domain</th>
+                  <th>Control</th>
+                  <th>Policy</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="controlsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="tab-mosca" class="tab-panel">
+            <div class="mosca-form">
+              <label>Shelf Life X (yrs)<input id="moscaX" type="number" value="12"></label>
+              <label>Migration Y (yrs)<input id="moscaY" type="number" value="3"></label>
+              <label>CRQC Horizon Z (yrs)<input id="moscaZ" type="number" value="10"></label>
+              <label>Primitive<input id="moscaAlg" type="text" value="RSA-2048"></label>
+              <button id="evalMoscaBtn" class="btn btn-primary" type="button">Evaluate Mosca HNDL</button>
+            </div>
+            <pre id="moscaOutput" class="code-box">Run Mosca HNDL evaluation to compute X+Y>Z and BigInt statutory exposure.</pre>
+          </div>
+
+          <div id="tab-vault" class="tab-panel">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Artifact ID</th>
+                  <th>Title</th>
+                  <th>Retention</th>
+                  <th>KEK ID</th>
+                  <th>Legal Hold</th>
+                </tr>
+              </thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="tab-events" class="tab-panel">
+            <pre id="actionOutput" class="code-box">Interactive certificates, portal URLs, and SSE events appear here.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

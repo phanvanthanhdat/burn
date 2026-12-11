@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TenantGate — Enterprise SSO, SCIM 2.0, RBAC/ReBAC &amp; Impersonation Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">TG</div>
+        <div>
+          <div class="brand-name">TenantGate</div>
+          <div class="brand-sub">Enterprise Identity Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button data-view="overview" class="active">Overview &amp; Live Feed</button>
+        <button data-view="sso">Tenants &amp; SSO Broker</button>
+        <button data-view="scim">SCIM 2.0 Directory Sync</button>
+        <button data-view="policy">RBAC / ReBAC Policy Studio</button>
+        <button data-view="impersonation">Support Impersonation</button>
+        <button data-view="keys">Webhooks, Keys &amp; JWKS</button>
+        <button data-view="audit">Audit Chain &amp; Compliance</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sseStatus" class="pill warn">SSE Connecting…</div>
+        <div style="margin-top:8px">Self-Hosted Zero-SSO-Tax Engine<br>Ed25519 JWKS &bull; SAML 2.0 &bull; OIDC &bull; SCIM 2.0</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview &amp; Security Posture</h1>
+          <div class="topbar-sub">Real-time multi-tenant SSO, SCIM deprovisioning, Zanzibar-lite ReBAC &amp; dual-control impersonation</div>
+        </div>
+        <div class="auth-bar">
+          <input id="apiKeyInput" type="password" placeholder="Admin API Key" style="width:220px" />
+          <button class="btn secondary" id="connectBtn">Connect</button>
+          <button class="btn" id="refreshAllBtn">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Security Event Stream (SSE) <span class="pill info" id="activeKidPill">JWKS</span></h2>
+            <div id="liveFeed" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto"></div>
+          </div>
+          <div class="card">
+            <h2>Recent Audit Ledger <span id="chainBadge" class="pill ok">Chain Verified</span></h2>
+            <table>
+              <thead><tr><th>Seq</th><th>Action</th><th>Actor</th><th>Summary</th></tr></thead>
+              <tbody id="overviewAuditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TENANTS & SSO BROKER -->
+      <section id="view-sso" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create Enterprise Tenant</h2>
+            <form id="createTenantForm">
+              <div class="form-grid">
+                <div class="form-field"><label>Tenant Name</label><input id="tName" placeholder="Vanguard BioLabs" required /></div>
+                <div class="form-field"><label>Verified Domain</label><input id="tDomain" placeholder="vanguard.bio" required /></div>
+                <div class="form-field"><label>Impersonation Policy</label>
+                  <select id="tImpPolicy">
+                    <option value="approval_required">Dual-Control Approval Required</option>
+                    <option value="ticket_only">Ticket Reference Only</option>
+                    <option value="disabled">Disabled (Zero-Trust)</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn" type="submit">Create Tenant</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Live SAML 2.0 / OIDC Cryptographic Simulator</h2>
+            <form id="simSsoForm">
+              <div class="form-grid">
+                <div class="form-field"><label>SSO Connection</label><select id="simConnSelect"></select></div>
+                <div class="form-field"><label>User Email</label><input id="simEmail" value="alex.rivera@acme.com" /></div>
+                <div class="form-field"><label>IdP Groups (comma-separated)</label><input id="simGroups" value="Okta-Engineering-Admins" /></div>
+              </div>
+              <button class="btn emerald" type="submit">Sign Assertion &amp; Execute SSO Login</button>
+            </form>
+            <pre id="simSsoOutput" class="result-box" style="display:none"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Enterprise Tenants &amp; Self-Serve IT Admin Portals</h2>
+          <table>
+            <thead><tr><th>Tenant</th><th>Domains</th><th>SSO Policy</th><th>Impersonation</th><th>Actions</th></tr></thead>
+            <tbody id="tenantsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Configured SSO Connections (SAML 2.0 &amp; OIDC)</h2>
+          <table>
+            <thead><tr><th>Connection</th><th>Protocol</th><th>Tenant</th><th>ACS / Callback Endpoint</th><th>Status</th></tr></thead>
+            <tbody id="connectionsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SCIM 2.0 DIRECTORY SYNC -->
+      <section id="view-scim" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Synced Directory Users</h2>
+            <table>
+              <thead><tr><th>Email</th><th>Tenant</th><th>Status</th><th>Roles</th><th>Groups</th></tr></thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Synced Directory Groups &amp; Active Sessions</h2>
+            <table>
+              <thead><tr><th>Group</th><th>Tenant</th><th>Members</th></tr></thead>
+              <tbody id="groupsTableBody"></tbody>
+            </table>
+            <h2 style="margin-top:18px">Active SSO Sessions</h2>
+            <table>
+              <thead><tr><th>Email</th><th>Method</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="sessionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RBAC / REBAC POLICY STUDIO -->
+      <section id="view-policy" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Interactive RBAC / ReBAC / ABAC Playground</h2>
+            <form id="policyCheckForm">
+              <div class="form-grid">
+                <div class="form-field"><label>Tenant</label><select id="polTenant"></select></div>
+                <div class="form-field"><label>User</label><select id="polUser"></select></div>
+                <div class="form-field"><label>Permission</label><input id="polPerm" value="docs:update" /></div>
+                <div class="form-field"><label>Resource (Optional ReBAC)</label><input id="polResource" value="doc:soc2_evidence_q4" /></div>
+                <div class="form-field"><label>Simulate Impersonation?</label>
+                  <select id="polImpMode">
+                    <option value="none">Normal SSO Session</option>
+                    <option value="readonly">Read-Only Support Impersonation</option>
+                    <option value="readwrite">Read-Write Support Impersonation</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn" type="submit">Evaluate Access &amp; Explain Path</button>
+            </form>
+            <pre id="policyCheckOutput" class="result-box" style="display:none"></pre>
+          </div>
+
+          <div class="card">
+            <h2>Add ReBAC Relation Tuple (Zanzibar-Lite)</h2>
+            <form id="addTupleForm">
+              <div class="form-grid">
+                <div class="form-field"><label>Tenant</label><select id="tupTenant"></select></div>
+                <div class="form-field"><label>Subject</label><input id="tupSubject" placeholder="user:usr_acme_elena or group:grp_acme_eng" required /></div>
+                <div class="form-field"><label>Relation</label>
+                  <select id="tupRelation">
+                    <option value="owner">owner</option>
+                    <option value="editor">editor</option>
+                    <option value="viewer">viewer</option>
+                    <option value="parent">parent</option>
+                    <option value="member">member</option>
+                  </select>
+                </div>
+                <div class="form-field"><label>Object</label><input id="tupObject" placeholder="doc:soc2_evidence_q4" required /></div>
+              </div>
+              <button class="btn emerald" type="submit">Create Tuple</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active ReBAC Relation Tuples</h2>
+          <table>
+            <thead><tr><th>Tenant</th><th>Subject</th><th>Relation</th><th>Object</th><th>Action</th></tr></thead>
+            <tbody id="tuplesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SUPPORT IMPERSONATION -->
+      <section id="view-impersonation" class="view">
+        <div class="card">
+          <h2>Request Break-Glass Support Impersonation</h2>
+          <form id="impRequestForm">
+            <div class="form-grid">
+              <div class="form-field"><label>Tenant</label><select id="impTenant"></select></div>
+              <div class="form-field"><label>Target User</label><select id="impUser"></select></div>
+              <div class="form-field"><label>Support Engineer Email</label><input id="impActor" value="support.dan@saas.local" required /></div>
+              <div class="form-field"><label>Ticket Ref (Mandatory)</label><input id="impTicket" value="ZD-9412" required /></div>
+              <div class="form-field"><label>TTL (Minutes, max 60)</label><input id="impTtl" type="number" value="15" min="1" max="60" /></div>
+              <div class="form-field"><label>Mode</label>
+                <select id="impReadOnly">
+                  <option value="true">Read-Only (Recommended)</option>
+                  <option value="false">Read-Write (Destructive Blocked)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field" style="margin-bottom:10px"><label>Business Justification</label><input id="impReason" value="Investigating invoice export mismatch reported in ZD-9412" required /></div>
+            <button class="btn" type="submit">Request Impersonation</button>
+          </form>
+          <pre id="impTokenOutput" class="result-box" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Impersonation Queue &amp; Kill-Switch Ledger</h2>
+          <table>
+            <thead><tr><th>Ticket</th><th>Actor &rarr; Target</th><th>Justification</th><th>Mode / TTL</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="impTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS, KEYS & JWKS -->
+      <section id="view-keys" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>JWKS Ed25519 Signing Keys <button class="btn sm emerald" id="rotateJwksBtn">Rotate Signing Key</button></h2>
+            <pre id="jwksBox" class="result-box"></pre>
+          </div>
+          <div class="card">
+            <h2>Create Scoped RBAC / SCIM API Key</h2>
+            <form id="createKeyForm">
+              <div class="form-grid">
+                <div class="form-field"><label>Key Name</label><input id="kName" placeholder="Acme Okta SCIM Sync" required /></div>
+                <div class="form-field"><label>Scope Preset</label>
+                  <select id="kScope">
+                    <option value="scim:sync">SCIM 2.0 Directory Sync (scim:sync)</option>
+                    <option value="policy:check">Policy Evaluator (policy:check)</option>
+                    <option value="sso:read,sso:write">SSO Broker (sso:read, sso:write)</option>
+                    <option value="admin">Full Admin (admin)</option>
+                  </select>
+                </div>
+                <div class="form-field"><label>Pin to Tenant</label><select id="kTenant"></select></div>
+              </div>
+              <button class="btn" type="submit">Mint Scoped Key</button>
+            </form>
+            <pre id="newKeyOutput" class="result-box" style="display:none"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active API Keys</h2>
+          <table>
+            <thead><tr><th>Name</th><th>Prefix</th><th>Scopes</th><th>Tenant Pin</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="keysTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Signed Security Webhooks (HMAC-SHA256 + Dual-Secret Rotation)</h2>
+          <form id="createWebhookForm" style="margin-bottom:14px">
+            <div class="form-grid">
+              <div class="form-field"><label>Target HTTPS URL (SSRF-Guarded)</label><input id="whUrl" placeholder="https://hooks.example.com/tenantgate" required /></div>
+              <div class="form-field"><label>Events</label><input id="whEvents" value="sso.login.succeeded,scim.user.deprovisioned,impersonation.requested" /></div>
+            </div>
+            <button class="btn" type="submit">Register Webhook</button>
+          </form>
+          <table>
+            <thead><tr><th>URL</th><th>Events</th><th>Dual-Secret</th><th>Actions</th></tr></thead>
+            <tbody id="webhooksTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT CHAIN & COMPLIANCE -->
+      <section id="view-audit" class="view">
+        <div class="card">
+          <h2>SOC2 CC6.1 / ISO 27001 Evidence &amp; Exports
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm emerald" id="verifyChainBtn">Verify SHA-256 Chain</button>
+              <button class="btn sm secondary" id="exportHtmlBtn">A4 SOC2 Report HTML</button>
+              <button class="btn sm secondary" id="exportAuditCsvBtn">Audit CSV (BOM)</button>
+              <button class="btn sm secondary" id="exportUsersCsvBtn">Directory CSV</button>
+              <button class="btn sm secondary" id="exportForensicBtn">Forensic JSON</button>
+            </div>
+          </h2>
+          <pre id="chainVerifyOutput" class="result-box" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Category</th><th>Action</th><th>Actor</th><th>Summary</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

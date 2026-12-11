@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBAMForge — EU &amp; UK CBAM Embedded Emissions &amp; Certificate Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>CBAMForge</h1>
+        <p>EU Reg. 2023/956 &amp; UK CBAM Studio</p>
+      </div>
+      <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Gate</button>
+      <button type="button" class="nav-btn" data-view="importers">2. Declarants &amp; 50t Threshold</button>
+      <button type="button" class="nav-btn" data-view="installations">3. Non-EU Installations</button>
+      <button type="button" class="nav-btn" data-view="shipments">4. Shipments &amp; SEE Calc</button>
+      <button type="button" class="nav-btn" data-view="certificates">5. Certificates &amp; Declarations</button>
+      <button type="button" class="nav-btn" data-view="governance">6. Vault, Waivers &amp; Radar</button>
+      <button type="button" class="nav-btn" data-view="exports">7. Exports, Portal &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <strong id="studioTitle">EU &amp; UK CBAM Operations Studio</strong>
+          <div class="kpi-label" id="sseStatus">SSE: Connecting...</div>
+        </div>
+        <div class="api-bar">
+          <label for="apiKeyInput">API Key</label>
+          <input id="apiKeyInput" type="password" value="cb_admin_key" aria-label="API Key">
+          <button type="button" id="refreshBtn" class="primary">Sync Studio</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Customs Release Gate Posture</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>EORI</th>
+                  <th>Declarant</th>
+                  <th>State</th>
+                  <th>De Minimis</th>
+                  <th>YTD Certs Req</th>
+                  <th>80% Floor</th>
+                  <th>Held</th>
+                  <th>Gate</th>
+                </tr>
+              </thead>
+              <tbody id="gateTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-importers" class="view-panel">
+        <div class="card">
+          <h2>Register Authorized CBAM Declarant</h2>
+          <form id="importerForm" class="form-grid">
+            <input id="impEori" placeholder="EORI (e.g. FR12345678901)" required>
+            <input id="impName" placeholder="Legal Entity Name" required>
+            <input id="impState" placeholder="Member State (DE/NL/FR)" value="DE" required>
+            <select id="impRegime">
+              <option value="EU_CBAM">EU_CBAM</option>
+              <option value="UK_CBAM">UK_CBAM</option>
+            </select>
+            <button type="submit" class="primary">Create Importer</button>
+          </form>
+          <div id="importerMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>Registered Declarants</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>EORI</th><th>Legal Name</th><th>State</th><th>Regime</th><th>Status</th><th>Held Certs</th></tr>
+              </thead>
+              <tbody id="importersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-installations" class="view-panel">
+        <div class="card">
+          <h2>Register Non-EU Production Installation</h2>
+          <form id="installationForm" class="form-grid">
+            <input id="instCode" placeholder="Operator Code (e.g. VN-MILL-02)" required>
+            <input id="instName" placeholder="Installation Name" required>
+            <input id="instCountry" placeholder="Origin ISO-2 (VN/IN/TR/CN)" value="VN" required>
+            <input id="instCn" placeholder="Primary CN Code (72081000)" value="72081000" required>
+            <input id="instDirect" type="number" placeholder="Direct SEE g/kg" value="1700" required>
+            <input id="instIndirect" type="number" placeholder="Indirect SEE g/kg" value="220" required>
+            <button type="submit" class="primary">Register Installation</button>
+          </form>
+          <div id="installationMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>Non-EU Installation Registry</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Name</th><th>Origin</th><th>CN Code</th><th>Direct SEE</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="installationsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-shipments" class="view-panel">
+        <div class="card">
+          <h2>Record Annex I Covered Shipment</h2>
+          <form id="shipmentForm" class="form-grid">
+            <input id="shpEori" placeholder="Importer EORI" value="DE8123456789012" required>
+            <input id="shpMrn" placeholder="Customs MRN" required>
+            <input id="shpCn" placeholder="8-digit CN Code" value="72081000" required>
+            <input id="shpOrigin" placeholder="Origin ISO-2" value="VN" required>
+            <input id="shpMass" type="number" placeholder="Mass (kg)" value="100000" required>
+            <select id="shpMethod">
+              <option value="DEFAULT_VALUE">DEFAULT_VALUE</option>
+              <option value="ACTUAL_VERIFIED">ACTUAL_VERIFIED</option>
+            </select>
+            <button type="submit" class="primary">Record Shipment</button>
+          </form>
+          <div id="shipmentMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>Covered Shipments Ledger</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>MRN</th><th>EORI</th><th>CN Code</th><th>Origin</th><th>Method</th><th>Mass (kg)</th><th>Chargeable SEE</th><th>Net Certs</th></tr>
+              </thead>
+              <tbody id="shipmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-certificates" class="view-panel">
+        <div class="card">
+          <h2>Purchase CBAM Certificates &amp; Compile Declarations</h2>
+          <form id="certBuyForm" class="form-grid">
+            <input id="buyEori" placeholder="Importer EORI" value="NL8543210987654" required>
+            <input id="buyQty" type="number" placeholder="Certificate Quantity" value="25" required>
+            <button type="submit" class="primary">Purchase Certificates</button>
+          </form>
+          <form id="declForm" class="form-grid">
+            <input id="declEori" placeholder="Importer EORI" value="DE8123456789012" required>
+            <select id="declType">
+              <option value="QUARTERLY">QUARTERLY</option>
+              <option value="ANNUAL">ANNUAL</option>
+            </select>
+            <select id="declQuarter">
+              <option value="Q1">Q1</option>
+              <option value="Q2">Q2</option>
+              <option value="Q3">Q3</option>
+              <option value="Q4">Q4</option>
+            </select>
+            <button type="submit" class="secondary">Compile Declaration</button>
+          </form>
+          <div id="certMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>CBAM Declarations</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>EORI</th><th>Period</th><th>Mass (kg)</th><th>YTD Certs</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="declarationsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-panel">
+        <div class="card">
+          <h2>CBAM Posture Radar &amp; 7-Year AES-256-GCM Vault</h2>
+          <div class="api-bar">
+            <button type="button" id="runRadarBtn" class="primary">Run Posture Radar (CBPS1)</button>
+            <button type="button" id="rotateKekBtn" class="secondary">Rotate Vault KEK</button>
+            <button type="button" id="rotateJwksBtn" class="secondary">Rotate Ed25519 JWKS</button>
+          </div>
+          <div id="govMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>7-Year Customs &amp; Verifier Evidence Vault</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Title</th><th>State</th><th>Doc Type</th><th>Legal Hold</th><th>Retain Until</th></tr>
+              </thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-exports" class="view-panel">
+        <div class="card">
+          <h2>Statutory Exports &amp; External Supplier Portal</h2>
+          <div class="api-bar">
+            <button type="button" id="expShipmentsBtn" class="primary">Download Shipments CSV (BOM)</button>
+            <button type="button" id="expJeBtn" class="secondary">Download IFRS/IAS 37 JEs CSV</button>
+            <button type="button" id="expHtmlBtn" class="secondary">Open A4 Audit Pack HTML</button>
+          </div>
+          <p>External Non-EU Installation Supplier Portal: <a href="/portal" target="_blank" rel="noopener noreferrer">/portal</a></p>
+          <div id="exportMsg" class="status-box hidden"></div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditSummary" class="status-box">Loading audit chain...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

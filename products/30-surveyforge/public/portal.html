@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurveyForge — Zero-Leakage Feedback &amp; Survey Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <div class="brand" style="padding:0;">
+        <div class="brand-badge">SF</div>
+        <div>
+          <h1 id="portalBrand">SurveyForge Portal</h1>
+          <small id="portalSub">Zero-Leakage Customer Voice Experience</small>
+        </div>
+      </div>
+      <a href="/" class="btn btn-secondary btn-sm" style="text-decoration:none;">Studio Home</a>
+    </div>
+
+    <div id="pinGateCard" class="card hidden">
+      <h3 style="margin-top:0;">PIN Protected Access</h3>
+      <p style="color:var(--muted);">Enter your 4+ character PIN to unlock this protected view.</p>
+      <div style="display:flex; gap:10px; max-width:340px;">
+        <input id="pinInput" type="password" placeholder="Enter PIN" />
+        <button class="btn" id="unlockPinBtn">Unlock</button>
+      </div>
+      <div id="pinError" style="color:var(--danger); margin-top:8px; font-size:13px;"></div>
+    </div>
+
+    <!-- Mode A: Interactive Survey Respondent -->
+    <div id="surveyModeCard" class="card hidden">
+      <h2 id="surveyTitle" style="margin-top:0;"></h2>
+      <p id="surveyDesc" style="color:var(--muted);"></p>
+      <div id="surveyFormBody"></div>
+      <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+        <button class="btn" id="submitSurveyBtn">Submit Feedback</button>
+        <span id="surveySubmitStatus" style="font-size:13px; color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <!-- Dynamic Retention Save Offer Card -->
+    <div id="saveOfferCard" class="card hidden" style="border-color:var(--success);">
+      <h3 id="saveOfferHeadline" style="margin-top:0; color:#34d399;"></h3>
+      <p id="saveOfferDesc"></p>
+      <button class="btn btn-success" id="acceptOfferBtn">Accept Retention Offer</button>
+    </div>
+
+    <!-- Mode B: Zero-Leakage Stakeholder Summary Portal -->
+    <div id="summaryModeWrap" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">Top Voice-of-Customer Themes</h3>
+          <button class="btn btn-secondary btn-sm" id="portalPrintBtn">Printable A4 Summary</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Theme</th><th>Mentions</th><th>Positive</th><th>Negative</th><th>Avg Sentiment</th></tr></thead>
+            <tbody id="portalThemesBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Approved Customer Highlights</h3>
+        <div id="portalTestimonials"></div>
+      </div>
+      <div class="card" id="portalCertCard">
+        <h3 style="margin-top:0;">Ed25519 Cryptographic Score Attestation</h3>
+        <div id="portalCertBox" class="code-box"></div>
+      </div>
+    </div>
+
+    <div id="portalErrorCard" class="card hidden" style="border-color:var(--danger);">
+      <h3 style="margin-top:0; color:#fb7185;">Access Error</h3>
+      <p id="portalErrorText"></p>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

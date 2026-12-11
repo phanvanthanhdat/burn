@@ -1,0 +1,29 @@
+{
+  "name": "csdddforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Corporate Sustainability Due Diligence Directive (CSDDD — EU 2024/1760) & German LkSG Value-Chain Human-Rights/Environmental Due Diligence, Art. 14 Anonymous Grievance Mechanism & Art. 22 Paris 1.5C Climate Transition Studio",
+  "main": "src/server.js",
+  "bin": {
+    "csdddforge": "./bin/csdddforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/csdddforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-csddd",
+    "cs3d",
+    "eu-2024-1760",
+    "lksg",
+    "human-rights-due-diligence",
+    "supply-chain-compliance",
+    "grievance-mechanism",
+    "climate-transition-plan",
+    "paris-1-5c",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

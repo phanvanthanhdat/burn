@@ -1,0 +1,7 @@
+data/
+tests/
+*.log
+*.tmp
+.DS_Store
+DELIVERY_REPORT.json
+DELIVERY_REPORT.md

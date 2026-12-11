@@ -1,0 +1,29 @@
+{
+  "name": "eprforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Extended Producer Responsibility (EPR) Packaging, WEEE & Battery Compliance Studio, EU PPWR / US State EPR (CA SB 54, OR, CO, ME, MN) Eco-Modulated Fee Engine, Material-Weight BOM Ledger & Zero-Leakage PRO/Supplier Portal",
+  "main": "src/server.js",
+  "bin": {
+    "eprforge": "./bin/eprforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/eprforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "epr-compliance",
+    "eu-ppwr",
+    "lucid-verpackg",
+    "citeo-agec",
+    "uk-pepr",
+    "ca-sb54",
+    "packaging-bom",
+    "eco-modulation",
+    "weee-battery",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

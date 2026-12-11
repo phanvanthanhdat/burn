@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSDDDForge — External Supplier, Verifier &amp; Supervisory Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="panel">
+      <h1 class="brand-title">CSDDDForge External Partner Portal</h1>
+      <p class="brand-sub">Zero-Leakage Salted-Scrypt PIN-Gated Workspace (CSXP1)</p>
+      <div id="portalStatus" class="status-banner">Enter your Invite ID and Access PIN to authenticate.</div>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <input id="portalInviteId" placeholder="Invite ID (pinv_...)" required>
+          <input id="portalPin" type="password" placeholder="Access PIN" required>
+        </div>
+        <button class="primary" type="submit">Authenticate</button>
+      </form>
+    </div>
+
+    <div id="portalWorkspace" class="panel"></div>
+
+    <div class="panel">
+      <h2>Submit CAP Evidence / Response</h2>
+      <form id="portalResponseForm">
+        <div class="form-grid">
+          <input id="respImpactId" placeholder="Impact ID (imp_...)" required>
+          <input id="respNote" placeholder="Remediation Evidence / Audit Note" required>
+        </div>
+        <button class="primary" type="submit">Submit Response</button>
+      </form>
+    </div>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

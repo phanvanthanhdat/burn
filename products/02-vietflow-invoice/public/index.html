@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VietFlow Invoice &amp; VietQR Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">VF</div>
+        <div>
+          <div class="brand-name">VietFlow Studio</div>
+          <div class="brand-sub">Invoice • VietQR • TT78</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">📊 Tổng quan &amp; Công nợ</button>
+        <button class="nav-item" data-view="documents">🧾 Hóa đơn &amp; Báo giá</button>
+        <button class="nav-item" data-view="builder">✨ Tạo chứng từ mới</button>
+        <button class="nav-item" data-view="tools">📱 VietQR &amp; Check MST</button>
+        <button class="nav-item" data-view="settings">🏢 Khách hàng &amp; Hồ sơ</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pill-offline">● Local-First • $0 OpEx</div>
+        <div class="seller-mini" id="sidebar-seller-name">Loading...</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Tổng quan Tài chính &amp; Công nợ</h1>
+          <p class="subtitle" id="page-subtitle">Theo dõi doanh thu, đối soát VietQR và chuẩn hóa hóa đơn điện tử Nghị định 123 / TT78</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-secondary" href="/api/v1/documents/export.csv" download>⬇ Xuất Excel CSV</a>
+          <button class="btn btn-primary" id="btn-quick-new">+ Tạo hóa đơn / báo giá</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Phân bổ Tuổi nợ (Receivables Aging)</h3>
+              <span class="badge badge-info" id="collection-rate-badge">Thu hồi: 0%</span>
+            </div>
+            <div id="aging-bars" class="aging-bars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Sẵn sàng Hóa đơn Điện tử (NĐ 123 / TT78)</h3>
+              <span class="badge badge-success" id="einvoice-ready-badge">0/0</span>
+            </div>
+            <div id="dashboard-alerts" class="alert-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Chứng từ gần đây</h3>
+            <button class="btn btn-ghost" data-goto="documents">Xem tất cả →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Số chứng từ</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày lập / Hạn</th>
+                  <th class="r">Tổng cộng</th>
+                  <th class="r">Còn phải thu</th>
+                  <th>Trạng thái</th>
+                  <th>TT78</th>
+                  <th class="r">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="recent-docs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DOCUMENTS -->
+      <section class="view" id="view-documents">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="doc-search" placeholder="Tìm số HĐ, tên khách hàng, MST..." class="input" />
+            <select id="doc-type-filter" class="input">
+              <option value="">Tất cả loại chứng từ</option>
+              <option value="INVOICE">Hóa đơn (INVOICE)</option>
+              <option value="PROFORMA">Đề nghị TT (PROFORMA)</option>
+              <option value="QUOTE">Báo giá (QUOTE)</option>
+            </select>
+            <select id="doc-status-filter" class="input">
+              <option value="">Tất cả trạng thái</option>
+              <option value="PAID">Đã thanh toán (PAID)</option>
+              <option value="PARTIAL">Thanh toán 1 phần (PARTIAL)</option>
+              <option value="SENT">Đã gửi (SENT)</option>
+              <option value="OVERDUE">Quá hạn (OVERDUE)</option>
+              <option value="DRAFT">Nháp (DRAFT)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Số chứng từ</th>
+                  <th>Loại</th>
+                  <th>Khách hàng &amp; MST</th>
+                  <th>Ngày / Hạn</th>
+                  <th class="r">Tổng cộng</th>
+                  <th class="r">Đã thu / Còn nợ</th>
+                  <th>Trạng thái</th>
+                  <th>HĐĐT</th>
+                  <th class="r">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="all-docs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BUILDER -->
+      <section class="view" id="view-builder">
+        <div class="builder-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Thông tin Chứng từ &amp; Khách hàng</h3>
+              <button class="btn btn-primary" id="btn-save-doc">💾 Lưu chứng từ</button>
+            </div>
+
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Loại chứng từ</span>
+                <select id="b-doc-type" class="input">
+                  <option value="INVOICE">Hóa đơn (INVOICE)</option>
+                  <option value="PROFORMA">Đề nghị thanh toán (PROFORMA)</option>
+                  <option value="QUOTE">Báo giá (QUOTE)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Ký hiệu TT78</span>
+                <input id="b-serial" class="input" placeholder="1C26TAA" />
+              </label>
+              <label class="field">
+                <span>Hình thức thanh toán</span>
+                <select id="b-payment-method" class="input">
+                  <option value="CK">Chuyển khoản (CK)</option>
+                  <option value="TM/CK">TM/CK</option>
+                  <option value="TM">Tiền mặt (TM)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Ngày lập</span>
+                <input id="b-issue-date" type="date" class="input" />
+              </label>
+              <label class="field">
+                <span>Hạn thanh toán</span>
+                <input id="b-due-date" type="date" class="input" />
+              </label>
+              <label class="field">
+                <span>Chọn khách hàng có sẵn</span>
+                <select id="b-customer-select" class="input">
+                  <option value="">-- Nhập thủ công --</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Tên khách hàng / Công ty *</span>
+                <input id="b-buyer-name" class="input" placeholder="Công ty TNHH..." />
+              </label>
+              <label class="field">
+                <span>Mã số thuế (MST) <em id="b-mst-status"></em></span>
+                <input id="b-buyer-mst" class="input" placeholder="0100112437 hoặc 0100112437-001" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Địa chỉ khách hàng</span>
+              <input id="b-buyer-address" class="input" placeholder="Địa chỉ xuất hóa đơn..." />
+            </label>
+
+            <div class="card-head" style="margin-top: 18px">
+              <h3>Chi tiết Hàng hóa / Dịch vụ (Hỗ trợ đa thuế suất 0% / 5% / 8% / 10% / KCT)</h3>
+              <div class="inline-actions">
+                <select id="b-catalog-picker" class="input input-sm">
+                  <option value="">+ Thêm từ danh mục mẫu</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" id="btn-add-line">+ Thêm dòng</button>
+              </div>
+            </div>
+
+            <div id="builder-lines" class="lines-container"></div>
+
+            <div class="builder-summary">
+              <div>
+                <div class="muted">Bằng chữ:</div>
+                <div id="b-amount-words" class="words-preview">Không đồng.</div>
+                <div id="b-vat-breakdown" class="vat-chips"></div>
+              </div>
+              <div class="totals-box">
+                <div class="row"><span>Cộng tiền hàng:</span><strong id="b-subtotal">0 ₫</strong></div>
+                <div class="row"><span>Tiền thuế GTGT:</span><strong id="b-tax">0 ₫</strong></div>
+                <div class="row grand"><span>Tổng thanh toán:</span><strong id="b-grand">0 ₫</strong></div>
+              </div>
+            </div>
+
+            <label class="field" style="margin-top: 12px">
+              <span>Ghi chú chứng từ</span>
+              <input id="b-notes" class="input" placeholder="Điều khoản thanh toán, số hợp đồng..." />
+            </label>
+          </div>
+
+          <div class="side-stack">
+            <div class="card">
+              <div class="card-head">
+                <h3>Kiểm định HĐĐT (NĐ 123 / TT78)</h3>
+                <span class="badge" id="b-score-badge">—</span>
+              </div>
+              <div id="b-validation-panel" class="validation-panel"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Xem trước VietQR động</h3>
+                <span class="badge badge-info">EMVCo Native SVG</span>
+              </div>
+              <div id="b-qr-preview" class="qr-preview-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VIETQR & MST TOOLS -->
+      <section class="view" id="view-tools">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Tạo mã VietQR Chuẩn NAPAS 247 (Offline 100%)</h3>
+              <span class="badge badge-success">CRC-16 Verified</span>
+            </div>
+            <div class="form-stack">
+              <label class="field">
+                <span>Ngân hàng (NAPAS BIN)</span>
+                <select id="t-bank-bin" class="input"></select>
+              </label>
+              <label class="field">
+                <span>Số tài khoản</span>
+                <input id="t-account" class="input" placeholder="1028866998" />
+              </label>
+              <label class="field">
+                <span>Số tiền (VNĐ — để trống = QR tĩnh)</span>
+                <input id="t-amount" type="number" min="0" step="1000" class="input" placeholder="5500000" />
+              </label>
+              <label class="field">
+                <span>Nội dung chuyển khoản</span>
+                <input id="t-desc" class="input" placeholder="Thanh toan HD INV-2026-0001" />
+              </label>
+              <div class="inline-actions">
+                <button class="btn btn-primary" id="btn-gen-qr">⚡ Tạo VietQR ngay</button>
+                <button class="btn btn-secondary" id="btn-download-svg" disabled>⬇ Tải SVG</button>
+              </div>
+            </div>
+
+            <div id="t-qr-result" class="qr-tool-output"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Tra cứu Checksum MST &amp; Ký hiệu TT78</h3>
+              <span class="badge badge-info">Tổng cục Thuế Mod-11</span>
+            </div>
+            <div class="form-stack">
+              <label class="field">
+                <span>Mã số thuế doanh nghiệp (10 hoặc 13 số)</span>
+                <div class="inline-actions">
+                  <input id="t-mst-input" class="input" placeholder="VD: 0100112437 hoặc 0300588569-001" />
+                  <button class="btn btn-primary" id="btn-check-mst">Kiểm tra</button>
+                </div>
+              </label>
+              <div id="t-mst-result" class="result-box">Nhập MST để kiểm tra thuật toán trọng số [31,29,23,19,17,13,7,5,3] của Tổng cục Thuế.</div>
+
+              <label class="field" style="margin-top: 14px">
+                <span>Ký hiệu hóa đơn điện tử (Thông tư 78)</span>
+                <div class="inline-actions">
+                  <input id="t-serial-input" class="input" placeholder="VD: 1C26TAA" />
+                  <button class="btn btn-secondary" id="btn-check-serial">Kiểm tra</button>
+                </div>
+              </label>
+              <div id="t-serial-result" class="result-box">Kiểm tra cấu trúc ký hiệu 7 ký tự chuẩn TT78/2021/TT-BTC.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS & CUSTOMERS -->
+      <section class="view" id="view-settings">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Hồ sơ Doanh nghiệp &amp; Tài khoản nhận VietQR</h3>
+              <button class="btn btn-primary" id="btn-save-seller">Lưu hồ sơ</button>
+            </div>
+            <div class="form-stack">
+              <label class="field"><span>Tên công ty</span><input id="s-company" class="input" /></label>
+              <div class="form-grid-2">
+                <label class="field"><span>MST doanh nghiệp</span><input id="s-mst" class="input" /></label>
+                <label class="field"><span>Ký hiệu TT78 mặc định</span><input id="s-serial" class="input" /></label>
+              </div>
+              <label class="field"><span>Địa chỉ</span><input id="s-address" class="input" /></label>
+              <div class="form-grid-2">
+                <label class="field"><span>Email</span><input id="s-email" class="input" /></label>
+                <label class="field"><span>Điện thoại</span><input id="s-phone" class="input" /></label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field"><span>Ngân hàng nhận VietQR</span><select id="s-bank-bin" class="input"></select></label>
+                <label class="field"><span>Số tài khoản</span><input id="s-bank-account" class="input" /></label>
+              </div>
+              <label class="field"><span>Tên chủ tài khoản (Không dấu)</span><input id="s-bank-owner" class="input" /></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Danh bạ Khách hàng (CRM)</h3>
+            </div>
+            <div class="form-stack" style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0">
+              <div class="form-grid-2">
+                <input id="c-name" class="input" placeholder="Tên công ty / khách hàng *" />
+                <input id="c-mst" class="input" placeholder="MST (tùy chọn, tự kiểm checksum)" />
+              </div>
+              <div class="form-grid-2">
+                <input id="c-address" class="input" placeholder="Địa chỉ xuất hóa đơn" />
+                <button class="btn btn-primary" id="btn-add-customer">+ Thêm khách hàng</button>
+              </div>
+            </div>
+            <div id="customers-list" class="customer-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: DOCUMENT DETAIL / VIETQR / RECORD PAYMENT -->
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Chi tiết Chứng từ</h3>
+        <button class="btn btn-ghost" id="btn-close-modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

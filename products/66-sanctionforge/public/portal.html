@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SanctionForge — Zero-Leakage Bank &amp; Enterprise Auditor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <div class="brand-title">SanctionForge Zero-Leakage Auditor Portal</div>
+      <div class="brand-sub">Salted-Scrypt PIN-Gated Sanctions &amp; BIS Export Compliance Verification Room</div>
+    </div>
+
+    <div id="portalAuthCard" class="card">
+      <h2>Auditor Authentication</h2>
+      <div class="form-grid">
+        <label>Portal Slug<input id="portalSlug" type="text" value="bank-kyb-audit-2026"></label>
+        <label>Access PIN<input id="portalPin" type="password" placeholder="Enter 8-digit PIN"></label>
+      </div>
+      <button id="portalLoginBtn" class="btn" type="button">Unlock Compliance Room</button>
+      <div id="portalError" class="status-banner hidden"></div>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div id="portalSummary" class="card"></div>
+      <div class="card">
+        <h3>Monitored Accounts (Zero PII / Zero Internal-Note Exposure)</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Legal Name</th><th>Country</th><th>Screening Status</th><th>Certificate</th></tr></thead>
+          <tbody id="portalAccountsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>BIS EAR / ECCN Software Export Classifications</h3>
+        <table>
+          <thead><tr><th>Product</th><th>Version</th><th>ECCN</th><th>Authorization</th><th>Certificate</th></tr></thead>
+          <tbody id="portalProductsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Log Auditor Attestation Note</h3>
+        <div class="form-grid">
+          <label>Reviewer Name<input id="noteAuthor" type="text" value="Correspondent Bank Compliance"></label>
+          <label>Attestation Note<input id="noteMessage" type="text" placeholder="Verified OFAC 50% rule &amp; BIS ECCN certificates"></label>
+        </div>
+        <button id="postNoteBtn" class="btn" type="button">Record Attestation Note</button>
+        <div id="portalNotesList"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

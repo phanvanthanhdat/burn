@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NERCForge — Zero-Leakage Regional Entity / FERC / OT Vendor Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>NERCForge ERO Auditor &amp; OT Vendor Portal</h1>
+      <p>Zero-Leakage Salted-Scrypt PIN-Gated NERC CIP RSAW &amp; Supply-Chain Evidence Room</p>
+    </div>
+    <div class="auth-bar">
+      <button id="portalLogoutBtn" class="btn secondary" type="button">Sign Out (Revoke JTI)</button>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Portal Invite</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <input id="portalInviteId" name="inviteId" value="inv_wecc_auditor" placeholder="Invite ID" required>
+        <input id="portalPin" name="pin" type="password" value="NERC-ERO-2026" placeholder="Access PIN" required>
+        <button class="btn" type="submit">Unlock Scoped RSAW Dossier</button>
+      </form>
+      <p id="portalStatusMsg"></p>
+    </section>
+
+    <section id="portalDossierCard" class="card">
+      <h2>Scoped BES Facility NERC CIP Posture</h2>
+      <div id="portalSummaryWrap"></div>
+      <h3>CIP-007-6 35-Day Patch Summary</h3>
+      <div id="portalPatchWrap"></div>
+      <h3>CIP-010-4 Baseline &amp; TCA Summary</h3>
+      <div id="portalBaselineWrap"></div>
+      <h3>Submit CIP-013-2 Supply Chain OT Vendor Attestation</h3>
+      <form id="portalVendorForm" class="form-grid">
+        <input name="vendorName" placeholder="OT Vendor Organization Name" required>
+        <input name="productLine" placeholder="BES Relay / EMS / Inverter Product Line" required>
+        <button class="btn" type="submit">Submit CIP-013 Attestation</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

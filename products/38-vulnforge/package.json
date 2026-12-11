@@ -1,0 +1,31 @@
+{
+  "name": "vulnforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Vulnerability Remediation SLA Tracker, Pentest Finding Triage Studio, CVSS/EPSS Risk Prioritization & SOC2 CC7.1 / PCI-DSS 4.0 Evidence Vault",
+  "main": "src/server.js",
+  "bin": {
+    "vulnforge": "bin/vulnforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/vulnforge.test.js"
+  },
+  "keywords": [
+    "vulnerability-management",
+    "appsec",
+    "pentest-triage",
+    "sarif",
+    "cvss-3-1",
+    "epss",
+    "cisa-kev",
+    "soc2-cc7-1",
+    "pci-dss-4",
+    "iso27001",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

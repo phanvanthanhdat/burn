@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYBForge — Secure Counterparty Document Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/portal.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">KF</div>
+      <div>
+        <h1>KYBForge Counterparty Document Portal</h1>
+        <small>Zero-Leakage Salted-Scrypt PIN Session • AES-256-GCM Encrypted Submission</small>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <div id="portalStatus" class="status-bar">Enter your Invite ID and 6-digit PIN to access your KYB checklist.</div>
+
+    <section id="unlockSection" class="card">
+      <h2>Unlock Counterparty KYB Session</h2>
+      <form id="portalUnlockForm">
+        <div class="form-grid">
+          <div><label for="inviteIdInput">Invite ID</label><input id="inviteIdInput" required placeholder="pinv_..."></div>
+          <div><label for="pinInput">One-Time Access PIN</label><input id="pinInput" type="password" required placeholder="6-digit PIN"></div>
+        </div>
+        <button class="btn" type="submit">Unlock Secure Portal</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalCompanyName">Company Verification Checklist</h2>
+        <p id="portalCompanyMeta" class="status-bar"></p>
+        <table>
+          <thead>
+            <tr><th>Document Type</th><th>Requirement</th><th>Status</th><th>Submitted At</th></tr>
+          </thead>
+          <tbody id="portalChecklistTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Submit Encrypted KYB Document</h3>
+        <form id="portalUploadForm">
+          <div class="form-grid">
+            <div>
+              <label for="uploadDocType">Document Type</label>
+              <select id="uploadDocType">
+                <option value="articles_of_incorporation">Articles of Incorporation</option>
+                <option value="tax_id_letter">Tax ID Registration Letter</option>
+                <option value="beneficial_ownership_declaration">Beneficial Ownership Declaration</option>
+                <option value="ubo_government_id">UBO / Control Person Government ID</option>
+                <option value="source_of_funds_statement">Source of Funds Statement (EDD)</option>
+                <option value="aml_compliance_program">AML Compliance Policy</option>
+              </select>
+            </div>
+            <div><label for="uploadTitle">Document Title</label><input id="uploadTitle" required placeholder="Verified Passport Extract"></div>
+          </div>
+          <label for="uploadContent">Document Payload / Attestation Details</label>
+          <textarea id="uploadContent" required placeholder="Enter official document reference or signed attestation text..."></textarea>
+          <button class="btn" type="submit">Encrypt &amp; Submit to Compliance Team</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

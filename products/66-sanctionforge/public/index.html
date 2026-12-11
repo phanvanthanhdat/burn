@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SanctionForge — Export Control, OFAC 50% Rule &amp; Sanctions Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">SanctionForge</span>
+      <span class="brand-sub">Self-Hosted OFAC/BIS Export Control, 50%-Rule UBO Graph &amp; Compliance Studio</span>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="sf_adm_demo_2026" aria-label="API Key">
+      <button id="connectBtn" class="btn" type="button">Connect</button>
+      <a class="btn btn-secondary" href="/portal?slug=bank-kyb-audit-2026" target="_blank" rel="noopener">Auditor Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Gate Radar</button>
+      <button class="nav-btn" data-view="screening" type="button">2. Watchlists &amp; Screening</button>
+      <button class="nav-btn" data-view="ubo" type="button">3. OFAC 50% UBO Graph</button>
+      <button class="nav-btn" data-view="hits" type="button">4. Hit Triage &amp; Waivers</button>
+      <button class="nav-btn" data-view="exports" type="button">5. BIS ECCN Classifier</button>
+      <button class="nav-btn" data-view="vault" type="button">6. Encrypted KYC Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Portals, Audit &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Connecting to SanctionForge API...</div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Compliance Gate &amp; Proactive Radar</h2>
+          <div class="btn-row">
+            <button id="evalGateBtn" class="btn" type="button">Evaluate Compliance Gate</button>
+            <button id="radarSweepBtn" class="btn btn-secondary" type="button">Run 24h Radar Sweep (SFPS1)</button>
+            <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Global Freeze</button>
+            <button id="rotateKeysBtn" class="btn btn-secondary" type="button">Rotate Ed25519 JWKS</button>
+          </div>
+          <div id="gateResultBox" class="code-box">Click "Evaluate Compliance Gate" to run real-time readiness check.</div>
+        </div>
+        <div class="card">
+          <h3>Monitored B2B Accounts</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Legal Name</th><th>Country</th><th>Status</th><th>Last Cert</th></tr></thead>
+            <tbody id="overviewAccountsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: WATCHLISTS & SCREENING -->
+      <section id="view-screening" class="view">
+        <div class="card">
+          <h2>Ad-Hoc or Account Sanctions Screening</h2>
+          <form id="screenForm" class="form-grid">
+            <label>Subject Legal Name<input id="scrName" type="text" placeholder="e.g. Victor Korsakoff" required></label>
+            <label>Country (ISO-2)<input id="scrCountry" type="text" value="US"></label>
+            <label>IP Country (ISO-2)<input id="scrIpCountry" type="text" value="US"></label>
+            <label>Threshold (0-100)<input id="scrThreshold" type="number" value="78"></label>
+          </form>
+          <div class="btn-row">
+            <button id="runScreenBtn" class="btn" type="button">Run Fuzzy Screening (SFSC1)</button>
+            <button id="rescreenAllBtn" class="btn btn-secondary" type="button">Delta Rescreen All Accounts</button>
+          </div>
+          <div id="screenOutput" class="code-box">No ad-hoc screening executed yet.</div>
+        </div>
+        <div class="card">
+          <h3>Add Watchlist Entry</h3>
+          <form id="watchlistForm" class="form-grid">
+            <label>List Source
+              <select id="wlSource">
+                <option value="OFAC_SDN">OFAC_SDN</option>
+                <option value="BIS_ENTITY_LIST">BIS_ENTITY_LIST</option>
+                <option value="EU_CONSOLIDATED">EU_CONSOLIDATED</option>
+                <option value="UK_OFSI">UK_OFSI</option>
+                <option value="UN_SC">UN_SC</option>
+              </select>
+            </label>
+            <label>Primary Name<input id="wlName" type="text" placeholder="Entity / Person Name"></label>
+            <label>Program<input id="wlProgram" type="text" value="SDN"></label>
+            <label>Aliases (comma-separated)<input id="wlAliases" type="text" placeholder="Alias A, Alias B"></label>
+          </form>
+          <button id="addWatchlistBtn" class="btn" type="button">Add Watchlist Entry</button>
+        </div>
+        <div class="card">
+          <h3>Active Sanctions Watchlists</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Source</th><th>Program</th><th>Primary Name</th><th>Aliases</th></tr></thead>
+            <tbody id="watchlistsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: OFAC 50% UBO GRAPH -->
+      <section id="view-ubo" class="view">
+        <div class="card">
+          <h2>OFAC 50% Rule Beneficial Ownership (UBO) Graph</h2>
+          <p>Exact integer basis-point (10,000 bps = 100%) ownership aggregation &amp; chained blocked-entity propagation.</p>
+          <table>
+            <thead><tr><th>Entity ID</th><th>Entity Name</th><th>Country</th><th>Direct SDN</th><th>Blocked Ownership</th><th>50% Rule Status</th></tr></thead>
+            <tbody id="uboBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: HIT TRIAGE & WAIVERS -->
+      <section id="view-hits" class="view">
+        <div class="card">
+          <h2>Sanctions Hit Triage Queue (Dual-Control SoD for Score &gt;= 85)</h2>
+          <table>
+            <thead><tr><th>Hit ID</th><th>Subject</th><th>Matched Watchlist</th><th>Score</th><th>Status</th><th>Certificate</th></tr></thead>
+            <tbody id="hitsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Compliance Waivers &amp; OFAC/BIS Specific Licenses</h3>
+          <table>
+            <thead><tr><th>Waiver ID</th><th>Type</th><th>Account</th><th>Status</th><th>Expires</th><th>Certificate</th></tr></thead>
+            <tbody id="waiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: BIS ECCN CLASSIFIER -->
+      <section id="view-exports" class="view">
+        <div class="card">
+          <h2>BIS EAR / ECCN Software Export Classifier</h2>
+          <form id="eccnForm" class="form-grid">
+            <label>Software Product Name<input id="prdName" type="text" placeholder="e.g. Edge Auth Gateway"></label>
+            <label>Version<input id="prdVersion" type="text" value="1.0.0"></label>
+            <label>Symmetric Key Bits<input id="prdSymBits" type="number" value="256"></label>
+            <label>Mass Market Retail?
+              <select id="prdMassMarket"><option value="true">Yes (5D992.c)</option><option value="false">No (5D002.c.1)</option></select>
+            </label>
+          </form>
+          <button id="classifyBtn" class="btn" type="button">Classify &amp; Seal SFEC1</button>
+        </div>
+        <div class="card">
+          <h3>Classified Software Products</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Product</th><th>Version</th><th>ECCN</th><th>Authorization</th><th>Certificate</th></tr></thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ENCRYPTED KYC VAULT -->
+      <section id="view-vault" class="view">
+        <div class="card">
+          <h2>AES-256-GCM AAD Encrypted KYC &amp; OFAC License Vault</h2>
+          <div class="btn-row">
+            <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault Master KEK</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>KEK</th><th>Legal Hold</th><th>Status</th></tr></thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PORTALS, AUDIT & EXPORTS -->
+      <section id="view-governance" class="view">
+        <div class="card">
+          <h2>Compliance Exports &amp; Bank Auditor Dossiers</h2>
+          <div class="btn-row">
+            <button id="dlScreeningsCsv" class="btn" type="button">Screenings CSV (UTF-8 BOM)</button>
+            <button id="dlBisCsv" class="btn" type="button">BIS Annual Self-Classification CSV</button>
+            <button id="dlUboCsv" class="btn" type="button">UBO 50%-Rule Register CSV</button>
+            <button id="dlDossierHtml" class="btn btn-secondary" type="button">Printable A4 Audit Dossier HTML</button>
+            <button id="dlForensicJson" class="btn btn-secondary" type="button">Forensic Bundle JSON</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Zero-Leakage Bank / Enterprise Auditor Portals</h3>
+          <table>
+            <thead><tr><th>Slug</th><th>Title</th><th>Auditor Organization</th><th>Notes</th></tr></thead>
+            <tbody id="portalsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <div id="auditMeta" class="status-banner">Loading audit verification...</div>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

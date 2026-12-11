@@ -1,0 +1,17 @@
+services:
+  lngsecforge:
+    build: .
+    container_name: lngsecforge
+    restart: unless-stopped
+    ports:
+      - "4132:4132"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4132"
+      LNGSECFORGE_DATA_FILE: "/app/data/lngsecforge-state.json"
+      LNGSECFORGE_API_KEY: "${LNGSECFORGE_API_KEY:-lngsf_admin_demo_key_2026_v1}"
+    volumes:
+      - lngsecforge_data:/app/data
+
+volumes:
+  lngsecforge_data:

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayrollForge — Global Contractor, IRS/IR35 &amp; 1099-NEC Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>PayrollForge</span>
+      <span class="brand-badge">v1.0 Self-Hosted Pro</span>
+    </div>
+    <div class="topbar-controls">
+      <label>
+        <span>Active RBAC Role Key</span>
+        <select id="roleKeySelect">
+          <option value="pf_admin_demo_key_2026">ADMIN — Sarah Chen (VP Finance)</option>
+          <option value="pf_controller_demo_key_2026">CONTROLLER — David Ross (Dual-Control Approver)</option>
+          <option value="pf_legal_demo_key_2026">LEGAL_COUNSEL — Elena Vance (IR35/IRS Certifier)</option>
+          <option value="pf_people_demo_key_2026">PEOPLE_OPS — Marcus Patel (Preparer)</option>
+          <option value="pf_vn_mgr_demo_key_2026">COUNTRY_MANAGER — Minh Nguyen (VN Scoped)</option>
+          <option value="pf_auditor_demo_key_2026">AUDITOR — KPMG External Auditor</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+      <a href="/portal" class="secondary">Open Contractor Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Executive Overview</button>
+      <button class="nav-btn" data-view="contractors" type="button">2. Global Contractors</button>
+      <button class="nav-btn" data-view="misclass" type="button">3. IRS / IR35 Scorer</button>
+      <button class="nav-btn" data-view="tax" type="button">4. W-9 / W-8BEN / 1099</button>
+      <button class="nav-btn" data-view="payouts" type="button">5. Invoices &amp; Payouts</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 7-Yr Tax Vault</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Governance &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <h2>Global Contractor Compliance &amp; Tax Posture</h2>
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h3>Live Actions &amp; Audit Exports</h3>
+          <div class="actions-bar">
+            <button id="runRadarBtn" class="primary" type="button">Run Compliance Radar Sweep (PFPS1)</button>
+            <button id="exportContractorsBtn" class="secondary" type="button">Export Contractors CSV</button>
+            <button id="export1099Btn" class="secondary" type="button">Export 1099-NEC CSV</button>
+            <button id="exportPayoutsBtn" class="secondary" type="button">Export Payouts CSV</button>
+            <button id="exportJeBtn" class="secondary" type="button">Export Withholding JE CSV</button>
+            <button id="openDossierBtn" class="secondary" type="button">Printable A4 Audit Dossier</button>
+          </div>
+          <pre id="radarOutput" class="mono"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CONTRACTORS -->
+      <section id="view-contractors" class="view">
+        <h2>Global Contractors Registry</h2>
+        <div class="card">
+          <h3>Onboard New Contractor</h3>
+          <form id="createContractorForm">
+            <div class="form-grid">
+              <label><span>Legal Name</span><input name="legalName" required placeholder="Studio / LLC Name"></label>
+              <label><span>Email</span><input name="email" type="email" required placeholder="contractor@example.com"></label>
+              <label><span>Country (ISO-2)</span><input name="country" value="DE" maxlength="2" required></label>
+              <label><span>Entity Type</span>
+                <select name="entityType"><option value="INDIVIDUAL">INDIVIDUAL</option><option value="ENTITY">ENTITY</option></select>
+              </label>
+              <label><span>Default Currency</span>
+                <select name="defaultCurrency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="VND">VND</option><option value="SGD">SGD</option></select>
+              </label>
+              <label><span>Annual Contract Value (Cents)</span><input name="annualContractValueCents" type="number" value="9600000" required></label>
+            </div>
+            <button class="primary" type="submit">Create Contractor</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="contractorsTable">
+            <thead><tr><th>ID</th><th>Legal Name</th><th>Country</th><th>Tax Status</th><th>Withholding</th><th>Misclass Risk</th><th>Payout Gate</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MISCLASSIFICATION & IR35 -->
+      <section id="view-misclass" class="view">
+        <h2>IRS 20-Factor / UK IR35 / EU Misclassification Scorer</h2>
+        <div class="card">
+          <h3>Run Deterministic Misclassification Assessment</h3>
+          <form id="misclassForm">
+            <div class="form-grid">
+              <label><span>Contractor ID</span><input name="contractorId" value="ctr_uk_oliver" required></label>
+              <label><span>Single-Client Revenue Share (bps)</span><input name="singleClientShareBps" type="number" value="9000"></label>
+              <label><span>Tenure (Months)</span><input name="tenureMonths" type="number" value="28"></label>
+              <label class="checkbox-row"><input name="fixedSchedule" type="checkbox" checked><span>Fixed Working Schedule</span></label>
+              <label class="checkbox-row"><input name="directSupervision" type="checkbox" checked><span>Direct Supervision</span></label>
+              <label class="checkbox-row"><input name="noRightOfSubstitution" type="checkbox" checked><span>No Right of Substitution</span></label>
+              <label class="checkbox-row"><input name="hasSalesContractAuthority" type="checkbox"><span>Local Sales Contract Authority (PE Risk)</span></label>
+            </div>
+            <button class="primary" type="submit">Create Draft Assessment</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table id="assessmentsTable">
+            <thead><tr><th>ID</th><th>Contractor</th><th>Framework</th><th>Score</th><th>Determination</th><th>Penalty Exposure</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TAX & 1099-NEC -->
+      <section id="view-tax" class="view">
+        <h2>W-9 / W-8BEN Tax Compliance &amp; IRS 1099-NEC Ledger</h2>
+        <div class="card">
+          <h3>Submit W-9 or W-8BEN Form</h3>
+          <form id="taxFormSubmit">
+            <div class="form-grid">
+              <label><span>Contractor ID</span><input name="contractorId" value="ctr_us_derek" required></label>
+              <label><span>Form Type</span><select name="formType"><option value="W9">W9</option><option value="W8BEN">W8BEN</option><option value="W8BEN_E">W8BEN_E</option></select></label>
+              <label><span>US TIN (SSN/EIN) or Foreign TIN</span><input name="tin" placeholder="12-3456789"></label>
+              <label><span>TIN Type</span><select name="tinType"><option value="EIN">EIN</option><option value="SSN">SSN</option></select></label>
+              <label><span>Signed Date</span><input name="signedAt" value="2026-12-06"></label>
+            </div>
+            <button class="primary" type="submit">Submit Tax Form</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <h3>IRS 1099-NEC Summary (2026)</h3>
+          <table id="tax1099Table">
+            <thead><tr><th>Form</th><th>Contractor</th><th>TIN</th><th>Box 1 Comp</th><th>Box 4 Withheld</th><th>Required</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: INVOICES & PAYOUT BATCHES -->
+      <section id="view-payouts" class="view">
+        <h2>Multi-Currency Milestone Invoices &amp; Dual-Control Payout Batches</h2>
+        <div class="card">
+          <h3>Ingest Milestone Invoice</h3>
+          <form id="invoiceForm">
+            <div class="form-grid">
+              <label><span>Contractor ID</span><input name="contractorId" value="ctr_us_maya" required></label>
+              <label><span>Period (YYYY-MM)</span><input name="period" value="2026-11" required></label>
+              <label><span>Milestone Title</span><input name="milestoneTitle" value="Q4 API Hardening Sprint" required></label>
+              <label><span>Currency</span><select name="currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="VND">VND</option></select></label>
+              <label><span>Amount (Minor Units / Cents)</span><input name="amountMinor" type="number" value="850000" required></label>
+            </div>
+            <button class="primary" type="submit">Ingest Invoice</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Create &amp; Certify Payout Batch</h3>
+          <div class="actions-bar">
+            <input id="batchPeriodInput" value="2026-11" aria-label="Batch Period">
+            <button id="createBatchBtn" class="primary" type="button">Draft Payout Batch for Period</button>
+          </div>
+          <div class="table-wrap">
+            <table id="batchesTable">
+              <thead><tr><th>Batch ID</th><th>Period</th><th>Invoices</th><th>Gross USD</th><th>Withheld USD</th><th>Net USD</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: 7-YR AES-256-GCM VAULT -->
+      <section id="view-vault" class="view">
+        <h2>7-Year IRS AES-256-GCM AAD Tax Vault</h2>
+        <div class="card">
+          <div class="actions-bar">
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault Master KEK</button>
+            <button id="rotateJwksBtn" class="secondary" type="button">Rotate Ed25519 JWKS Key</button>
+          </div>
+          <div class="table-wrap">
+            <table id="vaultTable">
+              <thead><tr><th>Doc ID</th><th>Contractor</th><th>Type</th><th>Title</th><th>KEK</th><th>Legal Hold</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, WAIVERS, DISPUTES & AUDIT -->
+      <section id="view-governance" class="view">
+        <h2>Governance, Waivers, Audit Freeze &amp; SHA-256 Audit Chain</h2>
+        <div class="card">
+          <h3>Global Regulatory Audit Freeze</h3>
+          <div class="actions-bar">
+            <button id="toggleFreezeBtn" class="danger" type="button">Toggle Global Audit Freeze</button>
+            <span id="freezeStatusText" class="mono"></span>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <p id="auditVerifySummary" class="mono"></p>
+          <table id="auditTable">
+            <thead><tr><th>Seq</th><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

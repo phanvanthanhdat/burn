@@ -1,0 +1,32 @@
+{
+  "name": "dmarcforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Email Deliverability, DMARC RUA/RUF Forensic Analyzer, SPF 10-Lookup Flattening Guard, DKIM Rotation & BIMI/MTA-STS Policy Studio & Zero-Leakage Client Deliverability Portal",
+  "main": "src/server.js",
+  "bin": {
+    "dmarcforge": "bin/dmarcforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dmarcforge.test.js"
+  },
+  "keywords": [
+    "dmarc",
+    "spf",
+    "dkim",
+    "bimi",
+    "mta-sts",
+    "tls-rpt",
+    "rua",
+    "ruf",
+    "email-deliverability",
+    "email-security",
+    "anti-spoofing",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

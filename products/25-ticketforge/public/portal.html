@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketForge — Customer Help Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .portal-wrap { max-width: 960px; margin: 28px auto; padding: 0 16px; }
+    .csat-stars { display: flex; gap: 6px; margin: 8px 0; }
+    .star-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fcd34d; cursor: pointer; font-weight: 700; }
+    .star-btn.active { background: rgba(245, 158, 11, 0.25); border-color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="row-between" style="margin-bottom:20px">
+      <div>
+        <h1 id="portal-title" style="margin:0">Customer Help Portal</h1>
+        <div class="muted" id="portal-subtitle">Zero-Leakage Support &amp; Self-Service Center</div>
+      </div>
+      <span class="badge badge-emerald">Secure Portal</span>
+    </header>
+
+    <div id="portal-error" class="collision-banner hidden"></div>
+
+    <div id="portal-pin-card" class="card hidden" style="max-width:420px;margin:40px auto">
+      <h3>Enter Portal Access PIN</h3>
+      <p class="muted">This support portal is protected by a workspace access PIN.</p>
+      <form id="form-portal-pin" class="form-stack">
+        <input id="input-portal-pin" type="password" placeholder="Access PIN" required />
+        <button class="btn btn-primary" type="submit">Unlock Help Portal</button>
+      </form>
+    </div>
+
+    <div id="portal-content" class="hidden">
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <h3>Your Support Tickets</h3>
+          <div id="portal-tickets"></div>
+        </div>
+        <div class="card">
+          <h3>Submit New Request</h3>
+          <form id="form-portal-new" class="form-stack">
+            <label>Subject <input name="subject" required placeholder="How can we help?" /></label>
+            <label>Priority
+              <select name="priority">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </label>
+            <label>Details <textarea name="body" rows="4" required></textarea></label>
+            <button class="btn btn-primary" type="submit">Submit Ticket</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="portal-thread-card" class="card hidden" style="margin-bottom:16px"></div>
+
+      <div class="card">
+        <h3>Knowledge Base Self-Service Articles</h3>
+        <div id="portal-kb"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

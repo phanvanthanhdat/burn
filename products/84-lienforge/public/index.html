@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LienForge — Construction Mechanics Lien &amp; Lender Draw Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>LienForge</h1>
+        <p>Mechanics Lien &amp; Draw Studio</p>
+      </div>
+      <button type="button" class="nav-btn active" data-view="overview">1. Command Overview</button>
+      <button type="button" class="nav-btn" data-view="projects">2. Projects &amp; SOV</button>
+      <button type="button" class="nav-btn" data-view="notices">3. Statutory NTO Radar</button>
+      <button type="button" class="nav-btn" data-view="billing">4. AIA G702 &amp; Waivers</button>
+      <button type="button" class="nav-btn" data-view="draws">5. Lender Draws &amp; Liens</button>
+      <button type="button" class="nav-btn" data-view="vault">6. 7-Yr Sworn Vault</button>
+      <button type="button" class="nav-btn" data-view="governance">7. Governance &amp; Audit</button>
+
+      <div class="auth-box">
+        <label for="apiKeySelect">Active RBAC Role Key</label>
+        <select id="apiKeySelect">
+          <option value="lf_admin_key">ADMIN (All States)</option>
+          <option value="lf_cfo_key">CONSTRUCTION_CFO</option>
+          <option value="lf_legal_key">LEGAL_COUNSEL</option>
+          <option value="lf_controller_key">PROJECT_CONTROLLER</option>
+          <option value="lf_ca_mgr_key">STATE_COMPLIANCE_MGR (CA)</option>
+          <option value="lf_auditor_key">AUDITOR (Read-Only)</option>
+        </select>
+        <button type="button" id="refreshAllBtn" class="btn">Refresh Studio</button>
+        <a href="/portal" class="nav-btn">Open Subcontractor Portal</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Command Overview</h2>
+          <span id="actorBadge" class="badge">Loading...</span>
+        </div>
+        <div class="btn-row">
+          <span id="freezeBadge" class="badge badge-ok">Audit Freeze: OFF</span>
+          <span id="chainBadge" class="badge badge-ok">Audit Chain: Verified</span>
+        </div>
+      </header>
+
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <!-- View 1: Command Overview -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h3>50-State Mechanics Lien Statutory Directory (Core 8 Jurisdictions)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Statute Citation</th>
+                <th>NTO Window</th>
+                <th>Lien Window</th>
+                <th>Statutory Forms</th>
+                <th>Max Retainage</th>
+                <th>Special Guard</th>
+              </tr>
+            </thead>
+            <tbody id="statutesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Projects & Subcontracts -->
+      <section id="view-projects" class="view">
+        <div class="panel">
+          <h3>Create Commercial Construction Project</h3>
+          <form id="createProjectForm">
+            <div class="form-grid">
+              <input id="prjCode" placeholder="Project Code (e.g. PRJ-FL-2026-04)" required>
+              <input id="prjName" placeholder="Project Name" required>
+              <select id="prjState">
+                <option value="CA">CA - California</option>
+                <option value="TX">TX - Texas</option>
+                <option value="FL">FL - Florida</option>
+                <option value="NY">NY - New York (5% Cap)</option>
+                <option value="IL">IL - Illinois (Sworn Stmt)</option>
+                <option value="GA">GA - Georgia</option>
+                <option value="AZ">AZ - Arizona</option>
+                <option value="MS">MS - Mississippi (Notary)</option>
+              </select>
+              <input id="prjOwner" placeholder="Owner Name" required>
+              <input id="prjLender" placeholder="Lender Name" required>
+              <input id="prjSumCents" type="number" placeholder="Contract Sum (Cents)" required>
+              <input id="prjRetainageBps" type="number" value="500" placeholder="Retainage (bps)">
+            </div>
+            <button type="submit" class="btn">Create Project</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Register Subcontract / Lower-Tier Supplier</h3>
+          <form id="createSubForm">
+            <div class="form-grid">
+              <select id="subProjectId"></select>
+              <input id="subCode" placeholder="Subcontract Code (e.g. SC-005)" required>
+              <input id="subVendor" placeholder="Vendor / Subcontractor Name" required>
+              <select id="subRole">
+                <option value="TIER1_SUB">TIER1_SUB</option>
+                <option value="TIER2_SUB">TIER2_SUB</option>
+                <option value="SUPPLIER">SUPPLIER</option>
+              </select>
+              <input id="subParentId" placeholder="Parent Subcontract ID (Tier-2 optional)">
+              <input id="subSumCents" type="number" placeholder="Contract Sum (Cents)" required>
+              <input id="subRetainageBps" type="number" value="500" placeholder="Retainage (bps)">
+              <input id="subStartDate" type="date" value="2026-10-01">
+            </div>
+            <button type="submit" class="btn">Register Subcontract</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Active Projects</h3>
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>State</th><th>Owner</th><th>Lender</th><th>Contract Sum</th><th>Retainage</th></tr>
+            </thead>
+            <tbody id="projectsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Subcontracts &amp; Lower-Tier Genealogy</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Code</th><th>Vendor</th><th>Role</th><th>Parent</th><th>State</th><th>Contract Sum</th><th>Retainage</th></tr>
+            </thead>
+            <tbody id="subcontractsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Statutory NTO & Deadline Radar -->
+      <section id="view-notices" class="view">
+        <div class="panel">
+          <h3>Issue Statutory Preliminary Notice / Notice-to-Owner (NTO)</h3>
+          <form id="issueNoticeForm">
+            <div class="form-grid">
+              <select id="ntoSubId"></select>
+              <select id="ntoMethod">
+                <option value="CERTIFIED_MAIL_RRR">CERTIFIED_MAIL_RRR</option>
+                <option value="REGISTERED_MAIL">REGISTERED_MAIL</option>
+                <option value="FIRST_CLASS_MAIL">FIRST_CLASS_MAIL (Blocked in CA/TX/FL)</option>
+              </select>
+              <input id="ntoTracking" placeholder="USPS Certified Mail Tracking #" required>
+              <input id="ntoServedDate" type="date" value="2026-10-10">
+            </div>
+            <button type="submit" class="btn">Issue Preliminary Notice</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Statutory Deadline Calculator</h3>
+          <form id="deadlineForm">
+            <div class="form-grid">
+              <select id="dlState">
+                <option value="CA">CA</option>
+                <option value="TX">TX</option>
+                <option value="FL">FL</option>
+                <option value="NY">NY</option>
+                <option value="IL">IL</option>
+                <option value="GA">GA</option>
+                <option value="AZ">AZ</option>
+                <option value="MS">MS</option>
+              </select>
+              <select id="dlRole">
+                <option value="TIER1_SUB">TIER1_SUB</option>
+                <option value="TIER2_SUB">TIER2_SUB</option>
+                <option value="SUPPLIER">SUPPLIER</option>
+                <option value="GC">GC</option>
+              </select>
+              <input id="dlFirstDate" type="date" value="2026-10-01">
+              <input id="dlLastDate" type="date" value="2026-12-01">
+            </div>
+            <button type="submit" class="btn btn-secondary">Calculate Deadlines</button>
+          </form>
+          <div id="deadlineResult" class="code-box hidden"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Preliminary Notices &amp; LFNW1 Certifications</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Vendor</th><th>State</th><th>Tracking #</th><th>Served</th><th>Timely</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="noticesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: AIA G702 Pay Apps & Statutory Waivers -->
+      <section id="view-billing" class="view">
+        <div class="panel">
+          <h3>Submit AIA G702/G703 Progress Pay Application</h3>
+          <form id="payAppForm">
+            <div class="form-grid">
+              <select id="paSubId"></select>
+              <input id="paDrawNum" type="number" value="1" min="1" placeholder="Draw #">
+              <input id="paThisPeriod" type="number" placeholder="Work This Period (Cents)" required>
+              <input id="paStored" type="number" value="0" placeholder="Stored Materials (Cents)">
+              <input id="paSwornRef" placeholder="Sworn Statement Ref (Required in IL)">
+            </div>
+            <button type="submit" class="btn">Submit Pay Application</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Submit Statutory Mechanics Lien Waiver</h3>
+          <form id="waiverForm">
+            <div class="form-grid">
+              <select id="wvPayAppId"></select>
+              <select id="wvType">
+                <option value="CONDITIONAL_PROGRESS">CONDITIONAL_PROGRESS</option>
+                <option value="UNCONDITIONAL_PROGRESS">UNCONDITIONAL_PROGRESS</option>
+                <option value="CONDITIONAL_FINAL">CONDITIONAL_FINAL</option>
+                <option value="UNCONDITIONAL_FINAL">UNCONDITIONAL_FINAL</option>
+              </select>
+              <input id="wvSigner" placeholder="Authorized Signer Name" required>
+              <input id="wvNotary" placeholder="Notary Commission ID (Required in MS)">
+            </div>
+            <button type="submit" class="btn">Submit Statutory Waiver</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>AIA G702 Progress Pay Applications</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Vendor</th><th>Draw</th><th>Completed Period</th><th>Retainage</th><th>Current Due</th><th>Cleared</th><th>Action</th></tr>
+            </thead>
+            <tbody id="payAppsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Statutory Mechanics Lien Waivers (LFWV1)</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Vendor</th><th>Draw</th><th>Type</th><th>Form Code</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="waiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Lender Draws & Mechanics Lien Claims -->
+      <section id="view-draws" class="view">
+        <div class="panel">
+          <h3>Prepare Lender Draw Package &amp; Check Lower-Tier Cascade Gate</h3>
+          <form id="prepareDrawForm">
+            <div class="form-grid">
+              <select id="drawProjectId"></select>
+              <input id="drawNumInput" type="number" value="1" min="1">
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn">Prepare Draw Package</button>
+              <button type="button" id="checkGateBtn" class="btn btn-secondary">Evaluate Draw Gate</button>
+            </div>
+          </form>
+          <div id="gateResult" class="code-box hidden"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Lender Draw Packages (LFDR1) &amp; Balanced GAAP JEs</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Project</th><th>Draw</th><th>Gross</th><th>Retainage</th><th>Net Draw</th><th>Gate</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="drawsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Record Mechanics Lien Claim / Stop Notice</h3>
+          <form id="lienForm">
+            <div class="form-grid">
+              <select id="lienProjectId"></select>
+              <input id="lienClaimant" placeholder="Claimant Name" required>
+              <input id="lienInstrument" placeholder="County Recorder Instrument #" required>
+              <input id="lienAmount" type="number" placeholder="Claim Amount (Cents)" required>
+            </div>
+            <button type="submit" class="btn btn-danger">Record Lien Claim</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Mechanics Lien Claims &amp; Bond-Off Registry</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Project</th><th>Claimant</th><th>Instrument #</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="liensBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: 7-Year AES-256-GCM Sworn Statement & Waiver Vault -->
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h3>Encrypt &amp; Store Sworn Statement / Lien Waiver Proof (AES-256-GCM AAD)</h3>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <select id="vaultProjectId"></select>
+              <input id="vaultTitle" placeholder="Document Title" required>
+              <select id="vaultDocType">
+                <option value="SWORN_STATEMENT">SWORN_STATEMENT</option>
+                <option value="LIEN_WAIVER_PDF">LIEN_WAIVER_PDF</option>
+                <option value="NTO_PROOF_OF_SERVICE">NTO_PROOF_OF_SERVICE</option>
+                <option value="SURETY_RELEASE_BOND">SURETY_RELEASE_BOND</option>
+              </select>
+            </div>
+            <textarea id="vaultContent" rows="3" placeholder="Sensitive sworn statement / title waiver payload" required></textarea>
+            <div class="btn-row">
+              <button type="submit" class="btn">Encrypt &amp; Store</button>
+              <button type="button" id="rotateKekBtn" class="btn btn-secondary">Rotate Vault KEK</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Encrypted 7-Year Evidence Vault</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Type</th><th>State</th><th>Legal Hold</th><th>Shredded</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+          <div id="vaultDecryptBox" class="code-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- View 7: Governance, Portal Invites, Exports & Audit Chain -->
+      <section id="view-governance" class="view">
+        <div class="panel">
+          <h3>Global Governance Controls &amp; Posture Radar</h3>
+          <div class="btn-row">
+            <button type="button" id="runRadarBtn" class="btn">Run Compliance Radar (LFPS1)</button>
+            <button type="button" id="toggleFreezeBtn" class="btn btn-danger">Toggle Global Audit Freeze</button>
+            <button type="button" id="rotateJwksBtn" class="btn btn-secondary">Rotate Ed25519 JWKS</button>
+          </div>
+          <div id="radarResult" class="code-box hidden"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Commercial Exports (UTF-8 BOM CSV &amp; A4 Audit Pack)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/projects.csv">Projects CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/pay-apps.csv">Pay Apps CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/waivers.csv">Waivers CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/journal-entries.csv">GAAP JEs CSV</button>
+            <button type="button" class="btn btn-secondary" data-export="/api/exports/audit-pack.html">A4 Audit Pack HTML</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Subcontractor Portal Invites &amp; Webhooks</h3>
+          <form id="inviteForm">
+            <div class="form-grid">
+              <select id="inviteSubId"></select>
+              <input id="invitePin" placeholder="6-Digit PIN (optional)">
+            </div>
+            <button type="submit" class="btn">Create Subcontractor Portal Invite</button>
+          </form>
+          <div id="inviteOut" class="code-box hidden"></div>
+          <form id="webhookForm">
+            <div class="form-grid">
+              <input id="whName" placeholder="Webhook Name" required>
+              <input id="whUrl" placeholder="https://erp.example.com/lienforge-hook" required>
+            </div>
+            <button type="submit" class="btn btn-secondary">Register HMAC Webhook</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>State</th><th>Target</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

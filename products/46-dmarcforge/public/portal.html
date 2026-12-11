@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DMARCForge — Client Email Deliverability Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="card" id="portal-unlock-card">
+      <h3>Zero-Leakage Client Email Deliverability Portal</h3>
+      <p>Enter your assigned portal token and PIN to inspect your domain's DMARC, SPF, DKIM, and DNS remediation blueprint.</p>
+      <div class="form-row"><label>Signed Portal Token (DMCP1)</label><input id="portal-token" placeholder="Paste token or open ?token=... link" /></div>
+      <div class="form-row"><label>Access PIN</label><input id="portal-pin-input" type="password" placeholder="6-digit PIN" /></div>
+      <button class="btn" id="btn-portal-unlock">Unlock Deliverability Report</button>
+      <pre class="code-block hidden" id="portal-error"></pre>
+    </div>
+
+    <div class="hidden" id="portal-report-area">
+      <div class="card">
+        <h3 id="portal-title">Deliverability Scorecard</h3>
+        <div class="kpi-grid" id="portal-kpis"></div>
+      </div>
+      <div class="card">
+        <h3>RUA Sender Authentication Breakdown</h3>
+        <table>
+          <thead><tr><th>ESP / Sender</th><th>Source IP</th><th>Classification</th><th>Messages</th><th>Disposition</th></tr></thead>
+          <tbody id="portal-senders-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Copy-Ready DNS Zone Remediation Blueprint</h3>
+        <pre class="code-block" id="portal-dns-zone"></pre>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

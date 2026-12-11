@@ -1,0 +1,30 @@
+{
+  "name": "vietflow-invoice",
+  "version": "1.0.0",
+  "description": "SME Quote, Proforma Invoice, Native EMVCo VietQR Generator & VN E-Invoice Pre-Validator",
+  "type": "module",
+  "main": "src/server.js",
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "vietqr",
+    "emvco",
+    "napas",
+    "vietnam-invoice",
+    "einvoice",
+    "mst-validator",
+    "sme-billing",
+    "proforma-invoice",
+    "fintech"
+  ],
+  "license": "MIT"
+}

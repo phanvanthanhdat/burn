@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnForge — Vulnerability Remediation SLA &amp; Pentest Evidence Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">VF</div>
+        <div>
+          <div class="brand-title">VulnForge</div>
+          <div class="brand-sub">AppSec SLA &amp; Pentest Vault</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="nav-btn active" data-view="overview">1. Posture &amp; SLA Overview</button>
+        <button class="nav-btn" data-view="findings">2. Findings &amp; Retest Queue</button>
+        <button class="nav-btn" data-view="sarif">3. SARIF 2.1.0 Ingest</button>
+        <button class="nav-btn" data-view="engagements">4. Pentest Engagements</button>
+        <button class="nav-btn" data-view="waivers">5. Risk Acceptance Ledger</button>
+        <button class="nav-btn" data-view="vault">6. Assets &amp; PoC Vault</button>
+        <button class="nav-btn" data-view="audit">7. Audit, Webhooks &amp; Keys</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="role-select">Active Studio Persona</label>
+        <select id="role-select">
+          <option value="admin">CISO / Admin (vf_adm_)</option>
+          <option value="security_engineer">AppSec Lead (vf_sec_)</option>
+          <option value="engineering_lead">Eng Lead (vf_dev_)</option>
+          <option value="external_pentester">Pentester (vf_ptr_)</option>
+          <option value="observer">SOC2 Auditor (vf_obs_)</option>
+        </select>
+        <div class="mt-8">
+          <label for="api-key-input">API Key</label>
+          <input id="api-key-input" type="password" placeholder="vf_adm_...">
+        </div>
+        <button id="btn-apply-key" class="btn btn-primary btn-sm mt-8">Reconnect</button>
+        <div id="sse-status" class="muted mt-8">Stream: connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="org-title">VulnForge Security Studio</h1>
+          <div class="topbar-sub">SOC2 CC7.1 &bull; ISO 27001 A.8.8 &bull; PCI-DSS 4.0 &bull; FedRAMP RA-5</div>
+        </div>
+        <div class="actions">
+          <button id="btn-run-sweep" class="btn">Run SLA Sweep</button>
+          <button id="btn-mint-posture" class="btn btn-primary">Mint VFPS1 Cert</button>
+          <button id="btn-export-html" class="btn">A4 Evidence Pack</button>
+          <button id="btn-export-csv" class="btn">Export Findings CSV</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Compliance Framework Readiness</h2>
+            <table>
+              <thead><tr><th>Framework</th><th>Control</th><th>Status</th><th>Evidence</th></tr></thead>
+              <tbody id="framework-tbody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>SLA Policy &amp; Aging Buckets</h2>
+            <div id="aging-summary" class="code-box"></div>
+            <form id="sla-policy-form" class="form-grid mt-12">
+              <div class="field"><label>Critical SLA (days)</label><input id="sla-critical" type="number" min="1" max="365"></div>
+              <div class="field"><label>KEV Critical (days)</label><input id="sla-kev" type="number" min="1" max="365"></div>
+              <div class="field"><label>High SLA (days)</label><input id="sla-high" type="number" min="1" max="365"></div>
+              <div class="field"><label>Medium SLA (days)</label><input id="sla-medium" type="number" min="1" max="365"></div>
+              <div class="field"><label>&nbsp;</label><button type="submit" class="btn btn-primary">Update SLA Policy</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Latest Ed25519 Posture Certificates (VFPS1)</h2>
+          <div id="posture-certs-box" class="code-box">No posture snapshot minted yet.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FINDINGS & RETEST -->
+      <section class="view" id="view-findings">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Log New Vulnerability Finding</h2>
+            <form id="create-finding-form">
+              <div class="form-grid">
+                <div class="field"><label>Target Asset</label><select id="f-asset" required></select></div>
+                <div class="field"><label>Title</label><input id="f-title" required placeholder="SQL Injection in Payout Filter"></div>
+                <div class="field"><label>CVSS v3.1 Vector</label><input id="f-cvss-vector" value="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"></div>
+                <div class="field"><label>EPSS (0.0 - 1.0)</label><input id="f-epss" type="number" step="0.01" min="0" max="1" value="0.45"></div>
+                <div class="field"><label>CVE / CWE</label><input id="f-cwe" placeholder="CWE-89"></div>
+                <div class="field"><label>CISA KEV?</label><select id="f-kev"><option value="false">No</option><option value="true">Yes — Active Exploit</option></select></div>
+              </div>
+              <div class="field"><label>Encrypted PoC Evidence (Optional, AES-256-GCM)</label><textarea id="f-poc" placeholder="curl -X POST https://api.acme.dev/..."></textarea></div>
+              <div class="row-inline">
+                <button type="button" id="btn-calc-cvss" class="btn">Preview CVSS Score</button>
+                <button type="submit" class="btn btn-primary">Create Finding</button>
+                <span id="cvss-preview" class="muted"></span>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Remediation &amp; Dual-Control Retest Action</h2>
+            <div class="field"><label>Selected Finding</label><select id="act-finding"></select></div>
+            <form id="submit-fix-form" class="mt-8">
+              <div class="form-grid">
+                <div class="field"><label>Fixed By Email</label><input id="fix-by" value="maya.payments@acme.dev" required></div>
+                <div class="field"><label>Commit SHA</label><input id="fix-sha" value="e94f1c20b8"></div>
+              </div>
+              <div class="field"><label>Remediation Notes</label><input id="fix-notes" value="Parameterized query + unit test added" required></div>
+              <button type="submit" class="btn">1. Submit Fix (Ready for Retest)</button>
+            </form>
+            <form id="retest-form" class="mt-12">
+              <div class="form-grid">
+                <div class="field"><label>Independent Verifier Email</label><input id="ret-verifier" value="elena@redpeak.sec" required></div>
+                <div class="field"><label>Outcome</label><select id="ret-outcome"><option value="pass">PASS (Mint VFRR1 Cert)</option><option value="fail">FAIL (Reopen)</option></select></div>
+              </div>
+              <div class="field"><label>Retest Proof Notes</label><input id="ret-notes" value="Replayed exploit payload; blocked with HTTP 400" required></div>
+              <button type="submit" class="btn btn-primary">2. Verify Retest (SoD Enforced)</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Prioritized Vulnerability Queue</span>
+            <span class="row-inline">
+              <select id="filter-severity">
+                <option value="">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <select id="filter-status">
+                <option value="">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="triaged">Triaged</option>
+                <option value="in_progress">In Progress</option>
+                <option value="ready_for_retest">Ready for Retest</option>
+                <option value="verified_fixed">Verified Fixed</option>
+                <option value="risk_accepted">Risk Accepted</option>
+              </select>
+            </span>
+          </h2>
+          <table>
+            <thead>
+              <tr><th>Ref</th><th>Title &amp; Asset</th><th>Severity / Risk</th><th>Status</th><th>SLA Countdown</th><th>Cert</th></tr>
+            </thead>
+            <tbody id="findings-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SARIF 2.1.0 INGEST -->
+      <section class="view" id="view-sarif">
+        <div class="card">
+          <h2>SARIF 2.1.0 Scanner Ingest &amp; Deduplication Studio</h2>
+          <form id="sarif-form">
+            <div class="form-grid">
+              <div class="field"><label>Target Asset</label><select id="sarif-asset"></select></div>
+              <div class="field"><label>Linked Engagement</label><select id="sarif-engagement"></select></div>
+            </div>
+            <div class="field"><label>SARIF 2.1.0 JSON Payload</label><textarea id="sarif-json" rows="10"></textarea></div>
+            <div class="row-inline">
+              <button type="button" id="btn-load-sample-sarif" class="btn">Load Demo SARIF 2.1.0</button>
+              <button type="submit" class="btn btn-primary">Run Idempotent Ingest</button>
+            </div>
+          </form>
+          <div id="sarif-result" class="code-box mt-12">Awaiting SARIF upload...</div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PENTEST ENGAGEMENTS & PORTAL -->
+      <section class="view" id="view-engagements">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create Pentest Engagement</h2>
+            <form id="engagement-form">
+              <div class="form-grid">
+                <div class="field"><label>Engagement Name</label><input id="eng-name" required placeholder="Q1 2027 PCI-DSS Pentest"></div>
+                <div class="field"><label>Vendor / Consultancy</label><input id="eng-vendor" required placeholder="CipherGuard Labs"></div>
+                <div class="field"><label>Lead Pentester Email</label><input id="eng-email" required placeholder="alex@cipherguard.sec"></div>
+                <div class="field"><label>Scope Asset</label><select id="eng-scope"></select></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Create Engagement</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Issue Zero-Leakage Pentester Portal Link (VFPP1)</h2>
+            <form id="portal-link-form">
+              <div class="form-grid">
+                <div class="field"><label>Engagement</label><select id="pl-engagement"></select></div>
+                <div class="field"><label>Pentester Email</label><input id="pl-email" value="elena@redpeak.sec" required></div>
+                <div class="field"><label>Access PIN</label><input id="pl-pin" value="482910" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Generate Signed Portal Link</button>
+            </form>
+            <div id="portal-link-output" class="code-box mt-12">Issue a PIN-gated portal link to collaborate with external pentesters without exposing org API keys.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Active Pentest Engagements</h2>
+          <table>
+            <thead><tr><th>Name</th><th>Vendor</th><th>Lead</th><th>Findings</th><th>Status</th><th>Active Portal Sessions</th></tr></thead>
+            <tbody id="engagements-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: RISK ACCEPTANCE LEDGER -->
+      <section class="view" id="view-waivers">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Request Time-Boxed Risk Acceptance</h2>
+            <form id="waiver-request-form">
+              <div class="form-grid">
+                <div class="field"><label>Finding</label><select id="w-finding"></select></div>
+                <div class="field"><label>Duration (days)</label><input id="w-days" type="number" value="30" min="1" max="365"></div>
+                <div class="field"><label>Requester Email</label><input id="w-requester" value="chloe.web@acme.dev" required></div>
+                <div class="field"><label>KEV Override Confirmed</label><select id="w-kev-override"><option value="false">No</option><option value="true">Yes (Executive Sign-Off)</option></select></div>
+              </div>
+              <div class="field"><label>Business Justification</label><input id="w-justification" required value="Scheduled dependency upgrade during maintenance window"></div>
+              <div class="field"><label>Compensating Controls</label><input id="w-controls" required value="WAF virtual patch rule #941100 + strict CSP + IP allowlist"></div>
+              <button type="submit" class="btn btn-primary">Submit Waiver Request</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Offline Ed25519 Certificate Verifier (VFRR1 / VFRA1 / VFPS1)</h2>
+            <form id="cert-verify-form">
+              <div class="field"><label>Certificate Token (JWS)</label><textarea id="verify-cert-input" placeholder="Paste Ed25519 certificate string..."></textarea></div>
+              <button type="submit" class="btn btn-primary">Verify Signature Against JWKS</button>
+            </form>
+            <div id="cert-verify-result" class="code-box mt-12">Ready to verify any VulnForge certificate.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Risk Acceptance &amp; Waiver Ledger</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Finding</th><th>Status</th><th>Requester &rarr; Approver</th><th>Controls</th><th>Expires</th><th>Action</th></tr></thead>
+            <tbody id="waivers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ASSETS & ENCRYPTED POC VAULT -->
+      <section class="view" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register Protected Asset</h2>
+            <form id="asset-form">
+              <div class="form-grid">
+                <div class="field"><label>Asset Name</label><input id="a-name" required placeholder="Billing Webhook Worker"></div>
+                <div class="field"><label>Exposure</label><select id="a-exposure"><option value="internet_facing">Internet Facing</option><option value="internal_prod">Internal Prod</option><option value="staging">Staging</option><option value="dev">Dev</option></select></div>
+                <div class="field"><label>Tier</label><select id="a-tier"><option value="tier_0_crown_jewel">Tier 0 Crown Jewel</option><option value="tier_1_critical">Tier 1 Critical</option><option value="tier_2_standard">Tier 2 Standard</option><option value="tier_3_low">Tier 3 Low</option></select></div>
+                <div class="field"><label>Owner Team</label><input id="a-team" value="billing-eng" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Register Asset</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>AES-256-GCM PoC Vault <button id="btn-rotate-vault" class="btn btn-sm">Rotate Vault KEK</button></h2>
+            <form id="vault-store-form">
+              <div class="form-grid">
+                <div class="field"><label>Finding</label><select id="v-finding"></select></div>
+                <div class="field"><label>Artifact Title</label><input id="v-title" required value="Exploit HTTP Trace"></div>
+              </div>
+              <div class="field"><label>Sensitive Exploit / PoC Payload</label><textarea id="v-payload" required placeholder="HTTP request / exploit script"></textarea></div>
+              <button type="submit" class="btn btn-primary">Encrypt &amp; Store in Vault</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Assets &amp; CI/CD Security Release Gates</h2>
+          <table>
+            <thead><tr><th>Asset</th><th>Exposure / Tier</th><th>Owner</th><th>Open / KEV / Breached</th><th>Gate Score</th><th>CI/CD Gate</th></tr></thead>
+            <tbody id="assets-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Encrypted PoC Artifacts</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Finding</th><th>Title</th><th>Cipher / KEK</th><th>Bytes</th><th>Decrypt</th></tr></thead>
+            <tbody id="vault-tbody"></tbody>
+          </table>
+          <div id="vault-decrypt-output" class="code-box mt-12">Select a vault item to decrypt (Admin / AppSec only).</div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT, WEBHOOKS & KEYS -->
+      <section class="view" id="view-audit">
+        <div class="grid-2">
+          <div class="card">
+            <h2>SSRF-Guarded HMAC Webhooks</h2>
+            <form id="webhook-form">
+              <div class="form-grid">
+                <div class="field"><label>Name</label><input id="wh-name" required value="SOC PagerDuty Relay"></div>
+                <div class="field"><label>Endpoint URL</label><input id="wh-url" required placeholder="https://hooks.example.com/vulnforge"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Webhook</button>
+            </form>
+            <div id="webhooks-list" class="code-box mt-12">No webhooks registered.</div>
+          </div>
+          <div class="card">
+            <h2>Cryptographic Keys &amp; Embeddable Badge</h2>
+            <div class="row-inline">
+              <button id="btn-verify-audit" class="btn btn-primary">Verify SHA-256 Audit Chain</button>
+              <button id="btn-rotate-signing" class="btn">Rotate Ed25519 JWKS Key</button>
+            </div>
+            <div id="audit-verify-box" class="code-box mt-12">Click Verify to validate the entire SHA-256 chain.</div>
+            <div class="mt-12 muted">1-Line Embeddable Security Posture Widget:</div>
+            <div id="widget-snippet" class="code-box mt-8"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

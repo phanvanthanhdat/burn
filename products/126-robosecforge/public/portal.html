@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoboSecForge — Notified-Body &amp; Robot OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1>RoboSecForge — Zero-Leakage Notified-Body &amp; Integrator Portal</h1>
+        <p class="muted">Scoped EU 2023/1230 &amp; ISO 10218-1/2:2025 Cell Inspection &amp; OEM Attestation Intake</p>
+      </div>
+      <a href="/" class="portal-link">Back to Command Studio</a>
+    </header>
+
+    <div id="portalBanner" class="banner hidden" role="status"></div>
+
+    <section class="card" id="loginCard">
+      <h2>Authenticate with Salted-Scrypt Invite Code &amp; PIN</h2>
+      <form id="portalAuthForm" class="form-grid">
+        <input name="inviteCode" placeholder="Invite Code (e.g. NB-INV-XXXXXX)" required />
+        <input name="pin" type="password" placeholder="Partner PIN" required />
+        <button class="btn btn-primary" type="submit">Unlock Scoped Cell Portal</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="summaryCard">
+      <h2 id="portalCellTitle">Scoped Robot Cell Summary</h2>
+      <div id="portalCellMeta" class="muted"></div>
+      <div id="portalAssetsTable" class="table-wrap"></div>
+    </section>
+
+    <section class="card hidden" id="submissionCard">
+      <h2>Submit Robot OEM / Integrator Safety-PLC Attestation Packet</h2>
+      <form id="portalSubmitForm" class="form-grid">
+        <input name="name" placeholder="OEM / Integrator Organization Name" required />
+        <input name="notifiedBodyId" placeholder="NB-0123 or NRTL-UL-104" required />
+        <select name="category">
+          <option value="ROBOT_OEM">ROBOT_OEM</option>
+          <option value="SYSTEM_INTEGRATOR">SYSTEM_INTEGRATOR</option>
+          <option value="NOTIFIED_BODY">NOTIFIED_BODY</option>
+        </select>
+        <input name="attestationNotes" placeholder="ISO 13849 PL-e / PROFIsafe checksum notes" />
+        <button class="btn btn-accent" type="submit">Submit Packet for Dual-Control RBVN1 Review</button>
+      </form>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

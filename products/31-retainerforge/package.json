@@ -1,0 +1,30 @@
+{
+  "name": "retainerforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Agency Retainer Hours Ledger, Burn-Rate & Rollover Cap Engine, Overage Pre-Approval Guardrails & Zero-Leakage Client Burn Portal",
+  "main": "src/server.js",
+  "bin": {
+    "retainerforge": "bin/retainerforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/retainerforge.test.js"
+  },
+  "keywords": [
+    "retainer",
+    "agency",
+    "hours-ledger",
+    "burn-rate",
+    "rollover",
+    "overage-approval",
+    "time-tracking",
+    "profitability",
+    "ed25519",
+    "client-portal",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

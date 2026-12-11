@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolicyForge — Security &amp; HR Policy Governance Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PF</div>
+        <div>
+          <div class="brand-title">PolicyForge</div>
+          <div class="brand-sub">SOC2 CC1.4 &amp; ISO 27001 A.5.1</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button data-view="overview" class="active">1. Executive Posture</button>
+        <button data-view="policies">2. Policy Studio &amp; Diffs</button>
+        <button data-view="campaigns">3. Campaigns &amp; Staff</button>
+        <button data-view="waivers">4. Exception Waivers</button>
+        <button data-view="annexes">5. Encrypted Annex Vault</button>
+        <button data-view="integrations">6. Keys, Webhooks &amp; Embeds</button>
+        <button data-view="audit">7. Audit Chain &amp; Exports</button>
+      </nav>
+
+      <div class="key-box">
+        <label for="apiKeyInput">Scoped API Key</label>
+        <input id="apiKeyInput" type="password" value="pf_adm_demo_policyforge_master_key_2026" autocomplete="off">
+        <button id="connectBtn" class="btn btn-sm">Connect Workspace</button>
+        <div id="roleStatus" class="brand-sub">Not connected</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="viewTitle">Executive Policy Compliance Posture</h1>
+          <div id="workspaceSubtitle" class="meta">Loading workspace telemetry...</div>
+        </div>
+        <div class="actions-inline">
+          <span id="sseStatus" class="badge">SSE: Connecting</span>
+          <button id="runSweepBtn" class="btn btn-secondary btn-sm">Run Governance Sweep</button>
+          <button id="refreshBtn" class="btn btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-panel">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Department Acknowledgement Posture</h2>
+            <div id="deptPostureList"></div>
+          </div>
+          <div class="card">
+            <h2>Annual Policy Review Radar</h2>
+            <div id="reviewRadarTable"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Recent Tamper-Evident Audit Events</h2>
+          <div id="recentAuditTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: POLICIES -->
+      <section id="view-policies" class="view-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create New Policy</h2>
+            <form id="createPolicyForm">
+              <div class="form-row">
+                <div class="field"><label>Title</label><input name="title" required placeholder="Remote Work &amp; Endpoint Security Policy"></div>
+                <div class="field"><label>Category</label>
+                  <select name="category">
+                    <option value="SECURITY">SECURITY</option>
+                    <option value="AI_GOVERNANCE">AI_GOVERNANCE</option>
+                    <option value="PRIVACY">PRIVACY</option>
+                    <option value="HR">HR</option>
+                    <option value="ENGINEERING">ENGINEERING</option>
+                    <option value="LEGAL">LEGAL</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Frameworks (comma-separated)</label><input name="frameworks" value="SOC2,ISO27001"></div>
+                <div class="field"><label>Owner Email</label><input name="ownerEmail" value="elena.vance@acmecloud.io"></div>
+              </div>
+              <div class="field"><label>Markdown Content</label><textarea name="contentMarkdown" required placeholder="# Policy Title&#10;## 1. Scope&#10;..."></textarea></div>
+              <div class="actions-inline">
+                <label><input type="checkbox" name="publishNow" checked style="width:auto"> Publish immediately</label>
+                <button type="submit" class="btn">Create Policy</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Publish New Semantic Version &amp; View Diff</h2>
+            <form id="publishVersionForm">
+              <div class="form-row">
+                <div class="field"><label>Policy</label><select name="policyId" id="publishPolicySelect"></select></div>
+                <div class="field"><label>Version Bump</label>
+                  <select name="bump">
+                    <option value="major">Major (Material — Forces Re-Attestation)</option>
+                    <option value="minor">Minor (Clarification)</option>
+                    <option value="patch">Patch (Typo Fix)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Change Summary</label><input name="changeSummary" required placeholder="Updated ZDR LLM guardrails"></div>
+              <div class="field"><label>Updated Markdown Content</label><textarea name="contentMarkdown" required></textarea></div>
+              <button type="submit" class="btn">Publish Version</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Policy Catalog</h2>
+          <div id="policiesTable"></div>
+        </div>
+
+        <div class="card hidden" id="diffCard">
+          <h2 id="diffTitle">Version Diff</h2>
+          <div id="diffViewer"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CAMPAIGNS & STAFF -->
+      <section id="view-campaigns" class="view-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Launch Attestation Campaign</h2>
+            <form id="createCampaignForm">
+              <div class="form-row">
+                <div class="field"><label>Campaign Name</label><input name="name" required placeholder="Q1 Onboarding Policy Attestation"></div>
+                <div class="field"><label>Type</label>
+                  <select name="type">
+                    <option value="ANNUAL_REATTESTATION">ANNUAL_REATTESTATION</option>
+                    <option value="ONBOARDING">ONBOARDING</option>
+                    <option value="POLICY_UPDATE">POLICY_UPDATE</option>
+                    <option value="AD_HOC">AD_HOC</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Department Filter (optional, comma-separated)</label><input name="departments" placeholder="Engineering,Security"></div>
+              <button type="submit" class="btn">Launch Campaign</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Issue Zero-Leakage Staff Sign-Off Portal Link (PFSP1)</h2>
+            <form id="issuePortalLinkForm">
+              <div class="form-row">
+                <div class="field"><label>Employee</label><select name="employeeEmail" id="portalEmployeeSelect"></select></div>
+                <div class="field"><label>Optional PIN</label><input name="pin" placeholder="e.g. 2026"></div>
+              </div>
+              <button type="submit" class="btn">Generate Signed Portal Link</button>
+            </form>
+            <div id="portalLinkOutput" class="code-box hidden" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active &amp; Certified Campaigns</h2>
+          <div id="campaignsTable"></div>
+        </div>
+
+        <div class="card">
+          <h2>Employee Directory &amp; Compliance Matrix</h2>
+          <form id="addEmployeeForm" class="form-row" style="margin-bottom:12px;">
+            <input name="email" placeholder="new.hire@acmecloud.io" required>
+            <input name="fullName" placeholder="Full Name" required>
+            <input name="department" placeholder="Department (e.g. Engineering)" value="Engineering" required>
+            <button type="submit" class="btn btn-secondary">Upsert Employee</button>
+          </form>
+          <div id="employeesTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: WAIVERS -->
+      <section id="view-waivers" class="view-panel hidden">
+        <div class="card">
+          <h2>Request Policy Exception Waiver</h2>
+          <form id="createWaiverForm">
+            <div class="form-row">
+              <div class="field"><label>Policy</label><select name="policyId" id="waiverPolicySelect"></select></div>
+              <div class="field"><label>Requester Email</label><input name="requesterEmail" required value="priya.nair@acmecloud.io"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>Risk Level (HIGH/CRITICAL = Dual Control)</label>
+                <select name="riskLevel">
+                  <option value="LOW">LOW (max 365d)</option>
+                  <option value="MEDIUM" selected>MEDIUM (max 365d)</option>
+                  <option value="HIGH">HIGH (max 180d, Dual-Control)</option>
+                  <option value="CRITICAL">CRITICAL (max 90d, Dual-Control)</option>
+                </select>
+              </div>
+              <div class="field"><label>Duration (Days)</label><input name="durationDays" type="number" value="60" min="1" max="365"></div>
+            </div>
+            <div class="field"><label>Business Justification</label><input name="justification" required placeholder="Temporary legacy runner pending container migration"></div>
+            <div class="field"><label>Compensating Controls (semicolon-separated)</label><input name="compensatingControls" required placeholder="Private VPC isolation; Daily IDS telemetry"></div>
+            <button type="submit" class="btn">Submit Waiver Request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Exception Waiver Register (SoD &amp; Dual-Control Enforced)</h2>
+          <div id="waiversTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ENCRYPTED ANNEX VAULT -->
+      <section id="view-annexes" class="view-panel hidden">
+        <div class="card">
+          <div class="actions-inline" style="justify-content:space-between;margin-bottom:10px;">
+            <h2 style="margin:0;">Upload Confidential Policy Annex (AES-256-GCM AAD-Bound)</h2>
+            <button id="rotateVaultKeyBtn" class="btn btn-secondary btn-sm">Rotate Vault Key (Zero-Downtime Re-Wrap)</button>
+          </div>
+          <form id="createAnnexForm">
+            <div class="form-row">
+              <div class="field"><label>Associated Policy</label><select name="policyId" id="annexPolicySelect"></select></div>
+              <div class="field"><label>Document Title</label><input name="title" required placeholder="Audit Committee Policy Approval Minutes"></div>
+            </div>
+            <div class="field"><label>Confidential Content</label><textarea name="content" required></textarea></div>
+            <button type="submit" class="btn">Encrypt &amp; Store in Vault</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Encrypted Annexes</h2>
+          <div id="annexesTable"></div>
+          <div id="decryptedAnnexBox" class="code-box hidden" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: KEYS, WEBHOOKS & EMBEDS -->
+      <section id="view-integrations" class="view-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="actions-inline" style="justify-content:space-between;margin-bottom:10px;">
+              <h2 style="margin:0;">Scoped API Keys</h2>
+              <button id="rotateEd25519Btn" class="btn btn-secondary btn-sm">Rotate Ed25519 JWKS Key</button>
+            </div>
+            <form id="createKeyForm" class="form-row">
+              <input name="name" placeholder="Key Label" required>
+              <select name="role">
+                <option value="compliance_lead">compliance_lead</option>
+                <option value="hr_ops">hr_ops</option>
+                <option value="policy_owner">policy_owner</option>
+                <option value="observer">observer</option>
+                <option value="admin">admin</option>
+              </select>
+              <button type="submit" class="btn">Generate Key</button>
+            </form>
+            <div id="newKeyOutput" class="code-box hidden" style="margin-bottom:10px;"></div>
+            <div id="apiKeysTable"></div>
+          </div>
+
+          <div class="card">
+            <h2>SSRF-Guarded HMAC Webhooks</h2>
+            <form id="createWebhookForm">
+              <div class="field"><label>Webhook Endpoint URL</label><input name="url" required placeholder="https://hooks.example.com/policyforge"></div>
+              <button type="submit" class="btn">Add Webhook</button>
+            </form>
+            <div id="webhooksTable" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>1-Line Shadow-DOM Policy Compliance Badge Widget</h2>
+          <div id="widgetSnippetBox" class="code-box"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT CHAIN & EXPORTS -->
+      <section id="view-audit" class="view-panel hidden">
+        <div class="card">
+          <h2>SOC2 CC1.4 / ISO 27001 A.5.1 Auditor Exports &amp; Receipt Verifier</h2>
+          <div class="actions-inline" style="margin-bottom:14px;">
+            <button data-export="/api/exports/evidence-pack.html" data-open="1" class="btn">Open A4 Evidence Pack HTML</button>
+            <button data-export="/api/exports/acknowledgements.csv" class="btn btn-secondary">Download Acknowledgements CSV</button>
+            <button data-export="/api/exports/waivers.csv" class="btn btn-secondary">Download Waivers CSV</button>
+            <button data-export="/api/exports/audit.csv" class="btn btn-secondary">Download Audit CSV</button>
+            <button data-export="/api/exports/forensic.json" class="btn btn-secondary">Download Forensic JSON</button>
+          </div>
+
+          <form id="verifyCertForm" class="field">
+            <label>Offline/JWKS Ed25519 Certificate Verifier (PFPA1 / PFEX1 / PFCP1)</label>
+            <textarea name="certificate" placeholder="Paste Ed25519 certificate token to verify..."></textarea>
+            <button type="submit" class="btn btn-sm" style="margin-top:8px;">Verify Ed25519 Signature</button>
+          </form>
+          <div id="verifyCertResult" class="code-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <div id="auditChainBanner" style="margin-bottom:10px;"></div>
+          <div id="auditFullTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

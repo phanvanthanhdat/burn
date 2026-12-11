@@ -1,0 +1,31 @@
+{
+  "name": "bessforge",
+  "version": "1.1.0",
+  "description": "Self-Hosted NFPA 855, UL 9540A & IEEE 1547-2018 / IEEE 1547.3 Utility-Scale Battery Energy Storage System (BESS) Thermal-Runaway BMS, Gas-Detection/Deflagration Interlock & Inverter OT Cybersecurity Compliance Studio, Emergency Fire-Department Disconnect Gate & Zero-Leakage AHJ / Utility Interconnection Portal",
+  "main": "src/server.js",
+  "types": "sdk/index.d.ts",
+  "bin": {
+    "bessforge": "./bin/bessforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/bessforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "nfpa-855",
+    "ul-9540a",
+    "ul-9540",
+    "ieee-1547",
+    "ieee-1547-3",
+    "bess-safety",
+    "thermal-runaway",
+    "bms-cybersecurity",
+    "utility-energy-storage",
+    "ahj-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

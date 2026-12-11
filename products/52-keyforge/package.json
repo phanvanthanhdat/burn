@@ -1,0 +1,17 @@
+{
+  "name": "keyforge",
+  "version": "1.0.0",
+  "description": "KeyForge — Self-Hosted Non-Human Identity (NHI), API Key & Service-Account Secret Lifecycle Radar, Entropy/Rotation SLA Guard, Orphaned-Token Kill-Switch & Zero-Leakage Partner Credential Rotation Portal",
+  "main": "src/server.js",
+  "bin": {
+    "keyforge": "bin/keyforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/keyforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "Proprietary"
+}

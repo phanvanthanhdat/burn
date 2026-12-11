@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RebateForge — Zero-Leakage Distributor &amp; Reseller Rebate Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="topbar">
+      <div>
+        <h1>RebateForge Partner Rebate Portal</h1>
+        <p class="muted">Zero-leakage PIN-gated distributor tier progress, MDF claims &amp; certified payout statements</p>
+      </div>
+      <span id="portalPartnerBadge" class="status-pill status-neutral">Signed Out</span>
+    </header>
+
+    <div id="portalToast" class="toast hidden"></div>
+
+    <section class="card" id="loginCard">
+      <div class="card-header">
+        <h2>Partner Sign-In (Salted-Scrypt PIN)</h2>
+      </div>
+      <form id="portalLoginForm" class="form-row-grid">
+        <input id="inviteCodeInput" type="text" class="input-control" placeholder="Invite Code" value="APEX-Q4-PORTAL" required>
+        <input id="pinInput" type="password" class="input-control" placeholder="6-Digit PIN" value="482910" required>
+        <button type="submit" class="btn btn-primary">Authenticate Session</button>
+      </form>
+    </section>
+
+    <section id="portalDashboard" class="stack-list hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Volume Tier &amp; Retroactive Cliff Progress</h2>
+        </div>
+        <div id="tierProgressList" class="stack-list"></div>
+      </article>
+
+      <div class="split-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>Submit MDF Proof-of-Performance Claim</h2>
+          </div>
+          <form id="portalMdfForm" class="form-grid">
+            <select id="portalMdfBudget" class="input-control"></select>
+            <input id="portalMdfActivity" type="text" class="input-control" placeholder="Activity Name" required>
+            <select id="portalMdfCategory" class="input-control">
+              <option value="WEBINAR">WEBINAR</option>
+              <option value="TRADESHOW">TRADESHOW</option>
+              <option value="CO_BRANDED_CAMPAIGN">CO_BRANDED_CAMPAIGN</option>
+              <option value="CUSTOMER_WORKSHOP">CUSTOMER_WORKSHOP</option>
+            </select>
+            <input id="portalMdfInvoice" type="text" class="input-control" placeholder="Vendor Invoice #" required>
+            <input id="portalMdfSpend" type="number" class="input-control" placeholder="Total Spend (USD)" value="4000" min="1" required>
+            <input id="portalMdfProof" type="text" class="input-control" placeholder="PoP Receipt Summary / Evidence Ref" required>
+            <button type="submit" class="btn btn-primary">Submit MDF Claim</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>File Settlement Dispute</h2>
+          </div>
+          <form id="portalDisputeForm" class="form-grid">
+            <select id="portalDisputeCat" class="input-control">
+              <option value="MISSING_INVOICE">MISSING_INVOICE</option>
+              <option value="TIER_CALCULATION">TIER_CALCULATION</option>
+              <option value="SPA_CREDIT_MISMATCH">SPA_CREDIT_MISMATCH</option>
+            </select>
+            <input id="portalDisputeReason" type="text" class="input-control" placeholder="Describe discrepancy" required>
+            <button type="submit" class="btn btn-danger">Submit Dispute</button>
+          </form>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Settlement Statements</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Period</th><th>Volume Rebate</th><th>MDF + SPA</th><th>Net Payable</th><th>Status</th></tr>
+            </thead>
+            <tbody id="portalSettlementsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

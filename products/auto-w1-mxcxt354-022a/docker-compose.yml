@@ -1,0 +1,17 @@
+services:
+  rigsecforge:
+    build: .
+    container_name: rigsecforge
+    ports:
+      - "4134:4134"
+    environment:
+      PORT: "4134"
+      HOST: "0.0.0.0"
+      RIGSECFORGE_API_KEY: "${RIGSECFORGE_API_KEY:-rgsf_dev_admin_key_change_me}"
+      RIGSECFORGE_DATA_FILE: "/app/data/rigsecforge.json"
+    volumes:
+      - rigsecforge_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  rigsecforge_data:

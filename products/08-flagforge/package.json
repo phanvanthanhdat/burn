@@ -1,0 +1,35 @@
+{
+  "name": "flagforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Feature Flag, Deterministic Percentage Rollout, Canary Kill-Switch & A/B Experimentation Engine",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "flagforge": "./bin/flagforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./evaluator": "./src/evaluator.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "feature-flags",
+    "feature-toggles",
+    "ab-testing",
+    "experimentation",
+    "canary-release",
+    "kill-switch",
+    "murmurhash3",
+    "sse",
+    "self-hosted",
+    "launchdarkly-alternative"
+  ],
+  "license": "MIT"
+}

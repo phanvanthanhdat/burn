@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPAForge — B2B SaaS DPA, Subprocessor Radar &amp; Counter-Sign Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DPAFORGE</div>
+      <div>
+        <h1 id="workspace-title">DPAForge Privacy &amp; DPA Operations</h1>
+        <p>GDPR Art. 28 · EU 2021 SCC · UK IDTA · CCPA · VN PDPD Decree 13 · Ed25519 Sealed</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input type="password" id="api-key-input" placeholder="Paste API Key (dp_adm_ / dp_dpo_ / dp_leg_...)" autocomplete="off">
+      <button type="button" class="btn" id="connect-btn">Connect</button>
+      <span class="status-pill" id="role-badge">DISCONNECTED</span>
+      <span class="status-pill" id="sse-badge">SSE OFF</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar-nav">
+      <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; Radar</button>
+      <button type="button" class="nav-btn" data-view="agreements">2. DPA Agreements</button>
+      <button type="button" class="nav-btn" data-view="subprocessors">3. Subprocessor Radar</button>
+      <button type="button" class="nav-btn" data-view="gates">4. Deal Gate &amp; Waivers</button>
+      <button type="button" class="nav-btn" data-view="vault">5. Encrypted TIA Vault</button>
+      <button type="button" class="nav-btn" data-view="portals">6. Customer Portals</button>
+      <button type="button" class="nav-btn" data-view="security">7. Security &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <div id="global-banner" class="banner" role="status"></div>
+
+      <!-- VIEW 1: OVERVIEW & RADAR -->
+      <section id="view-overview" class="view active">
+        <div class="view-header">
+          <h2>Privacy &amp; DPA Readiness Command Center</h2>
+          <div class="btn-row">
+            <button type="button" class="btn" id="run-sweep-btn">Run Compliance Radar Sweep</button>
+            <button type="button" class="btn success" id="certify-posture-btn">Issue DPPS1 Posture Cert</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="panel">
+          <h3>Active Alerts &amp; Compliance Radar Findings</h3>
+          <div id="overview-alerts" class="code-block">Connect an API key to inspect live DPA readiness.</div>
+        </div>
+        <div class="panel">
+          <h3>Annex II Technical &amp; Organizational Measures (TOMs Catalog)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Category</th><th>Control Description</th><th>Standard Ref</th></tr></thead>
+              <tbody id="toms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DPA AGREEMENTS -->
+      <section id="view-agreements" class="view">
+        <div class="view-header">
+          <h2>Enterprise Customer DPA Lifecycle &amp; Clause Playbook</h2>
+        </div>
+        <div class="panel">
+          <h3>Generate New Customer DPA + Auto-Assembled Annexes I–IV</h3>
+          <form id="create-dpa-form">
+            <div class="form-grid">
+              <div class="field"><label for="dpa-customer-name">Customer Legal Name</label><input id="dpa-customer-name" required placeholder="Acme Fintech GmbH"></div>
+              <div class="field"><label for="dpa-customer-slug">Customer Slug</label><input id="dpa-customer-slug" placeholder="acme-fintech-eu"></div>
+              <div class="field"><label for="dpa-customer-email">Privacy Contact Email</label><input id="dpa-customer-email" type="email" required placeholder="privacy@acmefintech.example"></div>
+              <div class="field"><label for="dpa-role">Customer Role</label>
+                <select id="dpa-role"><option value="controller">Data Controller (EU SCC Mod 2)</option><option value="processor">Data Processor (EU SCC Mod 3)</option></select>
+              </div>
+              <div class="field"><label for="dpa-jurisdictions">Jurisdictions (CSV)</label><input id="dpa-jurisdictions" value="EU,UK,US"></div>
+              <div class="field"><label for="dpa-arr">Annual ARR (USD)</label><input id="dpa-arr" type="number" value="85000"></div>
+              <div class="field"><label for="dpa-breach-hours">Breach Notice SLA (Hours)</label><input id="dpa-breach-hours" type="number" value="48"></div>
+              <div class="field"><label for="dpa-cap-mult">Liability Super-Cap (x ARR)</label><input id="dpa-cap-mult" type="number" value="2"></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn">Generate DPA &amp; Score Redlines</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Customer DPA Ledger</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Ref</th><th>Customer</th><th>Jurisdictions / Transfer</th><th>Redline Risk</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="agreements-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SUBPROCESSOR RADAR -->
+      <section id="view-subprocessors" class="view">
+        <div class="view-header">
+          <h2>Subprocessor Registry, 30-Day Statutory Notices &amp; Objections</h2>
+        </div>
+        <div class="panel">
+          <h3>Register Proposed Subprocessor</h3>
+          <form id="create-subp-form">
+            <div class="form-grid">
+              <div class="field"><label for="subp-name">Subprocessor Name</label><input id="subp-name" required placeholder="Datadog EU Observability"></div>
+              <div class="field"><label for="subp-entity">Legal Entity</label><input id="subp-entity" placeholder="Datadog France SAS"></div>
+              <div class="field"><label for="subp-country">Country Code</label><input id="subp-country" value="DE"></div>
+              <div class="field"><label for="subp-purpose">Processing Purpose</label><input id="subp-purpose" required placeholder="APM telemetry and security log monitoring"></div>
+              <div class="field"><label for="subp-tia">Schrems II TIA Complete?</label>
+                <select id="subp-tia"><option value="true">Yes</option><option value="false">Pending</option></select>
+              </div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Register Subprocessor</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Subprocessors &amp; GDPR Art. 28(2) Activation Gate</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Country / Adequacy</th><th>Status</th><th>Gate Readiness</th><th>Actions</th></tr></thead>
+              <tbody id="subprocessors-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Customer Subprocessor Objections</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Customer</th><th>Subprocessor</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead>
+              <tbody id="objections-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DEAL GATE & WAIVERS -->
+      <section id="view-gates" class="view">
+        <div class="view-header">
+          <h2>CRM Deal-Close DPA Gate &amp; Dual-Control SoD Redline Waivers</h2>
+        </div>
+        <div class="panel">
+          <h3>Evaluate Customer DPA Compliance Gate</h3>
+          <form id="eval-gate-form">
+            <div class="form-grid">
+              <div class="field"><label for="gate-customer-slug">Customer Slug</label><input id="gate-customer-slug" required placeholder="nordicbank-eu"></div>
+              <div class="field"><label for="gate-jurisdictions">Required Jurisdictions (CSV)</label><input id="gate-jurisdictions" value="EU,UK"></div>
+              <div class="field"><label for="gate-block-obj">Block on Open Objection?</label>
+                <select id="gate-block-obj"><option value="false">Warn Only</option><option value="true">Hard Block</option></select>
+              </div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Evaluate Compliance Gate</button></div>
+          </form>
+          <div id="gate-result-box" class="code-block">Submit a customer slug to evaluate DPA deal-close compliance.</div>
+        </div>
+        <div class="panel">
+          <h3>Request Dual-Control SoD Redline Waiver</h3>
+          <form id="create-waiver-form">
+            <div class="form-grid">
+              <div class="field"><label for="waiver-agreement-id">Agreement ID</label><input id="waiver-agreement-id" required placeholder="dpa_..."></div>
+              <div class="field"><label for="waiver-requested-by">Requester Email</label><input id="waiver-requested-by" required placeholder="legal@vertexcloud.example"></div>
+              <div class="field"><label for="waiver-ttl">TTL (Days)</label><input id="waiver-ttl" type="number" value="90"></div>
+              <div class="field"><label for="waiver-justification">Legal / Commercial Justification</label><input id="waiver-justification" required placeholder="Strategic enterprise fintech logo with 24/7 SOC paging"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Request Redline Waiver</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Redline Waivers Ledger (SoD Enforced)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waiver ID</th><th>Customer</th><th>Risk</th><th>Requested By</th><th>Status / Approver</th><th>Actions</th></tr></thead>
+              <tbody id="waivers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ENCRYPTED TIA VAULT -->
+      <section id="view-vault" class="view">
+        <div class="view-header">
+          <h2>AES-256-GCM AAD-Bound Legal &amp; TIA Evidence Vault</h2>
+          <button type="button" class="btn secondary" id="rotate-vault-key-btn">Rotate Vault KEK (Zero-Downtime Re-Wrap)</button>
+        </div>
+        <div class="panel">
+          <h3>Store Encrypted Legal Artifact</h3>
+          <form id="store-vault-form">
+            <div class="form-grid">
+              <div class="field"><label for="vault-title">Document Title</label><input id="vault-title" required placeholder="UK IDTA Transfer Risk Assessment"></div>
+              <div class="field"><label for="vault-type">Document Type</label>
+                <select id="vault-type">
+                  <option value="tia_dossier">Schrems II TIA Dossier</option>
+                  <option value="wet_ink_dpa">Wet-Ink Executed DPA</option>
+                  <option value="redline_markup">Customer Redline Markup</option>
+                  <option value="subprocessor_soc2_bridge">Subprocessor SOC2 Bridge Letter</option>
+                  <option value="pdpd_impact_assessment">VN PDPD Impact Assessment</option>
+                </select>
+              </div>
+              <div class="field"><label for="vault-jurisdiction">Jurisdiction</label><input id="vault-jurisdiction" value="EU"></div>
+              <div class="field"><label for="vault-content">Confidential Content</label><textarea id="vault-content" required placeholder="Paste confidential TIA analysis or legal markup..."></textarea></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Encrypt &amp; Store (AES-256-GCM)</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Vaulted Documents</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Key ID</th><th>SHA-256</th><th>Actions</th></tr></thead>
+              <tbody id="vault-tbody"></tbody>
+            </table>
+          </div>
+          <div id="vault-decrypt-box" class="code-block">Click Decrypt on any vaulted document to verify AAD integrity and inspect content.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: CUSTOMER PORTALS -->
+      <section id="view-portals" class="view">
+        <div class="view-header">
+          <h2>Zero-Leakage Customer Counter-Sign Portals &amp; Subscribers</h2>
+        </div>
+        <div class="panel">
+          <h3>Issue PIN-Gated Customer Privacy Portal (DPCP1)</h3>
+          <form id="create-portal-form">
+            <div class="form-grid">
+              <div class="field"><label for="portal-agreement-id">Agreement ID or Customer Slug</label><input id="portal-agreement-id" required placeholder="pacific-saas-us"></div>
+              <div class="field"><label for="portal-pin">Access PIN (Salted Scrypt)</label><input id="portal-pin" value="482910"></div>
+              <div class="field"><label for="portal-ttl">Expiry (Days)</label><input id="portal-ttl" type="number" value="30"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Issue Zero-Leakage Portal</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Active &amp; Revoked Portals</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Portal ID</th><th>Customer</th><th>PIN</th><th>Status</th><th>Link</th><th>Actions</th></tr></thead>
+              <tbody id="portals-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>1-Line Embeddable Shadow-DOM Trust Widget</h3>
+          <div id="widget-snippet" class="code-block"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, WEBHOOKS & EXPORTS -->
+      <section id="view-security" class="view">
+        <div class="view-header">
+          <h2>Cryptography, Webhooks, Exports &amp; SHA-256 Audit Chain</h2>
+          <div class="btn-row">
+            <button type="button" class="btn" id="verify-audit-btn">Verify Audit Chain</button>
+            <button type="button" class="btn secondary" id="rotate-jwks-btn">Rotate Ed25519 JWKS Key</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Commercial Compliance Exports (Formula-Safe UTF-8 BOM CSV &amp; A4 HTML)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" data-export="/api/v1/exports/agreements.csv">Agreements CSV</button>
+            <button type="button" class="btn secondary" data-export="/api/v1/exports/subprocessors.csv">Subprocessors CSV</button>
+            <button type="button" class="btn secondary" data-export="/api/v1/exports/objections-waivers.csv">Objections &amp; Waivers CSV</button>
+            <button type="button" class="btn secondary" data-export="/api/v1/exports/audit.csv">Audit Chain CSV</button>
+            <button type="button" class="btn" data-export="/api/v1/exports/compliance-pack.html">Executive Compliance Pack (A4 HTML)</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Register SSRF-Guarded Webhook</h3>
+          <form id="create-webhook-form">
+            <div class="form-grid">
+              <div class="field"><label for="wh-name">Webhook Name</label><input id="wh-name" required placeholder="CRM & Slack Privacy Hook"></div>
+              <div class="field"><label for="wh-url">Target HTTPS URL</label><input id="wh-url" required placeholder="https://hooks.example.com/dpaforge"></div>
+              <div class="field"><label for="wh-events">Events (CSV or *)</label><input id="wh-events" value="*"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Register Webhook</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>URL</th><th>Events</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Ed25519 Signed Certificates (DPAC1 / DPAS1 / DPAO1 / DPPS1)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cert ID</th><th>Type</th><th>Key ID</th><th>Issued At</th><th>Payload SHA-256</th></tr></thead>
+              <tbody id="certs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+          <div id="audit-verify-box" class="code-block">Audit chain status pending...</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>Hash</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

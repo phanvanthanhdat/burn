@@ -1,0 +1,28 @@
+{
+  "name": "sanctionforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted B2B Export Control, OFAC/EU/UK/UN Sanctions Screening, 50%-Rule UBO Ownership Graph, BIS EAR/ECCN Classifier & Bank/Enterprise Compliance Portal",
+  "main": "src/server.js",
+  "bin": {
+    "sanctionforge": "./bin/sanctionforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/sanctionforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "sanctions",
+    "ofac",
+    "bis-ear",
+    "eccn",
+    "export-control",
+    "kyb",
+    "ubo",
+    "compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

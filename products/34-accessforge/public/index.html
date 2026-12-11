@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessForge — SOC2 CC6.2 UAR &amp; JIT Access Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">AccessForge</div>
+        <div class="brand-sub">SOC2 CC6.2 UAR &amp; JIT IGA</div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button type="button" data-view="overview" class="active">1. Posture &amp; Overview</button>
+        <button type="button" data-view="campaigns">2. UAR Campaigns</button>
+        <button type="button" data-view="jit">3. JIT Elevation &amp; TTL</button>
+        <button type="button" data-view="entitlements">4. Entitlements &amp; SoD</button>
+        <button type="button" data-view="vault">5. Evidence Vault &amp; Keys</button>
+        <button type="button" data-view="integrations">6. Webhooks &amp; RBAC Keys</button>
+        <button type="button" data-view="audit">7. Audit Chain &amp; Exports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label>
+          API Key (RBAC)
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="acf_adm_...">
+        </label>
+        <button type="button" class="btn btn-sm" id="applyApiKeyBtn">Apply Key &amp; Reload</button>
+        <div class="muted"><span class="sse-dot" id="sseDot"></span><span id="sseStatus">Connecting stream...</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="workspaceTitle">AccessForge Governance Studio</h1>
+          <div class="topbar-sub" id="workspaceSub">Zero-Standing Privileges · Anti-Rubber-Stamp UAR · Ed25519 Attestation</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="runSweepBtn">Run Governance Sweep</button>
+          <a class="btn" id="openPortalBtn" href="/portal" target="_blank" rel="noopener">Manager Portal</a>
+          <button type="button" class="btn" id="refreshAllBtn">Refresh</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="grid-kpi" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Critical Risks: Orphaned Accounts &amp; SoD Toxic Combos</h2>
+            <div id="overviewRisks"></div>
+          </div>
+          <div class="card">
+            <h2>Live Governance Activity &amp; Audit Feed</h2>
+            <div id="overviewAudit"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Zero-Leakage Manager Certification Demo Link</h2>
+          <div id="demoPortalInfo" class="muted">Loading manager portal metadata...</div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: UAR CAMPAIGNS -->
+      <section class="view" id="view-campaigns">
+        <div class="card">
+          <h2>Launch New SOC2 CC6.2 UAR Campaign</h2>
+          <form id="createCampaignForm">
+            <div class="form-grid">
+              <label>Campaign Name <input name="name" required placeholder="Q1 2027 Production Access Review"></label>
+              <label>Quarter <input name="quarter" value="Q1-2027"></label>
+              <label>Framework <input name="framework" value="SOC2 CC6.2 / ISO 27001 A.5.18"></label>
+              <label>Due In Days <input name="dueDays" type="number" min="1" max="90" value="14"></label>
+              <label>Scope Filter
+                <select name="privilegedOnly">
+                  <option value="false">All Active Entitlements</option>
+                  <option value="true">Privileged &amp; Orphaned Only</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Launch UAR Campaign</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Campaigns &amp; Ed25519 AFUR1 Certification Status</h2>
+          <div id="campaignsList"></div>
+        </div>
+
+        <div class="card" id="campaignDetailCard" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <h2 id="campaignDetailTitle" style="margin:0">Campaign Items</h2>
+            <div class="actions">
+              <button type="button" class="btn btn-ok btn-sm" id="certifyCampaignBtn">Seal Ed25519 AFUR1 Certificate</button>
+              <button type="button" class="btn btn-sm" id="issuePortalLinkBtn">Issue PIN-Gated Manager Link</button>
+            </div>
+          </div>
+          <div id="portalLinkOutput" style="margin-bottom:10px"></div>
+          <div id="campaignItemsTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: JIT ELEVATION -->
+      <section class="view" id="view-jit">
+        <div class="card">
+          <h2>Request Just-In-Time (JIT) Privileged Access</h2>
+          <form id="createJitForm">
+            <div class="form-grid">
+              <label>Requester Identity <select name="identityId" id="jitIdentitySelect"></select></label>
+              <label>Application <select name="appId" id="jitAppSelect"></select></label>
+              <label>Target Role <input name="role" required placeholder="db_readonly_incident"></label>
+              <label>Privilege Level
+                <select name="privilegeLevel">
+                  <option value="read">read</option>
+                  <option value="write">write</option>
+                  <option value="admin" selected>admin</option>
+                  <option value="deploy_prod">deploy_prod</option>
+                  <option value="billing_approve">billing_approve</option>
+                  <option value="super_admin">super_admin</option>
+                </select>
+              </label>
+              <label>TTL (Minutes) <input name="ttlMinutes" type="number" min="5" max="480" value="60"></label>
+              <label>Ticket / Incident Ref <input name="ticketRef" placeholder="INC-5012"></label>
+            </div>
+            <label style="margin-bottom:10px">Business Justification (min 10 chars)
+              <input name="justification" required placeholder="Emergency production diagnostics for settlement queue timeout">
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">Submit JIT Request (SoD Pre-Flight)</button>
+              <button type="button" class="btn btn-warn" id="reapJitBtn">Reap Expired TTL Grants</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>JIT Privileged Access Ledger (Dual-Control &amp; AFJG1 Certs)</h2>
+          <div id="jitGrantsTable"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ENTITLEMENTS, ORPHANS & SOD -->
+      <section class="view" id="view-entitlements">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <h2 style="margin:0">Entitlement Inventory &amp; Orphan/Dormant Detection</h2>
+            <div class="actions" id="entitlementFilters">
+              <button type="button" class="btn btn-sm" data-filter="all">All</button>
+              <button type="button" class="btn btn-sm btn-danger" data-filter="orphaned">Orphaned Only</button>
+              <button type="button" class="btn btn-sm btn-warn" data-filter="dormant">Dormant</button>
+              <button type="button" class="btn btn-sm" data-filter="sod">SoD Conflicts</button>
+              <button type="button" class="btn btn-sm" data-filter="jit">JIT Active</button>
+            </div>
+          </div>
+          <div id="entitlementsTable"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Separation of Duties (SoD) Toxic-Combination Matrix</h2>
+            <div id="sodRulesTable"></div>
+          </div>
+          <div class="card">
+            <h2>Access Revocation SLA Queue (IT Execution)</h2>
+            <div id="revocationsTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EVIDENCE VAULT & CRYPTO -->
+      <section class="view" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Upload Encrypted Evidence (AES-256-GCM AAD-Bound)</h2>
+            <form id="uploadEvidenceForm">
+              <div class="form-grid">
+                <label>Title <input name="title" required placeholder="Okta Q4 Deprovisioning Export"></label>
+                <label>Category
+                  <select name="category">
+                    <option value="idp_snapshot">idp_snapshot</option>
+                    <option value="hr_termination_feed">hr_termination_feed</option>
+                    <option value="revocation_proof">revocation_proof</option>
+                    <option value="sod_waiver">sod_waiver</option>
+                  </select>
+                </label>
+              </div>
+              <label style="margin-bottom:10px">Evidence Content (JSON / CSV / Log)
+                <textarea name="content" required placeholder='{"source":"Okta","revoked":true}'></textarea>
+              </label>
+              <button type="submit" class="btn btn-primary">Encrypt &amp; Store in Vault</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Zero-Downtime Cryptographic Key Rotation</h2>
+            <p class="muted">Rotate Ed25519 JWKS signing keys without invalidating prior AFUR1/AFJG1 certificates, or rotate AES-256-GCM Vault KEKs with atomic artifact re-wrapping.</p>
+            <div class="actions" style="margin-bottom:14px">
+              <button type="button" class="btn btn-warn" id="rotateSigningBtn">Rotate Ed25519 Signing Key</button>
+              <button type="button" class="btn btn-warn" id="rotateVaultBtn">Rotate Vault KEK &amp; Re-Wrap</button>
+            </div>
+            <div id="cryptoStatus"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Encrypted Evidence Artifacts</h2>
+          <div id="evidenceTable"></div>
+          <pre id="decryptedOutput" style="display:none;margin-top:12px"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Verify Ed25519 Certificate (AFUR1 / AFJG1)</h2>
+          <form id="verifyCertForm">
+            <label style="margin-bottom:8px">Paste Certificate String
+              <textarea name="certificate" required placeholder="eyJhbGciOiJFZERTQSI..."></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Verify Against JWKS</button>
+          </form>
+          <pre id="verifyCertResult" style="display:none;margin-top:10px"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS & RBAC KEYS -->
+      <section class="view" id="view-integrations">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add SSRF-Guarded Webhook</h2>
+            <form id="createWebhookForm">
+              <div class="form-grid">
+                <label>Name <input name="name" required placeholder="SIEM &amp; Slack SecOps"></label>
+                <label>Target URL <input name="url" required placeholder="https://hooks.example.com/accessforge"></label>
+                <label>Format
+                  <select name="format">
+                    <option value="json">json</option>
+                    <option value="slack">slack</option>
+                    <option value="discord">discord</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Register Webhook</button>
+            </form>
+            <div id="webhooksList" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card">
+            <h2>Scoped RBAC API Keys</h2>
+            <form id="createKeyForm">
+              <div class="form-grid">
+                <label>Key Name <input name="name" required placeholder="CI/CD IT Operator Key"></label>
+                <label>Role
+                  <select name="role">
+                    <option value="security_lead">security_lead (acf_sec_)</option>
+                    <option value="reviewer">reviewer (acf_mgr_)</option>
+                    <option value="it_operator">it_operator (acf_it_)</option>
+                    <option value="observer">observer (acf_obs_)</option>
+                    <option value="admin">admin (acf_adm_)</option>
+                  </select>
+                </label>
+                <label>Actor Email <input name="actorEmail" placeholder="it-ops@acmefincloud.io"></label>
+              </div>
+              <button type="submit" class="btn btn-primary">Issue Scoped Key</button>
+            </form>
+            <pre id="newKeyOutput" style="display:none;margin-top:10px"></pre>
+            <div id="keysList" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT CHAIN & EXPORTS -->
+      <section class="view" id="view-audit">
+        <div class="card">
+          <h2>SOC2 CC6.2 &amp; ISO 27001 Auditor Exports</h2>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-export="/api/exports/soc2-evidence-pack.html" data-open="true">Open A4 SOC2 CC6.2 Evidence Pack (HTML)</button>
+            <button type="button" class="btn" data-export="/api/exports/entitlements.csv">Entitlements CSV</button>
+            <button type="button" class="btn" data-export="/api/exports/jit.csv">JIT Grants CSV</button>
+            <button type="button" class="btn" data-export="/api/exports/revocations.csv">Revocations CSV</button>
+            <button type="button" class="btn" data-export="/api/exports/forensic-bundle.json">Forensic Bundle JSON</button>
+            <a class="btn" href="/metrics" target="_blank" rel="noopener">Prometheus /metrics</a>
+            <a class="btn" href="/api/jwks.json" target="_blank" rel="noopener">Public JWKS</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h2 style="margin:0">Tamper-Evident SHA-256 Hash-Chained Audit Ledger</h2>
+            <button type="button" class="btn btn-ok btn-sm" id="verifyAuditBtn">Verify Chain Integrity</button>
+          </div>
+          <div id="auditVerifyBanner" style="margin-bottom:10px"></div>
+          <div id="auditTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

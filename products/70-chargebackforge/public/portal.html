@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChargebackForge — Zero-Leakage Acquirer Evidence Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="card">
+      <h1 class="brand-title">ChargebackForge — Acquirer &amp; PSP Evidence Portal</h1>
+      <p class="brand-sub">Zero-Leakage Scoped Review Room (CBAP1) — Cryptographically Sealed Representment Packs &amp; Visa CE 3.0 Attestations</p>
+      <div id="portalBanner" class="status-banner">Authenticate with your Invite ID and one-time PIN to review sealed representment packs.</div>
+
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <label>Invite ID<input id="inviteIdInput" name="inviteId" required placeholder="pinv_..."></label>
+          <label>Access PIN<input id="pinInput" name="pin" type="password" required placeholder="Enter PIN"></label>
+        </div>
+        <button class="btn" type="submit">Unlock Evidence Room</button>
+      </form>
+    </div>
+
+    <section id="portalContent" class="hidden">
+      <div class="card">
+        <h2>Merchant Risk &amp; VAMP Posture</h2>
+        <div id="merchantSummary" class="kpi-grid"></div>
+      </div>
+      <div class="card">
+        <h2>Representment Evidence Packs</h2>
+        <table class="data-table">
+          <thead>
+            <tr><th>External ID</th><th>Network / Reason</th><th>Amount</th><th>Status</th><th>CE 3.0</th><th>CBRE1 Seal</th><th>Action</th></tr>
+          </thead>
+          <tbody id="portalDisputesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Post Acquirer Review Note</h2>
+        <form id="portalNoteForm">
+          <div class="form-grid">
+            <label>Dispute ID<input id="noteDisputeId" name="disputeId" required></label>
+            <label>Reviewer Note<input id="noteText" name="note" required placeholder="Representment pack verified for issuer submission."></label>
+          </div>
+          <button class="btn" type="submit">Post Note</button>
+        </form>
+        <pre id="portalOutputBox" class="code-box"></pre>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

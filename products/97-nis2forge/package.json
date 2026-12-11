@@ -1,0 +1,31 @@
+{
+  "name": "nis2forge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU NIS2 Directive (EU 2022/2555) Essential & Important Entity Scope Classifier, Art. 23 CSIRT 24h/72h/30d Incident Studio, Art. 20 Board-Liability Training Ledger & Art. 21(2) 10-Measure Supply-Chain Compliance Studio",
+  "main": "src/server.js",
+  "bin": {
+    "nis2forge": "./bin/nis2forge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/nis2forge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-nis2",
+    "nis2-directive",
+    "eu-2022-2555",
+    "csirt",
+    "enisa",
+    "cyclone",
+    "art-20-board-liability",
+    "art-21-measures",
+    "art-23-incident-reporting",
+    "bsi",
+    "anssi",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BCPForge — Drill Participant Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h2 id="portal-org">BCPForge Drill Participant Portal</h2>
+      <p id="portal-sub" class="muted">Zero-leakage scoped workspace for disaster recovery drill responders &amp; observers.</p>
+    </div>
+
+    <div class="card" id="pin-card" style="display:none;">
+      <h3>PIN Verification Required</h3>
+      <p class="muted">Enter the access PIN provided by your DR Coordinator to unlock this tabletop drill session.</p>
+      <form id="form-pin">
+        <div class="form-grid">
+          <div class="field"><label for="pin-input">Access PIN</label><input id="pin-input" type="password" required placeholder="4-8 digit PIN"></div>
+        </div>
+        <button type="submit" class="btn">Unlock Drill Session</button>
+      </form>
+    </div>
+
+    <div id="drill-panel" style="display:none;">
+      <div class="kpi-grid" id="portal-kpis"></div>
+
+      <div class="card">
+        <h3>Participant Check-In &amp; Observations</h3>
+        <form id="form-checkin">
+          <div class="form-grid">
+            <div class="field"><label for="obs-input">Observation / Friction Note</label><input id="obs-input" placeholder="e.g. DNS propagation completed in 42 seconds"></div>
+          </div>
+          <button type="submit" class="btn">Check In / Log Observation</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Recovery Runbook Steps</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Step</th><th>Role</th><th>Target</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="portal-steps-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Log Remediation Finding</h3>
+        <form id="form-portal-action">
+          <div class="form-grid">
+            <div class="field"><label for="pa-title">Finding Title</label><input id="pa-title" required placeholder="e.g. Missing IAM permission in failover account"></div>
+            <div class="field">
+              <label for="pa-severity">Severity</label>
+              <select id="pa-severity">
+                <option value="P0_CRITICAL">P0 Critical</option>
+                <option value="P1_HIGH">P1 High</option>
+                <option value="P2_MEDIUM">P2 Medium</option>
+                <option value="P3_LOW">P3 Low</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn">Submit Finding</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" id="portal-error" style="display:none;">
+      <h3>Portal Access Unavailable</h3>
+      <p id="portal-error-msg" class="muted"></p>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

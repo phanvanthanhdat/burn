@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIPAAForge — 45 CFR Part 164 &amp; HITECH Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">45 CFR §164 · HITECH</span>
+      <div>
+        <h1>HIPAAForge Command Studio</h1>
+        <small>US HIPAA Security Rule (2025/2026 NPRM), ePHI SRA, BAA Chain &amp; 60-Day HHS OCR Breach Studio</small>
+      </div>
+    </div>
+    <div class="auth-controls">
+      <label>Role / API Key
+        <select id="apiKeySelect">
+          <option value="hipaa_adm_demo_001">ADMIN (All Entities)</option>
+          <option value="hipaa_sec_demo_002">SECURITY_OFFICER (SRA / Vault / Drill Certifier)</option>
+          <option value="hipaa_prv_demo_003">PRIVACY_OFFICER (Breach / BAA / Waiver Certifier)</option>
+          <option value="hipaa_eng_demo_004">CLINICAL_IT_ENGINEER (Author / Proposer)</option>
+          <option value="hipaa_site_demo_005">CLINIC_SITE_LIAISON (MIDWEST_CLINICS Only)</option>
+          <option value="hipaa_aud_demo_006">AUDITOR (Read-Only)</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="secondary">Refresh</button>
+      <a href="/portal" class="btn secondary">HHS OCR / CE Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-btn active" data-view="view-overview">1. Overview &amp; HIPAA Gate</button>
+      <button class="nav-btn" data-view="view-entities">2. Entities, §164 Controls &amp; SRA</button>
+      <button class="nav-btn" data-view="view-risks">3. ePHI Risk Register (SRA)</button>
+      <button class="nav-btn" data-view="view-baas">4. BAA Lifecycle &amp; Subcontractors</button>
+      <button class="nav-btn" data-view="view-breaches">5. HITECH 60-Day Breach &amp; LoProCo</button>
+      <button class="nav-btn" data-view="view-ops">6. Access Reviews, 72h Drills &amp; Waivers</button>
+      <button class="nav-btn" data-view="view-vault">7. 6-Yr Vault, Portal, Webhooks &amp; Audit</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusBanner" class="banner hidden"></div>
+
+      <!-- VIEW 1: Overview & Gate -->
+      <section id="view-overview" class="view-panel active">
+        <div id="kpiGrid" class="grid-cards"></div>
+        <div class="card">
+          <div class="row">
+            <h2>HIPAA Compliance Gate &amp; Governance Controls</h2>
+            <button id="runRadarBtn">Run 24h Posture Radar</button>
+            <button id="toggleFreezeBtn" class="danger">Toggle HHS OCR Freeze</button>
+            <button id="exportDossierBtn" class="secondary">Export A4 HHS OCR Dossier</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Entity</th><th>Type</th><th>Scope</th><th>45 CFR §164</th><th>2025 NPRM</th><th>Gate</th><th>Blockers</th></tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Entities, Controls & Annual SRA -->
+      <section id="view-entities" class="view-panel">
+        <div class="card">
+          <h2>Register Covered Entity or Business Associate</h2>
+          <form id="registerEntityForm">
+            <div class="form-grid">
+              <label>Entity Name<input id="entName" placeholder="Cascade TeleMed Health LLC" required></label>
+              <label>Entity Type
+                <select id="entType">
+                  <option value="BUSINESS_ASSOCIATE">Business Associate</option>
+                  <option value="COVERED_ENTITY_PROVIDER">Covered Entity — Provider</option>
+                  <option value="COVERED_ENTITY_HEALTH_PLAN">Covered Entity — Health Plan</option>
+                  <option value="SUBCONTRACTOR_BA">Subcontractor BA</option>
+                  <option value="HYBRID_ENTITY">Hybrid Entity</option>
+                </select>
+              </label>
+              <label>Scope Code<input id="entScope" value="TELEHEALTH_BA" required></label>
+              <label>IRS EIN<input id="entEin" value="84-3910421" required></label>
+              <label>CMS NPI (10-digit Luhn)<input id="entNpi" placeholder="1457829103"></label>
+              <label>Security Officer<input id="entSecOff" value="Dr. Elena Vance"></label>
+            </div>
+            <button type="submit">Register HIPAA Entity</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <h2>45 CFR Part 164 &amp; 2025 NPRM Control Matrix</h2>
+            <select id="controlEntitySelect"></select>
+            <button id="certifySraBtn">Certify Annual SRA (HPRA1)</button>
+            <button id="downloadOcrJsonBtn" class="secondary">Compile HHS OCR Protocol JSON</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>CFR Citation</th><th>Family</th><th>Safeguard Title</th><th>2025 NPRM</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="controlsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ePHI Risk Register -->
+      <section id="view-risks" class="view-panel">
+        <div class="card">
+          <h2>Log ePHI Security Risk Analysis Finding (NIST SP 800-30)</h2>
+          <form id="createRiskForm">
+            <div class="form-grid">
+              <label>Entity<select id="riskEntityId"></select></label>
+              <label>CFR Control<input id="riskControlId" value="164.312(d)" required></label>
+              <label>ePHI Asset<input id="riskAssetName" placeholder="FHIR Patient Portal" required></label>
+              <label>Title (No Raw PHI)<input id="riskTitle" placeholder="Legacy SSH bastion exposed to clinic subnet" required></label>
+              <label>Likelihood (1-5)<input id="riskLikelihood" type="number" min="1" max="5" value="4"></label>
+              <label>Impact (1-5)<input id="riskImpact" type="number" min="1" max="5" value="4"></label>
+              <label>Budget (Cents)<input id="riskBudgetCents" value="1250000"></label>
+            </div>
+            <button type="submit">Create SRA Risk</button>
+            <button type="button" id="exportRisksCsvBtn" class="secondary">Export Risks CSV</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Active &amp; Closed SRA Risks</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Entity</th><th>Asset</th><th>Title</th><th>Score / Severity</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="risksTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BAA Lifecycle & Subcontractor Chain -->
+      <section id="view-baas" class="view-panel">
+        <div class="card">
+          <h2>Register Business Associate Agreement (45 CFR §164.504(e))</h2>
+          <form id="createBaaForm">
+            <div class="form-grid">
+              <label>Entity<select id="baaEntityId"></select></label>
+              <label>Counterparty Name<input id="baaCounterparty" placeholder="CloudEHR Backup Vault Inc." required></label>
+              <label>Counterparty EIN<input id="baaEin" value="94-5821034" required></label>
+              <label>Role
+                <select id="baaRole">
+                  <option value="SUBCONTRACTOR_BA">Subcontractor BA</option>
+                  <option value="BUSINESS_ASSOCIATE">Business Associate</option>
+                  <option value="COVERED_ENTITY">Covered Entity</option>
+                </select>
+              </label>
+              <label>Breach Notice SLA (Hours)<input id="baaNoticeHours" type="number" value="24" min="1" max="1440"></label>
+            </div>
+            <button type="submit">Draft Compliant BAA</button>
+            <button type="button" id="exportBaasCsvBtn" class="secondary">Export BAAs CSV</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>BAA Lifecycle &amp; Subcontractor Flow-Down Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Entity</th><th>Counterparty</th><th>Role</th><th>Notice SLA</th><th>45 CFR Clauses</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="baasTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 5: HITECH 60-Day Breach & 4-Factor LoProCo -->
+      <section id="view-breaches" class="view-panel">
+        <div class="card">
+          <h2>Report Incident &amp; Run HITECH 4-Factor LoProCo Adjudicator</h2>
+          <form id="createBreachForm">
+            <div class="form-grid">
+              <label>Entity<select id="breachEntityId"></select></label>
+              <label>Incident Title (No Raw PHI)<input id="breachTitle" placeholder="Misconfigured clinic S3 export bucket" required></label>
+              <label>Individuals Affected<input id="breachIndividuals" type="number" min="0" value="650"></label>
+              <label>NIST Safe-Harbor Encrypted?
+                <select id="breachEncrypted">
+                  <option value="false">No (Unsecured PHI)</option>
+                  <option value="true">Yes (NIST SP 800-111 AES-256)</option>
+                </select>
+              </label>
+              <label>Factor 1: PHI Nature
+                <select id="breachNature">
+                  <option value="CLINICAL_DIAGNOSIS_SSN">Clinical Diagnosis / SSN</option>
+                  <option value="BILLING_DEMOGRAPHICS">Billing Demographics</option>
+                  <option value="LIMITED_DATASET">Limited Dataset</option>
+                </select>
+              </label>
+              <label>Factor 2: Unauthorized Actor
+                <select id="breachActor">
+                  <option value="EXTERNAL_RANSOMWARE_ACTOR">External Threat / Ransomware</option>
+                  <option value="UNAUTHORIZED_PUBLIC">Unauthorized Public</option>
+                  <option value="ANOTHER_HIPAA_COVERED_ENTITY">Another HIPAA Covered Entity</option>
+                </select>
+              </label>
+              <label>Factor 3: Acquired / Viewed
+                <select id="breachAcquired">
+                  <option value="YES_EXFILTRATED">Yes — Exfiltrated</option>
+                  <option value="UNKNOWN_FORENSICS_INCOMPLETE">Unknown / Incomplete Forensics</option>
+                  <option value="NO_FORENSICALLY_PROVEN">No — Forensically Proven</option>
+                </select>
+              </label>
+              <label>Factor 4: Mitigation
+                <select id="breachMitigation">
+                  <option value="NONE">None</option>
+                  <option value="PARTIAL">Partial</option>
+                  <option value="SIGNED_DESTRUCTION_ASSURANCE">Signed Destruction Assurance</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit">Log Incident &amp; Compute LoProCo</button>
+            <button type="button" id="exportBreachesCsvBtn" class="secondary">Export Breaches CSV</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>HITECH Breach &amp; HHS OCR 60-Day Wall-of-Shame Ledger</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Incident</th><th>Affected</th><th>Determination</th><th>60d OCR Deadline</th><th>Est. Max CMP</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="breachesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Access Reviews, 72h Restore Drills & Waivers -->
+      <section id="view-ops" class="view-panel">
+        <div class="card">
+          <h2>Minimum-Necessary &amp; 24h Workforce Termination Access Review</h2>
+          <form id="createAccessForm">
+            <div class="form-grid">
+              <label>Entity<select id="accessEntityId"></select></label>
+              <label>Period<input id="accessPeriod" value="2026-Q4" required></label>
+              <label>Total ePHI Users<input id="accessUsers" type="number" value="120"></label>
+              <label>Excess Privileges<input id="accessExcess" type="number" value="0"></label>
+              <label>Terminated Users<input id="accessTerm" type="number" value="4"></label>
+              <label>Revoked &lt;= 24h<input id="accessTerm24h" type="number" value="4"></label>
+            </div>
+            <button type="submit">Record Access Review</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Period</th><th>24h Revocation</th><th>MFA %</th><th>Compliant</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="accessTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>2025 NPRM 72-Hour ePHI Contingency &amp; Restore Drill</h2>
+          <form id="createDrillForm">
+            <div class="form-grid">
+              <label>Entity<select id="drillEntityId"></select></label>
+              <label>ePHI System<input id="drillSystem" value="Primary EHR Postgres Cluster" required></label>
+              <label>Actual RTO (Hours)<input id="drillRto" type="number" step="0.5" value="6.5"></label>
+              <label>Snapshot ID<input id="drillSnapshot" value="snap-immutable-20261207"></label>
+            </div>
+            <button type="submit">Record Restore Drill</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>System</th><th>Actual RTO</th><th>Compliant (&lt;=72h)</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="drillsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Compensating Control Waivers (Non-Waivable Statutory Guard Active)</h2>
+          <form id="createWaiverForm">
+            <div class="form-grid">
+              <label>Entity<select id="waiverEntityId"></select></label>
+              <label>Rule Code<input id="waiverRuleCode" value="LEGACY_MODALITY_WORKSTATION_TIMEOUT" required></label>
+              <label>Compensating Control<input id="waiverCompControl" value="Isolated VLAN + Badge-Tap Kiosk + 24/7 SIEM" required></label>
+            </div>
+            <button type="submit">Request Compensating Waiver</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Rule Code</th><th>Compensating Control</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="waiversTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: 6-Yr Vault, Portal Admin, Webhooks & Audit Chain -->
+      <section id="view-vault" class="view-panel">
+        <div class="card">
+          <div class="row">
+            <h2>6-Year AES-256-GCM AAD ePHI-Safe Evidence Vault (45 CFR §164.316)</h2>
+            <button id="rotateKekBtn" class="secondary">Rotate Vault KEK</button>
+            <button id="rotateEd25519Btn" class="secondary">Rotate Ed25519 JWKS</button>
+          </div>
+          <form id="storeVaultForm">
+            <div class="form-grid">
+              <label>Entity<select id="vaultEntityId"></select></label>
+              <label>Document Type<input id="vaultDocType" value="SRA_EVIDENCE_ARTIFACT"></label>
+              <label>Title (De-Identified)<input id="vaultTitle" placeholder="Q4 Penetration Test Executive Attestation" required></label>
+              <label>Content<input id="vaultContent" placeholder="Summary: 0 critical findings on ePHI perimeter" required></label>
+            </div>
+            <button type="submit">Encrypt &amp; Store in 6-Yr Vault</button>
+          </form>
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Retain Until</th><th>Legal Hold</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Zero-Leakage External HHS OCR / Covered-Entity Portal Invites (HPXP1)</h2>
+          <form id="createInviteForm">
+            <div class="form-grid">
+              <label>Scoped Entity<select id="inviteEntityId"></select></label>
+              <label>Assessor Name<input id="inviteName" placeholder="Alex Rivera (Covered Entity CISO)" required></label>
+              <label>Assessor Role
+                <select id="inviteRole">
+                  <option value="HHS_OCR_INVESTIGATOR">HHS OCR Investigator</option>
+                  <option value="COVERED_ENTITY_CISO">Covered Entity CISO</option>
+                  <option value="EXTERNAL_HIPAA_AUDITOR">External HIPAA Auditor</option>
+                </select>
+              </label>
+              <label>Access PIN (&gt;= 6 chars)<input id="invitePin" value="HIPAA-2026" required></label>
+            </div>
+            <button type="submit">Issue Scoped Portal Invite</button>
+          </form>
+          <table>
+            <thead><tr><th>Invite ID</th><th>Entity</th><th>Assessor</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="invitesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>SSRF-Guarded Dual-Secret HMAC Webhooks &amp; Tamper-Evident Audit Chain</h2>
+          <form id="createWebhookForm">
+            <div class="form-grid">
+              <label>Name<input id="whName" value="SIEM HIPAA Alert Webhook" required></label>
+              <label>Outbound HTTPS URL<input id="whUrl" placeholder="https://siem.example.com/hipaa-hook" required></label>
+            </div>
+            <button type="submit">Register Webhook</button>
+            <button type="button" id="exportAuditCsvBtn" class="secondary">Export Audit CSV</button>
+          </form>
+          <p id="auditVerificationLine" class="mono"></p>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Scope</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

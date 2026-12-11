@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer AI Transparency Portal — AIGovForge</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-shell">
+    <div id="portalAlert" class="status-bar hidden"></div>
+
+    <section id="portalPinCard" class="portal-card hidden">
+      <h2>PIN Verification Required</h2>
+      <p id="portalPinPrompt">This AI Transparency Portal is protected by a buyer access PIN.</p>
+      <form id="portalPinForm" class="btn-row">
+        <input id="portalPinInput" type="password" placeholder="Enter access PIN" required>
+        <button class="btn" type="submit">Unlock Portal</button>
+      </form>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <header class="portal-hero">
+        <div>
+          <p class="kpi-label">ZERO-LEAKAGE CUSTOMER AI TRANSPARENCY PORTAL (EU AI ACT ART. 50 &amp; ISO 42001)</p>
+          <h1 id="portalWorkspaceName">Loading...</h1>
+          <p id="portalCustomerMeta"></p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AI Governance Readiness</div>
+          <div id="portalGradeValue" class="kpi-value">—</div>
+        </div>
+      </header>
+
+      <section id="portalSystemsList"></section>
+
+      <section class="portal-card">
+        <h3>Live Ed25519 Certificate Verification</h3>
+        <p>Verify any AIGF1 Conformity Declaration or AIFR1 FRIA certificate directly against the issuer JWKS.</p>
+        <form id="portalVerifyForm" class="form-grid">
+          <div class="field full">
+            <label for="portalCertInput">Certificate String</label>
+            <textarea id="portalCertInput" placeholder="Paste Ed25519 certificate..."></textarea>
+          </div>
+          <div class="field full btn-row">
+            <button class="btn" type="submit">Verify Cryptographic Signature</button>
+          </div>
+        </form>
+        <pre id="portalVerifyOut" class="code-block hidden"></pre>
+      </section>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

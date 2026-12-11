@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPRForge — Zero-Leakage Supplier Packaging Declaration Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">EPRFORGE PORTAL</span>
+      <div>
+        <h1>Zero-Leakage Supplier Packaging &amp; PCR Attestation Portal</h1>
+        <p>Salted-Scrypt PIN Authenticated • Single-Supplier Isolation • EPRP1 Session</p>
+      </div>
+    </div>
+    <a class="btn" href="/">Back to Studio</a>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalStatus" class="status-banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Supplier Authentication</h2>
+      <p>Demo Invite ID: <strong>inv_demo_sup_pack</strong> | PIN: <strong>834912</strong></p>
+      <form id="portalLoginForm">
+        <div class="form-row">
+          <label>Invite ID <input name="inviteId" value="inv_demo_sup_pack" required></label>
+          <label>6-Digit PIN <input name="pin" type="password" value="834912" required></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Authenticate &amp; Open Supplier Desk</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="supplierTitle">Assigned Packaging BOMs</h2>
+        <div id="portalBomsWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Material Weight &amp; PCR Lab Attestation</h2>
+        <form id="portalAttestForm">
+          <div class="form-row">
+            <label>BOM ID <input name="bomId" id="attestBomId" required></label>
+            <label>PCR / GRS Certificate Ref <input name="pcrCertRef" value="GRS-2026-SUP-771" required></label>
+            <label>Lab Accreditation <input name="labAccreditation" value="ISO/IEC 17025"></label>
+          </div>
+          <label>Attestation Notes <textarea name="notes">Confirmed component gram weights and post-consumer recycled resin percentages.</textarea></label>
+          <button class="btn btn-primary" type="submit">Submit Supplier Attestation</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js" defer></script>
+</body>
+</html>

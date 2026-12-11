@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataForge — Data Observability &amp; ODCS Contract Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DF</div>
+        <div>
+          <div class="brand-name">DataForge</div>
+          <div class="brand-sub">Data Reliability Studio</div>
+        </div>
+      </div>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">Workspace API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="df_adm_...">
+        <button id="connectBtn" class="btn btn-primary" type="button">Connect</button>
+        <div id="authStatus" class="status-pill muted">Disconnected</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Studio Views">
+        <button class="nav-btn active" type="button" data-view="overview">1. Executive Overview</button>
+        <button class="nav-btn" type="button" data-view="contracts">2. ODCS Contracts</button>
+        <button class="nav-btn" type="button" data-view="quality">3. Quality &amp; CI Gate</button>
+        <button class="nav-btn" type="button" data-view="lineage">4. Lineage Blast Radius</button>
+        <button class="nav-btn" type="button" data-view="incidents">5. Incidents &amp; Waivers</button>
+        <button class="nav-btn" type="button" data-view="vault">6. Vault &amp; Portals</button>
+        <button class="nav-btn" type="button" data-view="governance">7. Webhooks &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sseIndicator" class="status-pill muted">SSE: Idle</div>
+        <button id="refreshAllBtn" class="btn btn-ghost" type="button">Sync Workspace</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="workspaceTitle">DataForge Reliability Workspace</h1>
+          <p id="workspaceSubtitle">ODCS Data Contracts · Freshness/Volume/PSI Quality · Lineage Blast Radius · Ed25519 SLA Proofs</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="radarSweepBtn" class="btn btn-secondary" type="button">Run Radar Sweep</button>
+          <button id="certifyPostureBtn" class="btn btn-secondary" type="button">Seal DFPS1 Posture</button>
+          <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Emergency Freeze</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status"></div>
+
+      <!-- View 1: Executive Overview -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Dataset Health Matrix</h2>
+              <div class="btn-row">
+                <a id="exportContractsCsv" class="btn btn-ghost" href="/api/exports/csv?kind=contracts" target="_blank" rel="noopener">CSV</a>
+                <a id="exportPackHtml" class="btn btn-ghost" href="/api/exports/governance-pack" target="_blank" rel="noopener">A4 Pack</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Dataset</th><th>Domain</th><th>Tier</th><th>Ver</th><th>SLA</th><th>Health</th><th>PSI</th></tr>
+                </thead>
+                <tbody id="overviewContractsBody"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Reliability Radar Alerts</h2>
+              <button id="certifySlaBtn" class="btn btn-ghost" type="button">Seal DFSL1 Monthly SLA</button>
+            </div>
+            <div id="radarAlertsList" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- View 2: ODCS Data Contracts -->
+      <section id="view-contracts" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Register ODCS Data Contract</h2>
+            </div>
+            <form id="createContractForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required placeholder="payments_settled"></label>
+              <label>Display Name<input name="name" required placeholder="Payments Settled Ledger"></label>
+              <label>Domain<input name="domain" required placeholder="revenue"></label>
+              <label>Tier
+                <select name="tier">
+                  <option value="tier0">Tier-0 (Mission Critical)</option>
+                  <option value="tier1" selected>Tier-1 (Production)</option>
+                  <option value="tier2">Tier-2 (Analytical)</option>
+                </select>
+              </label>
+              <label>Owner Email<input name="ownerEmail" type="email" required placeholder="data-eng@acme.io"></label>
+              <label>Freshness SLA (min)<input name="freshnessSlaMinutes" type="number" value="60" min="1"></label>
+              <label class="full-span">Columns JSON
+                <textarea name="columnsJson" rows="4">[{"name":"id","type":"uuid","nullable":false,"primaryKey":true,"pii":"none","masked":false},{"name":"amount_cents","type":"integer","nullable":false,"pii":"none","masked":false}]</textarea>
+              </label>
+              <div class="btn-row full-span">
+                <button id="lintContractBtn" class="btn btn-secondary" type="button">Static Lint Only</button>
+                <button class="btn btn-primary" type="submit">Publish Contract</button>
+              </div>
+            </form>
+            <pre id="lintOutput" class="code-box">Run static lint or publish a contract to view validation output.</pre>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Schema Breaking-Change Differ</h2>
+            </div>
+            <form id="diffSchemaForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label class="full-span">Observed Schema JSON
+                <textarea name="observedSchemaJson" rows="5">[{"name":"order_id","type":"uuid","nullable":false,"primaryKey":true},{"name":"customer_id","type":"string","nullable":false},{"name":"amount_cents","type":"string","nullable":true}]</textarea>
+              </label>
+              <button class="btn btn-primary full-span" type="submit">Run Schema Diff</button>
+            </form>
+            <pre id="diffOutput" class="code-box">Schema diff diagnostics appear here.</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- View 3: Quality Runs & CI/CD Data Gate -->
+      <section id="view-quality" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Ingest Deterministic Quality Run</h2>
+            </div>
+            <form id="ingestRunForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label>Freshness Lag (min)<input name="freshnessLagMinutes" type="number" value="15" min="0"></label>
+              <label>Row Count<input name="rowCount" type="number" value="100300" min="0"></label>
+              <label>Pipeline Run Ref<input name="pipelineRunRef" placeholder="dbt_run_994"></label>
+              <label class="full-span">Observed Distribution JSON (PSI)
+                <textarea name="observedDistributionJson" rows="2">{"US":0.54,"EU":0.31,"APAC":0.15}</textarea>
+              </label>
+              <button class="btn btn-primary full-span" type="submit">Ingest &amp; Seal DFQT1 Cert</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>CI/CD Pipeline Promotion Gate</h2>
+            </div>
+            <form id="gateForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label class="checkbox-row"><input name="strictWarn" type="checkbox"> Block on WARN status</label>
+              <label class="checkbox-row"><input name="includeUpstream" type="checkbox" checked> Include Upstream Dependencies</label>
+              <button class="btn btn-primary full-span" type="submit">Evaluate Data Gate</button>
+            </form>
+            <pre id="gateOutput" class="code-box">Gate evaluation verdict (ALLOW / BLOCK) appears here.</pre>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Recent Quality Runs</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Run ID</th><th>Dataset</th><th>Status</th><th>Health</th><th>Rows</th><th>Lag</th><th>PSI</th><th>Cert</th></tr>
+              </thead>
+              <tbody id="runsTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- View 4: Lineage & Blast Radius -->
+      <section id="view-lineage" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Compute Transitive Blast Radius</h2>
+            </div>
+            <form id="blastForm" class="form-grid">
+              <label>Root Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label>Optional Column Filter<input name="column" placeholder="amount_cents"></label>
+              <button class="btn btn-primary full-span" type="submit">Trace Downstream Impact</button>
+            </form>
+            <pre id="blastOutput" class="code-box">Transitive downstream nodes, ARR impact &amp; column lineage appear here.</pre>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Register Lineage Edge</h2>
+            </div>
+            <form id="addEdgeForm" class="form-grid">
+              <label>Upstream Dataset<input name="upstreamDatasetKey" required value="orders_fact"></label>
+              <label>Downstream Key<input name="downstreamDatasetKey" required placeholder="cfo_margin_board"></label>
+              <label>Downstream Type
+                <select name="downstreamType">
+                  <option value="dataset">Dataset</option>
+                  <option value="dashboard" selected>Dashboard</option>
+                  <option value="ml_model">ML Model</option>
+                  <option value="reverse_etl">Reverse ETL</option>
+                  <option value="customer_api">Customer API</option>
+                </select>
+              </label>
+              <label>Impacted ARR (cents)<input name="customerImpactArrCents" type="number" value="50000000" min="0"></label>
+              <button class="btn btn-primary full-span" type="submit">Add Acyclic Edge</button>
+            </form>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-header"><h2>Registered Lineage Edges</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Upstream</th><th>Downstream</th><th>Type</th><th>Criticality</th><th>ARR Impact</th></tr></thead>
+              <tbody id="lineageTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- View 5: Incidents & Dual-Control Waivers -->
+      <section id="view-incidents" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header"><h2>Data Quality Incidents</h2></div>
+            <div id="incidentsList" class="stack-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><h2>Request Dual-Control Waiver</h2></div>
+            <form id="waiverForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label>Waiver Type
+                <select name="waiverType">
+                  <option value="schema_breaking">Schema Breaking</option>
+                  <option value="freshness_sla">Freshness SLA</option>
+                  <option value="quality_threshold">Quality Threshold</option>
+                </select>
+              </label>
+              <label>Ticket Ref<input name="ticketRef" required placeholder="DATA-404"></label>
+              <label>Duration (hours)<input name="durationHours" type="number" value="48" min="1"></label>
+              <label class="full-span">Reason<input name="reason" required placeholder="Planned warehouse backfill window"></label>
+              <button class="btn btn-primary full-span" type="submit">Submit Waiver Request</button>
+            </form>
+            <div id="waiversList" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- View 6: AES-256-GCM Quarantine Vault & Zero-Leakage Portals -->
+      <section id="view-vault" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>AES-256-GCM Quarantine &amp; Evidence Vault</h2>
+              <button id="rotateKekBtn" class="btn btn-secondary" type="button">Rotate Vault KEK</button>
+            </div>
+            <form id="vaultForm" class="form-grid">
+              <label>Dataset Key<input name="datasetKey" required value="orders_fact"></label>
+              <label>Title<input name="title" required placeholder="Bad Row Sample Batch #42"></label>
+              <label class="full-span">Content (Auto Secret-Scrubbed)<textarea name="content" rows="3" required>{"sampleRowCount":12,"reason":"null region"}</textarea></label>
+              <button class="btn btn-primary full-span" type="submit">Encrypt &amp; Seal in Vault</button>
+            </form>
+            <div id="vaultList" class="stack-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header"><h2>Zero-Leakage Consumer SLA Portals</h2></div>
+            <form id="portalForm" class="form-grid">
+              <label>Consumer Name<input name="consumerName" required placeholder="Northstar BI Consumer"></label>
+              <label>Slug<input name="slug" required placeholder="northstar-sla"></label>
+              <label>Access PIN<input name="pin" required placeholder="8842"></label>
+              <label>Allowed Domains (comma)<input name="allowedDomains" placeholder="revenue,ml"></label>
+              <button class="btn btn-primary full-span" type="submit">Create PIN-Gated Portal</button>
+            </form>
+            <div id="portalsList" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Keys & Tamper-Evident Audit -->
+      <section id="view-governance" class="view">
+        <div class="panel-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Outbound Webhooks &amp; Ed25519 JWKS</h2>
+              <button id="rotateJwksBtn" class="btn btn-secondary" type="button">Rotate Ed25519 Key</button>
+            </div>
+            <form id="webhookForm" class="form-grid">
+              <label>Name<input name="name" required placeholder="PagerDuty Data Ops"></label>
+              <label>URL (SSRF-Guarded)<input name="url" required placeholder="https://hooks.example.com/dataforge"></label>
+              <button class="btn btn-primary full-span" type="submit">Register Webhook</button>
+            </form>
+            <div id="webhooksList" class="stack-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>SHA-256 Tamper-Evident Audit Chain</h2>
+              <span id="auditIntegrityPill" class="status-pill ok">Verified</span>
+            </div>
+            <div id="auditList" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

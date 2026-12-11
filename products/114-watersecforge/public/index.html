@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaterSecForge — US EPA AWIA §2013 / SDWA &amp; EU NIS2 Water SCADA Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WSF</div>
+      <div>
+        <h1>WaterSecForge Command Studio</h1>
+        <small>US EPA AWIA §2013 / SDWA Sanitary Survey &amp; EU NIS2 Water/Wastewater SCADA Cybersecurity</small>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" value="wsf_ciso_demo_key_2026" placeholder="X-API-Key" />
+      <input id="esigPinInput" type="password" value="201301" placeholder="e-Sig PIN" />
+      <button id="connectBtn" type="button">Connect</button>
+      <a href="/portal" class="nav-btn">External Primacy Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav">
+      <button class="nav-btn active" data-view="overview" type="button">1. District Overview &amp; Exposure</button>
+      <button class="nav-btn" data-view="utilities" type="button">2. Utilities &amp; AWIA Controls</button>
+      <button class="nav-btn" data-view="assets" type="button">3. Chem-Dosing PLCs &amp; OT</button>
+      <button class="nav-btn" data-view="surveys" type="button">4. 5-Yr RRA &amp; Sanitary Surveys</button>
+      <button class="nav-btn" data-view="incidents" type="button">5. OT Access, KEV &amp; 24h CISA</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 10-Yr EPA Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Webhooks, Audit &amp; Keys</button>
+    </nav>
+
+    <main class="content">
+      <div id="toastBar" class="toast hidden"></div>
+
+      <section id="view-overview" class="view-section">
+        <div class="toolbar">
+          <button id="runRadarBtn" type="button">Run Utility Posture Radar (WSPR1)</button>
+          <button id="refreshAllBtn" class="secondary" type="button">Refresh Studio</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <h2>Water &amp; Wastewater Utility EPA AWIA / SDWA Gate Matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Utility</th>
+                <th>EPA PWSID</th>
+                <th>AWIA Tier / Pop</th>
+                <th>EPA Region</th>
+                <th>Controls</th>
+                <th>Decision</th>
+                <th>Exposure (BigInt USD)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-utilities" class="view-section hidden">
+        <div class="card">
+          <h2>Register New Water / Wastewater Utility</h2>
+          <form id="utilityForm" class="form-grid">
+            <input id="utilName" placeholder="Utility / Treatment Plant Name" required />
+            <input id="utilOperator" placeholder="Municipal Authority / Operator" required />
+            <input id="utilPwsid" placeholder="EPA PWSID (e.g. TX1010013)" required />
+            <input id="utilNpdes" placeholder="NPDES Permit ID (e.g. TX0026417)" />
+            <input id="utilPop" type="number" value="145000" placeholder="Population Served" required />
+            <select id="utilDomain">
+              <option value="SURFACE_WATER_TREATMENT_PLANT">Surface Water Treatment Plant (SDWA / AWIA)</option>
+              <option value="GROUNDWATER_WELLFIELD_DISTRIBUTION">Groundwater Wellfield &amp; Storage</option>
+              <option value="WASTEWATER_TREATMENT_POTW">Wastewater POTW &amp; Lift Stations (NPDES)</option>
+              <option value="DESALINATION_REVERSE_OSMOSIS_PLANT">Desalination RO Plant</option>
+              <option value="REGIONAL_AQUEDUCT_PUMP_TRANSMISSION">Regional Aqueduct &amp; Dam SCADA</option>
+              <option value="SMALL_MUNICIPAL_CWS_SYSTEM">Small CWS (3,301–49,999 Pop)</option>
+            </select>
+            <select id="utilRegion">
+              <option value="EPA_REGION_4_SOUTHEAST">EPA_REGION_4_SOUTHEAST</option>
+              <option value="EPA_REGION_9_PACIFIC">EPA_REGION_9_PACIFIC</option>
+              <option value="EPA_REGION_6_SOUTH_CENTRAL">EPA_REGION_6_SOUTH_CENTRAL</option>
+              <option value="EPA_REGION_5_GREAT_LAKES">EPA_REGION_5_GREAT_LAKES</option>
+              <option value="EPA_REGION_2_NORTHEAST">EPA_REGION_2_NORTHEAST</option>
+              <option value="EU_NIS2_CER_WATER">EU_NIS2_CER_WATER</option>
+            </select>
+            <button type="submit">Register Utility</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>US EPA AWIA §2013, 8-Category Sanitary Survey &amp; CISA Water Controls</h2>
+          <table>
+            <thead>
+              <tr><th>Utility</th><th>Code</th><th>Pillar</th><th>Control</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="controlsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-assets" class="view-section hidden">
+        <div class="card">
+          <h2>Chemical-Dosing PLCs &amp; Water SCADA OT Assets</h2>
+          <div class="toolbar">
+            <button id="exportAssetsCsvBtn" class="secondary" type="button">Export OT Assets CSV (BOM + Formula-Safe)</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>OT Asset</th><th>Utility</th><th>Purdue</th><th>Internet / Interlock / MFA / IDS</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="assetsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-surveys" class="view-section hidden">
+        <div class="card">
+          <h2>AWIA 5-Year RRA/ERP Recertification &amp; EPA 8-Category Sanitary Surveys</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Stage</th><th>RRA Age (Days)</th><th>Switchover (min)</th><th>Sig. Deficiencies</th><th>Status</th></tr>
+            </thead>
+            <tbody id="surveysBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Water SCADA Integrators &amp; EPA Compliance Schedules</h2>
+          <table>
+            <thead>
+              <tr><th>Integrator / Schedule</th><th>Scope</th><th>Type</th><th>Status</th></tr>
+            </thead>
+            <tbody id="integratorsWaiversBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-incidents" class="view-section hidden">
+        <div class="card">
+          <h2>24-Hour CISA / EPA / WaterISAC &amp; EU NIS2 Cyber Incident Studio</h2>
+          <div class="toolbar">
+            <button id="exportIncidentsCsvBtn" class="secondary" type="button">Export Incidents CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Utility</th><th>Severity</th><th>24h CISA/WaterISAC Clock</th><th>Safe Water Fallback</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>SCADA Integrator Remote Sessions &amp; CISA KEV Water OT Patch SLAs</h2>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Kind</th><th>Utility</th><th>CVE / Vendor</th><th>Status</th></tr>
+            </thead>
+            <tbody id="accessBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-vault" class="view-section hidden">
+        <div class="card">
+          <h2>10-Year AES-256-GCM EPA AWIA/SDWA Evidence Vault</h2>
+          <div class="toolbar">
+            <button id="rotateKekBtn" type="button">Rotate Vault KEK</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Type</th><th>Retention</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Scoped External State Primacy Agency / SCADA Integrator Portal Invites</h2>
+          <table>
+            <thead>
+              <tr><th>Invite Code</th><th>Role</th><th>Organization</th><th>Utility</th><th>Status</th></tr>
+            </thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-governance" class="view-section hidden">
+        <div class="card">
+          <h2>Ed25519 JWKS Keys &amp; Dual-Secret HMAC Webhooks</h2>
+          <div class="toolbar">
+            <button id="rotateJwksBtn" type="button">Rotate Ed25519 Signing Key</button>
+            <button id="verifyAuditBtn" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+          </div>
+          <p id="governanceSummary"></p>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Action</th><th>Actor</th><th>Resource</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

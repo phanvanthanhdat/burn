@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataForge — Consumer Data SLA Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="portal-container">
+    <header class="panel">
+      <div class="panel-header">
+        <div>
+          <h1 id="portalTitle">DataForge Consumer Data SLA Portal</h1>
+          <p id="portalSubtitle" class="stack-meta">Zero-Leakage Downstream Dataset Freshness, Schema Contract &amp; SLA Verification</p>
+        </div>
+        <span id="portalBadge" class="status-pill muted">PIN Protected</span>
+      </div>
+    </header>
+
+    <section id="portalAuthPanel" class="panel">
+      <h2>Unlock Consumer SLA View</h2>
+      <form id="portalPinForm" class="form-grid">
+        <label class="full-span">Access PIN
+          <input id="portalPinInput" type="password" required placeholder="Enter consumer access PIN">
+        </label>
+        <button class="btn btn-primary full-span" type="submit">Unlock Portal</button>
+      </form>
+      <div id="portalAuthError" class="toast error hidden"></div>
+    </section>
+
+    <section id="portalContent" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Scoped Datasets &amp; Live SLA Health</h2>
+          <button id="portalCertBtn" class="btn btn-secondary" type="button">Seal DFSL1 SLA Receipt</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dataset</th><th>Domain</th><th>Tier</th><th>Freshness SLA</th><th>Status</th><th>Health</th><th>Downstream</th></tr>
+            </thead>
+            <tbody id="portalDatasetsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>Recent Incidents</h2></div>
+        <div id="portalIncidentsList" class="stack-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>Verifiable Ed25519 Certificates</h2></div>
+        <pre id="portalCertOutput" class="code-box">Click "Seal DFSL1 SLA Receipt" or inspect active signed proofs.</pre>
+      </div>
+    </section>
+  </main>
+  <script src="/portal.js"></script>
+</body>
+</html>

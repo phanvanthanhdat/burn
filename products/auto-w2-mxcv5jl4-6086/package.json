@@ -1,0 +1,41 @@
+{
+  "name": "dronesecforge",
+  "version": "1.1.0",
+  "description": "Self-Hosted Commercial UAS, BVLOS Delivery, Drone-in-a-Box (DIAB) & eVTOL Vertiport OT Cybersecurity, FAA Part 89 Remote ID / Part 108 BVLOS, NDAA/ASDA Supply-Chain Ban, EASA SORA 2.5 / U-Space (EU 2021/664) & DO-326A Compliance Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "types": "./sdk/index.d.ts",
+  "bin": {
+    "dronesecforge": "./bin/dronesecforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./server": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dronesecforge.test.js",
+    "cli": "node bin/dronesecforge.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "uas-cybersecurity",
+    "drone-compliance",
+    "faa-part-89-remote-id",
+    "faa-part-108-bvlos",
+    "ndaa-848-asda",
+    "easa-sora-2-5",
+    "u-space-eu-2021-664",
+    "astm-f3411",
+    "ansi-cta-2063-a",
+    "do-326a",
+    "gnss-anti-spoofing",
+    "mavlink-security",
+    "evtol-vertiport",
+    "self-hosted"
+  ],
+  "license": "Proprietary - Self-Hosted Pro Commercial License"
+}

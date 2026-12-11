@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeaseForge — ASC 842 &amp; IFRS 16 Lease Accounting Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">LeaseForge</span>
+      <span class="brand-badge">ASC 842 + IFRS 16 Zero-Drift Engine</span>
+    </div>
+    <div class="auth-bar">
+      <input id="apiKeyInput" type="password" placeholder="API Key (lf_adm_...)" aria-label="API Key">
+      <input id="periodInput" type="text" value="2026-12" aria-label="Reporting Period">
+      <button id="connectBtn" class="primary" type="button">Connect</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Studio Navigation">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; KPIs</button>
+      <button class="nav-btn" data-view="leases" type="button">2. Lease Portfolio &amp; Classifier</button>
+      <button class="nav-btn" data-view="schedules" type="button">3. Amortization Schedules</button>
+      <button class="nav-btn" data-view="modifications" type="button">4. Modifications &amp; Remeasurement</button>
+      <button class="nav-btn" data-view="ledger" type="button">5. Journal Entries &amp; Close Locks</button>
+      <button class="nav-btn" data-view="footnotes" type="button">6. Footnotes, Vault &amp; Radar</button>
+      <button class="nav-btn" data-view="governance" type="button">7. Governance, Webhooks &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <div id="statusToast" class="toast hidden" role="status"></div>
+
+      <!-- View 1: Overview -->
+      <section id="view-overview" class="view-panel active">
+        <h2>Portfolio Overview &amp; Balance Sheet Posture</h2>
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="card">
+          <h3>Entity Balance Sheet &amp; Footnote Summary</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entity</th>
+                  <th>Standard</th>
+                  <th>Leases</th>
+                  <th>Total ROU Assets</th>
+                  <th>Total Lease Liability</th>
+                  <th>W.A. Term</th>
+                  <th>W.A. IBR</th>
+                  <th>Maturity Match</th>
+                </tr>
+              </thead>
+              <tbody id="overviewEntitiesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Leases & Classifier -->
+      <section id="view-leases" class="view-panel">
+        <h2>Lease Portfolio &amp; ASC 842 / IFRS 16 5-Test Classifier</h2>
+        <div class="card">
+          <h3>Register or Classify Commercial Lease</h3>
+          <form id="leaseForm">
+            <div class="form-grid">
+              <label>Entity
+                <select id="leaseEntityId"></select>
+              </label>
+              <label>Contract Code
+                <input id="leaseCode" type="text" value="US-OFF-2026-010" required>
+              </label>
+              <label>Lease Name
+                <input id="leaseName" type="text" value="Austin R&D Satellite Office" required>
+              </label>
+              <label>Lessor Name
+                <input id="leaseLessor" type="text" value="LoneStar Commercial Properties" required>
+              </label>
+              <label>Standard
+                <select id="leaseStandard">
+                  <option value="ASC_842">ASC 842 (US GAAP)</option>
+                  <option value="IFRS_16">IFRS 16</option>
+                </select>
+              </label>
+              <label>Commencement (YYYY-MM-DD)
+                <input id="leaseStart" type="text" value="2026-01-01" required>
+              </label>
+              <label>Term (Months)
+                <input id="leaseTerm" type="number" value="36" min="1" max="600" required>
+              </label>
+              <label>Monthly Payment (Cents)
+                <input id="leasePayment" type="number" value="1500000" min="0" required>
+              </label>
+              <label>IBR Discount Rate (bps)
+                <input id="leaseIbr" type="number" value="625" min="0" max="5000" required>
+              </label>
+              <label>Payment Timing
+                <select id="leaseTiming">
+                  <option value="ADVANCE">ADVANCE (Beginning)</option>
+                  <option value="ARREARS">ARREARS (End)</option>
+                </select>
+              </label>
+              <label>Fair Value (Cents)
+                <input id="leaseFairValue" type="number" value="250000000" min="0">
+              </label>
+              <label>Economic Life (Months)
+                <input id="leaseEcoLife" type="number" value="240" min="0">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="classifyBtn" class="secondary" type="button">Preview 5-Test Classification</button>
+              <button class="primary" type="submit">Create Lease &amp; Sign LFSC1</button>
+            </div>
+          </form>
+          <pre id="classifyOutput" class="output-pre hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Historical Leases</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Entity</th>
+                  <th>Std</th>
+                  <th>Classification</th>
+                  <th>Term</th>
+                  <th>IBR</th>
+                  <th>Initial ROU</th>
+                  <th>Initial Liability</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="leasesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Amortization Schedules -->
+      <section id="view-schedules" class="view-panel">
+        <h2>ROU Asset &amp; Lease Liability Amortization Schedule</h2>
+        <div class="card">
+          <div class="form-grid">
+            <label>Select Lease
+              <select id="scheduleLeaseSelect"></select>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="loadScheduleBtn" class="primary" type="button">Load Roll-Forward Schedule</button>
+            <button id="verifyScheduleCertBtn" class="secondary" type="button">Verify LFSC1 Certificate</button>
+          </div>
+          <pre id="scheduleCertOutput" class="output-pre hidden"></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Period</th>
+                  <th>Payment</th>
+                  <th>Beg. Liab</th>
+                  <th>Interest</th>
+                  <th>End. Liab</th>
+                  <th>Short-Term</th>
+                  <th>Long-Term</th>
+                  <th>ROU Amort</th>
+                  <th>End. ROU</th>
+                  <th>Total Expense</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleRowsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Modifications -->
+      <section id="view-modifications" class="view-panel">
+        <h2>Lease Modification, Termination &amp; Impairment Studio</h2>
+        <div class="card">
+          <form id="modForm">
+            <div class="form-grid">
+              <label>Lease
+                <select id="modLeaseSelect"></select>
+              </label>
+              <label>Modification Type
+                <select id="modType">
+                  <option value="TERM_EXTENSION">TERM_EXTENSION</option>
+                  <option value="TERM_REDUCTION">TERM_REDUCTION</option>
+                  <option value="RENT_CONCESSION">RENT_CONCESSION</option>
+                  <option value="PARTIAL_TERMINATION">PARTIAL_TERMINATION</option>
+                  <option value="FULL_TERMINATION">FULL_TERMINATION</option>
+                  <option value="IMPAIRMENT">IMPAIRMENT (ASC 360)</option>
+                </select>
+              </label>
+              <label>Effective Period (#)
+                <input id="modPeriod" type="number" value="13" min="2" required>
+              </label>
+              <label>New IBR (bps)
+                <input id="modIbr" type="number" value="700" min="0" max="5000">
+              </label>
+              <label>New Remaining Term (Mo)
+                <input id="modRemainingTerm" type="number" value="60" min="1">
+              </label>
+              <label>New Monthly Payment (Cents)
+                <input id="modNewPayment" type="number" value="2600000" min="0">
+              </label>
+              <label>Scope Reduction (bps, Partial)
+                <input id="modScopeBps" type="number" value="5000" min="1" max="9999">
+              </label>
+              <label>Impairment Write-Down (Cents)
+                <input id="modImpairment" type="number" value="1000000" min="0">
+              </label>
+              <label>Reason
+                <input id="modReason" type="text" value="Lease amendment remeasurement" required>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="previewModBtn" class="secondary" type="button">Preview Remeasurement</button>
+              <button class="primary" type="submit">Submit Modification</button>
+            </div>
+          </form>
+          <pre id="modOutput" class="output-pre hidden"></pre>
+        </div>
+      </section>
+
+      <!-- View 5: Journal Entries & Period Close Locks -->
+      <section id="view-ledger" class="view-panel">
+        <h2>Zero-Drift Double-Entry Journal Entries &amp; Period Close Locks</h2>
+        <div class="card">
+          <div class="form-grid">
+            <label>Entity
+              <select id="jeEntitySelect"></select>
+            </label>
+            <label>Close Period (YYYY-MM)
+              <input id="jePeriodInput" type="text" value="2026-01">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="loadJeBtn" class="secondary" type="button">Preview Balanced JEs</button>
+            <button id="submitCloseBtn" class="primary" type="button">Submit Period Close</button>
+          </div>
+          <pre id="jeSummaryOutput" class="output-pre hidden"></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>JE ID</th>
+                  <th>Contract</th>
+                  <th>Type</th>
+                  <th>Account</th>
+                  <th>Debit</th>
+                  <th>Credit</th>
+                  <th>Memo</th>
+                </tr>
+              </thead>
+              <tbody id="jeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Period Close Locks (Dual-Control SoD)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Close ID</th>
+                  <th>Entity</th>
+                  <th>Period</th>
+                  <th>Entries</th>
+                  <th>Total Dr/Cr</th>
+                  <th>Prepared By</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="closesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Footnotes, Vault & Radar -->
+      <section id="view-footnotes" class="view-panel">
+        <h2>ASC 842 / IFRS 16 Footnotes, Encrypted Contract Vault &amp; Covenant Radar</h2>
+        <div class="card">
+          <div class="form-grid">
+            <label>Entity
+              <select id="fnEntitySelect"></select>
+            </label>
+            <label>As-Of Period
+              <input id="fnPeriodInput" type="text" value="2026-12">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="loadFootnotesBtn" class="primary" type="button">Compile Footnote Disclosures</button>
+            <button id="runRadarBtn" class="secondary" type="button">Run Covenant &amp; Renewal Radar Sweep</button>
+          </div>
+          <pre id="footnotesOutput" class="output-pre hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h3>AES-256-GCM Lease Contract Vault</h3>
+          <div class="btn-row">
+            <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Artifact ID</th>
+                  <th>Entity</th>
+                  <th>Filename</th>
+                  <th>Category</th>
+                  <th>Legal Hold</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="vaultTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 7: Governance, Webhooks & Exports -->
+      <section id="view-governance" class="view-panel">
+        <h2>Governance, CPA Workpaper Portal, Webhooks &amp; Audit Exports</h2>
+        <div class="card">
+          <h3>Create Zero-Leakage CPA Auditor Portal Invite</h3>
+          <form id="portalInviteForm">
+            <div class="form-grid">
+              <label>Entity
+                <select id="inviteEntitySelect"></select>
+              </label>
+              <label>CPA Firm
+                <input id="inviteFirm" type="text" value="Deloitte Audit LLP" required>
+              </label>
+              <label>Auditor Email
+                <input id="inviteEmail" type="email" value="partner@audit.example" required>
+              </label>
+              <label>Access PIN
+                <input id="invitePin" type="text" value="842099" required>
+              </label>
+            </div>
+            <button class="primary" type="submit">Generate PIN-Gated CPA Invite</button>
+          </form>
+          <pre id="inviteOutput" class="output-pre hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Security, Audit Chain &amp; Compliance Gate</h3>
+          <div class="btn-row">
+            <button id="verifyAuditBtn" class="secondary" type="button">Verify SHA-256 Audit Chain</button>
+            <button id="rotateJwksBtn" class="secondary" type="button">Rotate Ed25519 JWKS Keys</button>
+            <button id="evalGateBtn" class="primary" type="button">Evaluate Close Gate</button>
+            <button id="exportSchedulesCsvBtn" class="secondary" type="button">Download Schedules CSV</button>
+            <button id="exportAuditPackBtn" class="secondary" type="button">Open A4 Footnote Pack</button>
+          </div>
+          <pre id="govOutput" class="output-pre hidden"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

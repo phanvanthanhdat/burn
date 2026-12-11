@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProposalForge — Interactive Buyer Deal Room</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-wrap">
+    <div id="portalLoading" class="card">Loading secure Deal Room...</div>
+
+    <!-- PIN GATE -->
+    <section id="pinGateSection" class="card" style="display:none;max-width:460px;margin:60px auto;">
+      <div class="brand-box" style="padding:0;margin-bottom:14px;">
+        <div class="brand-logo">PF</div>
+        <div>
+          <div class="brand-title" id="pinWorkspaceName">ProposalForge Deal Room</div>
+          <div class="brand-sub" id="pinProposalTitle">PIN Protected Proposal</div>
+        </div>
+      </div>
+      <p class="muted">Enter the Deal Room PIN provided by your account executive to unlock interactive pricing and documentation.</p>
+      <form id="pinUnlockForm">
+        <label class="field">Deal Room PIN
+          <input id="pinInput" type="password" required placeholder="e.g. 2026" />
+        </label>
+        <div id="pinError" class="muted" style="color:#fb7185;margin-bottom:10px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Deal Room</button>
+      </form>
+    </section>
+
+    <!-- DEAL ROOM MAIN -->
+    <main id="dealRoomMain" style="display:none;">
+      <header class="portal-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div class="muted" id="drWorkspaceBadge"></div>
+            <h1 id="drTitle" style="margin:6px 0 8px;font-size:28px;"></h1>
+            <div class="muted" id="drMetaLine"></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="drStatusPill"></div>
+            <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+              <button class="btn btn-sm" id="drPrintBtn">Printable A4 / PDF</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="drCertificateBanner" style="display:none;"></div>
+
+      <section id="drSectionsWrap"></section>
+
+      <section class="card" id="drPricingSection" data-section-id="pricing_table" data-section-title="Commercial Pricing">
+        <div class="card-header">
+          <div>
+            <h2>Interactive Commercial Investment</h2>
+            <div class="muted">Select your package tier, toggle optional add-ons, and adjust quantities for instant pricing.</div>
+          </div>
+        </div>
+        <div class="option-grid" id="drOptionsGrid"></div>
+        <div id="drLineItemsWrap"></div>
+        <div id="drTotalsWrap" style="margin-top:16px;"></div>
+      </section>
+
+      <section class="card" id="drTermsSection" data-section-id="terms" data-section-title="Terms & Conditions">
+        <div class="card-header"><h2>Terms &amp; Conditions</h2></div>
+        <div id="drTermsBody" class="muted" style="color:#cbd5e1;white-space:pre-line;"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card" id="drCommentsSection" data-section-id="comments" data-section-title="Buyer Q&A">
+          <div class="card-header"><h2>Questions &amp; Deal Room Q&amp;A</h2></div>
+          <div id="drCommentsList" style="margin-bottom:14px;"></div>
+          <form id="drCommentForm">
+            <label class="field">Your Name <input id="drCommentAuthor" required /></label>
+            <label class="field">Question or Note <textarea id="drCommentBody" required placeholder="Ask about timeline, onboarding, security, or payment terms..."></textarea></label>
+            <button type="submit" class="btn btn-sm">Post Question</button>
+          </form>
+        </section>
+
+        <section class="card" id="drAcceptSection" data-section-id="acceptance" data-section-title="1-Click Acceptance">
+          <div class="card-header"><h2>1-Click Proposal Acceptance</h2></div>
+          <div id="drAcceptFormWrap">
+            <form id="drAcceptForm">
+              <label class="field">Full Legal Name <input id="accNameInput" required /></label>
+              <label class="field">Work Email <input id="accEmailInput" type="email" required /></label>
+              <label class="field">Title <input id="accTitleInput" placeholder="VP of Operations" /></label>
+              <label class="field">PO Number (Optional) <input id="accPoInput" placeholder="PO-2026-..." /></label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
+                <input id="accTermsCheck" type="checkbox" required style="width:auto;" /> I confirm authority to bind my organization to this selected commercial schedule.
+              </label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-emerald" style="flex:1;">Accept &amp; Generate Ed25519 Certificate</button>
+                <button type="button" class="btn btn-rose btn-sm" id="drDeclineBtn">Decline</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

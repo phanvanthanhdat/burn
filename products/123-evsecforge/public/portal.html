@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVSecForge — Zero-Leakage Utility, Regulator &amp; Charger-OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h1>EVSecForge External Utility, DOT/AFIR &amp; Charger-OEM Portal</h1>
+      <p>Zero-leakage, salted-scrypt PIN-gated session scoped strictly to your invited charging station.</p>
+      <div id="portalStatus" class="status-banner">Authenticate with your Invite ID and PIN to inspect compliance posture.</div>
+      <form id="portalAuthForm" class="form-grid">
+        <input id="portalInviteId" required placeholder="Invite ID (e.g. pinv_...)">
+        <input id="portalPin" type="password" required placeholder="Access PIN">
+        <button type="submit">Unlock Portal Session</button>
+      </form>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="card">
+        <h2 id="portalStationTitle">Station Posture</h2>
+        <div id="portalStationSummary"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Utility / Regulator Question</h2>
+        <form id="portalQuestionForm" class="form-grid">
+          <input id="portalQuestionInput" required placeholder="Enter NEVI, AFIR, or ISO 15118 PKI question">
+          <button type="submit">Submit Question</button>
+        </form>
+        <div id="portalQuestionsWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Charger OEM / eMSP Security Attestation</h2>
+        <form id="portalVendorForm" class="form-grid">
+          <input id="portalVendorName" required placeholder="Charger OEM / eMSP Name">
+          <select id="portalVendorCategory">
+            <option value="CHARGER_OEM_PKI_PARTNER">CHARGER_OEM_PKI_PARTNER</option>
+            <option value="EMSP_ROAMING_PARTNER">EMSP_ROAMING_PARTNER</option>
+            <option value="V2G_UTILITY_AGGREGATOR">V2G_UTILITY_AGGREGATOR</option>
+          </select>
+          <button type="submit">Submit Attestation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

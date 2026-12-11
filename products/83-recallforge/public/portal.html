@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RecallForge — Distributor Effectiveness-Check Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">RF</span>
+      <span>RecallForge — Zero-Leakage Distributor Effectiveness-Check Portal</span>
+    </div>
+    <div class="controls">
+      <button id="portalLogoutBtn" class="btn btn-secondary hidden" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="portalLoginCard" class="card">
+      <h2>Distributor Sign-In (Salted-Scrypt PIN -> RFDP1 Session)</h2>
+      <p>Enter your Recall Notice Invite ID and 6-digit PIN to confirm quarantine, return, destruction, or sub-recall cascade counts.</p>
+      <form id="portalAuthForm">
+        <div class="form-grid">
+          <input name="inviteId" value="inv_demo_dist_east" placeholder="Invite ID" required>
+          <input name="pin" type="password" value="842916" placeholder="6-Digit PIN" required>
+        </div>
+        <button class="btn" type="submit">Authenticate Distributor</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="portalDistributorHeading">Assigned Recall Shipments</h2>
+        <div id="portalShipmentsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

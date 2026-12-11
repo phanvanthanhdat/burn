@@ -1,0 +1,30 @@
+{
+  "name": "licensevault",
+  "version": "1.0.0",
+  "description": "Self-Hosted Software License Key, Offline Ed25519 Activation Certificate & Machine Seat-Limit Server",
+  "type": "module",
+  "main": "src/server.js",
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "licensing",
+    "ed25519",
+    "offline-license",
+    "seat-management",
+    "floating-license",
+    "entitlements",
+    "stripe-webhooks",
+    "self-hosted",
+    "saas-infrastructure"
+  ],
+  "license": "MIT"
+}

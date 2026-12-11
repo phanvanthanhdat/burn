@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoboSecForge v1.1 — EU 2023/1230 &amp; ISO 10218 Robotics Safety-PLC Cyber Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RF</div>
+        <div>
+          <div class="brand-title">RoboSecForge v1.1</div>
+          <div class="brand-sub">EU 2023/1230 · ISO 10218:2025</div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <label for="apiKeySelect">Active Operator Role</label>
+        <select id="apiKeySelect">
+          <option value="rbf_director_dev_key_126">Robotics Safety Director (ALL)</option>
+          <option value="rbf_fso_dev_key_126">Functional Safety Officer (ALL)</option>
+          <option value="rbf_plc_dev_key_126">PLC / OT Engineer (ALL)</option>
+          <option value="rbf_eu_dev_key_126">EU 2023/1230 EHS Liaison (EU)</option>
+          <option value="rbf_auditor_dev_key_126">Notified-Body Auditor (RO)</option>
+        </select>
+        <button id="refreshBtn" class="btn btn-primary" type="button">Sync Live Telemetry</button>
+      </div>
+
+      <nav class="nav" aria-label="Primary Views">
+        <button class="nav-btn active" data-view="overview" type="button">1. Fleet Posture Overview</button>
+        <button class="nav-btn" data-view="cells" type="button">2. Robot Cells &amp; CE-DoC</button>
+        <button class="nav-btn" data-view="safety-plcs" type="button">3. Safety-PLCs &amp; ISO 15066</button>
+        <button class="nav-btn" data-view="firmware-audits" type="button">4. Firmware, AI &amp; Audits</button>
+        <button class="nav-btn" data-view="incidents-vendors" type="button">5. 24h MSA Incidents &amp; OEMs</button>
+        <button class="nav-btn" data-view="vault-portal" type="button">6. 10-Yr Annex IV Vault &amp; NB</button>
+        <button class="nav-btn" data-view="exports-audit" type="button">7. Dossiers, CSV &amp; Chain</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/portal" class="portal-link">Open Notified-Body / OEM Portal</a>
+        <a href="/api/openapi.json" class="portal-link">OpenAPI 3.1 Specification</a>
+        <div id="sseStatus" class="sse-pill">SSE: Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">EU 2023/1230 Robotics &amp; AMR Cyber-Safety Command Studio</h1>
+          <p id="viewSubtitle" class="muted">Mandatory Jan 20, 2027 · Annex III §1.1.9 Corruption Guard · ISO 10218-1/2:2025 · ISO/TS 15066</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="radarBtn" class="btn btn-accent" type="button">Run 24h Posture Radar</button>
+          <button id="freezeBtn" class="btn btn-danger" type="button">Toggle Plant Freeze</button>
+        </div>
+      </header>
+
+      <div id="statusBanner" class="banner hidden" role="status"></div>
+
+      <section id="view-overview" class="view-section">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="card">
+          <h2>Robot Cells &amp; AMR Fleets Commissioning Gate Matrix</h2>
+          <div id="overviewCellsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="view-cells" class="view-section hidden">
+        <div class="card">
+          <h2>Register Industrial Robot Cell / Warehouse AMR Fleet</h2>
+          <form id="createCellForm" class="form-grid">
+            <input name="name" placeholder="Cell Name (e.g. Stuttgart Cobot Assembly Bay 3)" required />
+            <input name="robotCellCode" placeholder="CELL-DE-ABB-2040 or AMR-DE-MIR-3020" required />
+            <input name="notifiedBodyId" placeholder="NB-0123 or NRTL-UL-104" required />
+            <select name="robotRegion">
+              <option value="EU_MACHINERY_2023_1230">EU_MACHINERY_2023_1230</option>
+              <option value="US_OSHA_ANSI_R15_06">US_OSHA_ANSI_R15_06</option>
+              <option value="UK_UKCA_SMSR_2008">UK_UKCA_SMSR_2008</option>
+              <option value="JP_JIS_B8433_ISO10218">JP_JIS_B8433_ISO10218</option>
+              <option value="GLOBAL_ISO10218_2025_MULTI">GLOBAL_ISO10218_2025_MULTI</option>
+            </select>
+            <select name="robotDomain">
+              <option value="AUTOMOTIVE_WELDING_CELL">AUTOMOTIVE_WELDING_CELL</option>
+              <option value="COLLABORATIVE_COBOT_ASSEMBLY">COLLABORATIVE_COBOT_ASSEMBLY</option>
+              <option value="WAREHOUSE_AMR_AGV_FLEET">WAREHOUSE_AMR_AGV_FLEET</option>
+              <option value="SEMICONDUCTOR_CLEANROOM_ROBOT">SEMICONDUCTOR_CLEANROOM_ROBOT</option>
+              <option value="PHARMA_ASEPTIC_PALLETIZING">PHARMA_ASEPTIC_PALLETIZING</option>
+              <option value="HUMANOID_AI_ACTUATED_WORKCELL">HUMANOID_AI_ACTUATED_WORKCELL</option>
+            </select>
+            <select name="safetyTier">
+              <option value="PL_E_SIL_3">PL_E_SIL_3 (ISO 13849 PL e / SIL 3)</option>
+              <option value="PL_D_SIL_2">PL_D_SIL_2 (ISO 13849 PL d / SIL 2)</option>
+              <option value="PL_C_SIL_1">PL_C_SIL_1 (ISO 13849 PL c / SIL 1)</option>
+              <option value="ANNEX_I_PART_A_AI_ML">ANNEX_I_PART_A_AI_ML (Module B Required)</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Register Cell</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>12-Control EU 2023/1230 &amp; ISO 10218 Compliance Matrix</h2>
+          <div id="controlsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="view-safety-plcs" class="view-section hidden">
+        <div class="card">
+          <h2>Safety-PLC &amp; STO/SLS Air-Gap Registry</h2>
+          <div id="safetyPlcsTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>ISO/TS 15066 (SSM + PFL) &amp; ISO 13855 / ISO 13849-1 Safety-Envelope Calculator</h2>
+          <form id="calcEnvelopeForm" class="form-grid">
+            <select name="bodyRegion">
+              <option value="HANDS_FINGERS">Hands &amp; Fingers (140N QS)</option>
+              <option value="CHEST">Chest (140N QS)</option>
+              <option value="SKULL_FOREHEAD">Skull &amp; Forehead (130N QS)</option>
+              <option value="FACE">Face (65N QS)</option>
+              <option value="ABDOMEN">Abdomen (110N QS)</option>
+              <option value="FOREARMS">Lower Arms &amp; Wrist (160N QS)</option>
+            </select>
+            <select name="contactMode">
+              <option value="QUASI_STATIC">QUASI_STATIC</option>
+              <option value="TRANSIENT">TRANSIENT</option>
+            </select>
+            <select name="safetyTier">
+              <option value="PL_E_SIL_3">PL_E_SIL_3</option>
+              <option value="PL_D_SIL_2">PL_D_SIL_2</option>
+              <option value="PL_C_SIL_1">PL_C_SIL_1</option>
+              <option value="ANNEX_I_PART_A_AI_ML">ANNEX_I_PART_A_AI_ML</option>
+            </select>
+            <input name="robotSpeedMmSec" type="number" value="220" placeholder="Robot Speed (mm/s)" required />
+            <input name="actualSeparationMm" type="number" value="1500" placeholder="Actual Separation (mm)" required />
+            <input name="measuredContactForceN" type="number" value="110" placeholder="Measured Force (N)" required />
+            <input name="measuredContactPressureNcm2" type="number" value="120" placeholder="Pressure (N/cm2)" required />
+            <input name="safetyPlcPfhd" type="text" value="4.5e-8" placeholder="Safety-PLC PFHd" required />
+            <button class="btn btn-accent" type="submit">Calculate ISO/TS 15066 Envelope</button>
+          </form>
+          <pre id="calcEnvelopeOutput" class="code-box">Run calculator to verify SSM minimum separation distance, PFL biomechanical limits, and ISO 13849-1 PFHd.</pre>
+        </div>
+      </section>
+
+      <section id="view-firmware-audits" class="view-section hidden">
+        <div class="card">
+          <h2>Signed Safety-PLC Firmware &amp; AI Safety-Envelope Releases</h2>
+          <div id="firmwareTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>ISO 10218 / Notified-Body Safety-Cyber Validation Audits</h2>
+          <div id="auditsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="view-incidents-vendors" class="view-section hidden">
+        <div class="card">
+          <h2>24h EU CRA / MSA &amp; OSHA Safety-Cyber Incident Clock</h2>
+          <div id="incidentsTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>Robot OEMs, System Integrators &amp; Notified Bodies</h2>
+          <div id="vendorsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="view-vault-portal" class="view-section hidden">
+        <div class="card">
+          <h2>10-Year EU 2023/1230 Annex IV Technical File Vault (AES-256-GCM AAD)</h2>
+          <div class="inline-actions">
+            <button id="rotateKekBtn" class="btn btn-accent" type="button">Rotate Vault KEK</button>
+            <button id="rotateJwksBtn" class="btn btn-primary" type="button">Rotate Ed25519 Signing Key</button>
+          </div>
+          <div id="vaultTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>Notified-Body / Integrator Portal Invites</h2>
+          <div id="invitesTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="view-exports-audit" class="view-section hidden">
+        <div class="card">
+          <h2>Regulatory Dossiers &amp; OWASP Formula-Safe BOM CSV Exports (Header Auth — Zero URL Key Leakage)</h2>
+          <div class="export-links">
+            <button class="btn btn-primary" data-export="/api/exports/dossier.json" data-filename="robosecforge-dossier.json" type="button">Annex IV Dossier JSON</button>
+            <button class="btn btn-primary" data-export="/api/exports/dossier.html" data-filename="robosecforge-dossier.html" type="button">6-Section A4 Dossier HTML</button>
+            <button class="btn btn-accent" data-export="/api/exports/cells.csv" data-filename="robosecforge-cells.csv" type="button">Cells CSV (BOM)</button>
+            <button class="btn btn-accent" data-export="/api/exports/safety-assets.csv" data-filename="robosecforge-safety-plcs.csv" type="button">Safety-PLCs CSV</button>
+            <button class="btn btn-accent" data-export="/api/exports/firmware-releases.csv" data-filename="robosecforge-firmware.csv" type="button">Firmware CSV</button>
+            <button class="btn btn-accent" data-export="/api/exports/incidents.csv" data-filename="robosecforge-incidents.csv" type="button">Incidents CSV</button>
+            <button id="downloadExportBtn" class="btn btn-primary hidden" type="button">Save Last Export Locally</button>
+          </div>
+          <pre id="exportPreview" class="code-box">Select an export above to inspect live output (fetched securely via X-API-Key header).</pre>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditChainStatus" class="muted"></div>
+          <div id="auditLogTable" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

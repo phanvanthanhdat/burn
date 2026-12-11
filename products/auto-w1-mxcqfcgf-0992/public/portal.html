@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolarSecForge — Zero-Leakage Utility / TSO / OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">☀</div>
+        <div>
+          <h1>SolarSecForge Utility &amp; TSO Trust Portal</h1>
+          <p class="subtitle">Zero-Leakage Scoped Interconnection Evidence &amp; Offline JWKS Ed25519 Verification</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Authenticate Scoped Portal Link</h2></div>
+      <form id="portalForm" class="stack-form">
+        <label>Scoped Portal Token (PVPT1.*)
+          <input id="portalToken" type="text" placeholder="PVPT1...." />
+        </label>
+        <label>PIN (if required)
+          <input id="portalPin" type="password" placeholder="Optional PIN" />
+        </label>
+        <button class="btn btn-primary" type="submit">Open Zero-Leakage Dossier</button>
+      </form>
+      <pre id="portalOut" class="code-out">Enter a scoped PVPT1 portal token minted by the Solar PV operator.</pre>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

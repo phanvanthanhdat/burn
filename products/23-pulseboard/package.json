@@ -1,0 +1,42 @@
+{
+  "name": "pulseboard",
+  "version": "1.0.0",
+  "description": "Self-Hosted Customer Feature Voting, ARR-Weighted Product Roadmap, Embeddable Changelog Widget & Release Feedback Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "pulseboard": "./bin/pulseboard.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./prioritization": "./src/prioritization-engine.js",
+    "./boards": "./src/board-engine.js",
+    "./changelog": "./src/changelog-engine.js",
+    "./webhooks": "./src/webhook-engine.js",
+    "./exporters": "./src/exporters.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "feature-voting",
+    "product-roadmap",
+    "changelog-widget",
+    "canny-alternative",
+    "productboard-alternative",
+    "arr-prioritization",
+    "rice-scoring",
+    "customer-feedback",
+    "release-notes",
+    "self-hosted",
+    "saas",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

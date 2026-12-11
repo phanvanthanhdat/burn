@@ -1,0 +1,198 @@
+'use strict';
+
+const crypto = require('node:crypto');
+const { randomId, sha256Hex, sanitizeObject } = require('./security');
+
+function buildAad(workspaceId, docId, docType) {
+  return Buffer.from(`finopsforge:v1:${workspaceId}:${docId}:${docType}`, 'utf8');
+}
+
+function encryptPayload(plaintextStr, keyHex, aadBuf) {
+  const key = Buffer.from(keyHex, 'hex');
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(aadBuf);
+  const encrypted = Buffer.concat([
+    cipher.update(Buffer.from(String(plaintextStr), 'utf8')),
+    cipher.final()
+  ]);
+  const authTag = cipher.getAuthTag();
+  return {
+    ivHex: iv.toString('hex'),
+    authTagHex: authTag.toString('hex'),
+    ciphertextBase64: encrypted.toString('base64')
+  };
+}
+
+function decryptPayload({ ivHex, authTagHex, ciphertextBase64 }, keyHex, aadBuf) {
+  const key = Buffer.from(keyHex, 'hex');
+  const iv = Buffer.from(ivHex, 'hex');
+  const authTag = Buffer.from(authTagHex, 'hex');
+  const ciphertext = Buffer.from(ciphertextBase64, 'base64');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAAD(aadBuf);
+  decipher.setAuthTag(authTag);
+  const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  return decrypted.toString('utf8');
+}
+
+function storeVaultDocument(store, input, actorEmail = 'system') {
+  const clean = sanitizeObject(input || {});
+  if (!clean.title) throw new Error('Vault document requires a title');
+  if (!clean.content && clean.content !== '') throw new Error('Vault document requires content');
+
+  const docId = randomId('vdoc');
+  const docType = String(clean.docType || 'edp_contract'); // edp_contract | gpu_commitment | llm_rate_card | cfo_invoice
+  const activeKeyId = store.state.vaultKeys.activeKeyId;
+  const keyEntry = store.state.vaultKeys.keys[activeKeyId];
+  const contentStr = typeof clean.content === 'string' ? clean.content : JSON.stringify(clean.content, null, 2);
+  const aad = buildAad(store.state.workspace.id, docId, docType);
+  const enc = encryptPayload(contentStr, keyEntry.keyHex, aad);
+
+  const record = {
+    id: docId,
+    title: String(clean.title),
+    docType,
+    provider: clean.provider || 'AWS',
+    commitmentAnnualMicros: Math.max(0, Math.trunc(Number(clean.commitmentAnnualMicros) || 0)),
+    expiresOn: clean.expiresOn || null,
+    keyId: activeKeyId,
+    plaintextSha256: sha256Hex(contentStr),
+    byteLength: Buffer.byteLength(contentStr, 'utf8'),
+    ivHex: enc.ivHex,
+    authTagHex: enc.authTagHex,
+    ciphertextBase64: enc.ciphertextBase64,
+    uploadedBy: actorEmail,
+    createdAt: new Date().toISOString()
+  };
+
+  store.state.vaultDocuments.push(record);
+  store.appendAudit({
+    action: 'vault.document.stored',
+    actor: actorEmail,
+    resourceType: 'vault_document',
+    resourceId: docId,
+    details: { title: record.title, docType, keyId: activeKeyId, plaintextSha256: record.plaintextSha256 }
+  });
+  store.save();
+
+  return {
+    id: record.id,
+    title: record.title,
+    docType: record.docType,
+    provider: record.provider,
+    commitmentAnnualMicros: record.commitmentAnnualMicros,
+    expiresOn: record.expiresOn,
+    keyId: record.keyId,
+    plaintextSha256: record.plaintextSha256,
+    byteLength: record.byteLength,
+    uploadedBy: record.uploadedBy,
+    createdAt: record.createdAt
+  };
+}
+
+function revealVaultDocument(store, docId, actorEmail = 'system') {
+  const record = store.state.vaultDocuments.find((d) => d.id === docId);
+  if (!record) {
+    const err = new Error('Vault document not found');
+    err.status = 404;
+    err.code = 'VAULT_DOC_NOT_FOUND';
+    throw err;
+  }
+  const keyEntry = store.state.vaultKeys.keys[record.keyId];
+  if (!keyEntry) {
+    const err = new Error(`Vault encryption key ${record.keyId} unavailable`);
+    err.status = 500;
+    err.code = 'VAULT_KEY_MISSING';
+    throw err;
+  }
+  const aad = buildAad(store.state.workspace.id, record.id, record.docType);
+  let plaintext;
+  try {
+    plaintext = decryptPayload(record, keyEntry.keyHex, aad);
+  } catch {
+    const err = new Error('AES-256-GCM authentication failed: ciphertext or AAD tampered');
+    err.status = 500;
+    err.code = 'VAULT_DECRYPT_INTEGRITY_FAILED';
+    throw err;
+  }
+
+  store.appendAudit({
+    action: 'vault.document.decrypted',
+    actor: actorEmail,
+    resourceType: 'vault_document',
+    resourceId: record.id,
+    details: { title: record.title, keyId: record.keyId }
+  });
+  store.save();
+
+  return {
+    id: record.id,
+    title: record.title,
+    docType: record.docType,
+    provider: record.provider,
+    keyId: record.keyId,
+    plaintextSha256: record.plaintextSha256,
+    content: plaintext
+  };
+}
+
+/**
+ * Zero-downtime AES-256-GCM KEK rotation: generates a fresh 256-bit key and
+ * re-wraps every stored vault document under the new key with fresh IVs.
+ */
+function rotateVaultKey(store, actorEmail = 'system') {
+  const previousKeyId = store.state.vaultKeys.activeKeyId;
+  const newKeyId = `ffvk_${crypto.randomBytes(4).toString('hex')}`;
+  const newKeyHex = crypto.randomBytes(32).toString('hex');
+
+  store.state.vaultKeys.keys[newKeyId] = {
+    keyId: newKeyId,
+    keyHex: newKeyHex,
+    createdAt: new Date().toISOString(),
+    active: true
+  };
+  if (store.state.vaultKeys.keys[previousKeyId]) {
+    store.state.vaultKeys.keys[previousKeyId].active = false;
+  }
+  store.state.vaultKeys.activeKeyId = newKeyId;
+
+  let rewrappedCount = 0;
+  for (const doc of store.state.vaultDocuments) {
+    const oldKey = store.state.vaultKeys.keys[doc.keyId];
+    if (!oldKey) continue;
+    const aad = buildAad(store.state.workspace.id, doc.id, doc.docType);
+    const plaintext = decryptPayload(doc, oldKey.keyHex, aad);
+    const nextEnc = encryptPayload(plaintext, newKeyHex, aad);
+    doc.keyId = newKeyId;
+    doc.ivHex = nextEnc.ivHex;
+    doc.authTagHex = nextEnc.authTagHex;
+    doc.ciphertextBase64 = nextEnc.ciphertextBase64;
+    doc.rewrappedAt = new Date().toISOString();
+    rewrappedCount += 1;
+  }
+
+  store.appendAudit({
+    action: 'vault.kek.rotated',
+    actor: actorEmail,
+    resourceType: 'vault_key',
+    resourceId: newKeyId,
+    details: { previousKeyId, newKeyId, rewrappedCount }
+  });
+  store.save();
+
+  return {
+    previousKeyId,
+    activeKeyId: newKeyId,
+    rewrappedCount
+  };
+}
+
+module.exports = {
+  buildAad,
+  encryptPayload,
+  decryptPayload,
+  storeVaultDocument,
+  revealVaultDocument,
+  rotateVaultKey
+};

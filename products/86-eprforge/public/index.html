@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPRForge — Global EPR Packaging, WEEE &amp; Battery Compliance Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">EPRFORGE</span>
+      <div>
+        <h1>Global EPR Packaging, WEEE &amp; Battery Command Studio</h1>
+        <p>EU PPWR • DE LUCID • FR CITEO • UK pEPR • CA SB 54 • OR RMA • Zero-Drift BigInt Eco-Modulation</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <label>
+        <span>Active RBAC Role / API Key</span>
+        <select id="apiKeySelect">
+          <option value="epr_admin_key">ADMIN (Global)</option>
+          <option value="epr_cfo_key">SUSTAINABILITY_CFO (Dual-Control Approver)</option>
+          <option value="epr_mgr_key">EPR_COMPLIANCE_MGR (Global)</option>
+          <option value="epr_eng_key">PACKAGING_ENG (BOM / Sales)</option>
+          <option value="epr_eu_de_key">REGIONAL_EPR_MGR (DE-Only Isolation)</option>
+          <option value="epr_auditor_key">AUDITOR (Read-Only)</option>
+        </select>
+      </label>
+      <button id="refreshAllBtn" class="btn btn-primary" type="button">Sync Studio</button>
+      <a class="btn" href="/portal" target="_blank" rel="noopener">Supplier Portal</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary views">
+      <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Radar</button>
+      <button class="nav-btn" data-view="boms" type="button">2. SKU BOMs &amp; Eco-Calc</button>
+      <button class="nav-btn" data-view="filings" type="button">3. Sales &amp; PRO Filings</button>
+      <button class="nav-btn" data-view="gate" type="button">4. Marketplace Gate &amp; Waivers</button>
+      <button class="nav-btn" data-view="vault" type="button">5. 7-Yr Spec Vault</button>
+      <button class="nav-btn" data-view="portal" type="button">6. Supplier Portal &amp; Webhooks</button>
+      <button class="nav-btn" data-view="audit" type="button">7. Audit Chain &amp; Exports</button>
+    </nav>
+
+    <main class="content">
+      <div id="globalToast" class="status-banner hidden"></div>
+
+      <!-- VIEW 1: OVERVIEW & RADAR -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Active PRO Registrations (UIN)</h2>
+            <div id="regTableWrap"></div>
+          </div>
+          <div class="card">
+            <h2>Register New Country PRO UIN</h2>
+            <form id="registerProForm">
+              <div class="form-row">
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="US_OR">US_OR (Oregon RMA)</option>
+                    <option value="EU_BATT">EU_BATT (WEEE/Battery)</option>
+                    <option value="DE">DE (LUCID)</option>
+                    <option value="FR">FR (CITEO)</option>
+                    <option value="UK">UK (PackUK)</option>
+                    <option value="US_CA">US_CA (SB 54)</option>
+                  </select>
+                </label>
+                <label>PRO UIN
+                  <input name="uin" placeholder="US-OR-CAA-4410" required>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Stream
+                  <select name="stream">
+                    <option value="PACKAGING">PACKAGING</option>
+                    <option value="BATTERY_WEEE">BATTERY_WEEE</option>
+                  </select>
+                </label>
+                <label>Legal Entity
+                  <input name="entityLegalName" value="NordicEco Operations LLC">
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Register PRO UIN</button>
+            </form>
+            <div class="btn-group">
+              <button id="runRadarBtn" class="btn" type="button">Run Compliance Radar (EPRS1)</button>
+              <button id="toggleFreezeBtn" class="btn btn-danger" type="button">Toggle Global Audit Freeze</button>
+              <button id="rotateJwksBtn" class="btn" type="button">Rotate Ed25519 JWKS</button>
+            </div>
+            <pre id="radarOutput" class="output-box"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Statutory Regimes Reference Directory</h2>
+          <div id="regimesTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SKU BOMS & ECO-CALC -->
+      <section id="view-boms" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Exact BigInt Eco-Modulation Fee &amp; Bonus/Malus Calculator</h2>
+            <form id="ecoCalcForm">
+              <div class="form-row">
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE (Germany)</option>
+                    <option value="FR">FR (France)</option>
+                    <option value="UK">UK (PackUK)</option>
+                    <option value="US_CA">US_CA (CA SB 54)</option>
+                    <option value="US_OR">US_OR (OR RMA)</option>
+                    <option value="EU_BATT">EU_BATT (WEEE/Batt)</option>
+                  </select>
+                </label>
+                <label>Material Stream
+                  <select name="materialCode">
+                    <option value="PET_RIGID_CLEAR">PET_RIGID_CLEAR</option>
+                    <option value="PAPER_CORRUGATED">PAPER_CORRUGATED</option>
+                    <option value="HDPE_RIGID">HDPE_RIGID</option>
+                    <option value="LDPE_FLEXIBLE_FILM">LDPE_FLEXIBLE_FILM</option>
+                    <option value="MULTILAYER_COMPOSITE">MULTILAYER_COMPOSITE</option>
+                    <option value="PVC_PACKAGING">PVC_PACKAGING</option>
+                    <option value="EPS_FOAM">EPS_FOAM</option>
+                    <option value="BATTERY_LI_ION">BATTERY_LI_ION</option>
+                    <option value="WEEE_SMALL_IT">WEEE_SMALL_IT</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Weight (grams)
+                  <input name="weightGrams" type="number" value="1000000" min="1" required>
+                </label>
+                <label>PCR Recycled %
+                  <input name="pcrPercent" type="number" value="50" min="0" max="100">
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Carbon Black Pigment?
+                  <select name="hasCarbonBlack">
+                    <option value="false">No</option>
+                    <option value="true">Yes (+50% NIR Malus)</option>
+                  </select>
+                </label>
+                <label>PVC Shrink Sleeve?
+                  <select name="hasPvcSleeve">
+                    <option value="false">No</option>
+                    <option value="true">Yes (+50% AGEC Malus)</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Calculate Exact Eco-Fee</button>
+            </form>
+            <pre id="ecoCalcOutput" class="output-box"></pre>
+          </div>
+
+          <div class="card">
+            <h2>Register New Multi-Layer SKU BOM</h2>
+            <form id="createBomForm">
+              <div class="form-row">
+                <label>SKU Code <input name="skuCode" placeholder="SKU-BIO-POUCH-100" required></label>
+                <label>Product Name <input name="productName" placeholder="Organic Tea Refill" required></label>
+              </div>
+              <div class="form-row">
+                <label>Jurisdictions (comma) <input name="targetJurisdictions" value="DE,FR"></label>
+                <label>Material Stream
+                  <select name="materialCode">
+                    <option value="PAPER_CORRUGATED">PAPER_CORRUGATED</option>
+                    <option value="PET_RIGID_CLEAR">PET_RIGID_CLEAR</option>
+                    <option value="HDPE_RIGID">HDPE_RIGID</option>
+                    <option value="PVC_PACKAGING">PVC_PACKAGING</option>
+                    <option value="EPS_FOAM">EPS_FOAM</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Unit Weight (g) <input name="weightGrams" type="number" value="85" required></label>
+                <label>PCR % <input name="pcrPercent" type="number" value="50"></label>
+                <label>PCR Lab Cert Ref <input name="pcrCertRef" value="GRS-2026-LAB-01"></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Create SKU BOM</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>SKU Packaging, WEEE &amp; Battery BOM Ledger</h2>
+          <div id="bomsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SALES & PRO FILINGS -->
+      <section id="view-filings" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ingest Placed-on-Market Sales Volume</h2>
+            <form id="ingestSalesForm">
+              <div class="form-row">
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE</option>
+                    <option value="FR">FR</option>
+                    <option value="UK">UK</option>
+                    <option value="US_CA">US_CA</option>
+                    <option value="US_OR">US_OR</option>
+                  </select>
+                </label>
+                <label>Period <input name="reportingPeriod" value="2026-Q4" required></label>
+              </div>
+              <div class="form-row">
+                <label>SKU Code <input name="skuCode" value="SKU-ECO-BOTTLE-500" required></label>
+                <label>Units Sold <input name="unitsSold" type="number" value="25000" min="1" required></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Ingest Sales Batch</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Prepare Periodic PRO Declaration &amp; GAAP JEs</h2>
+            <form id="prepareDeclForm">
+              <div class="form-row">
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE</option>
+                    <option value="FR">FR</option>
+                    <option value="UK">UK</option>
+                    <option value="US_CA">US_CA</option>
+                  </select>
+                </label>
+                <label>Period <input name="reportingPeriod" value="2026-Q4" required></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Prepare PRO Declaration</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Periodic PRO Declarations (Dual-Control EPRD1 Certification)</h2>
+          <div id="declsTableWrap"></div>
+        </div>
+        <div class="card">
+          <h2>Placed-on-Market Sales Batches</h2>
+          <div id="salesTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MARKETPLACE GATE & WAIVERS -->
+      <section id="view-gate" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Amazon / Zalando / ERP Marketplace Delisting Gate</h2>
+            <form id="gateCheckForm">
+              <div class="form-row">
+                <label>SKU Code <input name="skuCode" value="SKU-ECO-BOTTLE-500" required></label>
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE</option>
+                    <option value="FR">FR</option>
+                    <option value="UK">UK</option>
+                    <option value="US_CA">US_CA</option>
+                    <option value="US_OR">US_OR</option>
+                  </select>
+                </label>
+                <label>Period (optional) <input name="reportingPeriod" placeholder="2026-Q3"></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Evaluate Listing Gate</button>
+            </form>
+            <pre id="gateOutput" class="output-box"></pre>
+          </div>
+
+          <div class="card">
+            <h2>Request Dual-Control Governance Waiver (EPRW1)</h2>
+            <form id="createWaiverForm">
+              <div class="form-row">
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE</option>
+                    <option value="FR">FR</option>
+                    <option value="US_CA">US_CA</option>
+                  </select>
+                </label>
+                <label>SKU Code <input name="skuCode" value="SKU-LUX-TRAY-PVC"></label>
+              </div>
+              <div class="form-row">
+                <label>Waiver Type
+                  <select name="waiverType">
+                    <option value="TEMPORARY_BOM_GRACE">TEMPORARY_BOM_GRACE</option>
+                    <option value="LABEL_TRANSITION_WINDOW">LABEL_TRANSITION_WINDOW</option>
+                  </select>
+                </label>
+                <label>Justification <input name="justification" value="Pending mono-PET tooling cutover"></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Request Waiver</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Active &amp; Pending Governance Waivers</h2>
+          <div id="waiversTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: 7-YR SPEC VAULT -->
+      <section id="view-vault" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Store Encrypted PCR Lab Cert / PRO Filing Receipt (AES-256-GCM AAD)</h2>
+            <form id="vaultStoreForm">
+              <div class="form-row">
+                <label>Supplier ID <input name="supplierId" value="sup_pack_nordic" required></label>
+                <label>Jurisdiction
+                  <select name="jurisdictionCode">
+                    <option value="DE">DE</option>
+                    <option value="FR">FR</option>
+                    <option value="US_CA">US_CA</option>
+                  </select>
+                </label>
+                <label>Doc Type <input name="docType" value="PCR_LAB_CERT"></label>
+              </div>
+              <label>Title <input name="title" value="ISO 17025 PCR Content Attestation" required></label>
+              <label>Evidence Payload <textarea name="content" required>{"cert":"GRS-2026-991","pcrPct":50}</textarea></label>
+              <div class="btn-group">
+                <button class="btn btn-primary" type="submit">Encrypt &amp; Store in Vault</button>
+                <button id="rotateKekBtn" class="btn" type="button">Rotate Vault KEK</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Decrypted Evidence Viewer</h2>
+            <pre id="vaultOutput" class="output-box">Select a vault record to decrypt or inspect.</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2>7-Year Statutory Packaging &amp; PCR Evidence Vault</h2>
+          <div id="vaultTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SUPPLIER PORTAL & WEBHOOKS -->
+      <section id="view-portal" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Issue Zero-Leakage Supplier Portal Invite (EPRP1)</h2>
+            <form id="portalInviteForm">
+              <div class="form-row">
+                <label>Supplier ID <input name="supplierId" value="sup_pack_nordic" required></label>
+                <label>Supplier Name <input name="supplierName" value="NordicPack AB" required></label>
+              </div>
+              <div class="form-row">
+                <label>Jurisdiction <input name="jurisdictionCode" value="DE"></label>
+                <label>Contact Email <input name="contactEmail" value="compliance@supplier.example"></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Create PIN-Gated Invite</button>
+            </form>
+            <div id="invitesTableWrap"></div>
+          </div>
+
+          <div class="card">
+            <h2>Outbound HMAC-SHA256 Webhooks (SSRF Guarded)</h2>
+            <form id="webhookForm">
+              <div class="form-row">
+                <label>Endpoint Name <input name="name" value="ERP Listing Sync" required></label>
+                <label>Webhook URL <input name="url" placeholder="https://erp.company.com/epr-hook" required></label>
+              </div>
+              <button class="btn btn-primary" type="submit">Register Webhook</button>
+            </form>
+            <div id="webhooksTableWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: AUDIT CHAIN & EXPORTS -->
+      <section id="view-audit" class="view">
+        <div class="card">
+          <h2>Statutory Exports (Formula-Safe UTF-8 BOM CSV &amp; Printable A4 Pack)</h2>
+          <div class="btn-group">
+            <button class="btn btn-primary" data-export="/api/exports/boms.csv" type="button">Download BOMs CSV</button>
+            <button class="btn" data-export="/api/exports/sales.csv" type="button">Download Sales CSV</button>
+            <button class="btn" data-export="/api/exports/declarations.csv" type="button">Download Declarations CSV</button>
+            <button class="btn" data-export="/api/exports/journal-entries.csv" type="button">Download GAAP JEs CSV</button>
+            <button class="btn" data-export="/api/exports/audit-pack.html" type="button">Preview A4 Audit Pack HTML</button>
+          </div>
+          <pre id="exportPreview" class="output-box"></pre>
+        </div>
+        <div class="card">
+          <h2>Tamper-Evident SHA-256 Audit Chain</h2>
+          <div id="auditChainStatus" class="status-banner"></div>
+          <div id="auditTableWrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

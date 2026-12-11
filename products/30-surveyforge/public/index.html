@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurveyForge — Self-Hosted B2B VoC, NPS/CSAT/CES & Sentiment Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">SF</div>
+        <div>
+          <h1>SurveyForge</h1>
+          <small>VoC &amp; ARR Sentiment Studio</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="active" data-view="overview">1. Executive VoC Overview</button>
+        <button data-view="surveys">2. Surveys &amp; Builder</button>
+        <button data-view="responses">3. Responses &amp; Sentiment</button>
+        <button data-view="targeting">4. Targeting &amp; Fatigue Guard</button>
+        <button data-view="followups">5. Close-the-Loop Cases</button>
+        <button data-view="portals">6. Portals &amp; Embed Widget</button>
+        <button data-view="security">7. Security, Keys &amp; Webhooks</button>
+      </nav>
+
+      <div class="auth-box">
+        <label for="apiKeyInput">API Key (RBAC)</label>
+        <input id="apiKeyInput" type="password" value="sfg_adm_demo_master_key_2026_surveyforge" />
+        <div style="margin-top:8px; display:flex; gap:6px;">
+          <button class="btn btn-sm" id="connectBtn" style="flex:1;">Connect</button>
+          <button class="btn btn-secondary btn-sm" id="refreshBtn">Sync</button>
+        </div>
+        <div id="principalStatus" style="margin-top:8px; color:var(--muted);">Connecting...</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="viewTitle">Executive VoC Overview</h2>
+          <p id="workspaceSubtitle">Self-Hosted NPS, CSAT, CES &amp; Churn-Exit Micro-Survey Engine</p>
+        </div>
+        <div class="actions">
+          <span class="sse-pill"><span class="sse-dot"></span><span id="sseState">SSE Connecting</span></span>
+          <button class="btn btn-secondary btn-sm" id="issueAttestBtn">Sign Ed25519 QBR Cert</button>
+          <button class="btn btn-secondary btn-sm" id="printQbrBtn">A4 QBR Report</button>
+          <button class="btn btn-sm" id="exportResponsesBtn">Responses CSV</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Theme Driver Impact Matrix</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Theme</th><th>Mentions</th><th>Neg</th><th>Sentiment</th><th>At-Risk ARR</th></tr></thead>
+                <tbody id="themeMatrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">At-Risk Enterprise Accounts</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Account</th><th>Plan</th><th>ARR</th><th>Churn Risk</th><th>Themes</th></tr></thead>
+                <tbody id="atRiskBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Segment Cross-Tabulation (By Plan) &amp; Signed Attestations</h3>
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Plan</th><th>Responses</th><th>NPS</th><th>ARR NPS</th><th>CSAT %</th></tr></thead>
+                <tbody id="segmentPlanBody"></tbody>
+              </table>
+            </div>
+            <div>
+              <div id="attestationsList" class="code-box" style="max-height:200px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SURVEYS & BUILDER -->
+      <section class="view" id="view-surveys">
+        <div class="card">
+          <h3 style="margin-top:0;">Create Micro-Survey</h3>
+          <div class="form-grid">
+            <div class="field"><label>Title</label><input id="newSurveyTitle" placeholder="e.g. Q1 Product-Market Fit Pulse" /></div>
+            <div class="field">
+              <label>Type</label>
+              <select id="newSurveyType">
+                <option value="nps">NPS (0–10 + Branching)</option>
+                <option value="csat">CSAT (1–5)</option>
+                <option value="ces">CES (1–7 Effort)</option>
+                <option value="churn_exit">Churn-Exit + Save Offers</option>
+                <option value="pmf">PMF (Sean Ellis 40%)</option>
+                <option value="custom">Custom Feedback</option>
+              </select>
+            </div>
+            <div class="field"><label>Sample Rate (%)</label><input id="newSurveySample" type="number" value="100" min="1" max="100" /></div>
+            <div class="field"><label>Optional Access PIN (4+ chars)</label><input id="newSurveyPin" placeholder="Leave blank for open" /></div>
+          </div>
+          <button class="btn" id="createSurveyBtn">Create Survey</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Active &amp; Draft Surveys</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Survey</th><th>Type</th><th>Status</th><th>Responses</th><th>Sample</th><th>Actions</th></tr></thead>
+              <tbody id="surveysBody"></tbody>
+            </table>
+          </div>
+          <div id="inviteOutput" class="code-box hidden" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESPONSES & SENTIMENT -->
+      <section class="view" id="view-responses">
+        <div class="card">
+          <div class="actions" style="margin-bottom:12px;">
+            <select id="filterSentiment" style="width:180px;">
+              <option value="">All Sentiments</option>
+              <option value="positive">Positive</option>
+              <option value="neutral">Neutral</option>
+              <option value="negative">Negative</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="applyResponseFilterBtn">Filter</button>
+            <button class="btn btn-secondary btn-sm" id="exportThemesBtn">Themes CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Survey</th><th>Account / Respondent</th><th>Score</th><th>Sentiment</th><th>Themes</th><th>Churn Risk</th><th>Comment</th><th>Actions</th></tr></thead>
+              <tbody id="responsesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TARGETING & FATIGUE GUARD -->
+      <section class="view" id="view-targeting">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Dry-Run Eligibility Simulator</h3>
+            <div class="form-grid">
+              <div class="field"><label>Respondent Key / User ID</label><input id="simUserKey" value="u_new_enterprise_buyer" /></div>
+              <div class="field"><label>Plan</label><input id="simPlan" value="enterprise" /></div>
+              <div class="field"><label>Days Since Signup</label><input id="simDays" type="number" value="45" /></div>
+              <div class="field"><label>Page URL</label><input id="simUrl" value="/dashboard" /></div>
+            </div>
+            <button class="btn" id="runSimBtn">Simulate Eligibility (Zero Mutation)</button>
+            <div id="simResult" class="code-box" style="margin-top:12px;">Run a simulation to inspect targeting &amp; fatigue decisions.</div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">Workspace Fatigue Cooldowns &amp; Custom Themes</h3>
+            <div class="form-grid">
+              <div class="field"><label>Global Cooldown (Days)</label><input id="wsGlobalCooldown" type="number" value="30" /></div>
+              <div class="field"><label>Dismiss Snooze (Days)</label><input id="wsDismissCooldown" type="number" value="14" /></div>
+            </div>
+            <button class="btn btn-sm" id="saveCooldownBtn">Save Fatigue Policy</button>
+            <hr style="border-color:var(--border); margin:16px 0;" />
+            <div class="form-grid">
+              <div class="field"><label>New Custom Theme ID</label><input id="newThemeId" placeholder="mobile_app" /></div>
+              <div class="field"><label>Label</label><input id="newThemeLabel" placeholder="Mobile App" /></div>
+              <div class="field"><label>Keywords (comma separated)</label><input id="newThemeKeywords" placeholder="ios, android, mobile" /></div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="addThemeBtn">Add Custom Theme</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Opt-Outs &amp; Recent Fatigue Guard Log</h3>
+          <div class="grid-2">
+            <div>
+              <h4 style="margin-top:0;">Global Opt-Outs</h4>
+              <div id="optOutsList" class="code-box"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Recent Impressions / Dismissals / Blocks</h4>
+              <div id="fatigueLogBox" class="code-box" style="max-height:220px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CLOSE-THE-LOOP CASES -->
+      <section class="view" id="view-followups">
+        <div class="card">
+          <div class="actions" style="margin-bottom:14px;">
+            <button class="btn btn-sm" id="runSlaSweepBtn">Run SLA Breach &amp; Reminder Sweep</button>
+            <button class="btn btn-secondary btn-sm" id="exportFollowUpsBtn">Export Follow-Ups CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account &amp; ARR</th><th>Priority</th><th>Status</th><th>Trigger</th><th>Owner</th><th>SLA Due</th><th>Saved ARR</th><th>Actions</th></tr></thead>
+              <tbody id="followUpsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PORTALS & EMBED WIDGET -->
+      <section class="view" id="view-portals">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Create Zero-Leakage Feedback Portal Link</h3>
+            <div class="form-grid">
+              <div class="field"><label>Portal Label</label><input id="portalLabelInput" placeholder="Q4 Executive Voice Summary" /></div>
+              <div class="field"><label>Optional PIN (4+ chars)</label><input id="portalPinInput" placeholder="e.g. 2468" /></div>
+              <div class="field"><label>TTL (Days)</label><input id="portalTtlInput" type="number" value="30" /></div>
+            </div>
+            <button class="btn" id="createPortalBtn">Mint Signed SFPT1 Portal Link</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">1-Line Shadow-DOM In-App Widget Snippet</h3>
+            <div class="code-box" id="widgetSnippetBox">&lt;script src="http://127.0.0.1:3030/widget.js" data-surveyforge-base="http://127.0.0.1:3030" data-user-id="u_customer_123" data-plan="enterprise" data-days-since-signup="30" async&gt;&lt;/script&gt;</div>
+            <p style="color:var(--muted); font-size:12px;">Zero CSS bleed (Shadow DOM). Automatically evaluates targeting rules &amp; global fatigue cooldown before showing.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Issued Zero-Leakage Portal Links</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Label</th><th>PIN</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead>
+              <tbody id="portalsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, KEYS & WEBHOOKS -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">RBAC API Keys</h3>
+            <div class="form-grid">
+              <div class="field"><label>Key Name</label><input id="newKeyName" placeholder="CI/CD Metrics Reader" /></div>
+              <div class="field">
+                <label>Role</label>
+                <select id="newKeyRole">
+                  <option value="cs_pm">cs_pm (sfg_cs_)</option>
+                  <option value="observer">observer (sfg_obs_ — Auto-Masked PII)</option>
+                  <option value="public_widget">public_widget (sfg_pub_)</option>
+                  <option value="admin">admin (sfg_adm_)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-sm" id="createKeyBtn">Mint Scoped API Key</button>
+            <div id="newKeyOutput" class="code-box hidden" style="margin-top:10px;"></div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Active</th><th>Action</th></tr></thead>
+                <tbody id="keysBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">SSRF-Guarded HMAC Webhooks</h3>
+            <div class="form-grid">
+              <div class="field"><label>Name</label><input id="whName" placeholder="Slack Detractor Alerts" /></div>
+              <div class="field"><label>URL</label><input id="whUrl" placeholder="https://hooks.example.com/surveyforge" /></div>
+              <div class="field">
+                <label>Format</label>
+                <select id="whFormat">
+                  <option value="json">JSON</option>
+                  <option value="slack">Slack</option>
+                  <option value="discord">Discord</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-sm" id="createWebhookBtn">Register Webhook</button>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Name</th><th>URL</th><th>Format</th><th>Actions</th></tr></thead>
+                <tbody id="webhooksBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Ed25519 JWKS, Audit Hash Chain &amp; Forensic Compliance</h3>
+          <div class="actions" style="margin-bottom:12px;">
+            <button class="btn btn-sm" id="rotateEd25519Btn">Rotate Ed25519 Key (Zero-Downtime)</button>
+            <button class="btn btn-secondary btn-sm" id="verifyAuditBtn">Verify SHA-256 Audit Chain</button>
+            <button class="btn btn-secondary btn-sm" id="downloadForensicBtn">Forensic Bundle JSON</button>
+            <button class="btn btn-secondary btn-sm" id="exportAuditCsvBtn">Audit CSV</button>
+          </div>
+          <div id="securityAuditBox" class="code-box">Click Verify SHA-256 Audit Chain or Rotate Ed25519 Key to inspect cryptographic integrity.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

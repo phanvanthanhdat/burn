@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WindSecForge — Offshore &amp; Onshore Wind Farm OT Cybersecurity Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>WindSecForge v1.0.0</h1>
+      <p>IEC 61400-25 &bull; EU NIS2 / CER &bull; ENTSO-E NCCS (EU 2024/1366) &bull; NERC CIP Wind Farm &amp; HVDC OT Studio</p>
+    </div>
+    <div class="controls-bar">
+      <label for="roleSelect" class="small-note">Role:</label>
+      <select id="roleSelect">
+        <option value="wsf_ciso_demo_key_2026">WIND_OT_CISO (All Zones)</option>
+        <option value="wsf_admin_demo_key_2026">ADMIN (Platform)</option>
+        <option value="wsf_tso_demo_key_2026">TSO_GRID_LIAISON (All Zones)</option>
+        <option value="wsf_scada_demo_key_2026">SCADA_FIELD_ENGINEER</option>
+        <option value="wsf_ercot_zone_key_2026">GRID_ZONE_OPERATOR (US_ERCOT_ONSHORE)</option>
+        <option value="wsf_auditor_demo_key_2026">AUDITOR (Read-Only)</option>
+      </select>
+      <button id="btnRadar" class="secondary">Run OT Radar</button>
+      <button id="btnFreeze" class="danger">Toggle OTA Freeze</button>
+      <a href="/portal.html" target="_blank" rel="noopener"><button type="button" class="secondary">TSO/OEM Portal</button></a>
+      <span id="sseStatus" class="badge info">SSE: connecting</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="status-banner hidden"></div>
+    <section id="kpiGrid" class="kpi-grid"></section>
+
+    <nav class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="farms">Wind Farms &amp; Clearance</button>
+      <button class="tab-btn" data-tab="nodes">Pitch/Yaw Safety-PLC &amp; HVDC Gate</button>
+      <button class="tab-btn" data-tab="ota">Signed Rotor OTA</button>
+      <button class="tab-btn" data-tab="incidents">1h TSO / 24h NIS2 Incidents</button>
+      <button class="tab-btn" data-tab="controls">18-Control Matrix</button>
+      <button class="tab-btn" data-tab="vault">10-Yr AES-256-GCM Vault</button>
+      <button class="tab-btn" data-tab="validators">ENTSO-E EIC &amp; IEC 61400-25 Validator</button>
+      <button class="tab-btn" data-tab="audit">Hash-Chained Audit Ledger</button>
+    </nav>
+
+    <section id="tabContent" class="panel"></section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

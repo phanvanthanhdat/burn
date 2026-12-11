@@ -1,0 +1,30 @@
+{
+  "name": "dcsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU NIS2 Digital Infrastructure, EU EED (EU 2024/1364), EN 50600, ANSI/TIA-942 & IEC 62443 Hyperscale & Colocation AI Data Center BMS, EPMS, UPS/Generator ATS & Direct-to-Chip Liquid-Cooling CDU OT Cybersecurity Compliance Studio, EPO/ATS & Dual-Feed Air-Gap Gate, Signed Controller Firmware Release Gate & Zero-Leakage Hyperscale Tenant / EU Regulator Portal",
+  "main": "src/server.js",
+  "bin": {
+    "dcsecforge": "./bin/dcsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/dcsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-nis2-digital-infrastructure",
+    "eu-eed-2024-1364",
+    "en-50600",
+    "ansi-tia-942",
+    "iec-62443",
+    "data-center-ot-security",
+    "bms-epms-security",
+    "liquid-cooling-cdu",
+    "bacnet-sc",
+    "pue-wue-sustainability",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

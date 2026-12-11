@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBAMForge — Non-EU Installation Supplier Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h1>Non-EU Installation CBAM Emissions Portal</h1>
+      <p>Zero-leakage external operator portal for EU Regulation (EU) 2023/956 Communication Template submissions.</p>
+      <form id="portalAuthForm" class="form-grid">
+        <input id="portalInviteId" placeholder="Invite ID (e.g. inv_demo_inst_vn)" value="inv_demo_inst_vn" required>
+        <input id="portalPin" type="password" placeholder="6-digit Access PIN" required>
+        <button type="submit" class="primary">Authenticate Operator</button>
+      </form>
+      <div id="portalAuthMsg" class="status-box hidden"></div>
+    </div>
+
+    <div id="portalWorkspace" class="hidden">
+      <div class="card">
+        <h2 id="instHeading">Installation Profile</h2>
+        <div id="instSummary" class="status-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Submit Actual Specific Embedded Emissions (SEE)</h2>
+        <form id="portalEmissionsForm" class="form-grid">
+          <input id="portalDirectSee" type="number" placeholder="Direct SEE (gCO2e/kg)" required>
+          <input id="portalIndirectSee" type="number" placeholder="Indirect SEE (gCO2e/kg)" value="0" required>
+          <button type="submit" class="primary">Submit Actual SEE for Verification</button>
+        </form>
+        <div id="portalSubmitMsg" class="status-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Assigned Consignments</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>MRN</th><th>Date</th><th>CN Code</th><th>Mass (kg)</th><th>Method</th><th>Gross SEE</th></tr>
+            </thead>
+            <tbody id="portalShipmentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

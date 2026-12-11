@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSMAForge — External FDA Investigator &amp; Supply-Chain Partner Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="portal-body">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">FSMA §204</span>
+      <div>
+        <h1>FSMAForge External Traceability Portal</h1>
+        <p class="subtitle">Zero-Leakage PIN-Gated Room for FDA Investigators &amp; Supply-Chain Partners</p>
+      </div>
+    </div>
+    <a class="btn btn-secondary" href="/">Back to Studio</a>
+  </header>
+
+  <main class="portal-main">
+    <section id="portalLoginCard" class="card">
+      <h2>Authenticate Scoped Inspection Access</h2>
+      <p class="muted">Enter your Invite ID and 6-digit PIN provided by the Food Safety PCQI Lead.</p>
+      <form id="portalAuthForm" class="form-grid">
+        <label>
+          Invite ID
+          <input id="portalInviteId" type="text" value="inv_fda_001" required />
+        </label>
+        <label>
+          Access PIN
+          <input id="portalPin" type="password" value="204889" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Unlock Scoped Room</button>
+      </form>
+      <div id="portalAuthStatus" class="status-banner"></div>
+    </section>
+
+    <section id="portalRoom" class="hidden">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 id="portalPartnerHeading">Scoped Inspection Room</h2>
+            <p id="portalPartnerMeta" class="muted"></p>
+          </div>
+          <button id="downloadPortalCsvBtn" type="button" class="btn btn-primary">Download 24h FDA Sortable CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Authorized FTL Food Products &amp; Release Status</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>GTIN-14</th>
+                <th>Facility GLN-13</th>
+                <th>FDA FFRN</th>
+                <th>FTL Category</th>
+                <th>Gate</th>
+                <th>Readiness</th>
+              </tr>
+            </thead>
+            <tbody id="portalProductsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Scoped Critical Tracking Events (CTE / KDE)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CTE Type</th>
+                <th>Traceability Lot Code (TLC)</th>
+                <th>Event Date</th>
+                <th>Quantity</th>
+                <th>Location GLN</th>
+                <th>Reference Doc</th>
+              </tr>
+            </thead>
+            <tbody id="portalCteBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Submit FDA 24h Traceability / Supply-Chain Clarification</h3>
+        <form id="portalInquiryForm" class="form-grid">
+          <label>
+            Traceability Lot Code (Optional)
+            <input id="inqTlc" type="text" placeholder="TLC-SALM-SMK-02" />
+          </label>
+          <label>
+            Subject
+            <input id="inqSubject" type="text" placeholder="Verify BOL-2026-88410 Cold-Chain Log" required />
+          </label>
+          <label class="full-span">
+            Inquiry Details (Do not include consumer PII)
+            <textarea id="inqMessage" rows="3" required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Send Scoped Inquiry</button>
+        </form>
+        <div id="portalInquiryStatus" class="status-banner"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

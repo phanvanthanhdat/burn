@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LienForge — Subcontractor Statutory Lien Waiver Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="topbar">
+      <div>
+        <h2>LienForge Subcontractor Waiver Portal</h2>
+        <span class="badge">Zero-Leakage Scoped Exchange (LFSP1)</span>
+      </div>
+      <a href="/" class="btn btn-secondary">Back to Studio</a>
+    </header>
+
+    <div id="portalBanner" class="status-banner hidden"></div>
+
+    <section id="loginPanel" class="panel">
+      <h3>Authenticate with Invite ID &amp; Access PIN</h3>
+      <form id="portalLoginForm">
+        <div class="form-grid">
+          <input id="portalInviteId" value="inv_demo_sub_ca" placeholder="Invite ID" required>
+          <input id="portalPin" type="password" value="618429" placeholder="Access PIN" required>
+        </div>
+        <button type="submit" class="btn">Sign In to Waiver Portal</button>
+      </form>
+    </section>
+
+    <section id="portalWorkspace" class="hidden">
+      <div class="panel">
+        <h3 id="portalProjectHeading">Subcontract Summary</h3>
+        <div id="portalMeta" class="code-box"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Your Pay Applications</h3>
+        <table>
+          <thead>
+            <tr><th>Pay App ID</th><th>Draw</th><th>Through Date</th><th>Current Payment Due</th><th>Cleared</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalPayAppsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Execute Statutory Mechanics Lien Waiver</h3>
+        <form id="portalWaiverForm">
+          <div class="form-grid">
+            <select id="portalPayAppSelect"></select>
+            <select id="portalWaiverType">
+              <option value="CONDITIONAL_PROGRESS">CONDITIONAL_PROGRESS</option>
+              <option value="UNCONDITIONAL_PROGRESS">UNCONDITIONAL_PROGRESS</option>
+              <option value="CONDITIONAL_FINAL">CONDITIONAL_FINAL</option>
+              <option value="UNCONDITIONAL_FINAL">UNCONDITIONAL_FINAL</option>
+            </select>
+            <input id="portalSignerName" placeholder="Authorized Officer Full Name" required>
+            <input id="portalSignerTitle" value="Authorized Officer" placeholder="Title">
+          </div>
+          <button type="submit" class="btn">Execute &amp; Submit Statutory Waiver</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Submitted Waivers</h3>
+        <table>
+          <thead>
+            <tr><th>Waiver ID</th><th>Draw</th><th>Type</th><th>Statutory Form</th><th>Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody id="portalWaiversBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

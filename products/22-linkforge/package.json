@@ -1,0 +1,43 @@
+{
+  "name": "linkforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Branded Short Links, Pure-JS Dynamic SVG QR Codes, Geo/Device/A-B Smart Routing & Zero-Leakage Client Attribution Studio",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "linkforge": "./bin/linkforge.js"
+  },
+  "exports": {
+    ".": "./sdk/index.js",
+    "./sdk": "./sdk/index.js",
+    "./security": "./src/security.js",
+    "./qr": "./src/qr-engine.js",
+    "./routing": "./src/routing-engine.js",
+    "./links": "./src/link-engine.js",
+    "./webhooks": "./src/webhook-engine.js",
+    "./exporters": "./src/exporters.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "short-links",
+    "url-shortener",
+    "bitly-alternative",
+    "dub-alternative",
+    "qr-code",
+    "svg-qr",
+    "smart-routing",
+    "ab-testing",
+    "utm-attribution",
+    "conversion-tracking",
+    "agency-portal",
+    "self-hosted",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

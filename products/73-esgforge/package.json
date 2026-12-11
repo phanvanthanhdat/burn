@@ -1,0 +1,29 @@
+{
+  "name": "esgforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted GHG Protocol Scope 1/2/3 Carbon Ledger, CSRD/ISSB S2 Audit Evidence Studio, Cloud/Supplier Emission Factor Engine & Zero-Leakage Enterprise RFP Sustainability Portal",
+  "main": "src/server.js",
+  "bin": {
+    "esgforge": "./bin/esgforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/esgforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "esg",
+    "ghg-protocol",
+    "carbon-accounting",
+    "scope-1-2-3",
+    "csrd",
+    "esrs-e1",
+    "issb-s2",
+    "sbti",
+    "rec-ledger",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

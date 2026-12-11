@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H2SecForge — Hydrogen OT Cybersecurity &amp; Safety-PLC Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">H2</div>
+      <div>
+        <h1>H2SecForge v1.0.0</h1>
+        <p>EU NIS2 Sector 1(e) · ISO 22734 · ATEX Group IIC · SAE J2601 · RFNBO / IRA §45V Studio</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <select id="facilitySelect" aria-label="Select Facility"></select>
+      <input id="apiKeyInput" class="input api-key-input" type="password" value="h2sf_admin_demo_key_2026" aria-label="API Key">
+      <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+      <button id="freezeBtn" class="btn btn-danger">Toggle Emergency Freeze</button>
+      <a class="btn btn-secondary" href="/portal.html">Regulator Portal</a>
+      <a class="btn btn-secondary" href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="freezeBanner" class="freeze-banner">
+      EMERGENCY PLANT CHANGE FREEZE ACTIVE — All Electrolyzer &amp; Safety-PLC Firmware OTA Releases Blocked (HTTP 451)
+    </div>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <div class="layout-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Safety-PLC Air-Gap, ATEX IIC &amp; SAE J2601 Gate</h2>
+          <span class="badge badge-info">5 Hard Blocks · H2SG1</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sgH2O2">H2-in-O2 Trip (% vol, max 2.0)</label>
+            <input id="sgH2O2" class="input" type="number" step="0.1" value="1.2">
+          </div>
+          <div class="field">
+            <label for="sgAtexCert">ATEX / IECEx Certificate</label>
+            <input id="sgAtexCert" class="input" value="IECEx PTB 24.0018X">
+          </div>
+          <div class="field">
+            <label for="sgGasGroup">Gas Group (IIC required)</label>
+            <select id="sgGasGroup">
+              <option value="IIC">IIC (Hydrogen 0.017 mJ)</option>
+              <option value="IIB">IIB (Ethylene — Unsafe for H2)</option>
+              <option value="IIA">IIA (Methane — Unsafe for H2)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sgSil">Gas Crossover SIS Level</label>
+            <select id="sgSil">
+              <option value="3">SIL-3 Hard-Wired</option>
+              <option value="2">SIL-2 Hard-Wired</option>
+              <option value="1">SIL-1 (Insufficient)</option>
+            </select>
+          </div>
+        </div>
+        <div class="check-row">
+          <label><input id="sgHardwired" type="checkbox" checked> Hard-Wired Crossover SIS</label>
+          <label><input id="sgAirGap" type="checkbox" checked> Safety-PLC Air-Gapped</label>
+          <label><input id="sgKeyRun" type="checkbox" checked> RUN Key-Switch Locked</label>
+          <label><input id="sgAuthPlane" type="checkbox" checked> Auth Control Plane</label>
+          <label><input id="sgVent" type="checkbox" checked> Vent Interlock</label>
+          <label><input id="sgStackDp" type="checkbox" checked> Stack ΔP + N2 Purge</label>
+          <label><input id="sgRogueCell" type="checkbox"> Rogue Cellular Modem</label>
+        </div>
+        <button id="runSafetyGateBtn" class="btn">Evaluate Safety-PLC Gate &amp; Sign H2SG1</button>
+        <div id="safetyGateOut" class="output-box">Ready to run 5-Hard-Block Hydrogen OT Safety Gate.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. RFNBO &amp; US IRA §45V Telemetry Integrity</h2>
+          <span class="badge badge-pass">Exact BigInt · H2RF1</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="rfH2Kg">Hydrogen Produced (kg)</label>
+            <input id="rfH2Kg" class="input" type="number" value="1500">
+          </div>
+          <div class="field">
+            <label for="rfKwh">Electricity Consumed (kWh)</label>
+            <input id="rfKwh" class="input" type="number" value="78000">
+          </div>
+          <div class="field">
+            <label for="rfRenewPct">Renewable Share (%)</label>
+            <input id="rfRenewPct" class="input" type="number" step="0.1" value="100">
+          </div>
+          <div class="field">
+            <label for="rfEmbodied">Embodied Carbon (g CO2e/kg)</label>
+            <input id="rfEmbodied" class="input" type="number" value="220">
+          </div>
+        </div>
+        <div class="check-row">
+          <label><input id="rfHourly" type="checkbox" checked> Hourly Temporal Match</label>
+          <label><input id="rfZone" type="checkbox" checked> Same Bidding Zone</label>
+          <label><input id="rfCal" type="checkbox" checked> MID Meter Calibrated</label>
+          <label><input id="rfSig" type="checkbox" checked> Signed Meter Digest</label>
+        </div>
+        <button id="runRfnboBtn" class="btn btn-emerald">Verify Batch &amp; Sign H2RF1 Certificate</button>
+        <div id="rfnboOut" class="output-box">Ready to verify hourly renewable-to-hydrogen telemetry batch.</div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>3. 18-Control Hydrogen OT Compliance Matrix (H2-01..H2-18)</h2>
+        <div class="topbar-controls">
+          <button id="issuePackBtn" class="btn">Issue Signed H2PA1 Audit Pack</button>
+          <button id="openDossierBtn" class="btn btn-secondary">Open A4 HTML Dossier</button>
+          <button id="downloadCsvBtn" class="btn btn-secondary">Export Controls CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Domain</th>
+              <th>Control Requirement</th>
+              <th>Framework</th>
+              <th>Status</th>
+              <th>Quick Assess</th>
+            </tr>
+          </thead>
+          <tbody id="controlsBody"></tbody>
+        </table>
+      </div>
+      <div id="packOut" class="output-box">Audit pack &amp; live SSE telemetry log will appear here.</div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

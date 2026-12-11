@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchemaForge — Partner API Migration Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="card">
+      <h3>SchemaForge — Zero-Leakage Partner API Migration Portal</h3>
+      <p class="muted">Scoped strictly to your integration. Enter your partner PIN to inspect active RFC 8594 Sunset headers, migration guides, and record cutover sign-off.</p>
+      <div id="portal-auth-panel">
+        <div class="form-row">
+          <label for="portal-pin-input">Partner Access PIN</label>
+          <input id="portal-pin-input" type="password" placeholder="Enter PIN (demo: 2026)" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-portal-unlock">Unlock Migration Portal</button>
+        </div>
+      </div>
+      <div id="portal-error" class="muted mt-12"></div>
+    </div>
+
+    <div id="portal-content" class="hidden">
+      <div class="card">
+        <h3 id="portal-partner-title">Partner Integration</h3>
+        <div id="portal-api-meta" class="muted"></div>
+      </div>
+      <div class="card">
+        <h3>Active RFC 8594 Endpoint Deprecations &amp; Migration Sign-Off</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Endpoint &amp; Successor</th>
+              <th>Sunset Countdown</th>
+              <th>RFC 8594 Headers</th>
+              <th>My Status</th>
+              <th>Sign-Off</th>
+            </tr>
+          </thead>
+          <tbody id="portal-deps-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

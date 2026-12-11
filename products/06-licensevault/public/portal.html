@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LicenseVault — Customer Self-Service Seat Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>LicenseVault</span>
+      <span class="brand-badge">SELF-SERVICE PORTAL</span>
+    </div>
+    <a href="/" class="btn btn-secondary btn-sm">Admin Studio</a>
+  </header>
+
+  <div class="portal-shell">
+    <div class="card">
+      <h1 style="margin-top:0;font-size:22px">Manage Your Software License &amp; Machine Seats</h1>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:4px">
+        Enter your license key to inspect entitlements, release an old machine seat, download an air-gapped Ed25519 <code>.lic</code> certificate, or print your commercial license certificate.
+      </p>
+      <form id="portalLookupForm" style="display:flex;gap:10px;margin-top:14px">
+        <input id="portalKeyInput" placeholder="PREFIX-XXXX-XXXX-XXXX-CCCC" required />
+        <button class="btn" type="submit" style="white-space:nowrap">Lookup License</button>
+      </form>
+    </div>
+
+    <div id="portalResult" style="display:none"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/portal.js"></script>
+</body>
+</html>

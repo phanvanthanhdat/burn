@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLOForge — SRE Error Budget, MWMBR Alerting &amp; Enterprise SLA Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">SF</div>
+        <div>
+          <div class="brand-title">SLOForge</div>
+          <div class="brand-sub">SRE Error Budget &amp; SLA</div>
+        </div>
+      </div>
+
+      <div class="auth-box">
+        <label class="field-label" for="apiKeyInput">API Key</label>
+        <input id="apiKeyInput" type="password" class="input" placeholder="sf_adm_...">
+        <label class="field-label" for="actorEmailInput">Actor Email (SoD Audit)</label>
+        <input id="actorEmailInput" type="email" class="input" placeholder="sre@company.com" value="sre-lead@apexcloud.io">
+        <button id="connectBtn" type="button" class="btn btn-primary btn-full">Connect Studio</button>
+        <div id="connStatus" class="status-pill status-muted">Disconnected</div>
+      </div>
+
+      <nav class="nav-list" aria-label="SLOForge Navigation">
+        <button type="button" class="nav-btn active" data-view="overview">1. Command Overview</button>
+        <button type="button" class="nav-btn" data-view="slos">2. SLOs &amp; Budgets</button>
+        <button type="button" class="nav-btn" data-view="alerts">3. MWMBR Alerts &amp; Maint</button>
+        <button type="button" class="nav-btn" data-view="gate">4. Release Freeze Gate</button>
+        <button type="button" class="nav-btn" data-view="slas">5. Customer SLAs &amp; Credits</button>
+        <button type="button" class="nav-btn" data-view="portals">6. Portals &amp; RCA Vault</button>
+        <button type="button" class="nav-btn" data-view="security">7. Security, Keys &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sseStatus" class="sse-indicator">SSE: Idle</div>
+        <div class="version-note">Zero-Dep Node 18+ &bull; Ed25519</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="workspaceHeading" class="page-title">SLOForge Reliability Command Studio</h1>
+          <p class="page-sub">Google SRE Multi-Window Burn Rates &bull; Release Freeze Gate &bull; Integer-Cent SLA Credit Liability</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="runSweepBtn" type="button" class="btn btn-secondary">Run Radar Sweep</button>
+          <button id="issuePostureBtn" type="button" class="btn btn-secondary">Mint SLPS1 Posture Cert</button>
+          <a id="downloadPackLink" class="btn btn-primary" href="/api/v1/exports/reliability-pack.html" target="_blank" rel="noopener">A4 Executive Pack</a>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-panel active">
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi-card"><div class="kpi-label">Active SLOs</div><div class="kpi-val" id="kpiTotalSlos">-</div><div class="kpi-meta" id="kpiHealthyMeta">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Exhausted Budgets</div><div class="kpi-val text-danger" id="kpiExhausted">-</div><div class="kpi-meta" id="kpiBurningMeta">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Firing MWMBR Alerts</div><div class="kpi-val text-warn" id="kpiAlerts">-</div><div class="kpi-meta" id="kpiCriticalAlertsMeta">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Frozen Services</div><div class="kpi-val text-danger" id="kpiFrozen">-</div><div class="kpi-meta" id="kpiFrozenList">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">SLA Credit Exposure</div><div class="kpi-val text-cyan" id="kpiExposure">-</div><div class="kpi-meta" id="kpiBreachedSlaMeta">-</div></div>
+          <div class="kpi-card"><div class="kpi-label">Audit Chain Integrity</div><div class="kpi-val text-ok" id="kpiAudit">-</div><div class="kpi-meta" id="kpiWaiversMeta">-</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Error Budget &amp; Burn Telemetry</h2>
+            <div class="btn-row">
+              <button id="refreshBtn" type="button" class="btn btn-sm btn-secondary">Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>SLO</th>
+                  <th>Target</th>
+                  <th>Current SLI</th>
+                  <th>Budget Remaining</th>
+                  <th>Burn Rate</th>
+                  <th>TTE</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="overviewSloTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Live SSE Telemetry Stream</h2></div>
+          <ul id="sseFeedList" class="feed-list"></ul>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SLOS & BUDGETS -->
+      <section id="view-slos" class="view-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Create Service</h2></div>
+            <form id="createServiceForm" class="form-grid">
+              <input name="slug" class="input" placeholder="service-slug (e.g. billing-api)" required>
+              <input name="name" class="input" placeholder="Service Display Name" required>
+              <select name="tier" class="input">
+                <option value="tier-0">Tier-0 (Mission Critical)</option>
+                <option value="tier-1" selected>Tier-1 (Core Product)</option>
+                <option value="tier-2">Tier-2 (Supporting)</option>
+              </select>
+              <input name="ownerTeam" class="input" placeholder="Owner Team (e.g. core-sre)" value="platform-sre">
+              <button type="submit" class="btn btn-primary">Register Service</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Create SLI / SLO</h2></div>
+            <form id="createSloForm" class="form-grid">
+              <select id="sloServiceSelect" name="serviceSlug" class="input" required></select>
+              <input name="name" class="input" placeholder="SLO Name (e.g. API 99.95% Availability)" required>
+              <div class="inline-two">
+                <select name="sliType" class="input">
+                  <option value="availability">Availability</option>
+                  <option value="latency">Latency</option>
+                  <option value="freshness">Freshness</option>
+                  <option value="throughput">Throughput</option>
+                </select>
+                <select name="budgetingMethod" class="input">
+                  <option value="occurrences">Occurrences</option>
+                  <option value="timeslices">Time Slices</option>
+                </select>
+              </div>
+              <div class="inline-two">
+                <input name="targetPercent" type="number" step="0.001" class="input" value="99.95" required>
+                <input name="windowDays" type="number" class="input" value="30" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Create SLO</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Ingest SLI Telemetry Sample</h2></div>
+          <form id="ingestSliForm" class="form-inline">
+            <select id="ingestSloSelect" name="sloId" class="input" required></select>
+            <input name="goodEvents" type="number" class="input" placeholder="Good Events" value="9990" required>
+            <input name="totalEvents" type="number" class="input" placeholder="Total Events" value="10000" required>
+            <input name="p95Ms" type="number" class="input" placeholder="p95 ms (opt)" value="140">
+            <input name="deploySha" class="input" placeholder="Deploy SHA (opt)">
+            <button type="submit" class="btn btn-primary">Ingest Sample</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>SLO Catalog, MWMBR Matrix &amp; Spec Exports</h2></div>
+          <div id="sloCardsContainer" class="slo-cards"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ALERTS & MAINTENANCE -->
+      <section id="view-alerts" class="view-panel">
+        <div class="card">
+          <div class="card-header"><h2>Google SRE Multi-Window Multi-Burn-Rate (MWMBR) Alerts</h2></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Service / SLO</th>
+                  <th>MWMBR Tier</th>
+                  <th>Burn (Long / Short)</th>
+                  <th>Budget Left</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Schedule Planned Maintenance Exclusion</h2></div>
+          <form id="maintenanceForm" class="form-grid">
+            <div class="inline-two">
+              <select id="maintServiceSelect" name="serviceSlug" class="input" required></select>
+              <input name="title" class="input" placeholder="Maintenance Title" required>
+            </div>
+            <div class="inline-two">
+              <input name="startAt" class="input" placeholder="Start ISO (e.g. 2026-12-06T10:00:00Z)" required>
+              <input name="endAt" class="input" placeholder="End ISO (e.g. 2026-12-06T11:00:00Z)" required>
+            </div>
+            <input name="reason" class="input" placeholder="Maintenance reason / customer notice ref">
+            <button type="submit" class="btn btn-primary">Schedule Exclusion Window</button>
+          </form>
+          <div class="table-wrap mt-md">
+            <table class="data-table">
+              <thead><tr><th>Service</th><th>Title</th><th>Start</th><th>End</th><th>Reason</th></tr></thead>
+              <tbody id="maintTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RELEASE FREEZE GATE & WAIVERS -->
+      <section id="view-gate" class="view-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>CI/CD Release Freeze Gate Simulator</h2></div>
+            <form id="gateEvalForm" class="form-grid">
+              <select id="gateServiceSelect" name="serviceSlug" class="input" required></select>
+              <input name="deploySha" class="input" placeholder="Git Commit SHA (e.g. f9e8d7c6)" value="f9e8d7c6" required>
+              <select name="changeType" class="input">
+                <option value="feature">Feature Release</option>
+                <option value="hotfix">Hotfix</option>
+                <option value="reliability_fix">Reliability Fix (Freeze Carve-Out)</option>
+                <option value="rollback">Rollback (Freeze Carve-Out)</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Evaluate Pre-Deploy Gate</button>
+            </form>
+            <pre id="gateResultPre" class="code-box">Run an evaluation to inspect ALLOW / BLOCK verdicts and blocking reasons.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Request SHA-Bound Freeze Waiver</h2></div>
+            <form id="waiverRequestForm" class="form-grid">
+              <select id="waiverServiceSelect" name="serviceSlug" class="input" required></select>
+              <input name="deploySha" class="input" placeholder="Exact Git Commit SHA" required>
+              <input name="reason" class="input" placeholder="Emergency justification (min 8 chars)" required>
+              <input name="postmortemRef" class="input" placeholder="Postmortem / Ticket Ref (e.g. INC-1206)">
+              <input name="ttlHours" type="number" class="input" value="12" min="1" max="168">
+              <button type="submit" class="btn btn-primary">Submit Waiver Request</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Dual-Control Waivers (Strict SoD + Ed25519 SLOF1 Certs)</h2></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Deploy SHA</th>
+                  <th>Requester</th>
+                  <th>Status</th>
+                  <th>Approver / Cert</th>
+                  <th>Reason</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="waiversTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CUSTOMER SLAS & CREDITS -->
+      <section id="view-slas" class="view-panel">
+        <div class="card">
+          <div class="card-header"><h2>Create Enterprise SLA Contract</h2></div>
+          <form id="slaContractForm" class="form-grid">
+            <div class="inline-two">
+              <input name="customerName" class="input" placeholder="Enterprise Customer Name" required>
+              <input name="monthlyContractValueUsd" type="number" step="0.01" class="input" placeholder="Monthly Value USD (e.g. 15000)" required>
+            </div>
+            <div class="inline-two">
+              <input name="guaranteedSlaPercent" type="number" step="0.01" class="input" value="99.95" required>
+              <select id="slaSloSelect" name="sloId" class="input" required></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Add SLA Contract</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Enterprise SLA Attainment &amp; Real-Time Credit Exposure</h2></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Monthly Value</th>
+                  <th>Guaranteed SLA</th>
+                  <th>Measured Attainment</th>
+                  <th>Headroom</th>
+                  <th>Credit Liability</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="slaTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PORTALS & VAULT -->
+      <section id="view-portals" class="view-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Issue Zero-Leakage Customer SLA Portal (SLCP1)</h2></div>
+            <form id="portalCreateForm" class="form-grid">
+              <select id="portalContractSelect" name="contractId" class="input" required></select>
+              <input name="pin" class="input" placeholder="Optional scrypt PIN (e.g. 4949)">
+              <input name="ttlHours" type="number" class="input" value="720" min="1">
+              <button type="submit" class="btn btn-primary">Generate Portal Link</button>
+            </form>
+            <div class="table-wrap mt-md">
+              <table class="data-table">
+                <thead><tr><th>Customer</th><th>PIN</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="portalsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>AES-256-GCM Postmortem &amp; RCA Vault</h2>
+              <button id="rotateVaultBtn" type="button" class="btn btn-sm btn-secondary">Rotate KEK</button>
+            </div>
+            <form id="vaultStoreForm" class="form-grid">
+              <select id="vaultServiceSelect" name="serviceSlug" class="input" required></select>
+              <input name="title" class="input" placeholder="Document Title (e.g. INC-1207 RCA)" required>
+              <textarea name="content" class="input textarea" placeholder="Sensitive postmortem / SLA dispute evidence..." required></textarea>
+              <button type="submit" class="btn btn-primary">Encrypt &amp; Store (AES-256-GCM)</button>
+            </form>
+            <div class="table-wrap mt-md">
+              <table class="data-table">
+                <thead><tr><th>Service</th><th>Title</th><th>KEK</th><th>Action</th></tr></thead>
+                <tbody id="vaultTbody"></tbody>
+              </table>
+            </div>
+            <pre id="vaultPreviewPre" class="code-box hidden"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SECURITY, KEYS, WEBHOOKS & AUDIT -->
+      <section id="view-security" class="view-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Ed25519 JWKS &amp; Offline Cert Verifier</h2>
+              <button id="rotateSigningKeyBtn" type="button" class="btn btn-sm btn-secondary">Rotate Ed25519 Key</button>
+            </div>
+            <pre id="jwksPre" class="code-box"></pre>
+            <form id="verifyCertForm" class="form-grid mt-md">
+              <textarea name="token" class="input textarea" placeholder="Paste SLOC1 / SLOF1 / SLBR1 / SLPS1 token..."></textarea>
+              <button type="submit" class="btn btn-primary">Verify Signature Offline</button>
+            </form>
+            <pre id="verifyCertPre" class="code-box hidden"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>SSRF-Hardened Webhooks</h2></div>
+            <form id="webhookForm" class="form-grid">
+              <input name="url" class="input" placeholder="https://hooks.example.com/sloforge" required>
+              <select name="format" class="input">
+                <option value="json">Signed JSON</option>
+                <option value="slack">Slack Blocks</option>
+                <option value="discord">Discord Embed</option>
+                <option value="pagerduty">PagerDuty Events v2</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Register Webhook</button>
+            </form>
+            <div class="table-wrap mt-md">
+              <table class="data-table">
+                <thead><tr><th>URL</th><th>Format</th><th>Action</th></tr></thead>
+                <tbody id="webhooksTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Tamper-Evident SHA-256 Audit Ledger</h2>
+            <div class="btn-row">
+              <button id="verifyAuditBtn" type="button" class="btn btn-sm btn-secondary">Verify Hash Chain</button>
+              <a class="btn btn-sm btn-secondary" id="csvSlosLink" href="/api/v1/exports/slos.csv">SLOs CSV</a>
+              <a class="btn btn-sm btn-secondary" id="csvSlasLink" href="/api/v1/exports/sla-contracts.csv">SLAs CSV</a>
+              <a class="btn btn-sm btn-secondary" id="csvAuditLink" href="/api/v1/exports/audit-log.csv">Audit CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>SHA-256 Hash</th></tr></thead>
+              <tbody id="auditTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

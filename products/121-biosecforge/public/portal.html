@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioSecForge — Zero-Leakage CDC/USDA FSAP Inspector &amp; Bio-OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <div class="card">
+      <h1>CDC/USDA FSAP Inspector &amp; Bio-OEM External Portal</h1>
+      <p>Zero-leakage single-facility 42 CFR Part 73, HHS DNA Synthesis Screening &amp; ISO 35001 dossier access.</p>
+      <form id="portalLoginForm" class="form-grid">
+        <input id="inviteCode" name="code" placeholder="Invite Code (e.g. CDC-FSAP-2026)" value="CDC-FSAP-2026" required />
+        <input id="invitePin" name="pin" type="password" placeholder="Access PIN" value="731901" required />
+        <button type="submit" class="btn-primary">Sign In (BSXP1)</button>
+        <button id="portalLogoutBtn" type="button" class="btn-secondary">Logout &amp; Revoke JTI</button>
+      </form>
+      <div id="portalStatus" class="banner">Enter invite code and PIN to inspect scoped facility biorisk dossier.</div>
+    </div>
+
+    <div id="portalDossierCard" class="card">
+      <h2>Scoped Facility Biorisk Dossier</h2>
+      <div id="portalSummary" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>DNA Synthesizer / Bioreactor OEM Attestation Submission</h2>
+      <form id="portalVendorForm" class="form-grid">
+        <input name="vendorName" placeholder="Bio-OEM / Synthesizer Vendor Name" required />
+        <button type="submit" class="btn-primary">Submit HHS Screening Attestation</button>
+      </form>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

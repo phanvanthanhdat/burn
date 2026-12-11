@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReleaseForge — CI/CD Release Gate, CAB &amp; DORA Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RF</div>
+        <div>
+          <h1>ReleaseForge</h1>
+          <small>SOC2 CC8.1 &amp; DORA Studio</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button data-view="overview" class="active">1. Overview &amp; DORA</button>
+        <button data-view="releases">2. Releases &amp; CI Gate</button>
+        <button data-view="cab">3. CAB Approvals</button>
+        <button data-view="freezes">4. Freeze Calendar</button>
+        <button data-view="services">5. Services &amp; Portal</button>
+        <button data-view="security">6. Keys, Webhooks &amp; Crypto</button>
+        <button data-view="audit">7. SOC2 Audit &amp; Exports</button>
+      </nav>
+
+      <div class="key-box">
+        <div><strong>Active API Key</strong></div>
+        <input id="apiKeyInput" type="password" value="rlf_adm_demo_releaseforge_master_key_0001" />
+        <button class="btn btn-sm" id="connectBtn" style="margin-top:8px;width:100%">Reconnect</button>
+        <div id="authBadge" style="margin-top:6px;color:var(--muted)"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Overview &amp; DORA Command</h2>
+          <small id="wsSubtitle" style="color:var(--muted)">Loading workspace...</small>
+        </div>
+        <div class="actions">
+          <a href="/portal" target="_blank"><button class="btn btn-secondary btn-sm">Open Customer Portal</button></a>
+          <button class="btn btn-secondary btn-sm" id="sweepBtn">Run Governance Sweep</button>
+          <button class="btn btn-sm" id="refreshAllBtn">Refresh</button>
+        </div>
+      </header>
+
+      <!-- 1. Overview & DORA -->
+      <section class="view active" id="view-overview">
+        <div class="grid grid-4" id="doraKpis"></div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>Per-Service DORA &amp; SOC2 CC8.1 Compliance</h3>
+            <table>
+              <thead><tr><th>Service</th><th>Tier</th><th>Deploys</th><th>CFR</th><th>SOC2 Certified</th></tr></thead>
+              <tbody id="serviceDoraTable"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Live Governance &amp; SSE Event Feed</h3>
+            <div id="freezeBanner" style="margin-bottom:10px"></div>
+            <pre id="sseFeed" style="max-height:240px;overflow-y:auto">Waiting for live events...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Releases & CI Gate -->
+      <section class="view" id="view-releases">
+        <div class="card" style="margin-bottom:16px">
+          <h3>Create New Release Candidate</h3>
+          <div class="form-grid">
+            <select id="relServiceId"></select>
+            <input id="relVersion" placeholder="Version (e.g. v4.13.0)" />
+            <input id="relTitle" placeholder="Release title" />
+            <select id="relEnv">
+              <option value="production">production</option>
+              <option value="staging">staging</option>
+              <option value="dev">dev</option>
+            </select>
+            <select id="relType">
+              <option value="feature">feature</option>
+              <option value="standard">standard</option>
+              <option value="hotfix">hotfix</option>
+              <option value="db_migration">db_migration</option>
+              <option value="infra_security">infra_security</option>
+            </select>
+            <select id="relBlast">
+              <option value="single_service">single_service</option>
+              <option value="multi_service">multi_service</option>
+              <option value="core_platform">core_platform</option>
+            </select>
+            <input id="relAuthor" placeholder="Author email (dev@acme.io)" value="dev.linh@acme.io" />
+            <input id="relLines" type="number" placeholder="Lines changed" value="320" />
+          </div>
+          <div class="form-grid">
+            <input id="relRollbackPlan" placeholder="Rollback runbook (>=10 chars)" value="Helm rollback to previous image digest and disable feature flag" />
+            <input id="relPublicNotes" placeholder="Customer-facing release notes (optional)" />
+          </div>
+          <button class="btn" id="createReleaseBtn">Create Release</button>
+        </div>
+
+        <div class="card">
+          <h3>Releases Ledger &amp; Live CI/CD Gate</h3>
+          <table>
+            <thead><tr><th>Release</th><th>Env &amp; Risk</th><th>Status</th><th>CAB &amp; Cert</th><th>Actions</th></tr></thead>
+            <tbody id="releasesTable"></tbody>
+          </table>
+        </div>
+        <div class="card" id="gateResultCard" style="margin-top:16px;display:none">
+          <h3>Latest Gate / Detail Output</h3>
+          <pre id="gateResultPre"></pre>
+        </div>
+      </section>
+
+      <!-- 3. CAB Approvals -->
+      <section class="view" id="view-cab">
+        <div class="card" style="margin-bottom:16px">
+          <h3>Submit Dual-Control CAB Decision (SOC2 CC8.1 SoD Enforced)</h3>
+          <div class="form-grid">
+            <select id="cabReleaseId"></select>
+            <input id="cabEmail" placeholder="Reviewer email (must differ from author)" value="marcus.sec@acme.io" />
+            <select id="cabRole">
+              <option value="engineering">engineering</option>
+              <option value="security">security</option>
+              <option value="qa">qa</option>
+            </select>
+            <input id="cabComment" placeholder="Review comment" value="Verified tests, SAST & rollback runbook" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="cabApproveBtn">Approve Release</button>
+            <button class="btn btn-danger" id="cabRejectBtn">Reject / Request Changes</button>
+            <button class="btn btn-secondary" id="cabInviteBtn">Generate 1-Click CAB Magic Link</button>
+          </div>
+          <pre id="cabInviteOut" style="display:none;margin-top:10px"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Pending CAB Queue</h3>
+          <table>
+            <thead><tr><th>Release</th><th>Author</th><th>Risk &amp; Policy</th><th>Votes</th><th>Checklist</th></tr></thead>
+            <tbody id="cabQueueTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Freeze Calendar -->
+      <section class="view" id="view-freezes">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Schedule Deployment Freeze Window</h3>
+            <div class="form-grid">
+              <input id="frzName" placeholder="Freeze name (e.g. Black Friday Lock)" />
+              <select id="frzType">
+                <option value="scheduled">scheduled</option>
+                <option value="recurring_weekly">recurring_weekly</option>
+              </select>
+              <select id="frzSeverity">
+                <option value="hard_block">hard_block</option>
+                <option value="soft_warn">soft_warn</option>
+              </select>
+              <input id="frzStart" placeholder="Start ISO (UTC)" />
+              <input id="frzEnd" placeholder="End ISO (UTC)" />
+              <input id="frzReason" placeholder="Business/Compliance reason" />
+            </div>
+            <button class="btn" id="createFreezeBtn">Add Freeze Window</button>
+          </div>
+
+          <div class="card">
+            <h3>Emergency Break-Glass Override (Admin Only)</h3>
+            <div class="form-grid">
+              <input id="ovIncident" placeholder="Incident Ticket (e.g. INC-9042)" />
+              <input id="ovDuration" type="number" value="60" placeholder="Minutes" />
+              <input id="ovJustification" placeholder="Written SOC2 justification (>=10 chars)" />
+            </div>
+            <button class="btn btn-danger" id="grantOverrideBtn">Grant Time-Boxed Override</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Freeze Windows &amp; Active Overrides</h3>
+          <table>
+            <thead><tr><th>Window</th><th>Type &amp; Scope</th><th>Schedule</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="freezesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Services & Portal -->
+      <section class="view" id="view-services">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Register Service</h3>
+            <div class="form-grid">
+              <input id="svcName" placeholder="Service name" />
+              <select id="svcTier">
+                <option value="tier0_critical">tier0_critical</option>
+                <option value="tier1_standard">tier1_standard</option>
+                <option value="tier2_internal">tier2_internal</option>
+              </select>
+              <input id="svcOwner" placeholder="Owner team" value="Core Platform" />
+            </div>
+            <button class="btn" id="createServiceBtn">Add Service</button>
+          </div>
+
+          <div class="card">
+            <h3>Customer Portal &amp; 1-Line Shadow-DOM Widget</h3>
+            <div class="form-grid">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px">
+                <input type="checkbox" id="portalPinToggle" /> Require PIN for Customer Release Portal
+              </label>
+              <input id="portalPinValue" placeholder="New PIN (min 4 chars)" />
+            </div>
+            <button class="btn btn-sm" id="savePortalSettingsBtn">Save Portal Settings</button>
+            <pre id="widgetSnippet" style="margin-top:10px"></pre>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Service Catalog</h3>
+          <table>
+            <thead><tr><th>Service</th><th>Tier</th><th>Owner</th><th>Prod Version</th><th>Incident Lock</th></tr></thead>
+            <tbody id="servicesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Keys, Webhooks & Crypto -->
+      <section class="view" id="view-security">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Generate Scoped RBAC API Key</h3>
+            <div class="form-grid">
+              <input id="keyName" placeholder="Key label (e.g. GitHub Actions Prod)" />
+              <select id="keyRole">
+                <option value="ci_gate">ci_gate (rlf_ci_)</option>
+                <option value="release_manager">release_manager (rlf_rel_)</option>
+                <option value="cab_approver">cab_approver (rlf_cab_)</option>
+                <option value="observer">observer (rlf_obs_)</option>
+                <option value="admin">admin (rlf_adm_)</option>
+              </select>
+            </div>
+            <button class="btn" id="createKeyBtn">Generate Key</button>
+            <pre id="newKeyOut" style="display:none;margin-top:10px"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Zero-Downtime Key Rotation</h3>
+            <p style="font-size:13px;color:var(--muted)">Rotate Ed25519 signing keys (retains old keys in JWKS) or re-wrap all AES-256-GCM CI evidence blobs with a new KEK.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-secondary" id="rotateSigningBtn">Rotate Ed25519 JWKS Key</button>
+              <button class="btn btn-secondary" id="rotateVaultBtn">Rotate AES-256-GCM Vault KEK</button>
+            </div>
+            <pre id="cryptoStatusOut" style="margin-top:10px"></pre>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Dual-Secret HMAC-SHA256 Webhooks</h3>
+          <div class="form-grid">
+            <input id="whUrl" placeholder="https://hooks.example.com/releaseforge" />
+            <select id="whFormat">
+              <option value="json">json</option>
+              <option value="slack">slack</option>
+              <option value="discord">discord</option>
+            </select>
+            <button class="btn" id="createWebhookBtn">Add Webhook</button>
+          </div>
+          <table>
+            <thead><tr><th>URL</th><th>Format</th><th>Grace Rotation</th><th>Actions</th></tr></thead>
+            <tbody id="webhooksTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. SOC2 Audit & Exports -->
+      <section class="view" id="view-audit">
+        <div class="card" style="margin-bottom:16px">
+          <h3>SOC2 CC8.1 Evidence Packs &amp; Compliance Exports</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="verifyAuditBtn">Verify SHA-256 Chain</button>
+            <button class="btn btn-secondary" id="exportSoc2HtmlBtn">Open A4 SOC2 CC8.1 Pack (HTML)</button>
+            <button class="btn btn-secondary" id="exportReleasesCsvBtn">Download Releases CSV (BOM)</button>
+            <button class="btn btn-secondary" id="exportDoraCsvBtn">Download DORA CSV (BOM)</button>
+            <button class="btn btn-secondary" id="exportAuditCsvBtn">Download Audit CSV (BOM)</button>
+            <button class="btn btn-secondary" id="exportForensicBtn">Download Forensic JSON</button>
+            <a href="/metrics" target="_blank"><button class="btn btn-secondary">Prometheus /metrics</button></a>
+          </div>
+          <pre id="auditVerifyOut" style="margin-top:12px"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Tamper-Evident SHA-256 Audit Ledger (Latest 100)</h3>
+          <table>
+            <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Hash</th></tr></thead>
+            <tbody id="auditTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

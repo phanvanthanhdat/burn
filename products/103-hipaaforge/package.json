@@ -1,0 +1,31 @@
+{
+  "name": "hipaaforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted US HIPAA Security Rule (45 CFR Part 164 — 2025/2026 NPRM) & HITECH ePHI Risk Analysis Studio, BAA Lifecycle & Subcontractor Chain Ledger, 60-Day HHS OCR Breach Wall-of-Shame Studio, Minimum-Necessary Access & Zero-Leakage HHS OCR / Covered-Entity Portal",
+  "main": "src/server.js",
+  "bin": {
+    "hipaaforge": "./bin/hipaaforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/hipaaforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "hipaa",
+    "hitech",
+    "ephi",
+    "45-cfr-164",
+    "baa",
+    "hhs-ocr",
+    "loproco",
+    "sra",
+    "npi",
+    "healthtech",
+    "healthcare-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

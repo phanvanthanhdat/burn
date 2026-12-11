@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CronPulse — Public Scheduled Job Health Status</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="status-page-container">
+    <header class="status-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="status-service-title">CronPulse Public Job Health</div>
+          <div class="brand-sub">Scheduled Task &amp; Heartbeat Transparency Portal</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="tag-chip mono tabular" id="status-refresh-pill">Auto-refresh: 30s</span>
+        <button class="btn btn-ghost btn-sm" id="btn-status-refresh" type="button">↻ Refresh Now</button>
+      </div>
+    </header>
+
+    <section class="status-hero" id="status-hero">
+      <div>
+        <div style="margin-bottom:8px;" id="status-overall-pill">
+          <span class="status-pill status-pending">LOADING</span>
+        </div>
+        <h1 class="status-hero-title" id="status-hero-title">Checking scheduled job health…</h1>
+        <div class="status-hero-sub" id="status-hero-sub">Fetching live public telemetry from CronPulse</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="field-hint">Last Updated</div>
+        <div class="mono" id="status-generated-at" style="font-size:13px; color:var(--text-primary);">—</div>
+      </div>
+    </section>
+
+    <section class="public-jobs-grid" id="public-jobs-grid">
+      <div class="card empty-state" style="grid-column:1/-1;">Loading public monitors…</div>
+    </section>
+
+    <footer style="margin-top:34px; text-align:center; color:var(--text-muted); font-size:12px;">
+      Zero-leakage public status view · Powered by <strong>CronPulse</strong> · Auto-refreshes every 30 seconds
+    </footer>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/status.js"></script>
+</body>
+</html>

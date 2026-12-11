@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRAForge — EU Cyber Resilience Act (EU 2024/2847) Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">CRAForge — EU Cyber Resilience Act Studio</h1>
+      <div class="brand-sub">Regulation (EU) 2024/2847 · Annex III/IV Classifier · Art. 14 ENISA 24h/72h/14d SRP · 5-Yr Support &amp; CE DoC Seal</div>
+    </div>
+    <div class="actor-bar">
+      <select id="actorRole">
+        <option value="ADMIN">ADMIN</option>
+        <option value="PSIRT_LEAD">PSIRT_LEAD</option>
+        <option value="CONFORMITY_OFFICER">CONFORMITY_OFFICER</option>
+        <option value="VULN_TRIAGE_ENG">VULN_TRIAGE_ENG</option>
+        <option value="DE_MSA_LIAISON">DE_MSA_LIAISON (DE only)</option>
+        <option value="AUDITOR">AUDITOR (Read-Only)</option>
+      </select>
+      <input id="actorId" value="officer_clara" placeholder="Actor ID">
+      <button id="refreshAllBtn" class="secondary" type="button">Sync</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-view="overview" type="button">1. Executive Posture</button>
+      <button class="nav-btn" data-view="products" type="button">2. PDE &amp; Risk Classifier</button>
+      <button class="nav-btn" data-view="assessments" type="button">3. Annex I &amp; CE DoC</button>
+      <button class="nav-btn" data-view="releases" type="button">4. SBOM &amp; KEV Gate</button>
+      <button class="nav-btn" data-view="enisa" type="button">5. Art. 14 ENISA SRP</button>
+      <button class="nav-btn" data-view="vault" type="button">6. 10-Yr Vault &amp; Portal</button>
+      <button class="nav-btn" data-view="ops" type="button">7. Webhooks &amp; Audit</button>
+    </aside>
+
+    <main class="main">
+      <div id="statusBanner" class="status-banner">Connected to CRAForge Zero-Dependency Engine (EU 2024/2847).</div>
+
+      <!-- View 1: Overview -->
+      <section id="view-overview" class="view active">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="panel">
+          <h2>Posture Radar &amp; Market-Surveillance Governance</h2>
+          <div class="btn-row">
+            <button id="runRadarBtn" class="primary" type="button">Run 24h Posture Radar (CRPS1)</button>
+            <button id="toggleFreezeBtn" class="secondary" type="button">Toggle Global MSA Freeze</button>
+            <a href="/portal" target="_blank" rel="noopener" class="nav-btn">Open External Portal (/portal)</a>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Product Market-Placement Gates (Art. 6 / Annex I / Art. 14)</h2>
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Member State</th><th>Risk Class</th><th>Conformity Path</th><th>Decision</th><th>Blockers</th></tr>
+            </thead>
+            <tbody id="overviewGatesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Products & Risk Classifier -->
+      <section id="view-products" class="view">
+        <div class="panel">
+          <h2>Register Product with Digital Elements (PDE)</h2>
+          <form id="productForm">
+            <div class="form-grid">
+              <input id="prodName" placeholder="Product Name (e.g. EdgeRouter Pro)" required>
+              <input id="prodModel" placeholder="Model Number (e.g. ER-400)" required>
+              <input id="prodMfr" placeholder="Manufacturer Name" required>
+              <input id="prodEori" placeholder="EU EORI (e.g. DE847291048219)" required>
+              <select id="prodMs">
+                <option value="DE">DE (BSI / CERT-Bund)</option>
+                <option value="FR">FR (ANSSI / CERT-FR)</option>
+                <option value="NL">NL (NCSC-NL / RDI)</option>
+                <option value="IE">IE (NCSC-IE)</option>
+                <option value="SE">SE (CERT-SE)</option>
+                <option value="ES">ES (INCIBE-CERT)</option>
+                <option value="IT">IT (ACN / CSIRT Italia)</option>
+              </select>
+              <select id="prodCategory">
+                <option value="GENERAL_PDE">Default PDE (Module A)</option>
+                <option value="SMART_HOME_SECURITY">Annex III Class I: Smart Home Security</option>
+                <option value="ROUTERS_MODEMS_SWITCHES">Annex III Class I: Routers/Modems/Switches</option>
+                <option value="OPERATING_SYSTEMS">Annex III Class I: Operating Systems</option>
+                <option value="FIREWALLS_IDS_IPS">Annex III Class II: Firewalls / IDS / IPS</option>
+                <option value="HYPERVISORS_CONTAINER_RUNTIMES">Annex III Class II: Hypervisors / Containers</option>
+                <option value="HARDWARE_SECURITY_BOXES_HSM">Annex IV Critical: Hardware Security Boxes (HSM)</option>
+                <option value="SMART_METER_GATEWAYS">Annex IV Critical: Smart Meter Gateways</option>
+              </select>
+              <input id="prodSupportMonths" type="number" value="60" min="12" placeholder="Support Months (>=60)">
+              <input id="prodTurnoverCents" value="50000000000" placeholder="Global Turnover EUR Cents">
+            </div>
+            <button class="primary" type="submit">Register &amp; Classify PDE</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Registered Products &amp; 5-Yr Support Period Ledger</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>EORI / MS</th><th>Class</th><th>Support Period</th><th>Art. 64 Tier 1 Fine Cap</th></tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Annex I Assessments -->
+      <section id="view-assessments" class="view">
+        <div class="panel">
+          <h2>Create Annex I (21-Control) Security Assessment</h2>
+          <form id="assessmentForm">
+            <div class="form-grid">
+              <input id="asmProductId" placeholder="Product ID (pde_...)" required>
+              <input id="asmNbId" placeholder="Notified Body ID (optional, e.g. NB-0123)">
+              <input id="asmNbCert" placeholder="Notified Body Cert Ref (optional)">
+              <input id="asmEuccRef" placeholder="EUCC Cert Ref (for Annex IV Critical)">
+            </div>
+            <button class="primary" type="submit">Create 21/21 Annex I Assessment</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Annex I Assessments (CRAS1 Dual-Control Verification)</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Product</th><th>Class</th><th>Controls</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="assessmentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Releases, SBOM & KEV Gate -->
+      <section id="view-releases" class="view">
+        <div class="panel">
+          <h2>Ingest Release &amp; Machine-Readable SBOM</h2>
+          <form id="releaseForm">
+            <div class="form-grid">
+              <input id="relProductId" placeholder="Product ID (pde_...)" required>
+              <input id="relVersion" placeholder="Version (e.g. 2.2.0)" required>
+              <select id="relSbomFormat">
+                <option value="CYCLONEDX_1_5">CycloneDX 1.5</option>
+                <option value="SPDX_2_3">SPDX 2.3</option>
+              </select>
+              <input id="relCompName" placeholder="Top-Level Component (e.g. openssl)" required>
+              <input id="relCompVer" placeholder="Component Version (e.g. 3.3.2)" required>
+              <input id="relCompPurl" placeholder="PURL (e.g. pkg:generic/openssl@3.3.2)" required>
+            </div>
+            <button class="primary" type="submit">Ingest Release &amp; Lint SBOM</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Releases, KEV Guard &amp; Annex V EU DoC Seals (CRDC1)</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Product</th><th>Version</th><th>EU DoC</th><th>SBOM / KEVs</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="releasesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 5: Art. 14 ENISA SRP -->
+      <section id="view-enisa" class="view">
+        <div class="panel">
+          <h2>Open Art. 14 ENISA SRP Report (24h / 72h / 14d Clock)</h2>
+          <form id="enisaForm">
+            <div class="form-grid">
+              <input id="enisaProductId" placeholder="Product ID (pde_...)" required>
+              <select id="enisaType">
+                <option value="ACTIVELY_EXPLOITED_VULNERABILITY">Actively Exploited Vulnerability (Art. 14(1)-(2))</option>
+                <option value="SEVERE_SECURITY_INCIDENT">Severe Security Incident (Art. 14(3)-(4))</option>
+              </select>
+              <input id="enisaCve" placeholder="CVE ID (e.g. CVE-2026-55012)">
+              <input id="enisaTitle" placeholder="Vulnerability / Incident Title" required>
+            </div>
+            <button class="primary" type="submit">Start Statutory 24h Clock</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Active &amp; Certified Art. 14 ENISA SRP Dossiers</h2>
+          <table>
+            <thead>
+              <tr><th>SRP Ref</th><th>Product / CSIRT</th><th>CVE</th><th>Status</th><th>24h / 72h SLA</th><th>Action</th></tr>
+            </thead>
+            <tbody id="enisaBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 6: 10-Yr Vault, Waivers & Portal -->
+      <section id="view-vault" class="view">
+        <div class="panel">
+          <h2>10-Year Annex VII AES-256-GCM Technical File Vault</h2>
+          <form id="vaultForm">
+            <div class="form-grid">
+              <input id="vaultProductId" placeholder="Product ID (pde_...)" required>
+              <input id="vaultTitle" placeholder="Document Title" required>
+              <input id="vaultContent" placeholder="Confidential Technical File / PenTest Summary" required>
+            </div>
+            <div class="btn-row">
+              <button class="primary" type="submit">Encrypt &amp; Store (10-Yr Retention)</button>
+              <button id="rotateKekBtn" class="secondary" type="button">Rotate Vault KEK</button>
+            </div>
+          </form>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Product</th><th>Title</th><th>Retain Until</th><th>Legal Hold</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vaultBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Zero-Leakage Notified-Body / CSIRT / Researcher Portal Invites (CRXP1)</h2>
+          <form id="portalInviteForm">
+            <div class="form-grid">
+              <input id="invProductId" placeholder="Product ID (pde_...)" required>
+              <input id="invPartnerName" placeholder="Partner / NB / CSIRT Name" required>
+              <select id="invPartnerRole">
+                <option value="NOTIFIED_BODY">NOTIFIED_BODY</option>
+                <option value="CSIRT_MSA">CSIRT_MSA</option>
+                <option value="SECURITY_RESEARCHER">SECURITY_RESEARCHER (CVD)</option>
+              </select>
+              <input id="invPin" placeholder="Access PIN (min 6 chars)" required>
+            </div>
+            <button class="primary" type="submit">Issue Scoped Portal Invite</button>
+          </form>
+          <table>
+            <thead>
+              <tr><th>Invite ID</th><th>Product</th><th>Partner</th><th>Role</th><th>Status</th></tr>
+            </thead>
+            <tbody id="invitesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Exports & Audit -->
+      <section id="view-ops" class="view">
+        <div class="panel">
+          <h2>Exports, Signing Keys (JWKS) &amp; Webhooks</h2>
+          <div class="btn-row">
+            <a class="secondary nav-btn" href="/api/exports/products.csv" target="_blank" rel="noopener">Products CSV</a>
+            <a class="secondary nav-btn" href="/api/exports/enisa-reports.csv" target="_blank" rel="noopener">ENISA Reports CSV</a>
+            <a class="secondary nav-btn" href="/api/exports/sbom-components.csv" target="_blank" rel="noopener">SBOM CSV</a>
+            <a class="secondary nav-btn" href="/api/exports/audit.csv" target="_blank" rel="noopener">Audit CSV</a>
+            <button id="rotateKeysBtn" class="secondary" type="button">Rotate Ed25519 JWKS Key</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>SHA-256 Tamper-Evident Audit Chain</h2>
+          <div id="auditSummary" class="status-banner">Loading audit chain...</div>
+          <table>
+            <thead>
+              <tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

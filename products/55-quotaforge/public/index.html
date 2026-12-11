@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuotaForge — SaaS Entitlements &amp; Plan Matrix Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">QuotaForge</div>
+        <div class="brand-sub">Entitlements, Seats &amp; Plan Matrix</div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="overview" type="button">1. Overview &amp; Radar</button>
+        <button class="nav-btn" data-view="catalog" type="button">2. Plan Matrix &amp; Features</button>
+        <button class="nav-btn" data-view="customers" type="button">3. Customers &amp; Seats</button>
+        <button class="nav-btn" data-view="overrides" type="button">4. Enterprise Overrides</button>
+        <button class="nav-btn" data-view="simulator" type="button">5. Entitlement Simulator</button>
+        <button class="nav-btn" data-view="vault" type="button">6. Contract Vault &amp; Portals</button>
+        <button class="nav-btn" data-view="governance" type="button">7. Governance &amp; Exports</button>
+      </nav>
+
+      <div class="auth-box">
+        <div class="auth-label">API Key Session</div>
+        <input id="apiKeyInput" type="password" placeholder="qf_adm_..." autocomplete="off">
+        <button id="connectBtn" class="btn btn-primary btn-sm" type="button">Connect Workspace</button>
+        <div id="sessionStatus" class="brand-sub">Not connected</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="topbar-title" id="workspaceTitle">QuotaForge Command Studio</h1>
+          <div class="topbar-meta" id="workspaceMeta">Self-Hosted B2B SaaS Seat, Entitlement &amp; Enterprise Override Ledger</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshAllBtn" class="btn btn-sm" type="button">Refresh</button>
+          <button id="sweepRadarBtn" class="btn btn-sm" type="button">Run Radar Sweep</button>
+          <button id="toggleFreezeBtn" class="btn btn-danger btn-sm" type="button">Global Freeze</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW & EXPANSION RADAR -->
+      <section class="view-panel active" id="view-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Hot PLG Expansion Signals (&gt;=80% Quota)</div>
+              <button id="issuePostureBtn" class="btn btn-primary btn-sm" type="button">Seal QFPS1 Cert</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tenant</th><th>Feature</th><th>Utilization</th><th>Severity</th></tr>
+                </thead>
+                <tbody id="expansionSignalsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pending &amp; Expiring Custom Overrides</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Contract Ref</th><th>Tenant</th><th>State</th><th>Expires</th></tr>
+                </thead>
+                <tbody id="radarOverridesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PLAN MATRIX & FEATURES -->
+      <section class="view-panel" id="view-catalog">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Feature Catalog (Boolean / Metered / Seat)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Key</th><th>Name</th><th>Type</th><th>Overage Policy</th><th>Status</th></tr>
+              </thead>
+              <tbody id="featuresTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Register Feature</div></div>
+            <form id="createFeatureForm" class="form-grid">
+              <div class="field"><label for="featKey">Key</label><input id="featKey" required placeholder="dedicated_ip"></div>
+              <div class="field"><label for="featName">Name</label><input id="featName" required placeholder="Dedicated IP Pool"></div>
+              <div class="field">
+                <label for="featType">Type</label>
+                <select id="featType">
+                  <option value="boolean">boolean</option>
+                  <option value="metered">metered</option>
+                  <option value="seat">seat</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="featOverage">Default Overage Mode</label>
+                <select id="featOverage">
+                  <option value="hard_block">hard_block</option>
+                  <option value="grace_buffer">grace_buffer</option>
+                  <option value="soft_warn">soft_warn</option>
+                  <option value="payg_overage">payg_overage</option>
+                </select>
+              </div>
+              <div class="field"><button class="btn btn-primary" type="submit">Add Feature</button></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Versioned Plans &amp; Add-Ons</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Plan</th><th>Extends</th><th>Monthly</th><th>Version</th><th>SHA-256</th></tr>
+                </thead>
+                <tbody id="plansTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Plan Migration Dry-Run Preview</div></div>
+          <form id="migrationPreviewForm" class="form-grid">
+            <div class="field"><label for="migFrom">From Plan</label><input id="migFrom" value="starter" required></div>
+            <div class="field"><label for="migTo">To Plan</label><input id="migTo" value="growth" required></div>
+            <div class="field"><button class="btn btn-primary" type="submit">Preview Migration Impact</button></div>
+          </form>
+          <pre id="migrationOutput" class="code-block">Run a dry-run migration preview to inspect gains, regressions, and grandfathered customers.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CUSTOMERS & SEATS -->
+      <section class="view-panel" id="view-customers">
+        <div class="card">
+          <div class="card-header"><div class="card-title">B2B Customer Tenants</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tenant ID</th><th>Company</th><th>Plan</th><th>MRR</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Provision New Customer</div></div>
+            <form id="createCustomerForm" class="form-grid">
+              <div class="field"><label for="custTenantId">Tenant ID</label><input id="custTenantId" required placeholder="zenith-io"></div>
+              <div class="field"><label for="custCompany">Company Name</label><input id="custCompany" required placeholder="Zenith Cloud Ltd"></div>
+              <div class="field"><label for="custPlan">Plan Key</label><input id="custPlan" value="growth" required></div>
+              <div class="field"><label for="custEmail">Contact Email</label><input id="custEmail" type="email" placeholder="admin@zenith.example"></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Create Customer</button></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Allocate Named Seat</div></div>
+            <form id="allocateSeatForm" class="form-grid">
+              <div class="field"><label for="seatTenantId">Tenant ID</label><input id="seatTenantId" value="acme-corp" required></div>
+              <div class="field"><label for="seatFeatureKey">Seat Feature</label><input id="seatFeatureKey" value="builder_seats" required></div>
+              <div class="field"><label for="seatUserId">User ID</label><input id="seatUserId" required placeholder="u_new_01"></div>
+              <div class="field"><label for="seatUserEmail">User Email</label><input id="seatUserEmail" type="email" placeholder="user@acme-fin.example"></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Allocate Seat</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Selected Tenant Entitlements &amp; Signed Snapshot</div></div>
+          <pre id="tenantDetailOutput" class="code-block">Select a tenant above to inspect resolved entitlements or seal a QFEN1 certificate.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ENTERPRISE OVERRIDES -->
+      <section class="view-panel" id="view-overrides">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Custom-Contract Override Ledger (Dual-Control SoD)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Contract Ref</th><th>Tenant</th><th>Title</th><th>Status</th><th>Requested / Approved</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="overridesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Request Enterprise Custom Override</div></div>
+          <form id="requestOverrideForm" class="form-grid">
+            <div class="field"><label for="ovTenantId">Tenant ID</label><input id="ovTenantId" value="kestrel-ops" required></div>
+            <div class="field"><label for="ovContractRef">Contract Ref</label><input id="ovContractRef" required placeholder="SFDC-OPP-99102"></div>
+            <div class="field"><label for="ovTitle">Title</label><input id="ovTitle" required placeholder="Custom 60-Day Seat Boost"></div>
+            <div class="field"><label for="ovFeatureKey">Feature Key</label><input id="ovFeatureKey" value="builder_seats" required></div>
+            <div class="field"><label for="ovLimit">Override Limit</label><input id="ovLimit" type="number" value="25" required></div>
+            <div class="field"><label for="ovDays">Valid Days</label><input id="ovDays" type="number" value="90" required></div>
+            <div class="field"><label for="ovJustification">Justification</label><input id="ovJustification" required placeholder="Signed Q1 Enterprise expansion addendum"></div>
+            <div class="field"><button class="btn btn-primary" type="submit">Submit Override Request</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ENTITLEMENT SIMULATOR -->
+      <section class="view-panel" id="view-simulator">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Live Check, Consume &amp; Resolution Trace Playground</div></div>
+          <form id="simulatorForm" class="form-grid">
+            <div class="field"><label for="simTenant">Tenant ID</label><input id="simTenant" value="velox-labs" required></div>
+            <div class="field"><label for="simFeature">Feature Key</label><input id="simFeature" value="ai_copilot_queries" required></div>
+            <div class="field"><label for="simAmount">Amount</label><input id="simAmount" type="number" value="500" min="0" required></div>
+            <div class="field">
+              <label for="simMode">Mode</label>
+              <select id="simMode">
+                <option value="check">Dry-Run Check (/api/entitlements/check)</option>
+                <option value="consume">Atomic Consume (/api/entitlements/consume)</option>
+                <option value="gate">Entitlement Gate (/api/gates/evaluate)</option>
+              </select>
+            </div>
+            <div class="field"><button class="btn btn-primary" type="submit">Execute Evaluation</button></div>
+          </form>
+          <pre id="simulatorOutput" class="code-block">Run an evaluation to view exact precedence resolution trace, remaining quota, and upgrade suggestions.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW 6: CONTRACT VAULT & PORTALS -->
+      <section class="view-panel" id="view-vault">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">AES-256-GCM Order Form Vault</div>
+              <button id="rotateKekBtn" class="btn btn-sm" type="button">Rotate Vault KEK</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Title</th><th>Tenant</th><th>Class</th><th>Action</th></tr></thead>
+                <tbody id="vaultTableBody"></tbody>
+              </table>
+            </div>
+            <form id="storeVaultForm" class="form-grid">
+              <div class="field"><label for="vTitle">Title</label><input id="vTitle" required placeholder="FY26 Enterprise MSA Schedule"></div>
+              <div class="field"><label for="vTenant">Tenant ID</label><input id="vTenant" placeholder="acme-corp"></div>
+              <div class="field">
+                <label for="vClass">Classification</label>
+                <select id="vClass">
+                  <option value="confidential">confidential</option>
+                  <option value="restricted">restricted</option>
+                  <option value="customer_shared">customer_shared</option>
+                </select>
+              </div>
+              <div class="field"><label for="vContent">Document Content</label><textarea id="vContent" required placeholder="Signed contract terms..."></textarea></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Encrypt &amp; Store</button></div>
+            </form>
+            <pre id="vaultOutput" class="code-block">Select Decrypt on a vault artifact to audit-log and verify AES-256-GCM AAD integrity.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Zero-Leakage Customer Plan Inspector Portals</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Slug</th><th>Tenant</th><th>Tokens</th><th>Actions</th></tr></thead>
+                <tbody id="portalsTableBody"></tbody>
+              </table>
+            </div>
+            <form id="createPortalForm" class="form-grid">
+              <div class="field"><label for="pTenant">Tenant ID</label><input id="pTenant" value="velox-labs" required></div>
+              <div class="field"><label for="pSlug">Portal Slug</label><input id="pSlug" required placeholder="velox-plan"></div>
+              <div class="field"><label for="pPin">Access PIN</label><input id="pPin" required placeholder="4821"></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Create Customer Portal</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: GOVERNANCE, WEBHOOKS & EXPORTS -->
+      <section class="view-panel" id="view-governance">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Cryptography, Exports &amp; Audit Chain</div>
+            </div>
+            <div class="action-row">
+              <button id="rotateJwksBtn" class="btn btn-sm" type="button">Rotate Ed25519 JWKS</button>
+              <button id="verifyAuditBtn" class="btn btn-sm" type="button">Verify SHA-256 Audit Chain</button>
+              <button id="exportEntCsvBtn" class="btn btn-sm" type="button">Entitlements CSV</button>
+              <button id="exportOvCsvBtn" class="btn btn-sm" type="button">Overrides CSV</button>
+              <button id="exportPackHtmlBtn" class="btn btn-primary btn-sm" type="button">A4 Governance Pack</button>
+            </div>
+            <pre id="govOutput" class="code-block">Audit chain &amp; cryptographic status output appears here.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Outbound HMAC Webhooks</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>URL</th><th>Events</th></tr></thead>
+                <tbody id="webhooksTableBody"></tbody>
+              </table>
+            </div>
+            <form id="registerWebhookForm" class="form-grid">
+              <div class="field"><label for="whName">Name</label><input id="whName" required placeholder="Billing Sync Hook"></div>
+              <div class="field"><label for="whUrl">HTTPS URL</label><input id="whUrl" required placeholder="https://hooks.example.com/quotaforge"></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Register Webhook</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Certificates (QFEN1 / QFOV1 / QFMG1 / QFPS1)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Cert ID</th><th>KID</th><th>Issued At</th><th>Payload SHA-256</th></tr></thead>
+              <tbody id="certsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

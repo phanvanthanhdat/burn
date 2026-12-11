@@ -1,0 +1,30 @@
+{
+  "name": "medsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted FDA Section 524B (FD&C Act) & EU MDR MDCG 2019-16 Connected Medical Device / Hospital IoMT Cybersecurity Compliance Studio, Premarket eSTAR Cyber SBOM & TPLC Postmarket KEV Vulnerability Gate, Wireless Infusion-Pump / Telemetry Segmentation Gate, 24h FDA MedWatch / H-ISAC Cyber Incident Studio & Zero-Leakage FDA Reviewer / Hospital CISO Portal",
+  "main": "src/server.js",
+  "bin": {
+    "medsecforge": "./bin/medsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/medsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "fda-section-524b",
+    "eu-mdr-mdcg-2019-16",
+    "iec-81001-5-1",
+    "medical-device-cybersecurity",
+    "hospital-iomt-segmentation",
+    "estar-sbom-gate",
+    "cisa-kev-tplc",
+    "mds2-disclosure",
+    "gs1-udi-di-validator",
+    "fda-medwatch-21cfr803",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

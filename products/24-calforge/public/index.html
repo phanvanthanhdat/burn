@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CalForge — Team Booking, Round-Robin & Lead Routing Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CF</div>
+        <div>
+          <div>CalForge</div>
+          <div class="muted" style="font-size:11px">Scheduling Studio</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">Admin / Host API Key</label>
+        <input id="apiKeyInput" type="password" value="cf_adm_demo_master_key_calforge_2026" />
+      </div>
+      <div class="field">
+        <label for="workspaceSelect">Active Workspace</label>
+        <select id="workspaceSelect"></select>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button data-view="dashboard" class="active">1. Dashboard & Utilization</button>
+        <button data-view="bookings">2. Bookings & Attendance</button>
+        <button data-view="events">3. Event Types & Round-Robin</button>
+        <button data-view="hosts">4. Hosts & Availability</button>
+        <button data-view="routing">5. Lead Routing & Simulator</button>
+        <button data-view="webhooks">6. Webhooks, Embed & Exports</button>
+        <button data-view="security">7. API Keys, Portal & Audit</button>
+      </nav>
+
+      <div style="margin-top:auto">
+        <a id="openPortalLink" href="/portal" target="_blank" class="btn btn-ghost" style="display:block;text-align:center;text-decoration:none">Open Client Booking Portal</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard & Team Utilization</h1>
+          <div class="muted" id="sseStatus">Live Telemetry: Connecting...</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="btnRunTick">Run Reminder & Hold Tick</button>
+          <button class="btn btn-sm" id="btnRefreshAll">Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-grid" id="dashboardKpis"></div>
+        <div class="card">
+          <h2>Team Host Utilization & Weighted Round-Robin Fairness</h2>
+          <table>
+            <thead>
+              <tr><th>Host</th><th>Timezone</th><th>Weight</th><th>Active</th><th>Done / No-Show</th><th>Booked Time</th><th>Target vs Actual</th></tr>
+            </thead>
+            <tbody id="utilizationTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Event Type Performance</h2>
+          <table>
+            <thead>
+              <tr><th>Event Type</th><th>Mode</th><th>Duration</th><th>Active / Total</th><th>Revenue</th></tr>
+            </thead>
+            <tbody id="eventPerfTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BOOKINGS -->
+      <section class="view" id="view-bookings">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <h2 style="margin:0">Scheduled Bookings</h2>
+            <div class="row">
+              <select id="bookingStatusFilter" style="width:auto">
+                <option value="">All Statuses</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="pending">Pending</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="declined">Declined</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Booking / Event</th><th>Invitee</th><th>Time (UTC)</th><th>Host(s)</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="bookingsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EVENT TYPES -->
+      <section class="view" id="view-events">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Event Types</h2>
+            <table>
+              <thead><tr><th>Title / Slug</th><th>Mode</th><th>Duration / Buffers</th><th>Booking Link</th></tr></thead>
+              <tbody id="eventTypesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Create Event Type</h2>
+            <div class="field"><label>Title</label><input id="etTitle" placeholder="30-Min Discovery Call" /></div>
+            <div class="row">
+              <div class="field"><label>Duration (min)</label><input id="etDuration" type="number" value="30" /></div>
+              <div class="field"><label>Assignment Mode</label>
+                <select id="etMode">
+                  <option value="round_robin">Round-Robin</option>
+                  <option value="collective">Collective (AND)</option>
+                  <option value="solo">Solo Host</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Buffer Before (m)</label><input id="etBufBefore" type="number" value="10" /></div>
+              <div class="field"><label>Buffer After (m)</label><input id="etBufAfter" type="number" value="10" /></div>
+              <div class="field"><label>Price (cents)</label><input id="etPriceCents" type="number" value="0" /></div>
+            </div>
+            <div class="field"><label>Assign Host IDs (comma-separated, blank = first host)</label><input id="etHostIds" placeholder="hst_alice,hst_bob" /></div>
+            <button class="btn" id="btnCreateEventType">Create Event Type</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: HOSTS & AVAILABILITY -->
+      <section class="view" id="view-hosts">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Team Hosts & Live `.ics` Feeds</h2>
+            <table>
+              <thead><tr><th>Host</th><th>Timezone</th><th>Weight</th><th>Calendar Feed</th></tr></thead>
+              <tbody id="hostsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Add Team Host</h2>
+            <div class="field"><label>Name</label><input id="hostName" placeholder="Diana Park" /></div>
+            <div class="field"><label>Email</label><input id="hostEmail" placeholder="diana@acme.example" /></div>
+            <div class="row">
+              <div class="field"><label>Timezone (IANA)</label><input id="hostTz" value="America/New_York" /></div>
+              <div class="field"><label>RR Weight</label><input id="hostWeight" type="number" step="0.5" value="1" /></div>
+            </div>
+            <button class="btn" id="btnCreateHost">Create Host</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Availability Schedules</h2>
+            <div id="schedulesList" class="muted"></div>
+          </div>
+          <div class="card">
+            <h2>External Busy Block / `.ics` Import</h2>
+            <div class="field"><label>Host</label><select id="busyHostSelect"></select></div>
+            <div class="field"><label>Paste RFC 5545 `.ics` VEVENT Feed</label><textarea id="icsImportInput" rows="4" placeholder="BEGIN:VCALENDAR..."></textarea></div>
+            <button class="btn" id="btnImportIcs">Import `.ics` Busy Blocks</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: LEAD ROUTING & SIMULATOR -->
+      <section class="view" id="view-routing">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Lead Routing Forms</h2>
+            <div id="routingFormsList"></div>
+          </div>
+          <div class="card">
+            <h2>Dry-Run Routing Simulator</h2>
+            <div class="field"><label>Routing Form</label><select id="simFormSelect"></select></div>
+            <div class="field"><label>Lead Answers (JSON)</label><textarea id="simAnswersJson" rows="5">{"email":"cto@megacorp.io","company_size":350,"region":"NA"}</textarea></div>
+            <button class="btn" id="btnRunSim">Simulate Routing Rules</button>
+            <pre class="code-box" id="simResultBox" style="margin-top:12px">Click "Simulate Routing Rules" to inspect rule evaluation trace.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WEBHOOKS, EMBED & EXPORTS -->
+      <section class="view" id="view-webhooks">
+        <div class="grid-2">
+          <div class="card">
+            <h2>1-Line Shadow-DOM Embeddable Widget</h2>
+            <div class="muted" style="margin-bottom:8px">Drop this single script tag onto any marketing or SaaS page:</div>
+            <div class="code-box" id="widgetSnippetBox"></div>
+            <h3 style="margin-top:16px">Compliance & Operations Exports</h3>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm" id="btnExportBookingsCsv">Bookings CSV (BOM)</button>
+              <button class="btn btn-ghost btn-sm" id="btnExportUtilCsv">Utilization CSV (BOM)</button>
+              <button class="btn btn-ghost btn-sm" id="btnExportHtml">Executive A4 Report</button>
+              <button class="btn btn-ghost btn-sm" id="btnExportForensic">Forensic JSON</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Register Outbound Webhook (SSRF-Guarded)</h2>
+            <div class="field"><label>Name</label><input id="whName" placeholder="CRM Lead Sync" /></div>
+            <div class="field"><label>Endpoint URL</label><input id="whUrl" placeholder="https://hooks.example.com/calforge" /></div>
+            <div class="field"><label>Format</label>
+              <select id="whFormat">
+                <option value="json">Signed JSON</option>
+                <option value="slack">Slack Block Kit</option>
+                <option value="discord">Discord Embed</option>
+              </select>
+            </div>
+            <button class="btn" id="btnCreateWebhook">Register Webhook</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registered Webhooks & Recent Deliveries</h2>
+          <div id="webhooksList"></div>
+          <h3 style="margin-top:14px">Delivery Log</h3>
+          <table>
+            <thead><tr><th>Event</th><th>Status</th><th>HTTP</th><th>Time</th><th>Action</th></tr></thead>
+            <tbody id="deliveriesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 7: API KEYS, CLIENT PORTAL & AUDIT CHAIN -->
+      <section class="view" id="view-security">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Scoped RBAC API Keys</h2>
+            <div class="row" style="margin-bottom:10px">
+              <div class="field"><label>Name</label><input id="keyName" placeholder="Sales Portal Key" /></div>
+              <div class="field"><label>Role</label>
+                <select id="keyRole">
+                  <option value="admin">admin (cf_adm_)</option>
+                  <option value="host">host (cf_hst_)</option>
+                  <option value="public">public (cf_pub_)</option>
+                  <option value="observer">observer (cf_obs_)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn" id="btnCreateKey">Mint Scoped API Key</button>
+            <div id="newKeyBanner" class="code-box" style="margin-top:10px;display:none"></div>
+            <table style="margin-top:12px">
+              <thead><tr><th>Name</th><th>Role</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="apiKeysTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Zero-Leakage Client Schedule Portal</h2>
+            <div class="row">
+              <div class="field"><label>Optional Workspace PIN</label><input id="portalPinInput" placeholder="e.g. 4829" /></div>
+              <button class="btn btn-ghost" id="btnSavePin" style="margin-top:14px">Update PIN</button>
+            </div>
+            <button class="btn" id="btnMintPortalToken" style="margin-top:8px">Generate Signed Portal Link</button>
+            <div id="portalLinkBox" class="code-box" style="margin-top:10px;display:none"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <h2 style="margin:0">Tamper-Evident SHA-256 Audit Hash Chain</h2>
+            <button class="btn btn-ok btn-sm" id="btnVerifyAudit">Verify Chain Integrity</button>
+          </div>
+          <div id="auditVerifyBanner" class="muted" style="margin-bottom:10px"></div>
+          <table>
+            <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Hash</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

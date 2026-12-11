@@ -1,0 +1,16 @@
+services:
+  subseasecforge:
+    build: .
+    container_name: subseasecforge
+    restart: unless-stopped
+    ports:
+      - "4128:4128"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4128
+      - SUBSEASEC_API_KEY=${SUBSEASEC_API_KEY:-change-me-in-production}
+    volumes:
+      - subseasecforge-data:/app/data
+
+volumes:
+  subseasecforge-data:

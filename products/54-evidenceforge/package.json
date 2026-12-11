@@ -1,0 +1,29 @@
+{
+  "name": "evidenceforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted Continuous Compliance Evidence Collector, SOC2/ISO27001/HIPAA Control Test Scheduler, Automated Auditor PBC Request Room & Cryptographic Control-Pass Ledger",
+  "main": "src/server.js",
+  "bin": {
+    "evidenceforge": "bin/evidenceforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/evidenceforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "compliance",
+    "soc2",
+    "iso27001",
+    "hipaa",
+    "pci-dss",
+    "evidence",
+    "pbc",
+    "audit",
+    "ed25519",
+    "self-hosted"
+  ],
+  "license": "Proprietary"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "nucsecforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted US NRC 10 CFR 73.54 / RG 5.71 & IAEA NSS-17 / IEC 62645 Nuclear Power Plant, SMR & Fuel-Cycle Facility Cyber Security Plan (CSP) Studio, Critical Digital Asset (CDA) & 5-Level Defensive Architecture (DCSA) Data-Diode Gate, PMMD Dual-Kiosk Scan Gate, 1h/4h/8h NRC 73.77 Cyber Attack Studio & Zero-Leakage NRC Resident Inspector / Class 1E Vendor Portal",
+  "main": "src/server.js",
+  "bin": {
+    "nucsecforge": "./bin/nucsecforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/nucsecforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "nrc-10-cfr-73-54",
+    "nrc-rg-5-71",
+    "nei-08-09",
+    "nrc-10-cfr-73-77",
+    "iaea-nss-17",
+    "iec-62645",
+    "nuclear-cybersecurity",
+    "critical-digital-asset-cda",
+    "dcsa-data-diode",
+    "pmmd-malware-kiosk",
+    "smr-cyber-compliance",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceSecForge — Zero-Leakage Space Regulator &amp; Bus-OEM Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-wrap">
+    <div class="panel">
+      <h2>SpaceSecForge External Regulator &amp; Bus-OEM Portal</h2>
+      <p class="muted">Zero-leakage single-mission SPD-5 / CCSDS 355.0-B-2 / EU Space Act inspection &amp; supplier attestation portal</p>
+      <form id="portalLoginForm" class="form-grid">
+        <input name="inviteCode" placeholder="Invite Code (e.g. FCC-ORBITAL-2026)" required>
+        <input name="pin" type="password" placeholder="Salted-Scrypt PIN" required>
+        <button type="submit" class="btn primary">Authenticate Portal Session</button>
+      </form>
+      <div id="portalStatus" class="muted"></div>
+    </div>
+
+    <div id="portalWorkspace" class="view">
+      <div class="panel">
+        <h3>Scoped Mission Compliance Dossier</h3>
+        <div id="portalDossierMeta"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Submit Bus / Payload OEM or GSaaS Attestation</h3>
+        <form id="portalVendorForm" class="form-grid">
+          <input name="name" placeholder="Supplier Legal Name" required>
+          <select name="vendorType">
+            <option value="SPACECRAFT_BUS_OEM">SPACECRAFT_BUS_OEM</option>
+            <option value="PAYLOAD_OEM">PAYLOAD_OEM</option>
+            <option value="GSAAS_NETWORK">GSAAS_NETWORK</option>
+            <option value="LAUNCH_PROVIDER">LAUNCH_PROVIDER</option>
+          </select>
+          <input name="breachNoticeHours" type="number" min="1" max="24" value="12" placeholder="Breach SLA (hrs)">
+          <button type="submit" class="btn primary">Submit Vendor Attestation</button>
+        </form>
+        <div id="vendorSubmitStatus" class="muted"></div>
+      </div>
+    </div>
+  </div>
+  <script src="/portal.js"></script>
+</body>
+</html>

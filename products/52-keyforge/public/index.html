@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeyForge — NHI &amp; Secret Lifecycle Command Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">KF</div>
+        <div>
+          <div class="brand-title">KeyForge</div>
+          <div class="brand-sub">NHI &amp; Secret Lifecycle Radar</div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <label for="apiKeyInput">Bearer API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="kf_adm_..." autocomplete="off">
+        <button id="connectBtn" class="btn btn-primary btn-sm" type="button">Connect Studio</button>
+        <div id="actorBadge" class="brand-sub">Not connected</div>
+      </div>
+
+      <nav class="nav-list" id="studioNav">
+        <button class="nav-btn active" type="button" data-view="overview">1. Overview &amp; Posture</button>
+        <button class="nav-btn" type="button" data-view="inventory">2. NHI Inventory &amp; Owners</button>
+        <button class="nav-btn" type="button" data-view="rotations">3. Rotations &amp; SoD Waivers</button>
+        <button class="nav-btn" type="button" data-view="scanner">4. Zero-Knowledge Scanner</button>
+        <button class="nav-btn" type="button" data-view="gates">5. CI/CD Gate &amp; Certs</button>
+        <button class="nav-btn" type="button" data-view="vault">6. Vault &amp; Partner Portals</button>
+        <button class="nav-btn" type="button" data-view="governance">7. Webhooks, Exports &amp; Audit</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="workspaceHeading">KeyForge NHI Command Studio</h1>
+          <div id="workspaceSubheading" class="topbar-meta">Zero-Knowledge Non-Human Identity Governance (SOC2 CC6.1 / PCI-DSS 4.0 / ISO 27001 A.8.5)</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="runSweepBtn" class="btn" type="button">Run Radar Sweep</button>
+          <button id="toggleKillSwitchBtn" class="btn btn-danger" type="button">Engage Kill-Switch</button>
+          <button id="refreshAllBtn" class="btn btn-primary" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="status-banner hidden"></div>
+
+      <!-- View 1: Overview & Posture -->
+      <section id="view-overview" class="view-section active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Framework Compliance Readiness</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Framework</th><th>Status</th><th>Evidence Detail</th></tr></thead>
+                <tbody id="frameworksBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Open Security Findings</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Severity</th><th>Finding</th><th>Action</th></tr></thead>
+                <tbody id="findingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Live SSE Telemetry Stream</span>
+          </div>
+          <pre id="sseFeed" class="code-block">Waiting for live KeyForge events...</pre>
+        </div>
+      </section>
+
+      <!-- View 2: NHI Inventory & Owners -->
+      <section id="view-inventory" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Register Non-Human Identity (Zero-Knowledge Fingerprinting)</span>
+          </div>
+          <form id="createNhiForm" class="form-grid">
+            <div class="field"><label for="nhiName">Identity Name</label><input id="nhiName" required placeholder="payments-stripe-live"></div>
+            <div class="field"><label for="nhiType">Type</label><select id="nhiType"><option value="api_key">api_key</option><option value="service_account">service_account</option><option value="oauth_client">oauth_client</option><option value="ci_pat">ci_pat</option><option value="webhook_secret">webhook_secret</option><option value="db_credential">db_credential</option><option value="partner_token">partner_token</option></select></div>
+            <div class="field"><label for="nhiProvider">Provider</label><input id="nhiProvider" value="stripe" placeholder="aws, stripe, github"></div>
+            <div class="field"><label for="nhiEnv">Environment</label><select id="nhiEnv"><option value="production">production</option><option value="staging">staging</option><option value="development">development</option></select></div>
+            <div class="field"><label for="nhiTeam">Team</label><input id="nhiTeam" value="payments"></div>
+            <div class="field"><label for="nhiOwner">Owner</label><select id="nhiOwner"></select></div>
+            <div class="field"><label for="nhiScopes">Scopes (comma-sep)</label><input id="nhiScopes" value="read,write"></div>
+            <div class="field"><label for="nhiServices">Dependent Services</label><input id="nhiServices" value="checkout-api"></div>
+            <div class="field"><label for="nhiSecret">Candidate Secret (hashed ZK, never stored)</label><input id="nhiSecret" type="password" placeholder="Optional raw secret"></div>
+            <div class="field"><label for="nhiCreateBtn">Submit</label><button id="nhiCreateBtn" class="btn btn-primary" type="submit">Register NHI</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Non-Human Identity Inventory</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name / Provider</th><th>Env</th><th>Owner</th><th>Status</th><th>Risk / Blast</th><th>SLA / Entropy</th><th>Actions</th></tr></thead>
+              <tbody id="identitiesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Human Owner Directory &amp; HR Offboarding Cascade</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Team</th><th>Status</th><th>Active NHIs</th><th>HR Action</th></tr></thead>
+              <tbody id="ownersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Rotations & Waivers -->
+      <section id="view-rotations" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Dual-Stage Grace-Window Rotations</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rotation</th><th>Identity</th><th>Stage</th><th>Grace Ends</th><th>Hint / Entropy</th><th>Actions</th></tr></thead>
+              <tbody id="rotationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Dual-Control SoD Rotation Exception Waivers (KFEX1)</span>
+          </div>
+          <form id="requestWaiverForm" class="form-grid">
+            <div class="field"><label for="waiverNhiId">Target NHI</label><select id="waiverNhiId"></select></div>
+            <div class="field"><label for="waiverReason">Reason</label><input id="waiverReason" required placeholder="HSM maintenance freeze"></div>
+            <div class="field"><label for="waiverControls">Compensating Controls</label><input id="waiverControls" required placeholder="IP allowlist + real-time SIEM"></div>
+            <div class="field"><label for="waiverDays">Duration (Days)</label><input id="waiverDays" type="number" value="14" min="1" max="90"></div>
+            <div class="field"><label for="waiverSubmitBtn">Submit</label><button id="waiverSubmitBtn" class="btn btn-primary" type="submit">Request Waiver</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waiver ID</th><th>Identity</th><th>Status</th><th>Requester / Approver</th><th>Expires</th><th>Actions</th></tr></thead>
+              <tbody id="waiversBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Zero-Knowledge Scanner -->
+      <section id="view-scanner" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Zero-Knowledge Leak &amp; Shannon Entropy Scanner</span>
+          </div>
+          <form id="scanForm" class="field">
+            <label for="scanSource">Source Label (repo, CI log, .env snippet)</label>
+            <input id="scanSource" value="ci-artifact.env">
+            <label for="scanContent">Snippet to Scan In-Memory (raw secrets are NEVER persisted)</label>
+            <textarea id="scanContent" placeholder="Paste config or log snippet to detect leaked keys, Shannon entropy &amp; cross-NHI fingerprint matches..."></textarea>
+            <div class="inline-actions">
+              <button class="btn btn-primary" type="submit">Run Zero-Knowledge Scan</button>
+            </div>
+          </form>
+          <pre id="scanResultBox" class="code-block">No scan executed yet.</pre>
+        </div>
+      </section>
+
+      <!-- View 5: CI/CD Gate & Certificates -->
+      <section id="view-gates" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">CI/CD NHI Compliance Gate Evaluator</span>
+          </div>
+          <form id="gateForm" class="form-grid">
+            <div class="field"><label for="gateEnv">Environment</label><select id="gateEnv"><option value="">All</option><option value="production">production</option><option value="staging">staging</option></select></div>
+            <div class="field"><label for="gateService">Dependent Service</label><input id="gateService" placeholder="billing-worker (optional)"></div>
+            <div class="field"><label for="gateRunBtn">Evaluate</label><button id="gateRunBtn" class="btn btn-primary" type="submit">Evaluate Gate</button></div>
+          </form>
+          <pre id="gateResultBox" class="code-block">Run gate evaluation to inspect PASS/BLOCK violations.</pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Signed Ed25519 Certificates (KFRO1 / KFRE1 / KFEX1 / KFPS1)</span>
+            <div class="inline-actions">
+              <button id="issuePostureCertBtn" class="btn btn-primary btn-sm" type="button">Issue KFPS1 Posture Cert</button>
+              <button id="rotateJwksBtn" class="btn btn-sm" type="button">Rotate Ed25519 Signing Key</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cert ID</th><th>Type</th><th>KID</th><th>Issued At</th><th>Payload SHA-256</th></tr></thead>
+              <tbody id="certsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Evidence Vault & Partner Portals -->
+      <section id="view-vault" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">AES-256-GCM AAD-Bound Rotation Evidence Vault</span>
+            <button id="rotateKekBtn" class="btn btn-sm" type="button">Rotate Vault KEK</button>
+          </div>
+          <form id="vaultForm" class="form-grid">
+            <div class="field"><label for="vaultTitle">Document Title</label><input id="vaultTitle" required placeholder="Q4 Rotation Proof"></div>
+            <div class="field"><label for="vaultClass">Classification</label><select id="vaultClass"><option value="confidential">confidential</option><option value="restricted_forensics">restricted_forensics</option><option value="public_evidence">public_evidence</option></select></div>
+            <div class="field"><label for="vaultContent">Evidence Content</label><input id="vaultContent" required placeholder="Signed cutover log..."></div>
+            <div class="field"><label for="vaultSaveBtn">Encrypt</label><button id="vaultSaveBtn" class="btn btn-primary" type="submit">Store Encrypted</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Class</th><th>Version</th><th>KEK</th><th>Action</th></tr></thead>
+              <tbody id="vaultBody"></tbody>
+            </table>
+          </div>
+          <pre id="vaultDecryptBox" class="code-block hidden"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Zero-Leakage Partner Credential Rotation Portals &amp; Trust Widget</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Partner Org</th><th>Slug</th><th>Scoped NHIs</th><th>Portal URL</th></tr></thead>
+              <tbody id="portalsBody"></tbody>
+            </table>
+          </div>
+          <div class="field">
+            <label for="widgetSnippetBox">1-Line Shadow-DOM Embeddable NHI Posture Widget</label>
+            <input id="widgetSnippetBox" readonly>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 7: Webhooks, Exports & Audit -->
+      <section id="view-governance" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">SSRF-Guarded Dual-Secret HMAC Webhooks</span>
+          </div>
+          <form id="webhookForm" class="form-grid">
+            <div class="field"><label for="whName">Name</label><input id="whName" required placeholder="SIEM Alert Hook"></div>
+            <div class="field"><label for="whUrl">HTTPS Endpoint URL</label><input id="whUrl" required placeholder="https://siem.example.com/keyforge"></div>
+            <div class="field"><label for="whFormat">Format</label><select id="whFormat"><option value="json">json</option><option value="slack">slack</option><option value="discord">discord</option></select></div>
+            <div class="field"><label for="whSaveBtn">Register</label><button id="whSaveBtn" class="btn btn-primary" type="submit">Register Webhook</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Format</th><th>Actions</th></tr></thead>
+              <tbody id="webhooksBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Compliance Exports &amp; Tamper-Evident SHA-256 Audit Ledger</span>
+            <div class="inline-actions">
+              <button id="exportIdentitiesCsvBtn" class="btn btn-sm" type="button">Export Identities CSV</button>
+              <button id="exportReportHtmlBtn" class="btn btn-sm" type="button">Open A4 Governance Pack</button>
+              <button id="verifyAuditBtn" class="btn btn-primary btn-sm" type="button">Verify SHA-256 Chain</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq</th><th>Timestamp</th><th>Action</th><th>Actor</th><th>Hash Prefix</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

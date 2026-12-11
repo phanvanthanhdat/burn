@@ -1,0 +1,6 @@
+data/
+*.log
+.env
+.git
+node_modules/
+DELIVERY_REPORT.json

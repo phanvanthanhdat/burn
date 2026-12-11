@@ -1,0 +1,29 @@
+{
+  "name": "doraforge",
+  "version": "1.0.0",
+  "description": "Self-Hosted EU Digital Operational Resilience Act (DORA — Regulation (EU) 2022/2554) Register of Information (RoI), Art. 19 Major ICT Incident 4h/72h/30d Studio, Art. 30 CIF Clause Gate, TIBER-EU TLPT Ledger & Zero-Leakage Critical ICT Provider / NCA Portal",
+  "main": "src/server.js",
+  "bin": {
+    "doraforge": "./bin/doraforge.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/doraforge.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eu-dora",
+    "eu-2022-2554",
+    "register-of-information",
+    "esa-roi",
+    "ict-third-party-risk",
+    "tlpt",
+    "tiber-eu",
+    "major-ict-incident",
+    "iso-17442-lei",
+    "self-hosted"
+  ],
+  "license": "Commercial"
+}

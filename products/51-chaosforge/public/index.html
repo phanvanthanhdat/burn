@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChaosForge — Resilience GameDay, Blast-Radius Guardrail &amp; DORA Evidence Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CHAOSFORGE</div>
+      <div>
+        <h1>ChaosForge Resilience &amp; GameDay Command Studio</h1>
+        <p>EU DORA Art. 24–26 · SOC 2 A1.2–A1.3 · ISO 22301 · Native Ed25519 Cryptographic Evidence</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <input id="api-key-input" type="password" placeholder="Paste API key (cf_adm_... / cf_sre_...)" aria-label="API Key">
+      <button type="button" class="btn" id="connect-btn">Connect</button>
+      <span class="status-pill" id="role-pill">DISCONNECTED</span>
+      <span class="status-pill" id="sse-pill">SSE OFF</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-view="overview">1. Overview &amp; DORA Radar</button>
+      <button type="button" class="nav-btn" data-view="topology">2. Topology &amp; Freeze Windows</button>
+      <button type="button" class="nav-btn" data-view="gamedays">3. GameDays &amp; Telemetry</button>
+      <button type="button" class="nav-btn" data-view="governance">4. Waivers, Findings &amp; Gate</button>
+      <button type="button" class="nav-btn" data-view="vault">5. Vault &amp; Ed25519 Seals</button>
+      <button type="button" class="nav-btn" data-view="portals">6. Auditor Portals &amp; Widget</button>
+      <button type="button" class="nav-btn" data-view="integrations">7. Keys, Webhooks &amp; Exports</button>
+    </nav>
+
+    <main class="main">
+      <div id="global-banner" class="banner" role="status"></div>
+
+      <div id="kill-switch-banner" class="kill-banner hidden">
+        <div>
+          <strong>GLOBAL PANIC KILL-SWITCH ENGAGED</strong> — All running chaos injections have been halted and new launches are blocked.
+          <span id="kill-switch-reason-text"></span>
+        </div>
+        <button type="button" class="btn secondary sm" id="release-kill-banner-btn">Release Kill-Switch</button>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW & DORA RADAR -->
+      <section class="view active" id="view-overview">
+        <div class="view-header">
+          <h2>Resilience Readiness &amp; DORA / SOC 2 Control Radar</h2>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="run-sweep-btn">Run Cadence Sweep</button>
+            <button type="button" class="btn indigo" id="certify-posture-btn">Certify Posture (CFPS1)</button>
+            <button type="button" class="btn danger" id="toggle-kill-btn">Engage Panic Kill-Switch</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Readiness Score</div>
+            <div class="kpi-val" id="kpi-score">--</div>
+            <div class="kpi-sub" id="kpi-grade">Connect API key</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Compliant Services</div>
+            <div class="kpi-val" id="kpi-services">--</div>
+            <div class="kpi-sub" id="kpi-services-sub">Cadence &amp; zero critical findings</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Completed GameDays</div>
+            <div class="kpi-val" id="kpi-gamedays">--</div>
+            <div class="kpi-sub" id="kpi-abort-rate">Abort rate: --</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Open Crit/High Findings</div>
+            <div class="kpi-val" id="kpi-findings">--</div>
+            <div class="kpi-sub" id="kpi-waivers">Pending waivers: --</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ed25519 Seals &amp; Audit</div>
+            <div class="kpi-val" id="kpi-certs">--</div>
+            <div class="kpi-sub" id="kpi-audit">Audit chain: --</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>EU DORA / SOC 2 / ISO 22301 Control Matrix</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Control</th>
+                  <th>Framework</th>
+                  <th>Requirement</th>
+                  <th>Status</th>
+                  <th>Evidence</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="dora-controls-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Active Resilience Radar Alerts</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Code</th>
+                  <th>Service</th>
+                  <th>Alert Message</th>
+                </tr>
+              </thead>
+              <tbody id="radar-alerts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TOPOLOGY & FREEZE WINDOWS -->
+      <section class="view" id="view-topology">
+        <div class="view-header">
+          <h2>Service Dependency Topology, Blast-Radius Simulator &amp; Freeze Windows</h2>
+          <button type="button" class="btn secondary" id="refresh-topology-btn">Refresh Topology</button>
+        </div>
+
+        <div class="panel">
+          <h3>Register Infrastructure Service</h3>
+          <form id="register-service-form">
+            <div class="form-grid">
+              <div class="field"><label for="svc-name">Service Name</label><input id="svc-name" required placeholder="SEPA Instant Clearing Engine"></div>
+              <div class="field"><label for="svc-slug">Service Slug</label><input id="svc-slug" placeholder="sepa-clearing"></div>
+              <div class="field">
+                <label for="svc-tier">Criticality Tier</label>
+                <select id="svc-tier">
+                  <option value="tier-0">Tier-0 (Mission Critical / DORA TLPT)</option>
+                  <option value="tier-1">Tier-1 (High Priority)</option>
+                  <option value="tier-2">Tier-2 (Standard)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="svc-env">Environment</label>
+                <select id="svc-env">
+                  <option value="production">Production</option>
+                  <option value="staging">Staging</option>
+                </select>
+              </div>
+              <div class="field"><label for="svc-team">Owner Team</label><input id="svc-team" value="Core Platform SRE"></div>
+              <div class="field"><label for="svc-deps">Depends On (comma slugs)</label><input id="svc-deps" placeholder="payments-ledger"></div>
+              <div class="field"><label for="svc-rto">RTO Target (min)</label><input id="svc-rto" type="number" min="1" value="15"></div>
+              <div class="field"><label for="svc-rpo">RPO Target (min)</label><input id="svc-rpo" type="number" min="0" value="5"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Register Service</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Service Catalog &amp; Interactive Blast-Radius Simulator</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slug</th>
+                  <th>Name</th>
+                  <th>Tier / Env</th>
+                  <th>Depends On</th>
+                  <th>RTO / RPO</th>
+                  <th>Last Verified Seal</th>
+                  <th>Blast-Radius</th>
+                </tr>
+              </thead>
+              <tbody id="services-tbody"></tbody>
+            </table>
+          </div>
+          <div id="blast-radius-output" class="code-block">Click "Simulate Blast" on any service to run cycle-safe transitive BFS impact analysis.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Operational Change Freeze Windows</h3>
+          <form id="create-freeze-form">
+            <div class="form-grid">
+              <div class="field"><label for="frz-name">Freeze Window Name</label><input id="frz-name" required placeholder="Peak Settlement Freeze"></div>
+              <div class="field">
+                <label for="frz-env">Environment</label>
+                <select id="frz-env">
+                  <option value="production">Production</option>
+                  <option value="staging">Staging</option>
+                  <option value="all">All Environments</option>
+                </select>
+              </div>
+              <div class="field"><label for="frz-start">Starts At (ISO UTC)</label><input id="frz-start" required placeholder="2026-12-06T00:00:00.000Z"></div>
+              <div class="field"><label for="frz-end">Ends At (ISO UTC)</label><input id="frz-end" required placeholder="2026-12-07T00:00:00.000Z"></div>
+              <div class="field"><label for="frz-reason">Reason</label><input id="frz-reason" value="Scheduled settlement blackout"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Create Freeze Window</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Environment</th><th>Starts</th><th>Ends</th><th>Reason</th></tr></thead>
+              <tbody id="freezes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GAMEDAYS & TELEMETRY -->
+      <section class="view" id="view-gamedays">
+        <div class="view-header">
+          <h2>Resilience GameDay Orchestrator, Scenarios &amp; Live Guardrail Telemetry</h2>
+          <button type="button" class="btn secondary" id="refresh-gamedays-btn">Refresh GameDays</button>
+        </div>
+
+        <div class="panel">
+          <h3>Schedule Controlled Fault Injection GameDay</h3>
+          <form id="create-gameday-form">
+            <div class="form-grid">
+              <div class="field"><label for="gd-service">Target Service</label><select id="gd-service"></select></div>
+              <div class="field"><label for="gd-scenario">Scenario Template (Optional)</label><select id="gd-scenario"></select></div>
+              <div class="field"><label for="gd-title">GameDay Title</label><input id="gd-title" required placeholder="Q1 DORA Failover Exercise"></div>
+              <div class="field">
+                <label for="gd-fault">Fault Type</label>
+                <select id="gd-fault">
+                  <option value="latency_injection">latency_injection</option>
+                  <option value="packet_loss">packet_loss</option>
+                  <option value="pod_kill">pod_kill</option>
+                  <option value="az_failover">az_failover</option>
+                  <option value="db_failover">db_failover</option>
+                  <option value="dependency_blackhole">dependency_blackhole</option>
+                  <option value="cpu_stress">cpu_stress</option>
+                  <option value="dns_timeout">dns_timeout</option>
+                </select>
+              </div>
+              <div class="field"><label for="gd-pct">Injected % (1–100)</label><input id="gd-pct" type="number" min="1" max="100" value="25"></div>
+              <div class="field"><label for="gd-max-err">Max Error Rate %</label><input id="gd-max-err" type="number" step="0.1" value="2.0"></div>
+              <div class="field"><label for="gd-max-p99">Max P99 Latency (ms)</label><input id="gd-max-p99" type="number" value="750"></div>
+              <div class="field"><label for="gd-min-avail">Min Availability %</label><input id="gd-min-avail" type="number" step="0.1" value="99.5"></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="gd-hypothesis">Steady-State Hypothesis</label><textarea id="gd-hypothesis" required>Service sustains SLO thresholds and fails over automatically within RTO targets.</textarea></div>
+              <div class="field"><label for="gd-rollback">Rollback Runbook</label><textarea id="gd-rollback" required>1. Halt fault injection agent. 2. Restore normal traffic weights. 3. Confirm baseline telemetry.</textarea></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Schedule GameDay</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>GameDay Execution Ledger</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ref</th>
+                  <th>Service &amp; Title</th>
+                  <th>Blast / Waiver</th>
+                  <th>Status</th>
+                  <th>MTTD / MTTR</th>
+                  <th>Seal</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="gamedays-tbody"></tbody>
+            </table>
+          </div>
+          <div id="gameday-detail-output" class="code-block">Use Pre-Flight, Start, Telemetry, Complete, Abort, YAML Runbook, or A4 Report actions on any GameDay row.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Ingest Live Telemetry Sample (Auto-Aborts on Guardrail Breach)</h3>
+          <form id="ingest-telemetry-form">
+            <div class="form-grid">
+              <div class="field"><label for="tel-gd-id">Running GameDay</label><select id="tel-gd-id"></select></div>
+              <div class="field">
+                <label for="tel-phase">Phase</label>
+                <select id="tel-phase">
+                  <option value="baseline">baseline</option>
+                  <option value="injection" selected>injection</option>
+                  <option value="recovery">recovery</option>
+                </select>
+              </div>
+              <div class="field"><label for="tel-err">Error Rate %</label><input id="tel-err" type="number" step="0.01" value="0.45"></div>
+              <div class="field"><label for="tel-p99">P99 Latency (ms)</label><input id="tel-p99" type="number" value="310"></div>
+              <div class="field"><label for="tel-avail">Availability %</label><input id="tel-avail" type="number" step="0.01" value="99.95"></div>
+              <div class="field"><label for="tel-note">Note</label><input id="tel-note" value="Steady-state telemetry probe"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn indigo">Ingest Telemetry Sample</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 4: WAIVERS, FINDINGS & RESILIENCE GATE -->
+      <section class="view" id="view-governance">
+        <div class="view-header">
+          <h2>Dual-Control SoD Waivers, Remediation Findings &amp; CI/CD Resilience Gate</h2>
+          <button type="button" class="btn secondary" id="refresh-governance-btn">Refresh Governance</button>
+        </div>
+
+        <div class="panel">
+          <h3>Dual-Control Blast-Radius Waivers (409 Self-Approval Blocked)</h3>
+          <form id="request-waiver-form">
+            <div class="form-grid">
+              <div class="field"><label for="wav-gd-select">Target GameDay</label><select id="wav-gd-select"></select></div>
+              <div class="field"><label for="wav-ttl">TTL (Hours)</label><input id="wav-ttl" type="number" min="1" max="720" value="48"></div>
+              <div class="field"><label for="wav-just">Risk Justification</label><input id="wav-just" required placeholder="DORA Art. 26 scheduled failover with SRE incident bridge active"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Request Blast-Radius Waiver</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>GameDay</th><th>Service</th><th>Requested By</th><th>Status</th><th>Seal</th><th>Decision</th></tr></thead>
+              <tbody id="waivers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Resilience Findings &amp; Action Items</h3>
+          <form id="create-finding-form">
+            <div class="form-grid">
+              <div class="field"><label for="act-service">Service</label><select id="act-service"></select></div>
+              <div class="field">
+                <label for="act-severity">Severity</label>
+                <select id="act-severity">
+                  <option value="critical">critical</option>
+                  <option value="high" selected>high</option>
+                  <option value="medium">medium</option>
+                  <option value="low">low</option>
+                </select>
+              </div>
+              <div class="field"><label for="act-title">Finding Title</label><input id="act-title" required placeholder="Circuit breaker pool exhaustion under +900ms DB latency"></div>
+              <div class="field"><label for="act-desc">Description</label><input id="act-desc" placeholder="Tune PgBouncer pool timeout and add read-replica fallback"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Create Resilience Finding</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Service</th><th>Severity</th><th>Status</th><th>Title</th><th>Action</th></tr></thead>
+              <tbody id="findings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>CI/CD &amp; Release DORA/SOC2 Resilience Compliance Gate</h3>
+          <form id="eval-gate-form">
+            <div class="form-grid">
+              <div class="field"><label for="gate-service">Service</label><select id="gate-service"></select></div>
+              <div class="field"><label for="gate-age">Max Cadence Age (Days, Optional)</label><input id="gate-age" type="number" min="1" placeholder="Default by tier"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn success">Evaluate Resilience Gate</button></div>
+          </form>
+          <div id="gate-result-output" class="code-block">Run gate evaluation to verify GameDay recency and zero open critical/high findings.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: VAULT & ED25519 SEALS -->
+      <section class="view" id="view-vault">
+        <div class="view-header">
+          <h2>AES-256-GCM AAD-Bound Evidence Vault &amp; Ed25519 Cryptographic Seals</h2>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="rotate-vault-key-btn">Rotate Vault KEK</button>
+            <button type="button" class="btn indigo" id="rotate-signing-key-btn">Rotate Ed25519 JWKS Key</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Store Encrypted DORA/TLPT Evidence Document</h3>
+          <form id="store-vault-form">
+            <div class="form-grid">
+              <div class="field"><label for="vlt-title">Document Title</label><input id="vlt-title" required placeholder="Q1 TLPT Failover Runbook & Logs"></div>
+              <div class="field"><label for="vlt-type">Document Type</label><input id="vlt-type" value="dora_tlpt_evidence"></div>
+              <div class="field"><label for="vlt-scope">Scope Service Slug</label><input id="vlt-scope" value="payments-ledger"></div>
+            </div>
+            <div class="field"><label for="vlt-content">Sensitive Evidence Content (Encrypted via AES-256-GCM + AAD)</label><textarea id="vlt-content" required placeholder="Paste failover logs, architecture notes, or TLPT red-team findings..."></textarea></div>
+            <div class="btn-row"><button type="submit" class="btn">Encrypt &amp; Store in Vault</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Title</th><th>Scope</th><th>Key ID</th><th>SHA-256</th><th>Action</th></tr></thead>
+              <tbody id="vault-tbody"></tbody>
+            </table>
+          </div>
+          <div id="vault-decrypt-output" class="code-block">Select "Decrypt" on any vault record to inspect authenticated plaintext.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Issued Ed25519 Certificates (CFGD1 / CFAB1 / CFWA1 / CFPS1)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cert ID</th><th>Type</th><th>KID</th><th>Issued At</th><th>Verify</th></tr></thead>
+              <tbody id="certs-tbody"></tbody>
+            </table>
+          </div>
+          <div id="cert-verify-output" class="code-block">Click "Verify" on any certificate to validate its Ed25519 signature against /.well-known/jwks.json.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: AUDITOR PORTALS & WIDGET -->
+      <section class="view" id="view-portals">
+        <div class="view-header">
+          <h2>Zero-Leakage Salted-Scrypt PIN Auditor Portals &amp; 1-Line Trust Widget</h2>
+          <button type="button" class="btn secondary" id="refresh-portals-btn">Refresh Portals</button>
+        </div>
+
+        <div class="panel">
+          <h3>Create Scoped External DORA / SOC 2 Auditor Portal</h3>
+          <form id="create-portal-form">
+            <div class="form-grid">
+              <div class="field"><label for="prt-service">Scoped Service</label><select id="prt-service"></select></div>
+              <div class="field"><label for="prt-email">External Auditor Email</label><input id="prt-email" type="email" required value="auditor@assurance-firm.eu"></div>
+              <div class="field"><label for="prt-label">Portal Label</label><input id="prt-label" required value="DORA Art. 24-26 External Review"></div>
+              <div class="field"><label for="prt-pin">Access PIN (Optional, auto 6-digit)</label><input id="prt-pin" placeholder="Leave blank to auto-generate"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Generate Scoped Auditor Portal</button></div>
+          </form>
+          <div id="portal-created-output" class="code-block">Newly issued portal URL and one-time PIN will appear here.</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Service Scope</th><th>Auditor</th><th>Status</th><th>Expires</th><th>Action</th></tr></thead>
+              <tbody id="portals-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>1-Line Shadow-DOM Public Resilience Badge Widget</h3>
+          <div id="widget-snippet-box" class="code-block"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: KEYS, WEBHOOKS & EXPORTS -->
+      <section class="view" id="view-integrations">
+        <div class="view-header">
+          <h2>Scoped API Keys, SSRF-Hardened Webhooks, Exports &amp; Live SSE Stream</h2>
+          <button type="button" class="btn secondary" id="refresh-integrations-btn">Refresh Integrations</button>
+        </div>
+
+        <div class="panel">
+          <h3>Formula-Safe UTF-8 BOM CSV &amp; Printable A4 Compliance Pack Exports</h3>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" data-export="gamedays">Download GameDays CSV</button>
+            <button type="button" class="btn secondary" data-export="services">Download Services CSV</button>
+            <button type="button" class="btn secondary" data-export="findings">Download Findings CSV</button>
+            <button type="button" class="btn secondary" data-export="audit">Download Audit CSV</button>
+            <button type="button" class="btn indigo" id="open-resilience-pack-btn">Open Executive A4 Resilience Pack</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Scoped RBAC API Keys</h3>
+          <form id="create-key-form">
+            <div class="form-grid">
+              <div class="field"><label for="key-name">Key Name</label><input id="key-name" required placeholder="Payments CI/CD Runner"></div>
+              <div class="field">
+                <label for="key-role">RBAC Role</label>
+                <select id="key-role">
+                  <option value="chaos_engineer">chaos_engineer</option>
+                  <option value="sre_lead">sre_lead</option>
+                  <option value="security_lead">security_lead</option>
+                  <option value="auditor">auditor</option>
+                  <option value="observer">observer</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+              <div class="field"><label for="key-email">Actor Email</label><input id="key-email" type="email" value="ci-runner@aegispay.io"></div>
+              <div class="field"><label for="key-scopes">Allowed Service Slugs (optional CSV)</label><input id="key-scopes" placeholder="payments-ledger"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Issue Scoped API Key</button></div>
+          </form>
+          <div id="key-created-output" class="code-block">Newly issued raw API keys are shown once here.</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Preview</th><th>Scoped Services</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>SSRF-Hardened Dual-Secret HMAC Webhooks</h3>
+          <form id="create-webhook-form">
+            <div class="form-grid">
+              <div class="field"><label for="wh-name">Webhook Name</label><input id="wh-name" required placeholder="PagerDuty / SIEM Sink"></div>
+              <div class="field"><label for="wh-url">Public HTTPS Endpoint URL</label><input id="wh-url" required placeholder="https://hooks.example.com/chaosforge"></div>
+              <div class="field"><label for="wh-events">Events (CSV or *)</label><input id="wh-events" value="*"></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Register Webhook</button></div>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Secret Preview</th><th>Last Status</th><th>Actions</th></tr></thead>
+              <tbody id="webhooks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Live SSE Operations Feed</h3>
+          <div id="sse-log-box" class="code-block">Connect an API key to stream live GameDay, Kill-Switch, and Waiver events.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

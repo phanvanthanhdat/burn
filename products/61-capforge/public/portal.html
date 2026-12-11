@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CapForge — Stakeholder Personal Equity &amp; Vesting Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="portal-shell">
+    <div class="card">
+      <div class="brand-title">CapForge — Zero-Leakage Stakeholder Equity Portal</div>
+      <div class="brand-sub">View only your own stock certificates, vested option schedule, exercise cost &amp; Ed25519 equity proofs.</div>
+    </div>
+
+    <div id="unlockCard" class="card">
+      <h2 class="section-title">Unlock Personal Equity Statement</h2>
+      <form id="portalUnlockForm">
+        <div class="form-grid">
+          <div class="field"><label for="portalSlugInput">Portal Slug</label><input id="portalSlugInput" required placeholder="priya-nair-equity" /></div>
+          <div class="field"><label for="portalPinInput">Personal PIN</label><input id="portalPinInput" type="password" required placeholder="Enter PIN" autocomplete="off" /></div>
+        </div>
+        <button class="btn" type="submit">Unlock Portal</button>
+      </form>
+      <div id="portalStatus" class="muted"></div>
+    </div>
+
+    <div id="portalContent" class="hidden">
+      <div class="kpi-grid" id="portalKpis"></div>
+      <div class="card">
+        <h2 class="section-title">My Stock Holdings &amp; Option Grants</h2>
+        <table>
+          <thead>
+            <tr><th>Instrument</th><th>Type</th><th>Total</th><th>Vested / Issued</th><th>Strike / Price</th><th>Cert ID</th></tr>
+          </thead>
+          <tbody id="portalHoldingsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Signed Equity Bundle &amp; Cryptographic Certificates</h2>
+        <pre id="portalBundlePre" class="mono"></pre>
+      </div>
+    </div>
+  </main>
+
+  <script src="/portal.js"></script>
+</body>
+</html>
